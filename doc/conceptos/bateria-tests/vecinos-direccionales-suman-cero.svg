@@ -1,0 +1,75 @@
+<svg viewBox="0 0 460 352" width="100%" style="max-width: 460px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <!-- vecinos_direccionales_suman_cero: los 6 vectores de la tabla, cada uno con q+r+s=0 y distancia 1 -->
+  <text x="14" y="22" fill="#f8fafc" font-size="13" font-weight="bold">Los 6 vectores de la tabla son válidos por sí mismos</text>
+
+  <g transform="translate(230, 155)">
+
+    <!-- spokes: origen + vector = casilla marcada -->
+    <line x1="0" y1="0" x2="38.1" y2="0" stroke="#38bdf8" stroke-width="2" />
+    <line x1="0" y1="0" x2="19.05" y2="-33" stroke="#38bdf8" stroke-width="2" />
+    <line x1="0" y1="0" x2="-19.05" y2="-33" stroke="#38bdf8" stroke-width="2" />
+    <line x1="0" y1="0" x2="-38.1" y2="0" stroke="#38bdf8" stroke-width="2" />
+    <line x1="0" y1="0" x2="-19.05" y2="33" stroke="#38bdf8" stroke-width="2" />
+    <line x1="0" y1="0" x2="19.05" y2="33" stroke="#38bdf8" stroke-width="2" />
+
+    <!-- origen (0,0,0) -->
+    <g transform="translate(0, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#38bdf8" stroke-width="3" />
+      <text y="-4" text-anchor="middle" fill="#94a3b8" font-size="8">ORIGEN</text>
+      <text y="8" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">0,0,0</text>
+    </g>
+
+    <!-- d0: (1,0,-1) -->
+    <g transform="translate(38.1, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-11" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">d0</text>
+      <text y="0" text-anchor="middle" font-size="9" font-weight="bold"><tspan fill="#f87171">1</tspan><tspan fill="#64748b">,</tspan><tspan fill="#4ade80">0</tspan><tspan fill="#64748b">,</tspan><tspan fill="#60a5fa">-1</tspan></text>
+      <text y="13" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">= 0 ✓</text>
+    </g>
+
+    <!-- d1: (1,-1,0) -->
+    <g transform="translate(19.05, -33)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-11" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">d1</text>
+      <text y="0" text-anchor="middle" font-size="9" font-weight="bold"><tspan fill="#f87171">1</tspan><tspan fill="#64748b">,</tspan><tspan fill="#4ade80">-1</tspan><tspan fill="#64748b">,</tspan><tspan fill="#60a5fa">0</tspan></text>
+      <text y="13" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">= 0 ✓</text>
+    </g>
+
+    <!-- d2: (0,-1,1) -->
+    <g transform="translate(-19.05, -33)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-11" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">d2</text>
+      <text y="0" text-anchor="middle" font-size="9" font-weight="bold"><tspan fill="#f87171">0</tspan><tspan fill="#64748b">,</tspan><tspan fill="#4ade80">-1</tspan><tspan fill="#64748b">,</tspan><tspan fill="#60a5fa">1</tspan></text>
+      <text y="13" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">= 0 ✓</text>
+    </g>
+
+    <!-- d3: (-1,0,1) -->
+    <g transform="translate(-38.1, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-11" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">d3</text>
+      <text y="0" text-anchor="middle" font-size="9" font-weight="bold"><tspan fill="#f87171">-1</tspan><tspan fill="#64748b">,</tspan><tspan fill="#4ade80">0</tspan><tspan fill="#64748b">,</tspan><tspan fill="#60a5fa">1</tspan></text>
+      <text y="13" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">= 0 ✓</text>
+    </g>
+
+    <!-- d4: (-1,1,0) -->
+    <g transform="translate(-19.05, 33)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-11" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">d4</text>
+      <text y="0" text-anchor="middle" font-size="9" font-weight="bold"><tspan fill="#f87171">-1</tspan><tspan fill="#64748b">,</tspan><tspan fill="#4ade80">1</tspan><tspan fill="#64748b">,</tspan><tspan fill="#60a5fa">0</tspan></text>
+      <text y="13" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">= 0 ✓</text>
+    </g>
+
+    <!-- d5: (0,1,-1) -->
+    <g transform="translate(19.05, 33)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-11" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">d5</text>
+      <text y="0" text-anchor="middle" font-size="9" font-weight="bold"><tspan fill="#f87171">0</tspan><tspan fill="#64748b">,</tspan><tspan fill="#4ade80">1</tspan><tspan fill="#64748b">,</tspan><tspan fill="#60a5fa">-1</tspan></text>
+      <text y="13" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">= 0 ✓</text>
+    </g>
+  </g>
+
+  <text x="14" y="290" fill="#94a3b8" font-size="10">Desde el origen, obtener_vecino(d) devuelve el propio vector de la tabla</text>
+  <text x="14" y="308" fill="#f8fafc" font-size="10">El test comprueba de cada uno: q + r + s = 0 (✓ verde) y distancia = 1 (spokes)</text>
+  <text x="14" y="328" fill="#64748b" font-size="10">Un error tipográfico en un signo, p. ej. (1,0,+1), sumaría 2 y rompería</text>
+  <text x="14" y="342" fill="#64748b" font-size="10">el invariante: este test lo pilla.</text>
+</svg>

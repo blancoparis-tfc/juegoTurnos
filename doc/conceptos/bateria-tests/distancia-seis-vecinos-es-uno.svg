@@ -1,0 +1,57 @@
+<svg viewBox="0 0 380 345" width="100%" style="max-width: 380px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <!-- distancia_a_los_seis_vecinos_es_uno: los 6 vecinos forman el anillo de radio 1 -->
+  <text x="14" y="22" fill="#f8fafc" font-size="13" font-weight="bold">Los 6 vecinos inmediatos estan a distancia 1</text>
+
+  <g transform="translate(190, 175)">
+
+    <!-- los 6 vecinos, cada uno marcado con su distancia -->
+    <g transform="translate(38.1, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#4ade80" stroke-width="2.5" />
+      <text y="5" text-anchor="middle" fill="#4ade80" font-size="13" font-weight="bold">1</text>
+    </g>
+    <g transform="translate(19.05, -33)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#4ade80" stroke-width="2.5" />
+      <text y="5" text-anchor="middle" fill="#4ade80" font-size="13" font-weight="bold">1</text>
+    </g>
+    <g transform="translate(-19.05, -33)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#4ade80" stroke-width="2.5" />
+      <text y="5" text-anchor="middle" fill="#4ade80" font-size="13" font-weight="bold">1</text>
+    </g>
+    <g transform="translate(-38.1, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#4ade80" stroke-width="2.5" />
+      <text y="5" text-anchor="middle" fill="#4ade80" font-size="13" font-weight="bold">1</text>
+    </g>
+    <g transform="translate(-19.05, 33)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#4ade80" stroke-width="2.5" />
+      <text y="5" text-anchor="middle" fill="#4ade80" font-size="13" font-weight="bold">1</text>
+    </g>
+    <g transform="translate(19.05, 33)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#4ade80" stroke-width="2.5" />
+      <text y="5" text-anchor="middle" fill="#4ade80" font-size="13" font-weight="bold">1</text>
+    </g>
+
+    <!-- tramos del origen a cada vecino (1 paso cada uno) -->
+    <line x1="0" y1="0" x2="38.1" y2="0" stroke="#38bdf8" stroke-width="2.5" />
+    <line x1="0" y1="0" x2="19.05" y2="-33" stroke="#38bdf8" stroke-width="2.5" />
+    <line x1="0" y1="0" x2="-19.05" y2="-33" stroke="#38bdf8" stroke-width="2.5" />
+    <line x1="0" y1="0" x2="-38.1" y2="0" stroke="#38bdf8" stroke-width="2.5" />
+    <line x1="0" y1="0" x2="-19.05" y2="33" stroke="#38bdf8" stroke-width="2.5" />
+    <line x1="0" y1="0" x2="19.05" y2="33" stroke="#38bdf8" stroke-width="2.5" />
+    <circle cx="38.1" cy="0" r="3.5" fill="#4ade80" />
+    <circle cx="19.05" cy="-33" r="3.5" fill="#4ade80" />
+    <circle cx="-19.05" cy="-33" r="3.5" fill="#4ade80" />
+    <circle cx="-38.1" cy="0" r="3.5" fill="#4ade80" />
+    <circle cx="-19.05" cy="33" r="3.5" fill="#4ade80" />
+    <circle cx="19.05" cy="33" r="3.5" fill="#4ade80" />
+
+    <!-- origen -->
+    <g transform="translate(0, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#38bdf8" stroke-width="3" />
+      <text y="5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">0</text>
+    </g>
+  </g>
+
+  <text x="14" y="300" fill="#94a3b8" font-size="11">El test recorre d = 0..5 y afirma que la distancia al vecino es 1</text>
+  <text x="14" y="318" fill="#64748b" font-size="10">Los seis vecinos son el anillo de radio 1: si la tabla de direcciones</text>
+  <text x="14" y="332" fill="#64748b" font-size="10">y la formula se contradeciran, este test lo detecta.</text>
+</svg>

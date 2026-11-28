@@ -1,0 +1,80 @@
+<svg viewBox="0 0 440 372" width="100%" style="max-width: 440px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <!-- obtener_vecino_ida_y_vuelta: las 3 iteraciones (d=0,1,2) del test, con coordenadas reales del origen (-2,5,-3) -->
+  <text x="14" y="22" fill="#f8fafc" font-size="13" font-weight="bold">Ida y vuelta: las 3 iteraciones del test</text>
+  <text x="14" y="40" fill="#94a3b8" font-size="10">Origen (-2,5,-3) · el assert_eq! compara el destino final con el origen exacto</text>
+
+  <!-- fila 1: d=0 -> ida (-1,5,-4) -> vuelta d+3=3 al origen -->
+  <g transform="translate(0, 100)">
+    <line x1="94" y1="0" x2="166" y2="0" stroke="#4ade80" stroke-width="2.5" />
+    <polygon points="171,0 164,-4 164,4" fill="#4ade80" />
+    <text x="130" y="-8" text-anchor="middle" fill="#4ade80" font-size="9" font-weight="bold">ida: d=0</text>
+    <line x1="214" y1="0" x2="286" y2="0" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4" />
+    <polygon points="291,0 284,-4 284,4" fill="#f59e0b" />
+    <text x="250" y="-8" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="bold">vuelta: d+3=3</text>
+    <g transform="translate(70, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+      <text y="-5" text-anchor="middle" fill="#94a3b8" font-size="8">origen</text>
+      <text y="8" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">-2,5,-3</text>
+    </g>
+    <g transform="translate(190, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#4ade80" stroke-width="2.5" />
+      <text y="3" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="bold">-1,5,-4</text>
+    </g>
+    <g transform="translate(310, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5" />
+      <text y="-5" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="bold">✓</text>
+      <text y="8" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">-2,5,-3</text>
+    </g>
+  </g>
+
+  <!-- fila 2: d=1 -> ida (-1,4,-3) -> vuelta d+3=4 al origen -->
+  <g transform="translate(0, 200)">
+    <line x1="94" y1="0" x2="166" y2="0" stroke="#4ade80" stroke-width="2.5" />
+    <polygon points="171,0 164,-4 164,4" fill="#4ade80" />
+    <text x="130" y="-8" text-anchor="middle" fill="#4ade80" font-size="9" font-weight="bold">ida: d=1</text>
+    <line x1="214" y1="0" x2="286" y2="0" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4" />
+    <polygon points="291,0 284,-4 284,4" fill="#f59e0b" />
+    <text x="250" y="-8" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="bold">vuelta: d+3=4</text>
+    <g transform="translate(70, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+      <text y="-5" text-anchor="middle" fill="#94a3b8" font-size="8">origen</text>
+      <text y="8" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">-2,5,-3</text>
+    </g>
+    <g transform="translate(190, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#4ade80" stroke-width="2.5" />
+      <text y="3" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="bold">-1,4,-3</text>
+    </g>
+    <g transform="translate(310, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5" />
+      <text y="-5" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="bold">✓</text>
+      <text y="8" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">-2,5,-3</text>
+    </g>
+  </g>
+
+  <!-- fila 3: d=2 -> ida (-2,4,-2) -> vuelta d+3=5 al origen -->
+  <g transform="translate(0, 300)">
+    <line x1="94" y1="0" x2="166" y2="0" stroke="#4ade80" stroke-width="2.5" />
+    <polygon points="171,0 164,-4 164,4" fill="#4ade80" />
+    <text x="130" y="-8" text-anchor="middle" fill="#4ade80" font-size="9" font-weight="bold">ida: d=2</text>
+    <line x1="214" y1="0" x2="286" y2="0" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4" />
+    <polygon points="291,0 284,-4 284,4" fill="#f59e0b" />
+    <text x="250" y="-8" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="bold">vuelta: d+3=5</text>
+    <g transform="translate(70, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+      <text y="-5" text-anchor="middle" fill="#94a3b8" font-size="8">origen</text>
+      <text y="8" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">-2,5,-3</text>
+    </g>
+    <g transform="translate(190, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#4ade80" stroke-width="2.5" />
+      <text y="3" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="bold">-2,4,-2</text>
+    </g>
+    <g transform="translate(310, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5" />
+      <text y="-5" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="bold">✓</text>
+      <text y="8" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">-2,5,-3</text>
+    </g>
+  </g>
+
+  <text x="14" y="348" fill="#94a3b8" font-size="10">funciona porque cada vector y su d+3 son opuestos exactos: VECINOS_DIRECCIONALES[d]</text>
+  <text x="14" y="362" fill="#64748b" font-size="10">+ VECINOS_DIRECCIONALES[d+3] = (0,0,0). for d in 0..3 cubre las parejas 0↔3, 1↔4, 2↔5.</text>
+</svg>

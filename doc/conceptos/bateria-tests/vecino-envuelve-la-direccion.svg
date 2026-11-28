@@ -1,0 +1,82 @@
+<svg viewBox="0 0 440 316" width="100%" style="max-width: 440px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <!-- obtener_vecino_envuelve_la_direccion: 6->0 y 7->1 sobre el origen (3,-1,-2) del test -->
+  <text x="14" y="20" fill="#f8fafc" font-size="13" font-weight="bold">Wrap-around: el índice se normaliza con % 6</text>
+
+  <!-- bucle 7 -> 1 (verde) -->
+  <line x1="355" y1="78" x2="355" y2="48" stroke="#4ade80" stroke-width="2" />
+  <line x1="355" y1="48" x2="85" y2="48" stroke="#4ade80" stroke-width="2" />
+  <line x1="85" y1="48" x2="85" y2="74" stroke="#4ade80" stroke-width="2" />
+  <polygon points="85,82 80,74 90,74" fill="#4ade80" />
+  <text x="220" y="42" text-anchor="middle" fill="#4ade80" font-size="10">obtener_vecino(7) = obtener_vecino(1)</text>
+
+  <!-- bucle 6 -> 0 (ambar) -->
+  <line x1="310" y1="78" x2="310" y2="66" stroke="#f59e0b" stroke-width="2" />
+  <line x1="310" y1="66" x2="40" y2="66" stroke="#f59e0b" stroke-width="2" />
+  <line x1="40" y1="66" x2="40" y2="74" stroke="#f59e0b" stroke-width="2" />
+  <polygon points="40,82 35,74 45,74" fill="#f59e0b" />
+  <text x="175" y="62" text-anchor="middle" fill="#f59e0b" font-size="10">obtener_vecino(6) = obtener_vecino(0)</text>
+
+  <!-- regla de indices 0..7 -->
+  <line x1="28" y1="90" x2="368" y2="90" stroke="#475569" stroke-width="2" />
+  <line x1="40" y1="84" x2="40" y2="96" stroke="#38bdf8" stroke-width="2" />
+  <line x1="85" y1="84" x2="85" y2="96" stroke="#38bdf8" stroke-width="2" />
+  <line x1="130" y1="84" x2="130" y2="96" stroke="#38bdf8" stroke-width="2" />
+  <line x1="175" y1="84" x2="175" y2="96" stroke="#38bdf8" stroke-width="2" />
+  <line x1="220" y1="84" x2="220" y2="96" stroke="#38bdf8" stroke-width="2" />
+  <line x1="265" y1="84" x2="265" y2="96" stroke="#38bdf8" stroke-width="2" />
+  <line x1="310" y1="84" x2="310" y2="96" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3" />
+  <line x1="355" y1="84" x2="355" y2="96" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3" />
+  <text x="40" y="112" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">0</text>
+  <text x="85" y="112" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">1</text>
+  <text x="130" y="112" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">2</text>
+  <text x="175" y="112" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">3</text>
+  <text x="220" y="112" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">4</text>
+  <text x="265" y="112" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">5</text>
+  <text x="310" y="112" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="bold">6</text>
+  <text x="355" y="112" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="bold">7</text>
+  <text x="310" y="128" text-anchor="middle" fill="#64748b" font-size="9">6 % 6 = 0</text>
+  <text x="355" y="128" text-anchor="middle" fill="#64748b" font-size="9">7 % 6 = 1</text>
+
+  <text x="14" y="150" fill="#94a3b8" font-size="10">direccion % 6 elige siempre una de las 6 entradas de VECINOS_DIRECCIONALES</text>
+
+  <!-- assert 1: vecino(6) y vecino(0) caen en la misma casilla -->
+  <text x="120" y="178" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">assert_eq!(vecino(6), vecino(0))</text>
+  <line x1="84" y1="220" x2="156" y2="220" stroke="#38bdf8" stroke-width="2.5" />
+  <polygon points="161,220 154,216 154,224" fill="#38bdf8" />
+  <line x1="84" y1="230" x2="156" y2="230" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4" />
+  <polygon points="161,230 154,226 154,234" fill="#f59e0b" />
+  <text x="120" y="210" text-anchor="middle" fill="#38bdf8" font-size="9">vecino(0)</text>
+  <text x="120" y="248" text-anchor="middle" fill="#f59e0b" font-size="9">vecino(6)</text>
+  <g transform="translate(60, 225)">
+    <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+    <text y="-5" text-anchor="middle" fill="#94a3b8" font-size="8">origen</text>
+    <text y="8" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">3,-1,-2</text>
+  </g>
+  <g transform="translate(180, 225)">
+    <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#f59e0b" stroke-width="3" />
+    <text y="-5" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="bold">misma</text>
+    <text y="8" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">4,-1,-3</text>
+  </g>
+
+  <!-- assert 2: vecino(7) y vecino(1) caen en la misma casilla -->
+  <text x="340" y="178" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">assert_eq!(vecino(7), vecino(1))</text>
+  <line x1="304" y1="220" x2="376" y2="220" stroke="#38bdf8" stroke-width="2.5" />
+  <polygon points="381,220 374,216 374,224" fill="#38bdf8" />
+  <line x1="304" y1="230" x2="376" y2="230" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4" />
+  <polygon points="381,230 374,226 374,234" fill="#f59e0b" />
+  <text x="340" y="210" text-anchor="middle" fill="#38bdf8" font-size="9">vecino(1)</text>
+  <text x="340" y="248" text-anchor="middle" fill="#f59e0b" font-size="9">vecino(7)</text>
+  <g transform="translate(280, 225)">
+    <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+    <text y="-5" text-anchor="middle" fill="#94a3b8" font-size="8">origen</text>
+    <text y="8" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">3,-1,-2</text>
+  </g>
+  <g transform="translate(400, 225)">
+    <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#f59e0b" stroke-width="3" />
+    <text y="-5" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="bold">misma</text>
+    <text y="8" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">4,-2,-2</text>
+  </g>
+
+  <text x="14" y="288" fill="#64748b" font-size="10">Ambas llamadas de cada assert acaban en la MISMA casilla: el % 6 lleva</text>
+  <text x="14" y="302" fill="#64748b" font-size="10">cualquier indice, incluso fuera de 0..5, a una de las 6 direcciones reales.</text>
+</svg>

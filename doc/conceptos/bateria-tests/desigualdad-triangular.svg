@@ -1,0 +1,69 @@
+<svg viewBox="0 0 400 340" width="100%" style="max-width: 400px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <!-- distancia_a_cumple_la_desigualdad_triangular: trio (0,0), (2,-1), (4,-4) del test -->
+  <text x="14" y="22" fill="#f8fafc" font-size="13" font-weight="bold">Desigualdad triangular: d(A,C) ≤ d(A,B) + d(B,C)</text>
+
+  <g transform="translate(120, 140)">
+
+    <!-- intermedios de la ruta directa A->C (4 tramos, direccion 1) -->
+    <g transform="translate(13, -22.5)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+    </g>
+    <g transform="translate(26, -45)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+    </g>
+    <g transform="translate(39, -67.5)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+    </g>
+
+    <!-- intermedios del rodeo por B: A->(26,0)->B y B->(52,-45)->(65,-67.5)->C -->
+    <g transform="translate(26, 0)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+    </g>
+    <g transform="translate(52, -45)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+    </g>
+    <g transform="translate(65, -67.5)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+    </g>
+
+    <!-- B (parada intermedia) -->
+    <g transform="translate(39, -22.5)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5" />
+      <text y="5" text-anchor="middle" fill="#f59e0b" font-size="12" font-weight="bold">B</text>
+    </g>
+
+    <!-- ruta directa A -> C -->
+    <line x1="0" y1="0" x2="13" y2="-22.5" stroke="#38bdf8" stroke-width="2.5" />
+    <line x1="13" y1="-22.5" x2="26" y2="-45" stroke="#38bdf8" stroke-width="2.5" />
+    <line x1="26" y1="-45" x2="39" y2="-67.5" stroke="#38bdf8" stroke-width="2.5" />
+    <line x1="39" y1="-67.5" x2="52" y2="-90" stroke="#38bdf8" stroke-width="2.5" />
+
+    <!-- ruta con parada A -> B -> C -->
+    <line x1="0" y1="0" x2="26" y2="0" stroke="#f59e0b" stroke-width="2.5" />
+    <line x1="26" y1="0" x2="39" y2="-22.5" stroke="#f59e0b" stroke-width="2.5" />
+    <line x1="39" y1="-22.5" x2="52" y2="-45" stroke="#f59e0b" stroke-width="2.5" />
+    <line x1="52" y1="-45" x2="65" y2="-67.5" stroke="#f59e0b" stroke-width="2.5" />
+    <line x1="65" y1="-67.5" x2="52" y2="-90" stroke="#f59e0b" stroke-width="2.5" />
+
+    <!-- A y C -->
+    <g transform="translate(0, 0)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#0f172a" stroke="#38bdf8" stroke-width="3" />
+      <text y="5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">A</text>
+    </g>
+    <g transform="translate(52, -90)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#0f172a" stroke="#38bdf8" stroke-width="3" />
+      <text y="5" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">C</text>
+    </g>
+
+    <text x="-24" y="4" text-anchor="end" fill="#94a3b8" font-size="11">A (0,0,0)</text>
+    <text x="55" y="-100" fill="#94a3b8" font-size="11">C (4,-4,0)</text>
+    <text x="58" y="-20" fill="#94a3b8" font-size="11">B (2,-1,-1)</text>
+  </g>
+
+  <!-- calculo -->
+  <text x="14" y="252" fill="#38bdf8" font-size="11" font-weight="bold">directa: d(A,C) = max(4, 4, 0) = 4</text>
+  <text x="14" y="274" fill="#f59e0b" font-size="11" font-weight="bold">via B: d(A,B)=max(2,1,1)=2 · d(B,C)=max(2,3,1)=3</text>
+  <text x="14" y="296" fill="#f8fafc" font-size="12" font-weight="bold">4 ≤ 5  ✓  parar en B nunca acorta el camino</text>
+  <text x="14" y="318" fill="#64748b" font-size="10">Metrica real: la heuristica del futuro A* (doc 020) es admisible y</text>
+  <text x="14" y="332" fill="#64748b" font-size="10">consistente porque parar en el camino nunca acorta la distancia.</text>
+</svg>

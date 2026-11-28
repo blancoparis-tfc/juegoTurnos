@@ -1,0 +1,68 @@
+<svg viewBox="0 0 420 315" width="100%" style="max-width: 420px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <!-- obtener_vecino_devuelve_seis_casillas_distintas: origen (1,1,-2) y los 6 vecinos con sus coordenadas reales -->
+  <text x="14" y="22" fill="#f8fafc" font-size="13" font-weight="bold">6 direcciones, 6 casillas distintas</text>
+
+  <g transform="translate(210, 160)">
+
+    <!-- spokes: obtener_vecino(d) apunta a cada vecino -->
+    <line x1="0" y1="0" x2="38.1" y2="0" stroke="#38bdf8" stroke-width="2" />
+    <line x1="0" y1="0" x2="19.05" y2="-33" stroke="#38bdf8" stroke-width="2" />
+    <line x1="0" y1="0" x2="-19.05" y2="-33" stroke="#38bdf8" stroke-width="2" />
+    <line x1="0" y1="0" x2="-38.1" y2="0" stroke="#38bdf8" stroke-width="2" />
+    <line x1="0" y1="0" x2="-19.05" y2="33" stroke="#38bdf8" stroke-width="2" />
+    <line x1="0" y1="0" x2="19.05" y2="33" stroke="#38bdf8" stroke-width="2" />
+
+    <!-- origen (1,1,-2) -->
+    <g transform="translate(0, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#38bdf8" stroke-width="3" />
+      <text y="-4" text-anchor="middle" fill="#94a3b8" font-size="9">origen</text>
+      <text y="9" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">1,1,-2</text>
+    </g>
+
+    <!-- d=0: (1,0,-1) + origen = (2,1,-3) -->
+    <g transform="translate(38.1, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-4" text-anchor="middle" fill="#4ade80" font-size="9" font-weight="bold">d=0</text>
+      <text y="9" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">2,1,-3</text>
+    </g>
+
+    <!-- d=1: (1,-1,0) + origen = (2,0,-2) -->
+    <g transform="translate(19.05, -33)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-4" text-anchor="middle" fill="#4ade80" font-size="9" font-weight="bold">d=1</text>
+      <text y="9" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">2,0,-2</text>
+    </g>
+
+    <!-- d=2: (0,-1,1) + origen = (1,0,-1) -->
+    <g transform="translate(-19.05, -33)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-4" text-anchor="middle" fill="#4ade80" font-size="9" font-weight="bold">d=2</text>
+      <text y="9" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">1,0,-1</text>
+    </g>
+
+    <!-- d=3: (-1,0,1) + origen = (0,1,-1) -->
+    <g transform="translate(-38.1, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-4" text-anchor="middle" fill="#4ade80" font-size="9" font-weight="bold">d=3</text>
+      <text y="9" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">0,1,-1</text>
+    </g>
+
+    <!-- d=4: (-1,1,0) + origen = (0,2,-2) -->
+    <g transform="translate(-19.05, 33)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-4" text-anchor="middle" fill="#4ade80" font-size="9" font-weight="bold">d=4</text>
+      <text y="9" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">0,2,-2</text>
+    </g>
+
+    <!-- d=5: (0,1,-1) + origen = (1,2,-3) -->
+    <g transform="translate(19.05, 33)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-4" text-anchor="middle" fill="#4ade80" font-size="9" font-weight="bold">d=5</text>
+      <text y="9" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">1,2,-3</text>
+    </g>
+  </g>
+
+  <text x="14" y="278" fill="#94a3b8" font-size="11">El test compara los C(6,2) = 15 pares con assert_ne!: ninguna se repite</text>
+  <text x="14" y="300" fill="#64748b" font-size="10">Y ademas cada vecino cumple el invariante q + r + s = 0: un vector duplicado o mal</text>
+  <text x="14" y="312" fill="#64748b" font-size="10">signado en VECINOS_DIRECCIONALES saltaria aqui.</text>
+</svg>
