@@ -1,0 +1,57 @@
+<svg viewBox="0 0 440 300" width="100%" style="max-width: 440px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">obtener_vecino y la tabla VECINOS_DIRECCIONALES</text>
+
+  <g transform="translate(140, 155)">
+    <line x1="0" y1="0" x2="38.1" y2="0" stroke="#38bdf8" stroke-width="2" />
+    <line x1="0" y1="0" x2="19.05" y2="-33" stroke="#38bdf8" stroke-width="2" />
+    <line x1="0" y1="0" x2="-19.05" y2="-33" stroke="#38bdf8" stroke-width="2" />
+    <line x1="0" y1="0" x2="-38.1" y2="0" stroke="#38bdf8" stroke-width="2" />
+    <line x1="0" y1="0" x2="-19.05" y2="33" stroke="#38bdf8" stroke-width="2" />
+    <line x1="0" y1="0" x2="19.05" y2="33" stroke="#38bdf8" stroke-width="2" />
+
+    <g transform="translate(38.1, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-9" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">d0</text>
+      <text y="5" text-anchor="middle" fill="#f8fafc" font-size="8">1,0,-1</text>
+    </g>
+    <g transform="translate(19.05, -33)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-9" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">d1</text>
+      <text y="5" text-anchor="middle" fill="#f8fafc" font-size="8">1,-1,0</text>
+    </g>
+    <g transform="translate(-19.05, -33)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-9" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">d2</text>
+      <text y="5" text-anchor="middle" fill="#f8fafc" font-size="8">0,-1,1</text>
+    </g>
+    <g transform="translate(-38.1, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-9" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">d3</text>
+      <text y="5" text-anchor="middle" fill="#f8fafc" font-size="8">-1,0,1</text>
+    </g>
+    <g transform="translate(-19.05, 33)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-9" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">d4</text>
+      <text y="5" text-anchor="middle" fill="#f8fafc" font-size="8">-1,1,0</text>
+    </g>
+    <g transform="translate(19.05, 33)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-9" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="bold">d5</text>
+      <text y="5" text-anchor="middle" fill="#f8fafc" font-size="8">0,1,-1</text>
+    </g>
+    <g transform="translate(0, 0)">
+      <polygon points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11" fill="#0f172a" stroke="#38bdf8" stroke-width="3" />
+      <text y="4" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">origen</text>
+    </g>
+  </g>
+
+  <text x="262" y="80" fill="#f8fafc" font-size="10" font-weight="bold">VECINOS_DIRECCIONALES:</text>
+  <text x="262" y="96" fill="#94a3b8" font-size="9">los 6 desplazamientos posibles</text>
+  <text x="262" y="128" fill="#f8fafc" font-size="10" font-weight="bold">Parejas opuestas:</text>
+  <text x="262" y="144" fill="#94a3b8" font-size="9">d y d+3 (0↔3, 1↔4, 2↔5)</text>
+  <text x="262" y="176" fill="#f8fafc" font-size="10" font-weight="bold">Envoltura del índice:</text>
+  <text x="262" y="192" fill="#94a3b8" font-size="9">obtener_vecino(d) usa d % 6</text>
+  <text x="262" y="206" fill="#94a3b8" font-size="9">6 → d0 · 7 → d1</text>
+
+  <text x="14" y="288" fill="#64748b" font-size="10">Mover de casilla = sumar el vector de la dirección elegida</text>
+</svg>

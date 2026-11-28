@@ -17,7 +17,7 @@ $$q + r + s = 0$$
 
 ## 2. Representación Visual del Tablero
 
-![Tablero Hexagonal e Invariante Cúbico](tablero_hexagonal_invariante.svg)
+![Tablero Hexagonal e Invariante Cúbico](assets/tablero_hexagonal_invariante.svg)
 
 ---
 

@@ -24,7 +24,7 @@ cargo test hex_grid::tests::nombre      # un test concreto
 | `constructor_calcula_s_y_preserva_q_r` | `new(2, -1)` da `s = -1` y no toca `q`/`r` | El constructor es el único generador "seguro" de coordenadas; si calculara mal `s`, todo lo demás se corrompe. |
 | `invariante_se_mantiene_en_rejilla` | Para `q, r ∈ -5..=5`, la suma de las 3 componentes es 0 | Barrido con negativos y ceros incluidos: cualquier desvío del invariante rompe distancias y vecinos. |
 
-> Lo ilustra visualmente [coordenadas-cubicas.svg](../conceptos/assets/coordenadas-cubicas.svg) (origen + 6 vecinos con sus 3 componentes).
+> Lo ilustra visualmente [coordenadas-cubicas.svg](../conceptos/hex_grid/assets/coordenadas-cubicas.svg) (origen + 6 vecinos con sus 3 componentes).
 
 ## Bloque 2 — Distancia (`distancia_a`)
 
@@ -85,7 +85,7 @@ cargo test hex_grid::tests::nombre      # un test concreto
 | `vecinos_direccionales_suman_cero` | Cada vector de `VECINOS_DIRECCIONALES` cumple él mismo `q+r+s = 0` y es distancia 1 desde el origen | La tabla de direcciones es dato, no código: un error tipográfico en un signo pasa desapercibido sin este test. |
 | `suma_de_vector_direccion_mantiene_invariante` | Coord válida + vector de dirección = coord válida (rejilla `-3..=3` × 6 direcciones) | `obtener_vecino` delega en `+`; esta propiedad es la que hace segura la composición de movimientos. |
 
-> Lo ilustra visualmente [coordenadas-cubicas.svg](../conceptos/assets/coordenadas-cubicas.svg) (los 6 vectores de dirección como desplazamientos desde el origen).
+> Lo ilustra visualmente [coordenadas-cubicas.svg](../conceptos/hex_grid/assets/coordenadas-cubicas.svg) (los 6 vectores de dirección como desplazamientos desde el origen).
 
 ![Los 6 vectores de VECINOS_DIRECCIONALES, cada uno con q+r+s = 0 y a distancia 1](bateria-tests/vecinos-direccionales-suman-cero.svg)
 

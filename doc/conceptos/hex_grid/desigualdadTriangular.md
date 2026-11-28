@@ -10,7 +10,7 @@ A diferencia de la geometría tradicional (donde casi siempre se cumple el $<$ e
 
 ## Diagrama Comparativo: Ruta Óptima vs. Rodeo
 
-![Desigualdad triangular en tablero hexagonal](./desigualdadTriangular.svg)
+![Desigualdad triangular en tablero hexagonal](assets/desigualdadTriangular.svg)
 
 
 ---

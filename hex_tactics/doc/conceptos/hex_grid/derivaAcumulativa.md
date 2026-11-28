@@ -4,7 +4,7 @@ En un juego de turnos hexagonal, la **deriva acumulada** (*accumulated drift*) e
 
 ## Diagrama Comparativo
 
-![Deriva en coordenadas Offset vs. precisión en coordenadas Cúbicas](./deriva-hexagonal.svg)
+![Deriva en coordenadas Offset vs. precisión en coordenadas Cúbicas](assets/deriva-hexagonal.svg)
 
 ---
 
