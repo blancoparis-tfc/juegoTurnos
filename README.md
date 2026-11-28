@@ -17,11 +17,13 @@ Hex Tactics es un framework para juegos por turnos que utiliza coordenadas hexag
 ## Estructura del Proyecto
 
 ```
-hex_tactics/
+juegoTurnos/              # raíz del repo = crate Rust
 ├── Cargo.toml          # Configuración del proyecto Rust
 ├── src/
 │   ├── main.rs         # Punto de entrada principal (configuración de Bevy)
-│   └── hex_grid.rs     # Lógica central de coordenadas hexagonales
+│   ├── hex_grid.rs     # Lógica central de coordenadas hexagonales
+│   └── game_systems.rs # Componentes, recursos y sistemas de turnos
+├── doc/                # Guía de construcción paso a paso
 └── README.md           # Este archivo
 ```
 

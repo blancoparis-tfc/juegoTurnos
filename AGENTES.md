@@ -4,8 +4,8 @@ Hex Tactics: un juego táctico por turnos en Rust + Bevy, construido siguiendo u
 
 ## Estructura
 
-- Directorio de trabajo = `hex_tactics/`, el único crate de Rust (ejecutable único, `src/main.rs`). Todos los comandos de cargo se ejecutan aquí. La raíz del repo git está un nivel más arriba (`../`).
-- `doc/` (aquí) y `../doc/` — copias duplicadas idénticas byte a byte (49 archivos) de la guía de construcción paso a paso. Si editas un documento, actualiza **ambas** copias para mantenerlas sincronizadas.
+- El directorio de trabajo es la **raíz del repo**: aquí vive el único crate de Rust (ejecutable único, `Cargo.toml` y `src/main.rs` en primer nivel). Todos los comandos de cargo se ejecutan aquí. (Desde 2026-11-29 el crate ya no está en la subcarpeta `hex_tactics/`.)
+- `doc/` — guía de construcción paso a paso, en un **único árbol** (la copia duplicada en la raíz quedó eliminada el 2026-11-29; ya no hay que sincronizar espejos).
 - `doc/tests/` — documentación de los tests: una batería por archivo (p. ej. `bateria-tests-hex-grid.md`) con sus diagramas en una subcarpeta homónima (`bateria-tests/*.svg`). `doc/conceptos/` queda solo para teoría (tablero hexagonal, coordenadas cúbicas, invariantes…).
 - `doc/conceptos/` — teoría agrupada por tema en carpetas con `readme.md` como guía (p. ej. `conceptos/hex_grid/`): los diagramas van en `assets/`, y los de un readme concreto en `assets/<nombre-del-md>/` (p. ej. `assets/readme/`).
 - `TODO.md` — lista actual de lo que está implementado frente a lo pendiente. Confía en ella (y en el código) para conocer el estado real; los documentos describen el estado *objetivo*, en el que el código va por detrás.
@@ -20,7 +20,7 @@ Hex Tactics: un juego táctico por turnos en Rust + Bevy, construido siguiendo u
 
 - Verifica después de cada paso con: `cargo run --features bevy/dynamic_linking` (este es el comando de desarrollo estándar del proyecto; `cargo run` a secas también funciona pero recompila Bevy estáticamente cada vez).
 - Las compilaciones de distribución/release NO deben incluir `dynamic_linking` (ver `doc/Parte4-arquitectura/038-*`) — el ejecutable buscaría DLLs externas de Bevy en el equipo del usuario.
-- Tests: `cargo test` (desde `hex_tactics/`); un módulo: `cargo test hex_grid::tests`; un test concreto: `cargo test game_systems::tests::nombre`. Los tests de sistemas Bevy montan su propio `App` con `MinimalPlugins` — **nunca `DefaultPlugins`** en tests (abriría ventana y audio).
+- Tests: `cargo test` (desde la raíz del repo); un módulo: `cargo test hex_grid::tests`; un test concreto: `cargo test game_systems::tests::nombre`. Los tests de sistemas Bevy montan su propio `App` con `MinimalPlugins` — **nunca `DefaultPlugins`** en tests (abriría ventana y audio).
 - Sin CI y sin configuración de lint/clippy. No hay pasos de codegen ni de orden de lockfile; `Cargo.lock` está versionado.
 - La primera compilación tarda varios minutos (Bevy); el `[profile.dev] opt-level = 1` + `opt-level = 3` para dependencias en `Cargo.toml` es deliberado — no lo elimines.
 

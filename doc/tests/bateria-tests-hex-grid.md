@@ -5,7 +5,7 @@ Explicación de los 15 tests unitarios del módulo `hex_grid::tests` (en `src/he
 ## Cómo ejecutarlos
 
 ```bash
-# desde hex_tactics/
+# desde la raíz del repo
 cargo test hex_grid::tests              # toda la batería
 cargo test hex_grid::tests::nombre      # un test concreto
 ```
