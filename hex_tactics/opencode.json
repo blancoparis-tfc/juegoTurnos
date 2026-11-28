@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["AGENTES.md"],
+  "agents": {
+    "plan": {
+      "permissions": [
+        { "action": "edit", "resource": "doc/todo/opencode/**", "effect": "allow" }
+      ]
+    }
+  }
+}
