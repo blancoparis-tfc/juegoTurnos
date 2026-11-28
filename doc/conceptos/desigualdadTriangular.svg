@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 410" width="600" height="410" font-family="sans-serif">
+  <rect width="600" height="410" rx="12" fill="#0f172a" />
+
+  <text x="300" y="28" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="bold">
+    Desigualdad Triangular: dist(A, C) ≤ dist(A, B) + dist(B, C)
+  </text>
+
+  <g transform="translate(175, 225)">
+    <g transform="translate(0, -108)">
+      <polygon points="0,-36 31.18,-18 31.18,18 0,36 -31.18,18 -31.18,-18" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+      <text y="4" text-anchor="middle" fill="#64748b" font-size="10">1, -2, +1</text>
+    </g>
+    <g transform="translate(62.35, -108)">
+      <polygon points="0,-36 31.18,-18 31.18,18 0,36 -31.18,18 -31.18,-18" fill="#14532d" fill-opacity="0.45" stroke="#22c55e" stroke-width="1.5" />
+      <text y="4" text-anchor="middle" fill="#86efac" font-size="10">2, -2, 0</text>
+    </g>
+    <g transform="translate(-31.18, -54)">
+      <polygon points="0,-36 31.18,-18 31.18,18 0,36 -31.18,18 -31.18,-18" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+      <text y="4" text-anchor="middle" fill="#64748b" font-size="10">0, -1, +1</text>
+    </g>
+    <g transform="translate(93.53, -54)">
+      <polygon points="0,-36 31.18,-18 31.18,18 0,36 -31.18,18 -31.18,-18" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+      <text y="4" text-anchor="middle" fill="#64748b" font-size="10">2, -1, -1</text>
+    </g>
+    <g transform="translate(-62.35, 0)">
+      <polygon points="0,-36 31.18,-18 31.18,18 0,36 -31.18,18 -31.18,-18" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+      <text y="4" text-anchor="middle" fill="#64748b" font-size="10">-1, 0, +1</text>
+    </g>
+    <g transform="translate(62.35, 0)">
+      <polygon points="0,-36 31.18,-18 31.18,18 0,36 -31.18,18 -31.18,-18" fill="#7f1d1d" fill-opacity="0.35" stroke="#ef4444" stroke-width="1.5" />
+      <text y="4" text-anchor="middle" fill="#fca5a5" font-size="10">1, 0, -1</text>
+    </g>
+    <g transform="translate(124.7, 0)">
+      <polygon points="0,-36 31.18,-18 31.18,18 0,36 -31.18,18 -31.18,-18" fill="#7f1d1d" fill-opacity="0.35" stroke="#ef4444" stroke-width="1.5" />
+      <text y="4" text-anchor="middle" fill="#fca5a5" font-size="10">2, 0, -2</text>
+    </g>
+    <g transform="translate(155.88, -54)">
+      <polygon points="0,-36 31.18,-18 31.18,18 0,36 -31.18,18 -31.18,-18" fill="#7f1d1d" fill-opacity="0.35" stroke="#ef4444" stroke-width="1.5" />
+      <text y="4" text-anchor="middle" fill="#fca5a5" font-size="10">3, -1, -2</text>
+    </g>
+    <g transform="translate(-31.18, 54)">
+      <polygon points="0,-36 31.18,-18 31.18,18 0,36 -31.18,18 -31.18,-18" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+      <text y="4" text-anchor="middle" fill="#64748b" font-size="10">-1, +1, 0</text>
+    </g>
+
+    <g transform="translate(0, 0)">
+      <polygon points="0,-36 31.18,-18 31.18,18 0,36 -31.18,18 -31.18,-18" fill="#0284c7" stroke="#38bdf8" stroke-width="2.5" />
+      <text y="-6" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">A (Inicio)</text>
+      <text y="11" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="600">0, 0, 0</text>
+    </g>
+
+    <g transform="translate(31.18, -54)">
+      <polygon points="0,-36 31.18,-18 31.18,18 0,36 -31.18,18 -31.18,-18" fill="#15803d" stroke="#4ade80" stroke-width="2.5" />
+      <text y="-6" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">B₁ (Óptimo)</text>
+      <text y="11" text-anchor="middle" fill="#dcfce7" font-size="10" font-weight="600">+1, -1, 0</text>
+    </g>
+
+    <g transform="translate(31.18, 54)">
+      <polygon points="0,-36 31.18,-18 31.18,18 0,36 -31.18,18 -31.18,-18" fill="#b91c1c" stroke="#f87171" stroke-width="2.5" />
+      <text y="-6" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">B₂ (Rodeo)</text>
+      <text y="11" text-anchor="middle" fill="#fee2e2" font-size="10" font-weight="600">0, +1, -1</text>
+    </g>
+
+    <g transform="translate(124.7, -108)">
+      <polygon points="0,-36 31.18,-18 31.18,18 0,36 -31.18,18 -31.18,-18" fill="#6d28d9" stroke="#c084fc" stroke-width="2.5" />
+      <text y="-6" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">C (Meta)</text>
+      <text y="11" text-anchor="middle" fill="#f3e8ff" font-size="10" font-weight="600">+3, -2, -1</text>
+    </g>
+
+    <line x1="6" y1="-12" x2="23" y2="-40" stroke="#4ade80" stroke-width="2.5" />
+    <polygon points="25,-44 18,-39 24,-35" fill="#4ade80" />
+    <line x1="40" y1="-68" x2="54" y2="-94" stroke="#4ade80" stroke-width="2.5" />
+    <polygon points="56,-98 49,-93 55,-89" fill="#4ade80" />
+    <line x1="78" y1="-108" x2="106" y2="-108" stroke="#4ade80" stroke-width="2.5" />
+    <polygon points="111,-108 103,-112 103,-104" fill="#4ade80" />
+
+    <line x1="8" y1="14" x2="23" y2="40" stroke="#f87171" stroke-width="2.2" stroke-dasharray="4,3" />
+    <polygon points="25,44 24,35 18,39" fill="#f87171" />
+    <line x1="40" y1="40" x2="54" y2="14" stroke="#f87171" stroke-width="2.2" stroke-dasharray="4,3" />
+    <polygon points="56,10 49,15 55,19" fill="#f87171" />
+    <line x1="78" y1="0" x2="106" y2="0" stroke="#f87171" stroke-width="2.2" stroke-dasharray="4,3" />
+    <polygon points="111,0 103,-4 103,4" fill="#f87171" />
+    <line x1="133" y1="-14" x2="148" y2="-40" stroke="#f87171" stroke-width="2.2" stroke-dasharray="4,3" />
+    <polygon points="150,-44 143,-39 149,-35" fill="#f87171" />
+    <line x1="148" y1="-68" x2="133" y2="-94" stroke="#f87171" stroke-width="2.2" stroke-dasharray="4,3" />
+    <polygon points="131,-98 132,-89 138,-93" fill="#f87171" />
+  </g>
+
+  <g transform="translate(385, 70)">
+    <rect x="0" y="0" width="195" height="275" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+
+    <text x="14" y="26" fill="#c084fc" font-size="12" font-weight="bold">Distancia Directa (A → C)</text>
+    <text x="14" y="44" fill="#cbd5e1" font-size="11">max(|3|, |-2|, |-1|) = <tspan fill="#ffffff" font-weight="bold">3 pasos</tspan></text>
+
+    <line x1="14" y1="58" x2="181" y2="58" stroke="#334155" stroke-width="1" />
+
+    <text x="14" y="80" fill="#4ade80" font-size="12" font-weight="bold">Caso 1: Parada en B₁</text>
+    <text x="14" y="98" fill="#cbd5e1" font-size="11">• dist(A, B₁) = 1</text>
+    <text x="14" y="115" fill="#cbd5e1" font-size="11">• dist(B₁, C) = 2</text>
+    <text x="14" y="135" fill="#86efac" font-size="11" font-weight="bold">Total: 1 + 2 = 3 (Igualdad)</text>
+
+    <line x1="14" y1="150" x2="181" y2="150" stroke="#334155" stroke-width="1" />
+
+    <text x="14" y="172" fill="#f87171" font-size="12" font-weight="bold">Caso 2: Rodeo por B₂</text>
+    <text x="14" y="190" fill="#cbd5e1" font-size="11">• dist(A, B₂) = 1</text>
+    <text x="14" y="207" fill="#cbd5e1" font-size="11">• dist(B₂, C) = 3</text>
+    <text x="14" y="227" fill="#fca5a5" font-size="11" font-weight="bold">Total: 1 + 3 = 4 &gt; 3 (Desvío)</text>
+
+    <rect x="12" y="242" width="171" height="22" rx="4" fill="#0f172a" />
+    <text x="97" y="257" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">3 ≤ 3   y   3 ≤ 4  ✔</text>
+  </g>
+</svg>
