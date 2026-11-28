@@ -1,0 +1,22 @@
+# TODO para hex_grid.rs
+
+## Implementaciones pendientes
+- [x] Método `distancia_lineal()` - Calcular distancia en línea recta (euclidiana aproximada)
+- [ ] Operador `-` para restar coordenadas
+- [ ] Método `direccion_a(destino: &HexCoord) -> Option<usize>` - Determinar dirección entre dos hexágonos
+
+## Mejoras y optimizaciones
+- [ ] Validar invariante q + r + s = 0 en constructor (panicar si no se cumple)
+- [ ] Implementar `Default` para `HexCoord` (origen en 0,0,0)
+- [ ] Implementar `Display` para formato legible (ej: "(2,-1)")
+- [ ] Serialización/Deserialización con serde
+
+## Documentación
+- [ ] Completar ejemplos en rustdoc para todos los métodos públicos
+- [ ] Añadir diagramas ASCII de las direcciones hexagonales
+- [ ] Explicar invariante matemático en comentarios
+
+## Pruebas
+- [ ] Escribir tests para distancia_a() con casos edge case
+- [ ] Verificar que q + r + s = 0 siempre se mantiene
+- [ ] Testear operaciones con coordenadas extremas (i32::MAX, i32::MIN)
