@@ -91,10 +91,10 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 ## 🧪 Testing y Calidad
 
 ### Tests Unitarios
-- [ ] Escribir tests para `HexCoord::new()`
-- [ ] Testear método `distancia_a()` con casos conocidos
-- [ ] Verificar invariante q + r + s = 0
-- [ ] Testear operadores matemáticos (+, -)
+- [x] Escribir tests para `HexCoord::new()` → `hex_grid::tests::constructor_calcula_s_y_preserva_q_r`
+- [x] Testear método `distancia_a()` con casos conocidos → 5 tests en `hex_grid::tests`
+- [x] Verificar invariante q + r + s = 0 → `invariante_se_mantiene_en_rejilla` (rejilla -5..=5)
+- [x] Testear operadores matemáticos (+, -) → solo `+` tiene tests (la resta aún no está implementada)
 
 ### Tests de Integración
 - [ ] Crear tests para pathfinding básico

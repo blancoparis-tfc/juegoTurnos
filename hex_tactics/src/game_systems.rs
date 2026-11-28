@@ -164,3 +164,142 @@ pub fn sistema_economia_ronda(
         tesoreria.dinero
     );
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::MinimalPlugins;
+
+    /// Crea una App mínima de test (sin ventana ni audio) con los recursos globales.
+    /// Cada test registra con `add_systems` el sistema concreto que ejerce.
+    fn app_base() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<ColaIniciativa>()
+            .init_resource::<TesoreriaJugador>();
+        app
+    }
+
+    /// Línea de tiempo: la cola queda ordenada por velocidad de mayor a menor
+    /// y el turno empieza en la primera posición.
+    #[test]
+    fn linea_de_tiempo_ordena_por_velocidad_descendente() {
+        let mut app = app_base();
+        app.add_systems(Update, calcular_linea_de_tiempo);
+        let lento = app
+            .world_mut()
+            .spawn((Unidad, Estadisticas { vida_actual: 10, vida_maxima: 10, velocidad: 3 }))
+            .id();
+        let rapida = app
+            .world_mut()
+            .spawn((Unidad, Estadisticas { vida_actual: 10, vida_maxima: 10, velocidad: 10 }))
+            .id();
+        let media = app
+            .world_mut()
+            .spawn((Unidad, Estadisticas { vida_actual: 10, vida_maxima: 10, velocidad: 5 }))
+            .id();
+
+        app.update();
+
+        let cola = app.world().resource::<ColaIniciativa>();
+        assert_eq!(cola.orden_unidades, vec![rapida, media, lento]);
+        assert_eq!(cola.indice_actual, 0);
+    }
+
+    /// Movimiento táctico: la unidad activa se mueve al vecino Este y gasta 1 PA.
+    #[test]
+    fn movimiento_gasta_punto_y_mueve_al_este() {
+        let mut app = app_base();
+        app.add_systems(Update, sistema_movimiento_tactico);
+        let origen = HexCoord::new(0, 0);
+        let unidad = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion { actuales: 2, maximos: 2 },
+            ))
+            .id();
+        app.world_mut().resource_mut::<ColaIniciativa>().orden_unidades = vec![unidad];
+
+        app.update();
+
+        let pos = app.world().get::<PosicionHex>(unidad).expect("componente PosicionHex");
+        let pa = app.world().get::<PuntosAccion>(unidad).expect("componente PuntosAccion");
+        assert_eq!(pos.0, origen.obtener_vecino(1)); // dirección Este
+        assert_eq!(pa.actuales, 1);
+    }
+
+    /// Movimiento táctico: sin puntos de acción la unidad no se mueve.
+    #[test]
+    fn movimiento_sin_puntos_no_actua() {
+        let mut app = app_base();
+        app.add_systems(Update, sistema_movimiento_tactico);
+        let origen = HexCoord::new(2, -4);
+        let unidad = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion { actuales: 0, maximos: 2 },
+            ))
+            .id();
+        app.world_mut().resource_mut::<ColaIniciativa>().orden_unidades = vec![unidad];
+
+        app.update();
+
+        let pos = app.world().get::<PosicionHex>(unidad).expect("componente PosicionHex");
+        let pa = app.world().get::<PuntosAccion>(unidad).expect("componente PuntosAccion");
+        assert_eq!(pos.0, origen);
+        assert_eq!(pa.actuales, 0);
+    }
+
+    /// Movimiento táctico: una cola de iniciativa vacía no panica.
+    #[test]
+    fn movimiento_con_cola_vacia_no_panica() {
+        let mut app = app_base();
+        app.add_systems(Update, sistema_movimiento_tactico);
+        app.world_mut().spawn((
+            Unidad,
+            PosicionHex(HexCoord::new(0, 0)),
+            PuntosAccion { actuales: 2, maximos: 2 },
+        ));
+
+        app.update(); // no debe panicar
+    }
+
+    /// Economía de fin de ronda: los héroes no pagan mantenimiento, se cobra el
+    /// balance contra los ingresos y se recargan los puntos de acción.
+    #[test]
+    fn economia_fin_de_ronda_cobra_y_reseta_puntos() {
+        let mut app = app_base();
+        app.add_systems(Update, sistema_economia_ronda);
+        let soldado = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                EconomiaUnidad { costo_mantenimiento: 12, es_heroe: false },
+                PuntosAccion { actuales: 0, maximos: 3 },
+            ))
+            .id();
+        let heroe = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                EconomiaUnidad { costo_mantenimiento: 20, es_heroe: true },
+                PuntosAccion { actuales: 1, maximos: 4 },
+            ))
+            .id();
+
+        app.update();
+
+        let tesoreria = app.world().resource::<TesoreriaJugador>();
+        assert_eq!(tesoreria.dinero, 30 - 12); // ingresos simulados (30) - mantenimiento del soldado
+
+        // Cada unidad vuelve a sus puntos de acción máximos.
+        let pa_soldado = app.world().get::<PuntosAccion>(soldado).expect("PA del soldado");
+        let pa_heroe = app.world().get::<PuntosAccion>(heroe).expect("PA del héroe");
+        assert_eq!(pa_soldado.actuales, pa_soldado.maximos);
+        assert_eq!(pa_heroe.actuales, pa_heroe.maximos);
+    }
+}

@@ -106,3 +106,188 @@ pub enum TipoTerreno {
 pub struct TableroTactico {
     pub casillas: HashMap<HexCoord, TipoTerreno>,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// El constructor preserva q/r y calcula s para cumplir el invariante.
+    /// q + r + s = 0  (2 -1 -1 = 0)
+    #[test]
+    fn constructor_calcula_s_y_preserva_q_r() {
+        let c = HexCoord::new(2, -1);
+        assert_eq!(c.q, 2);
+        assert_eq!(c.r, -1);
+        assert_eq!(c.s, -1);
+    }
+
+    /// El invariante q + r + s = 0 se cumple en una rejilla determinista con negativos.
+    /// Hace una matriz de -5 a 5 y en la otra cordenada -5 a 5 de cada caso, cubre todos los casos posibles
+    #[test]
+    fn invariante_se_mantiene_en_rejilla() {
+        for q in -5..=5 {
+            for r in -5..=5 {
+                let c = HexCoord::new(q, r);
+                assert_eq!(c.q + c.r + c.s, 0, "invariante roto en ({q}, {r})");
+            }
+        }
+    }
+
+    /// La distancia de una casilla a sí misma es 0.
+    #[test]
+    fn distancia_a_mismo_punto_es_cero() {
+        let c = HexCoord::new(3, -7);
+        assert_eq!(c.distancia_a(&c), 0);
+    }
+
+    /// La distancia es simétrica: a→b y b→a dan el mismo valor.
+    #[test]
+    fn distancia_a_es_simetrica() {
+        let pares = [
+            (HexCoord::new(0, 0), HexCoord::new(2, -1)),
+            (HexCoord::new(-4, 1), HexCoord::new(5, -3)),
+            (HexCoord::new(0, 7), HexCoord::new(7, 0)),
+        ];
+        for (a, b) in pares {
+            assert_eq!(a.distancia_a(&b), b.distancia_a(&a));
+        }
+    }
+
+    /// Valores de distancia conocidos de antemano.
+    /// La distancia siempre es el valor mas grande de la 3 cordenadas
+    /// Porque en cada paso hacia un hexágono vecino avanzas en el eje más lejano mientras compensas automáticamente los otros dos ejes al mismo tiempo (\(+1\) y \(-1\)), por lo que el número total de pasos equivale siempre a la mayor diferencia entre las tres coordenadas.
+
+    #[test]
+    fn distancia_a_valores_conocidos() {
+        let origen = HexCoord::new(0, 0);
+        assert_eq!(origen.distancia_a(&HexCoord::new(2, -1)), 2);
+        assert_eq!(origen.distancia_a(&HexCoord::new(5, -5)), 5); // a lo largo de un eje
+        assert_eq!(origen.distancia_a(&HexCoord::new(-3, 5)), 5);
+        assert_eq!(origen.distancia_a(&HexCoord::new(1, 1)), 2); // Es el caso que s, es el valor mas grande
+    }
+
+    /// Cada uno de los 6 vecinos inmediatos está a distancia 1.
+    #[test]
+    fn distancia_a_los_seis_vecinos_es_uno() {
+        let origen = HexCoord::new(4, -2);
+        for direccion in 0..6 {
+            assert_eq!(origen.distancia_a(&origen.obtener_vecino(direccion)), 1);
+        }
+    }
+
+    /// La distancia cumple la desigualdad triangular (es una métrica).
+    #[test]
+    fn distancia_a_cumple_la_desigualdad_triangular() {
+        let tríos = [
+            (
+                HexCoord::new(0, 0),
+                HexCoord::new(2, -1),
+                HexCoord::new(4, -4),
+            ),
+            (
+                HexCoord::new(-3, 2),
+                HexCoord::new(1, 1),
+                HexCoord::new(6, -9),
+            ),
+        ];
+        for (a, b, c) in tríos {
+            //a-> c es menor a->b->c
+            assert!(a.distancia_a(&c) <= a.distancia_a(&b) + b.distancia_a(&c));
+        }
+    }
+
+    /// Los 6 vecinos de una casilla son casillas distintas entre sí y válidas.
+    /// Valida que las casillas son distintas
+    #[test]
+    fn obtener_vecino_devuelve_seis_casillas_distintas() {
+        let origen = HexCoord::new(1, 1);
+        let vecinos: Vec<HexCoord> = (0..6).map(|d| origen.obtener_vecino(d)).collect();
+        for i in 0..vecinos.len() {
+            for j in (i + 1)..vecinos.len() {
+                assert_ne!(vecinos[i], vecinos[j]);
+            }
+            assert_eq!(vecinos[i].q + vecinos[i].r + vecinos[i].s, 0);
+        }
+    }
+
+    /// Caminar la dirección d y luego d+3 (opuesta) devuelve al origen.
+    /// Usa el 3, es 5 - 2 = 3, por eso usamos el 3 y rotamos por las 3 direcciones
+    #[test]
+    fn obtener_vecino_ida_y_vuelta() {
+        let origen = HexCoord::new(-2, 5);
+        for d in 0..3u8 {
+            let ida_y_vuelta = origen.obtener_vecino(d).obtener_vecino(d + 3);
+            assert_eq!(
+                ida_y_vuelta,
+                origen,
+                "direcciones {d} y {} no son opuestas",
+                d + 3
+            );
+        }
+    }
+
+    /// Seis pasos consecutivos en la misma dirección alejan exactamente 6 casillas.
+    #[test]
+    fn obtener_vecino_seis_pasos_seguidos() {
+        let origen = HexCoord::new(0, 0);
+        let mut actual = origen;
+        for _ in 0..6 {
+            actual = actual.obtener_vecino(2);
+        }
+        assert_eq!(origen.distancia_a(&actual), 6);
+    }
+
+    /// La dirección se normaliza con % 6: 6 equivale a 0 y 7 equivale a 1.
+    /// Fija por test el comportamiento de envoltura de obtener_vecino.
+    /// Hay dos opciones si te pasas de las 6 direcciones  A de un error o B que tenga aritmetica modular actualmente se optado por esa opción
+    #[test]
+    fn obtener_vecino_envuelve_la_direccion() {
+        let origen = HexCoord::new(3, -1);
+        assert_eq!(origen.obtener_vecino(6), origen.obtener_vecino(0));
+        assert_eq!(origen.obtener_vecino(7), origen.obtener_vecino(1));
+    }
+
+    /// Sumar (0,0,0) deja la coordenada intacta.
+    #[test]
+    fn suma_elemento_neutro() {
+        let c = HexCoord::new(-4, 9);
+        assert_eq!(c + HexCoord::new(0, 0), c);
+    }
+
+    /// Coherencia de la tabla VECINOS_DIRECCIONALES: cada vector suma 0 por componente
+    /// y cada desplazamiento es distancia 1 desde el origen.
+    #[test]
+    fn vecinos_direccionales_suman_cero() {
+        let origen = HexCoord::new(0, 0);
+        for direccion in 0..6 {
+            let v = HexCoord::new(0, 0).obtener_vecino(direccion); // origen + vector
+            assert_eq!(v.q + v.r + v.s, 0);
+            assert_eq!(origen.distancia_a(&v), 1);
+        }
+    }
+
+    /// Sumar un vector de dirección a una coordenada válida mantiene el invariante.
+    #[test]
+    fn suma_de_vector_direccion_mantiene_invariante() {
+        for q in -3..=3 {
+            for r in -3..=3 {
+                let c = HexCoord::new(q, r);
+                for direccion in 0..6 {
+                    let vector = HexCoord::new(0, 0).obtener_vecino(direccion);
+                    let resultado = c + vector;
+                    assert_eq!(resultado.q + resultado.r + resultado.s, 0);
+                }
+            }
+        }
+    }
+
+    /// Dos coordenadas iguales creadas por separado sirven como clave de HashMap
+    /// (uso real: TableroTactico.casillas).
+    #[test]
+    fn coordenadas_iguales_funcionan_como_clave_de_hashmap() {
+        let mut casillas: HashMap<HexCoord, TipoTerreno> = HashMap::new();
+        casillas.insert(HexCoord::new(2, -3), TipoTerreno::Bosque);
+        assert!(casillas.contains_key(&HexCoord::new(2, -3)));
+        assert!(!casillas.contains_key(&HexCoord::new(-3, 2)));
+    }
+}
