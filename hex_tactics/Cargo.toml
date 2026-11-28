@@ -8,6 +8,7 @@ bevy = "0.20.1"
 pathfinding = "4.11"
 serde = { version = "1.0", features = ["derive"] }
 ron = "0.8"
+tracing = "0.1"
 
 # Optimización vital: compila tu código rápido pero ejecuta Bevy a máxima velocidad
 [profile.dev]
