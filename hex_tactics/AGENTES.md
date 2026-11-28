@@ -6,6 +6,7 @@ Hex Tactics: un juego táctico por turnos en Rust + Bevy, construido siguiendo u
 
 - Directorio de trabajo = `hex_tactics/`, el único crate de Rust (ejecutable único, `src/main.rs`). Todos los comandos de cargo se ejecutan aquí. La raíz del repo git está un nivel más arriba (`../`).
 - `doc/` (aquí) y `../doc/` — copias duplicadas idénticas byte a byte (49 archivos) de la guía de construcción paso a paso. Si editas un documento, actualiza **ambas** copias para mantenerlas sincronizadas.
+- `doc/tests/` — documentación de los tests: una batería por archivo (p. ej. `bateria-tests-hex-grid.md`) con sus diagramas en una subcarpeta homónima (`bateria-tests/*.svg`). `doc/conceptos/` queda solo para teoría (tablero hexagonal, coordenadas cúbicas, invariantes…).
 - `TODO.md` — lista actual de lo que está implementado frente a lo pendiente. Confía en ella (y en el código) para conocer el estado real; los documentos describen el estado *objetivo*, en el que el código va por detrás.
 
 ## Cómo se trabaja aquí

@@ -98,5 +98,5 @@ pub struct TableroTactico {
 ## Enlaces
 
 - Código: `src/hex_grid.rs`
-- Tests de la aritmética: [batería-tests-hex-grid.md](bateria-tests-hex-grid.md)
+- Tests de la aritmética: [batería-tests-hex-grid.md](../tests/bateria-tests-hex-grid.md)
 - Docs del proyecto: 002 (lógica hexagonal), 005 (renderizado), 006 (mouse picking) en `doc/Parte1-Esqueleto/`
