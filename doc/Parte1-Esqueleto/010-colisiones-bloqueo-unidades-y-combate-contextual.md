@@ -15,8 +15,8 @@ use crate::combat_system::{PerfilCombate, EventoAtaque};
 
 /// Sistema Update: Gestiona el movimiento, bloqueos por aliados y ataques al hacer clic
 pub fn sistema_movimiento_tactico(
-    mut eventos_movimiento: EventReader<EventoOrdenMovimiento>,
-    mut eventos_ataque: EventWriter<EventoAtaque>, // Emisor para disparar combates
+    mut eventos_movimiento: MessageReader<EventoOrdenMovimiento>,
+    mut eventos_ataque: MessageWriter<EventoAtaque>, // Emisor para disparar combates
     // Consultamos todas las unidades para saber qué casillas están ocupadas
     mut query_unidades: Query<(Entity, &mut PosicionHex, &mut PuntosAccion, &PerfilCombate), With<Unidad>>,
     cola: Res<ColaIniciativa>,
@@ -81,7 +81,7 @@ pub fn sistema_movimiento_tactico(
                 Some((entidad_enemiga, _)) => {
                     pa.actuales -= 1;
                     println!("⚔️ ¡Objetivo enemigo detectado! Lanzando ataque...");
-                    eventos_ataque.send(EventoAtaque {
+                    eventos_ataque.write(EventoAtaque {
                         atacante: entidad_activa,
                         defensor: entidad_enemiga,
                     });

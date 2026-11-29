@@ -85,8 +85,8 @@ fn main() {
         .init_resource::<TesoreriaJugador>()
         .init_resource::<ColaIniciativa>()
         // 3. Registramos los Eventos de combate
-        .add_event::<EventoAtaque>()
-        .add_event::<EventoUnidadEliminada>()
+        .add_message::<EventoAtaque>()
+        .add_message::<EventoUnidadEliminada>()
         // 4. Sistemas que corren una sola vez al arrancar
         .add_systems(Startup, (configurar_escena, calcular_linea_de_tiempo).chain())
         // 5. Sistemas que corren en cada fotograma

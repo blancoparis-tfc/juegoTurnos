@@ -48,10 +48,10 @@ pub struct DatosCampana {
 // 2. EVENTOS DE GUARDADO Y CARGA
 // ==========================================
 
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct EventoGuardarCampana;
 
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct EventoCargarCampana;
 ```
 
@@ -71,20 +71,20 @@ Añade los sistemas que escuchan las teclas rápidas (**`F5` para Guardar** y **
 /// Detecta teclas rápidas F5 (Guardar) y F9 (Cargar)
 pub fn detectar_input_guardado(
     teclado: Res<ButtonInput<KeyCode>>,
-    mut ev_guardar: EventWriter<EventoGuardarCampana>,
-    mut ev_cargar: EventWriter<EventoCargarCampana>,
+    mut ev_guardar: MessageWriter<EventoGuardarCampana>,
+    mut ev_cargar: MessageWriter<EventoCargarCampana>,
 ) {
     if teclado.just_pressed(KeyCode::F5) {
-        ev_guardar.send(EventoGuardarCampana);
+        ev_guardar.write(EventoGuardarCampana);
     }
     if teclado.just_pressed(KeyCode::F9) {
-        ev_cargar.send(EventoCargarCampana);
+        ev_cargar.write(EventoCargarCampana);
     }
 }
 
 /// Extrae las unidades supervivientes del jugador y las guarda en campana_guardada.ron
 pub fn sistema_guardar_campana(
-    mut eventos: EventReader<EventoGuardarCampana>,
+    mut eventos: MessageReader<EventoGuardarCampana>,
     mut campana: ResMut<DatosCampana>,
     tesoreria: Res<TesoreriaJugador>,
     query_unidades: Query<(
@@ -150,7 +150,7 @@ pub fn sistema_guardar_campana(
 
 /// Lee el archivo del disco duro y actualiza el recurso DatosCampana en memoria
 pub fn sistema_cargar_campana(
-    mut eventos: EventReader<EventoCargarCampana>,
+    mut eventos: MessageReader<EventoCargarCampana>,
     mut campana: ResMut<DatosCampana>,
     mut tesoreria: ResMut<TesoreriaJugador>,
 ) {
@@ -195,8 +195,8 @@ use save_system::*;
 
 // Dentro de App::new():
 .init_resource::<DatosCampana>()
-.add_event::<EventoGuardarCampana>()
-.add_event::<EventoCargarCampana>()
+.add_message::<EventoGuardarCampana>()
+.add_message::<EventoCargarCampana>()
 
 // Dentro de .add_systems(Update, (...)):
 .add_systems(Update, (

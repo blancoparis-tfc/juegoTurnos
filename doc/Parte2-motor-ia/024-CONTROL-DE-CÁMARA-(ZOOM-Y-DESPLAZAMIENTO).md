@@ -82,7 +82,7 @@ pub fn mover_camara_teclado(
 
 /// Sistema Update: Acerca o aleja la cámara usando la rueda del ratón
 pub fn zoom_camara_raton(
-    mut ev_rueda: EventReader<MouseWheel>,
+    mut ev_rueda: MessageReader<MouseWheel>,
     mut q_camara: Query<&mut Projection, With<Camera2d>>,
 ) {
     let Ok(mut projection) = q_camara.single_mut() else {

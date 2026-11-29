@@ -1,6 +1,6 @@
 # 🖼️ RECTÁNGULO DE ENCUADRE EN EL MINIMAPA EN BEVY (RUST): PROYECTO HEX-TACTICS
 
-Este documento detalla la implementación de un **Marco de Encuadre de Cámara (*Viewport Indicator*)** dentro del minimapa de **Hex-Tactics**. Dibuja un rectángulo semitransparente con borde blanco que se desplaza y cambia de tamaño dinámicamente según la posición (`Transform`) y el nivel de zoom (`OrthographicProjection::scale`) de `Camera2d`, permitiendo al jugador saber en todo momento qué porción exacta del tablero está viendo en pantalla.
+Este documento detalla la implementación de un **Marco de Encuadre de Cámara (*Viewport Indicator*)** dentro del minimapa de **Hex-Tactics**. Dibuja un rectángulo semitransparente con borde blanco que se desplaza y cambia de tamaño dinámicamente según la posición (`Transform`) y el nivel de zoom (`Projection::Orthographic`, campo `scale`) de `Camera2d`, permitiendo al jugador saber en todo momento qué porción exacta del tablero está viendo en pantalla.
 
 ---
 
@@ -67,13 +67,18 @@ Añade el sistema `actualizar_encuadre_minimapa` en `src/minimap_system.rs`. Lee
 /// Sistema Update: Ajusta la posición y el tamaño del rectángulo blanco según la cámara y el zoom
 pub fn actualizar_encuadre_minimapa(
     q_ventana: Query<&Window, With<PrimaryWindow>>,
-    q_camara: Query<(&Transform, &OrthographicProjection), With<Camera2d>>,
+    q_camara: Query<(&Transform, &Projection), With<Camera2d>>,
     mut q_encuadre: Query<&mut Node, With<EncuadreCamaraMinimapa>>,
 ) {
     let Ok(ventana) = q_ventana.single() else {
         return;
     };
     let Ok((cam_transform, proyeccion)) = q_camara.single() else {
+        return;
+    };
+    // En Bevy 0.20 el componente es el enum Projection; la escala de zoom vive en su variante
+    // Orthographic (mismo patrón que el paso 024)
+    let Projection::Orthographic(proyeccion) = proyeccion else {
         return;
     };
     let Ok(mut nodo_encuadre) = q_encuadre.single_mut() else {

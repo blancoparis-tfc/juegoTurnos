@@ -57,7 +57,7 @@ pub enum TipoSonido {
 }
 
 /// Evento que cualquier sistema envía para disparar un efecto de sonido
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct EventoSonido(pub TipoSonido);
 
 /// Recurso que mantiene en memoria los punteros (Handles) a los archivos de audio
@@ -95,7 +95,7 @@ pub fn cargar_efectos_sonido(mut commands: Commands, asset_server: Res<AssetServ
 /// Sistema Update: Escucha EventoSonido y lanza una entidad AudioPlayer autodestructiva
 pub fn reproducir_efectos_sonido(
     mut commands: Commands,
-    mut ev_sonido: EventReader<EventoSonido>,
+    mut ev_sonido: MessageReader<EventoSonido>,
     banco: Res<BancoSonidos>,
 ) {
     for evento in ev_sonido.read() {
@@ -126,33 +126,33 @@ mod audio_system;
 use audio_system::*;
 
 // Dentro de App::new():
-.add_event::<EventoSonido>()
+.add_message::<EventoSonido>()
 .add_systems(Startup, cargar_efectos_sonido)
 .add_systems(Update, reproducir_efectos_sonido)
 ```
 
 ### B) Emitir sonidos en los momentos clave
-Solo tienes que añadir `mut ev_sonido: EventWriter<EventoSonido>` como parámetro en el sistema donde ocurra la acción:
+Solo tienes que añadir `mut ev_sonido: MessageWriter<EventoSonido>` como parámetro en el sistema donde ocurra la acción:
 
 * **En `procesar_combate` (`src/combat_system.rs`):**
   ```rust
   if perfil_atacante.rasgos.contains(&Rasgo::Distancia) {
-      ev_sonido.send(EventoSonido(TipoSonido::Flecha));
+      ev_sonido.write(EventoSonido(TipoSonido::Flecha));
   } else {
-      ev_sonido.send(EventoSonido(TipoSonido::Espada));
+      ev_sonido.write(EventoSonido(TipoSonido::Espada));
   }
   ```
 
 * **En `procesar_habilidad_especial` (`src/skills_system.rs`):**
   ```rust
   // Al usar Vendaje de Campo:
-  ev_sonido.send(EventoSonido(TipoSonido::Curacion));
+  ev_sonido.write(EventoSonido(TipoSonido::Curacion));
   ```
 
 * **En `verificar_fin_batalla` (`src/battle_end_system.rs`):**
   ```rust
   // Al detectar enemigos_vivos == 0:
-  ev_sonido.send(EventoSonido(TipoSonido::Victoria));
+  ev_sonido.write(EventoSonido(TipoSonido::Victoria));
   ```
 
 ---

@@ -34,7 +34,7 @@ pub fn procesar_tienda_victoria(
     mut tesoreria: ResMut<TesoreriaJugador>,
     mut campana: ResMut<DatosCampana>,
     mut q_supervivientes: Query<(&mut Estadisticas, &PerfilCombate), With<Unidad>>,
-    mut ev_guardar: EventWriter<EventoGuardarCampana>,
+    mut ev_guardar: MessageWriter<EventoGuardarCampana>,
 ) {
     // Contamos cuántos aliados siguen vivos actualmente en el tablero
     let aliados_actuales = q_supervivientes
@@ -70,7 +70,7 @@ pub fn procesar_tienda_victoria(
             });
 
             println!("🛡️ ¡Soldado de Línea reclutado por {} Oro! (Oro restante: {})", coste, tesoreria.dinero);
-            ev_guardar.send(EventoGuardarCampana);
+            ev_guardar.write(EventoGuardarCampana);
         } else {
             println!("🚫 Oro insuficiente (necesitas {} Oro, tienes {}).", coste, tesoreria.dinero);
         }
@@ -104,7 +104,7 @@ pub fn procesar_tienda_victoria(
             });
 
             println!("🏹 ¡Arquero Explorador reclutado por {} Oro! (Oro restante: {})", coste, tesoreria.dinero);
-            ev_guardar.send(EventoGuardarCampana);
+            ev_guardar.write(EventoGuardarCampana);
         } else {
             println!("🚫 Oro insuficiente (necesitas {} Oro, tienes {}).", coste, tesoreria.dinero);
         }
@@ -129,7 +129,7 @@ pub fn procesar_tienda_victoria(
             }
 
             println!("⚕️ ¡Raciones médicas aplicadas! Todas tus tropas recuperan +40 PV.");
-            ev_guardar.send(EventoGuardarCampana);
+            ev_guardar.write(EventoGuardarCampana);
         } else {
             println!("🚫 Oro insuficiente (necesitas {} Oro, tienes {}).", coste, tesoreria.dinero);
         }

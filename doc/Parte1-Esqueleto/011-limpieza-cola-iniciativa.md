@@ -16,8 +16,8 @@ use crate::combat_system::EventoUnidadEliminada;
 /// Sistema Update: Retira de la Cola de Iniciativa a las unidades eliminadas
 /// y reajusta el índice del turno actual para evitar saltos o bloqueos.
 pub fn limpiar_cola_iniciativa(
-    mut eventos_muerte: EventReader<EventoUnidadEliminada>,
-    mut eventos_fin_ronda: EventWriter<EventoFinRondaGlobal>,
+    mut eventos_muerte: MessageReader<EventoUnidadEliminada>,
+    mut eventos_fin_ronda: MessageWriter<EventoFinRondaGlobal>,
     mut cola: ResMut<ColaIniciativa>,
 ) {
     for evento in eventos_muerte.read() {
@@ -45,7 +45,7 @@ pub fn limpiar_cola_iniciativa(
                 // Reiniciamos la cola al principio y disparamos el cierre de ronda global.
                 cola.indice_actual = 0;
                 println!("🔄 Última unidad de la cola eliminada. Cerrando ronda global...");
-                eventos_fin_ronda.send(EventoFinRondaGlobal);
+                eventos_fin_ronda.write(EventoFinRondaGlobal);
             }
         }
     }

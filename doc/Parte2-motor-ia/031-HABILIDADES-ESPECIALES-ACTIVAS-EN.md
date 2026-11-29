@@ -43,7 +43,7 @@ pub fn procesar_habilidad_especial(
         &mut PuntosAccion,
         &PerfilCombate,
     ), With<Unidad>>,
-    mut ev_vfx: EventWriter<EventoTextoFlotante>,
+    mut ev_vfx: MessageWriter<EventoTextoFlotante>,
 ) {
     // Solo actuamos en el fotograma exacto en que se pulsa la tecla H
     if !teclado.just_pressed(KeyCode::KeyH) {
@@ -82,7 +82,7 @@ pub fn procesar_habilidad_especial(
             "🚫 Necesitas {} PA para usar tu habilidad especial (tienes {} PA).",
             COSTE_PA_HABILIDAD, pa_actuales
         );
-        ev_vfx.send(EventoTextoFlotante {
+        ev_vfx.write(EventoTextoFlotante {
             coord: pos_activa,
             mensaje: "¡Sin PA suficientes!".to_string(),
             color: Color::srgb(0.95, 0.65, 0.2),
@@ -112,7 +112,7 @@ pub fn procesar_habilidad_especial(
 
         let Some((ent_objetivo, pos_obj, _)) = objetivo_encontrado else {
             println!("🚫 Ningún enemigo a tiro para Flecha Perforante (Rango: {}).", rango_efectivo);
-            ev_vfx.send(EventoTextoFlotante {
+            ev_vfx.write(EventoTextoFlotante {
                 coord: pos_activa,
                 mensaje: "Sin objetivo a tiro".to_string(),
                 color: Color::srgb(0.95, 0.65, 0.2),
@@ -136,7 +136,7 @@ pub fn procesar_habilidad_especial(
             dano_perforante, pos_obj
         );
 
-        ev_vfx.send(EventoTextoFlotante {
+        ev_vfx.write(EventoTextoFlotante {
             coord: pos_obj,
             mensaje: format!("-{} ¡PERFORANTE!", dano_perforante),
             color: Color::srgb(0.2, 0.9, 1.0), // Cian eléctrico
@@ -163,7 +163,7 @@ pub fn procesar_habilidad_especial(
 
                 if recuperado > 0 {
                     aliados_curados += 1;
-                    ev_vfx.send(EventoTextoFlotante {
+                    ev_vfx.write(EventoTextoFlotante {
                         coord: pos.0,
                         mensaje: format!("+{} PV", recuperado),
                         color: Color::srgb(0.25, 0.95, 0.45), // Verde curación

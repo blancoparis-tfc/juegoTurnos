@@ -22,7 +22,7 @@ Estado `EstadoPartida` (Bevy `States`), por defecto `EnCombate`:
 Al pulsar `ENTER`, en `OnExit(Victoria)` con orden estricto `.chain()`:
 
 1. Limpiar cartel.
-2. `limpiar_y_preparar_siguiente_mapa`: despawn de casillas (marcador `CasillaMapaVisual`) y de unidades con `despawn_recursive()` (se llevan sus barras de vida hijas); los supervivientes se **vuelcan a `ejercito_reserva`** con curación de descanso **`+30 PV`** `(vida+30).min(vida_max)` y se renombran `Veterano #N`.
+2. `limpiar_y_preparar_siguiente_mapa`: despawn de casillas (marcador `CasillaMapaVisual`) y de unidades con `despawn()` (en Bevy 0.20 arrastra recursivamente a los hijos: se llevan sus barras de vida hijas); los supervivientes se **vuelcan a `ejercito_reserva`** con curación de descanso **`+30 PV`** `(vida+30).min(vida_max)` y se renombran `Veterano #N`.
 3. `dibujar_tablero_inicial` con la semilla del nuevo nivel: `semilla = (nivel + 1) × 1042` (Nivel 1 → 1042, Nivel 2 → 3126).
 4. `desplegar_desde_reserva` (veteranos + nueva oleada enemiga escalada, ver 05).
 5. `calcular_linea_de_tiempo` reinicia la iniciativa.

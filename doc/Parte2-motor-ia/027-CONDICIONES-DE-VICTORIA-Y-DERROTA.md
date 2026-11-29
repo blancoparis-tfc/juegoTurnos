@@ -48,7 +48,7 @@ pub fn verificar_fin_batalla(
     mut estado_siguiente: ResMut<NextState<EstadoPartida>>,
     mut tesoreria: ResMut<TesoreriaJugador>,
     mut campana: ResMut<DatosCampana>,
-    mut ev_guardar: EventWriter<EventoGuardarCampana>,
+    mut ev_guardar: MessageWriter<EventoGuardarCampana>,
 ) {
     // Solo evaluamos cuando una unidad acaba de ser eliminada del tablero
     if bajas.is_empty() {
@@ -86,7 +86,7 @@ pub fn verificar_fin_batalla(
         );
 
         // Guardamos automáticamente el progreso de la campaña al ganar
-        ev_guardar.send(EventoGuardarCampana);
+        ev_guardar.write(EventoGuardarCampana);
         estado_siguiente.set(EstadoPartida::Victoria);
     }
 }

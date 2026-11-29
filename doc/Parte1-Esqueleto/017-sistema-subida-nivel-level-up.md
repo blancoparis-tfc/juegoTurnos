@@ -25,7 +25,7 @@ impl Experiencia {
 }
 
 /// Evento que se dispara cuando una unidad sube de nivel (útil para efectos visuales o UI)
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct EventoSubidaNivel {
     pub entidad: Entity,
     pub nuevo_nivel: u32,
@@ -52,7 +52,7 @@ pub fn procesar_subida_nivel(
         &mut PerfilCombate,
         &EconomiaUnidad,
     ), (With<Unidad>, Changed<Experiencia>)>,
-    mut eventos_nivel: EventWriter<EventoSubidaNivel>,
+    mut eventos_nivel: MessageWriter<EventoSubidaNivel>,
 ) {
     for (entidad, mut xp, mut stats, mut perfil, econ) in query.iter_mut() {
         let mut umbral = xp.xp_para_siguiente_nivel();
@@ -83,7 +83,7 @@ pub fn procesar_subida_nivel(
             );
 
             // Emitimos el evento por si la interfaz gráfica quiere mostrar un texto flotante
-            eventos_nivel.send(EventoSubidaNivel {
+            eventos_nivel.write(EventoSubidaNivel {
                 entidad,
                 nuevo_nivel: xp.nivel,
             });
@@ -103,7 +103,7 @@ Registra el evento `EventoSubidaNivel` y añade `procesar_subida_nivel` dentro d
 
 ```rust
         // En App::new():
-        .add_event::<EventoSubidaNivel>()
+        .add_message::<EventoSubidaNivel>()
 
         // En Update:
         .add_systems(Update, (

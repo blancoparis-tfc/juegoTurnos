@@ -48,7 +48,7 @@ pub fn animar_desplazamiento_unidades(
         &mut RutaMovimientoVisual,
         Option<&mut Sprite>,
     ), With<Unidad>>,
-    mut ev_sonido: EventWriter<EventoSonido>,
+    mut ev_sonido: MessageWriter<EventoSonido>,
 ) {
     for (entidad, mut transform, mut ruta, mut sprite_opt) in query.iter_mut() {
         // Consultamos el siguiente hexágono intermedio en la cola
@@ -80,7 +80,7 @@ pub fn animar_desplazamiento_unidades(
             ruta.puntos_restantes.pop_front();
 
             // Emitimos un sonido de paso al pisar cada casilla de la ruta
-            ev_sonido.send(EventoSonido(TipoSonido::Paso));
+            ev_sonido.write(EventoSonido(TipoSonido::Paso));
         } else {
             // Avanzamos suavemente en dirección al hexágono actual
             let direccion = vector_hacia_objetivo / distancia;

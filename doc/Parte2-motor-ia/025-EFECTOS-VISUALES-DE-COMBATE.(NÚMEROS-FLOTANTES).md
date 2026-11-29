@@ -26,7 +26,7 @@ use crate::render_system::RADIO_HEXAGONO;
 // ==========================================
 
 /// Evento que cualquier sistema puede enviar para mostrar un aviso flotante en un hexágono
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct EventoTextoFlotante {
     pub coord: HexCoord,
     pub mensaje: String,
@@ -47,7 +47,7 @@ pub struct TextoFlotanteAnimado {
 /// Escucha los eventos de texto flotante e instancia entidades Text2d sobre el mapa
 pub fn generar_textos_flotantes(
     mut commands: Commands,
-    mut ev_texto: EventReader<EventoTextoFlotante>,
+    mut ev_texto: MessageReader<EventoTextoFlotante>,
 ) {
     for evento in ev_texto.read() {
         let pixel = evento.coord.a_pixel(RADIO_HEXAGONO);
@@ -102,7 +102,7 @@ pub fn animar_textos_flotantes(
 
 ## ⚔️ 2. Emitir Avisos desde el Combate y Nivel (`src/combat_system.rs`)
 
-Conecta el emisor `EventWriter<EventoTextoFlotante>` en los momentos clave del juego:
+Conecta el emisor `MessageWriter<EventoTextoFlotante>` en los momentos clave del juego:
 
 * **En `procesar_combate`:** Cuando una unidad recibe daño, enviamos el valor en **rojo brillante**. Si además hubo flanqueo, añadimos el aviso `"¡FLANQUEO!"`.
 * **En `procesar_subida_nivel`:** Cuando una unidad asciende, enviamos `"¡NIVEL UP!"` en **dorado** sobre su posición.
@@ -112,14 +112,14 @@ Ejemplo de integración dentro de `procesar_combate` en `src/combat_system.rs`:
 ```rust
 use crate::vfx_system::EventoTextoFlotante;
 
-// Añade `mut ev_vfx: EventWriter<EventoTextoFlotante>` a los parámetros de procesar_combate:
+// Añade `mut ev_vfx: MessageWriter<EventoTextoFlotante>` a los parámetros de procesar_combate:
 let mensaje_dano = if hubo_flanqueo {
     format!("-{} ¡FLANQUEO!", dano_final)
 } else {
     format!("-{}", dano_final)
 };
 
-ev_vfx.send(EventoTextoFlotante {
+ev_vfx.write(EventoTextoFlotante {
     coord: pos_defensor,
     mensaje: mensaje_dano,
     color: Color::srgb(1.0, 0.25, 0.25), // Rojo impacto
@@ -129,7 +129,7 @@ ev_vfx.send(EventoTextoFlotante {
 Y dentro de `procesar_subida_nivel` (añadiendo `&PosicionHex` a la consulta `query`):
 
 ```rust
-ev_vfx.send(EventoTextoFlotante {
+ev_vfx.write(EventoTextoFlotante {
     coord: pos.0,
     mensaje: format!("¡NIVEL {}!", xp.nivel),
     color: Color::srgb(1.0, 0.85, 0.15), // Dorado brillante
@@ -147,7 +147,7 @@ mod vfx_system;
 use vfx_system::*;
 
 // Dentro de App::new():
-.add_event::<EventoTextoFlotante>()
+.add_message::<EventoTextoFlotante>()
 
 // Dentro de .add_systems(Update, (...)):
 .add_systems(Update, (

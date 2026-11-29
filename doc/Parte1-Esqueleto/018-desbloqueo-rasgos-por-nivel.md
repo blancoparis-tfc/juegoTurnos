@@ -60,7 +60,7 @@ pub fn procesar_subida_nivel(
         &mut PerfilCombate,
         &EconomiaUnidad,
     ), (With<Unidad>, Changed<Experiencia>)>,
-    mut eventos_nivel: EventWriter<EventoSubidaNivel>,
+    mut eventos_nivel: MessageWriter<EventoSubidaNivel>,
 ) {
     for (entidad, mut xp, mut stats, mut perfil, econ) in query.iter_mut() {
         let mut umbral = xp.xp_para_siguiente_nivel();
@@ -88,7 +88,7 @@ pub fn procesar_subida_nivel(
             // Evaluamos si este nivel desbloquea un nuevo rasgo de combate
             evaluar_desbloqueo_rasgos(&mut perfil, xp.nivel, econ.es_heroe);
 
-            eventos_nivel.send(EventoSubidaNivel {
+            eventos_nivel.write(EventoSubidaNivel {
                 entidad,
                 nuevo_nivel: xp.nivel,
             });

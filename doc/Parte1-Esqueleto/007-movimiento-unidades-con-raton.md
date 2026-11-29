@@ -22,7 +22,7 @@ pub struct TableroTactico {
 }
 
 // Nuevo Evento: Se dispara cuando el jugador hace clic en la pantalla
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct EventoOrdenMovimiento {
     pub destino: HexCoord,
 }
@@ -41,7 +41,7 @@ Reemplaza tu antiguo `sistema_movimiento_tactico` en `src/game_systems.rs` por e
 ```rust
 /// Sistema Update: Mueve la unidad activa hacia el hexágono donde se hizo clic
 pub fn sistema_movimiento_tactico(
-    mut eventos_movimiento: EventReader<EventoOrdenMovimiento>,
+    mut eventos_movimiento: MessageReader<EventoOrdenMovimiento>,
     mut query: Query<(&mut PosicionHex, &mut PuntosAccion), With<Unidad>>,
     cola: Res<ColaIniciativa>,
     tablero: Res<TableroTactico>,
@@ -132,7 +132,7 @@ pub fn detectar_clic_tablero(
     botones_raton: Res<ButtonInput<MouseButton>>,
     q_ventana: Query<&Window, With<PrimaryWindow>>,
     q_camara: Query<(&Camera, &GlobalTransform)>,
-    mut eventos_movimiento: EventWriter<EventoOrdenMovimiento>, // Emisor de órdenes
+    mut eventos_movimiento: MessageWriter<EventoOrdenMovimiento>, // Emisor de órdenes
 ) {
     if botones_raton.just_pressed(MouseButton::Left) {
         let Ok(ventana) = q_ventana.single() else { return; };
@@ -143,7 +143,7 @@ pub fn detectar_clic_tablero(
                 let hex_clicado = HexCoord::desde_pixel(pos_mundo, RADIO_HEXAGONO);
                 
                 // Disparamos la orden hacia el motor de reglas
-                eventos_movimiento.send(EventoOrdenMovimiento {
+                eventos_movimiento.write(EventoOrdenMovimiento {
                     destino: hex_clicado,
                 });
             }
@@ -162,9 +162,9 @@ Por último, registra el nuevo recurso y el evento en la configuración de `App:
         .init_resource::<TesoreriaJugador>()
         .init_resource::<ColaIniciativa>()
         .init_resource::<TableroTactico>() // <-- Nuevo recurso del mapa
-        .add_event::<EventoAtaque>()
-        .add_event::<EventoUnidadEliminada>()
-        .add_event::<EventoOrdenMovimiento>() // <-- Nuevo evento de movimiento
+        .add_message::<EventoAtaque>()
+        .add_message::<EventoUnidadEliminada>()
+        .add_message::<EventoOrdenMovimiento>() // <-- Nuevo evento de movimiento
         // Y en Update añade detectar_clic_tablero:
         .add_systems(Update, (
             detectar_clic_tablero,

@@ -112,7 +112,7 @@ Sustituye la validación de distancia en `sistema_movimiento_tactico` dentro de 
                     }
                     pa.actuales -= 1;
                     println!("🏹 ¡Disparo a distancia ({} casillas) lanzado!", distancia);
-                    eventos_ataque.send(EventoAtaque {
+                    eventos_ataque.write(EventoAtaque {
                         atacante: entidad_activa,
                         defensor: entidad_enemiga,
                         es_contraataque: false,

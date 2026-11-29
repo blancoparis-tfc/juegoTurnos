@@ -94,7 +94,7 @@ pub fn obtener_bono_defensa_terreno(terreno: TipoTerreno) -> i32 {
 
 /// Sistema Update: Avanza el ciclo Día/Noche cada 3 rondas globales
 pub fn actualizar_entorno_ronda(
-    mut eventos_fin_ronda: EventReader<EventoFinRondaGlobal>,
+    mut eventos_fin_ronda: MessageReader<EventoFinRondaGlobal>,
     mut entorno: ResMut<EntornoBatalla>,
 ) {
     for _ in eventos_fin_ronda.read() {
@@ -134,8 +134,8 @@ use crate::environment_system::{EntornoBatalla, obtener_bono_defensa_terreno};
 
 pub fn procesar_combate(
     mut commands: Commands,
-    mut eventos_ataque: EventReader<EventoAtaque>,
-    mut eventos_muerte: EventWriter<EventoUnidadEliminada>,
+    mut eventos_ataque: MessageReader<EventoAtaque>,
+    mut eventos_muerte: MessageWriter<EventoUnidadEliminada>,
     query_info: Query<(&PosicionHex, &PerfilCombate, &Elevacion), With<Unidad>>,
     mut query_estado: Query<(&mut Estadisticas, &mut Experiencia), With<Unidad>>,
     tablero: Res<TableroTactico>,   // <-- Para consultar el terreno del defensor

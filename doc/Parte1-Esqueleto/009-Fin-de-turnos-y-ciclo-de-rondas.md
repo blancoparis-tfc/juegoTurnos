@@ -14,11 +14,11 @@ Añadimos dos eventos en `src/game_systems.rs` para separar el avance individual
 use bevy::prelude::*;
 
 // Evento A: Se dispara cuando una unidad termina su activación individual
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct EventoFinTurno;
 
 // Evento B: Se dispara cuando toda la cola ha actuado una vez (Fin de Ronda Global)
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct EventoFinRondaGlobal;
 ```
 
@@ -32,18 +32,18 @@ Implementamos el detector de teclado y el gestor de la cola. También ajustamos 
 /// Sistema Update: Detecta si el jugador pulsa Espacio para terminar el turno actual
 pub fn detectar_input_fin_turno(
     teclado: Res<ButtonInput<KeyCode>>,
-    mut eventos_fin_turno: EventWriter<EventoFinTurno>,
+    mut eventos_fin_turno: MessageWriter<EventoFinTurno>,
 ) {
     if teclado.just_pressed(KeyCode::Space) {
         println!("⏭️ Tecla Espacio pulsada: Solicitando fin de turno...");
-        eventos_fin_turno.send(EventoFinTurno);
+        eventos_fin_turno.write(EventoFinTurno);
     }
 }
 
 /// Sistema Update: Avanza la Cola de Iniciativa hacia la siguiente unidad
 pub fn gestionar_avance_turno(
-    mut eventos_fin_turno: EventReader<EventoFinTurno>,
-    mut eventos_fin_ronda: EventWriter<EventoFinRondaGlobal>,
+    mut eventos_fin_turno: MessageReader<EventoFinTurno>,
+    mut eventos_fin_ronda: MessageWriter<EventoFinRondaGlobal>,
     mut cola: ResMut<ColaIniciativa>,
 ) {
     for _ in eventos_fin_turno.read() {
@@ -59,7 +59,7 @@ pub fn gestionar_avance_turno(
             println!("🔄 ¡Ronda Global completada! Reiniciando línea de tiempo...");
             
             // Disparamos el evento económico y de recarga de PA
-            eventos_fin_ronda.send(EventoFinRondaGlobal);
+            eventos_fin_ronda.write(EventoFinRondaGlobal);
         } else {
             let siguiente_entidad = cola.orden_unidades[cola.indice_actual];
             println!("👉 Turno de la siguiente unidad: {:?}", siguiente_entidad);
@@ -69,7 +69,7 @@ pub fn gestionar_avance_turno(
 
 /// Sistema Update: Se ejecuta SOLO cuando se recibe EventoFinRondaGlobal
 pub fn sistema_economia_ronda(
-    mut eventos_fin_ronda: EventReader<EventoFinRondaGlobal>,
+    mut eventos_fin_ronda: MessageReader<EventoFinRondaGlobal>,
     query: Query<&EconomiaUnidad, With<Unidad>>,
     mut tesoreria: ResMut<TesoreriaJugador>,
     mut query_pa: Query<&mut PuntosAccion, With<Unidad>>,
@@ -128,11 +128,11 @@ fn main() {
         .init_resource::<ColaIniciativa>()
         .init_resource::<TableroTactico>()
         // Registramos todos los eventos
-        .add_event::<EventoAtaque>()
-        .add_event::<EventoUnidadEliminada>()
-        .add_event::<EventoOrdenMovimiento>()
-        .add_event::<EventoFinTurno>()        // <-- Nuevo
-        .add_event::<EventoFinRondaGlobal>()  // <-- Nuevo
+        .add_message::<EventoAtaque>()
+        .add_message::<EventoUnidadEliminada>()
+        .add_message::<EventoOrdenMovimiento>()
+        .add_message::<EventoFinTurno>()        // <-- Nuevo
+        .add_message::<EventoFinRondaGlobal>()  // <-- Nuevo
         .add_systems(Startup, (
             configurar_escena, 
             dibujar_tablero_inicial, 

@@ -61,8 +61,8 @@ pub fn procesar_turno_ia(
         &mut PuntosAccion,
         &PerfilCombate,
     ), With<Unidad>>,
-    mut ev_ataque: EventWriter<EventoAtaque>,
-    mut ev_fin_turno: EventWriter<EventoFinTurno>,
+    mut ev_ataque: MessageWriter<EventoAtaque>,
+    mut ev_fin_turno: MessageWriter<EventoFinTurno>,
 ) {
     if cola.orden_unidades.is_empty() {
         return;
@@ -90,7 +90,7 @@ pub fn procesar_turno_ia(
     // Si ya no tiene Puntos de Acción, termina su turno inmediatamente
     if pa_actuales == 0 {
         println!("🤖 IA finaliza su turno (0 PA).");
-        ev_fin_turno.send(EventoFinTurno);
+        ev_fin_turno.write(EventoFinTurno);
         return;
     }
 
@@ -109,7 +109,7 @@ pub fn procesar_turno_ia(
 
     // Si no quedan objetivos vivos, pasamos turno
     if aliados_jugador.is_empty() {
-        ev_fin_turno.send(EventoFinTurno);
+        ev_fin_turno.write(EventoFinTurno);
         return;
     }
 
@@ -130,7 +130,7 @@ pub fn procesar_turno_ia(
                 "🤖⚔️ ¡IA ataca al objetivo {:?} en {:?}! (PA restantes: {})",
                 ent_objetivo, pos_obj, pa.actuales
             );
-            ev_ataque.send(EventoAtaque {
+            ev_ataque.write(EventoAtaque {
                 atacante: entidad_activa,
                 defensor: ent_objetivo,
                 es_contraataque: false,
@@ -146,7 +146,7 @@ pub fn procesar_turno_ia(
         .iter()
         .min_by_key(|(_, pos_obj, _)| pos_ia.distancia_a(pos_obj))
     else {
-        ev_fin_turno.send(EventoFinTurno);
+        ev_fin_turno.write(EventoFinTurno);
         return;
     };
 
@@ -195,7 +195,7 @@ pub fn procesar_turno_ia(
     // PRIORIDAD 3: SIN ACCIONES POSIBLES -> FIN TURNO
     // ==========================================
     println!("🤖 IA no puede avanzar ni atacar. Pasando turno.");
-    ev_fin_turno.send(EventoFinTurno);
+    ev_fin_turno.write(EventoFinTurno);
 }
 ```
 

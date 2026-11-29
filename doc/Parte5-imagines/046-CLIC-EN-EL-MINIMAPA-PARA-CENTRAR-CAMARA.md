@@ -2,6 +2,8 @@
 
 Este documento detalla la implementación de la **Navegación Rápida por Minimapa (*Minimap Camera Jump*)** en **Hex-Tactics**. Permite al jugador hacer clic izquierdo (o mantener pulsado y arrastrar) sobre cualquier punto del `ContenedorMinimapa` para proyectar esa posición en miniatura a coordenadas reales del tablero (`RADIO_HEXAGONO = 40.0`) y centrar la cámara principal al instante, bloqueando al mismo tiempo que ese clic dispare movimientos de tropas por error.
 
+> **⚠️ Nota de deprecación (Bevy 0.20.1 — revisión de sintaxis 2026-11-29):** `Interaction` es en 0.20.1 un alias **deprecado** (`bevy::ui::DeprecatedInteraction`): este código compila y funciona, pero emite aviso de deprecación. El reemplazo moderno es el *picking* de `bevy::picking` — mensajes `PointerClick`/`PointerOver` (léelos con `MessageReader`) y los widgets `Button` con los componentes de estado de `bevy::ui::interaction_states` (`Pressed`, `Hover`). `RelativeCursorPosition` **sí sigue vigente** en 0.20.1 (mismo campo `normalized`). Migrar este paso a picking queda aplazado (plan 018, P23).
+
 ---
 
 ## 🧠 ¿Cómo funciona la conversión matemática y el bloqueo de clics?

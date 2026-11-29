@@ -89,12 +89,13 @@ pub fn limpiar_y_preparar_siguiente_mapa(
     }
 
     // 2. Eliminamos todas las entidades visuales y lógicas del combate anterior
-    // Nota: despawn_recursive() elimina también las barras de vida hijas de cada unidad
+    // Nota: en Bevy 0.20 despawn() elimina también las barras de vida hijas de cada unidad
+    // (los hijos enlazados por Children se despawnan recursivamente con el padre)
     for ent in q_casillas.iter() {
         commands.entity(ent).despawn();
     }
     for (ent, _, _, _) in q_unidades.iter() {
-        commands.entity(ent).despawn_recursive();
+        commands.entity(ent).despawn();
     }
     for ent in q_indicadores_rango.iter() {
         commands.entity(ent).despawn();

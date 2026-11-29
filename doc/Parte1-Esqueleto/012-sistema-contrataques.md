@@ -11,7 +11,7 @@ Para evitar bucles infinitos de respuestas (donde A golpea a B, B contraataca a 
 Añade el campo `es_contraataque: bool` al struct `EventoAtaque` en `src/combat_system.rs`. Además, aplicaremos una penalización táctica (los contraataques infligen un **75% del daño normal**) para recompensar al jugador que toma la iniciativa.
 
 ```rust
-#[derive(Event, Debug)]
+#[derive(Message, Debug)]
 pub struct EventoAtaque {
     pub atacante: Entity,
     pub defensor: Entity,
@@ -25,7 +25,7 @@ pub struct EventoAtaque {
 
 ## 2. 🧠 Lógica de Contraataque y Emisión Diferida (`src/combat_system.rs`)
 
-En Bevy, un mismo sistema no puede pedir simultáneamente lectura (`EventReader<EventoAtaque>`) y escritura (`EventWriter<EventoAtaque>`) del mismo tipo de evento. 
+En Bevy, un mismo sistema no puede pedir simultáneamente lectura (`MessageReader<EventoAtaque>`) y escritura (`MessageWriter<EventoAtaque>`) del mismo tipo de evento. 
 
 La solución idiomática en Bevy es inyectar **`mut commands: Commands`** en el sistema para encolar el contraataque mediante `commands.queue(...)`, ejecutándolo de forma limpia en el siguiente fotograma sin conflictos de memoria.
 
@@ -35,8 +35,8 @@ Sustituye la función `procesar_combate` en `src/combat_system.rs` por esta vers
 /// Sistema A: Escucha los eventos de ataque, aplica bonos y dispara contraataques si el defensor sobrevive
 pub fn procesar_combate(
     mut commands: Commands, // Permite encolar eventos diferidos de forma segura
-    mut eventos_ataque: EventReader<EventoAtaque>,
-    mut eventos_muerte: EventWriter<EventoUnidadEliminada>,
+    mut eventos_ataque: MessageReader<EventoAtaque>,
+    mut eventos_muerte: MessageWriter<EventoUnidadEliminada>,
     query_info: Query<(&PosicionHex, &PerfilCombate, &Elevacion), With<Unidad>>,
     mut query_estado: Query<(&mut Estadisticas, &mut Experiencia), With<Unidad>>,
 ) {
@@ -105,7 +105,7 @@ pub fn procesar_combate(
             if murio {
                 xp_atk.xp_actual += 50;
                 println!("⭐ ¡Enemigo eliminado! +50 XP para {:?}", evento.atacante);
-                eventos_muerte.send(EventoUnidadEliminada {
+                eventos_muerte.write(EventoUnidadEliminada {
                     victima: evento.defensor,
                     asesino: evento.atacante,
                 });
