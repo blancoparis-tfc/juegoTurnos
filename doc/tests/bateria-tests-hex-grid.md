@@ -1,6 +1,6 @@
 # Batería de tests de `hex_grid.rs`
 
-Explicación de los 15 tests unitarios del módulo `hex_grid::tests` (en `src/hex_grid.rs`). Cubren la aritmética de coordenadas cúbicas: la base matemática sobre la que se apoyan movimiento, distancias de ataque y el tablero.
+Explicación de los 17 tests unitarios del módulo `hex_grid::tests` (en `src/hex_grid.rs`). Cubren la aritmética de coordenadas cúbicas: la base matemática sobre la que se apoyan movimiento, distancias de ataque y el tablero.
 
 ## Cómo ejecutarlos
 
@@ -52,7 +52,7 @@ cargo test hex_grid::tests::nombre      # un test concreto
 
 *Con el trío real del test `distancia_a_cumple_la_desigualdad_triangular`: la ruta directa cúbica A(0,0,0)→C(4,-4,0) cuesta 4 pasos, y el rodeo por B(2,-1,-1) cuesta 2+3 = 5. Parar nunca acorta — por eso `distancia_a` es una métrica y servirá como heurística del A* (doc 020).*
 
-## Bloque 3 — Vecinos (`obtener_vecino`)
+## Bloque 3 — Vecinos (`obtener_vecino` / `obtener_todos_los_vecinos`)
 
 | Test | Qué comprueba | Por qué importa |
 |---|---|---|
@@ -60,6 +60,8 @@ cargo test hex_grid::tests::nombre      # un test concreto
 | `obtener_vecino_ida_y_vuelta` | `d` y luego `d+3` vuelve al origen (0↔3, 1↔4, 2↔5) | Comprueba que cada dirección tiene su opuesta exacta — esencial para contraataques, flanqueo y retrocesos. |
 | `obtener_vecino_seis_pasos_seguidos` | 6 pasos en la misma dirección alejan exactamente 6 | Detecta deriva acumulada en la aritmética de desplazamientos. |
 | `obtener_vecino_envuelve_la_direccion` | `obtener_vecino(6) == obtener_vecino(0)` y `(7) == (1)` | Fija por contrato la normalización `% 6`. Si se decide que direcciones inválidas deberían panicar, este test es el que hay que cambiar a propósito. |
+| `obtener_todos_los_vecinos_son_los_seis_adyacentes` | Devuelve exactamente 6 casillas, coincidentes con `obtener_vecino(d)`, a distancia 1 e invariantes válidas | `obtener_todos_los_vecinos` es el acceso usado por flanqueo (004) e IA (023); el test fija que recorre las 6 direcciones completas y en orden. |
+| `obtener_todos_los_vecinos_excluye_el_origen` | La casilla central no aparece entre los vecinos | Distingue "anillo de radio 1" de "disco de radio ≤1": los radios de ataque (013) y el flanqueo no deben contar la propia casilla. |
 
 ![Los 6 resultados de obtener_vecino(d) sobre el origen (1,1,-2) son casillas distintas](bateria-tests/vecinos-seis-casillas-distintas.svg)
 
@@ -76,6 +78,8 @@ cargo test hex_grid::tests::nombre      # un test concreto
 ![Wrap-around: los índices 6 y 7 se normalizan a 0 y 1 y caen en la misma casilla](bateria-tests/vecino-envuelve-la-direccion.svg)
 
 *El contrato del último assert del bloque: con el origen real del test `(3,-1,-2)`, `obtener_vecino(6)` y `obtener_vecino(0)` llegan a `(4,-1,-3)`, y `obtener_vecino(7)` y `obtener_vecino(1)` llegan a `(4,-2,-2)`. Si algún día se decide que un índice fuera de 0–5 debería panicar en vez de envolver, este diagrama y su test son los que cambian.*
+
+> Los dos tests de `obtener_todos_los_vecinos` cubren el mismo anillo de 6 casillas que ilustra [vecinos-seis-casillas-distintas.svg](bateria-tests/vecinos-seis-casillas-distintas.svg) (arriba) y [coordenadas-cubicas.svg](../conceptos/hex_grid/assets/coordenadas-cubicas.svg): la diferencia es que la nueva función devuelve los 6 de golpe como `Vec` en orden direccional, en lugar de pedirlos dirección a dirección.
 
 ## Bloque 4 — Operador `+` y coherencia de la tabla
 
@@ -109,5 +113,5 @@ cargo test hex_grid::tests::nombre      # un test concreto
 Cada bloque sostiene una feature futura de las docs:
 
 - Invariante + distancia → rangos de ataque (008), mouse picking por redondeo cúbico (006), anillos de rango (013).
-- Vecinos + operador → movimiento táctico (007), flanqueo (004), empujones/retrocesos.
+- Vecinos + operador → movimiento táctico (007), flanqueo (004) vía `obtener_todos_los_vecinos`, IA enemiga (023), empujones/retrocesos.
 - HashMap → validación de casilla "existe" en la validación triple de movimiento (007) y el tablero con niebla de guerra (043).

@@ -1,0 +1,70 @@
+<svg viewBox="0 0 640 420" width="100%" style="max-width: 640px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <rect width="640" height="420" rx="12" fill="#0f172a" />
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">Golpe de gracia: la vida de un mensaje a lo largo de un app.update()</text>
+
+  <defs>
+    <marker id="sq" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8" /></marker>
+    <marker id="sr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f87171" /></marker>
+  </defs>
+
+  <!-- cabeceras y líneas de vida -->
+  <g fill="#1e293b" stroke-width="1.5">
+    <rect x="30" y="36" width="100" height="26" rx="6" stroke="#475569" />
+    <rect x="168" y="36" width="94" height="26" rx="6" stroke="#475569" />
+    <rect x="292" y="36" width="118" height="26" rx="6" stroke="#4ade80" />
+    <rect x="440" y="36" width="100" height="26" rx="6" stroke="#4ade80" />
+    <rect x="562" y="36" width="66" height="26" rx="6" stroke="#38bdf8" />
+  </g>
+  <text x="80" y="53" text-anchor="middle" fill="#f8fafc" font-size="8.5">test + OrdenPrueba</text>
+  <text x="215" y="53" text-anchor="middle" fill="#f8fafc" font-size="8.5">gatillo_ataque</text>
+  <text x="351" y="53" text-anchor="middle" fill="#4ade80" font-size="8.5">procesar_combate</text>
+  <text x="490" y="53" text-anchor="middle" fill="#4ade80" font-size="8.5">gestionar_bajas</text>
+  <text x="595" y="53" text-anchor="middle" fill="#38bdf8" font-size="8.5">espía</text>
+  <g stroke="#334155" stroke-width="1.2" stroke-dasharray="4 3">
+    <line x1="80" y1="66" x2="80" y2="330" />
+    <line x1="215" y1="66" x2="215" y2="330" />
+    <line x1="351" y1="66" x2="351" y2="330" />
+    <line x1="490" y1="66" x2="490" y2="330" />
+    <line x1="595" y1="66" x2="595" y2="330" />
+  </g>
+
+  <!-- paso 1: insert recurso -->
+  <line x1="80" y1="84" x2="211" y2="84" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#sq)" />
+  <text x="146" y="78" text-anchor="middle" fill="#94a3b8" font-size="8">insert: atk → def (PV 20)</text>
+
+  <!-- paso 2: gatillo escribe -->
+  <path d="M 215 104 h 46 v 14 h -42" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#sq)" />
+  <text x="268" y="112" fill="#94a3b8" font-size="8">write(EventoAtaque) · remove_resource</text>
+
+  <!-- paso 3: mensaje llega -->
+  <line x1="215" y1="138" x2="347" y2="138" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#sq)" />
+  <text x="281" y="132" text-anchor="middle" fill="#38bdf8" font-size="8">EventoAtaque (leído en el mismo frame)</text>
+
+  <!-- paso 4: resolución -->
+  <path d="M 351 158 h 60 v 14 h -56" fill="none" stroke="#4ade80" stroke-width="1.5" marker-end="url(#sq)" />
+  <text x="418" y="166" fill="#4ade80" font-size="8">round(25×1.25)=31 − 5 = 26 · vida 20−26 = −6 ≤ 0</text>
+
+  <!-- paso 5: xp + muerte -->
+  <path d="M 351 194 h 60 v 14 h -56" fill="none" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#sq)" />
+  <text x="418" y="202" fill="#f59e0b" font-size="8">xp_actual += 50 · write(EventoUnidadEliminada)</text>
+
+  <!-- paso 6: muerte llega a bajas -->
+  <line x1="351" y1="232" x2="486" y2="232" stroke="#f87171" stroke-width="1.8" marker-end="url(#sr)" />
+  <text x="418" y="226" text-anchor="middle" fill="#f87171" font-size="8">EventoUnidadEliminada</text>
+
+  <!-- paso 7: despawn -->
+  <path d="M 490 252 h 44 v 14 h -40" fill="none" stroke="#f87171" stroke-width="1.5" marker-end="url(#sr)" />
+  <text x="520" y="260" fill="#f87171" font-size="8">despawn(victima)</text>
+
+  <!-- paso 8: espía -->
+  <line x1="351" y1="292" x2="591" y2="292" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#sq)" />
+  <text x="470" y="286" text-anchor="middle" fill="#38bdf8" font-size="8">el espía lee el mismo mensaje: cantidad = 1</text>
+
+  <!-- ApplyDeferred -->
+  <rect x="440" y="306" width="150" height="22" rx="6" fill="#14532d" fill-opacity="0.5" stroke="#4ade80" stroke-width="1.5" />
+  <text x="515" y="321" text-anchor="middle" fill="#4ade80" font-size="8">ApplyDeferred: ya no existe</text>
+  <text x="14" y="352" fill="#94a3b8" font-size="9">Aserto del test: xp(atacante) == 50 y MuertesDetectadas.cantidad == 1; en el test de bajas,</text>
+  <text x="14" y="366" fill="#94a3b8" font-size="9">world().get::&lt;Estadisticas&gt;(victima) es None y la del atacante sigue Some.</text>
+  <text x="14" y="390" fill="#f59e0b" font-size="9">Segundo update() (cursor del reader): sin OrdenPrueba el gatillo no escribe nada y los lectores</text>
+  <text x="14" y="404" fill="#f59e0b" font-size="9">no releen lo viejo → el daño y la XP no se repiten. Test: el_cursor_del_reader_no_repite_el_dano.</text>
+</svg>

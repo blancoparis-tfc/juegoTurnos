@@ -1,0 +1,83 @@
+<svg viewBox="0 0 660 760" width="100%" style="max-width: 660px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <!-- Andamiaje del test de combate: cadena real de sistemas con gatillo (OrdenPrueba) y espía (MuertesDetectadas) -->
+  <defs>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8" />
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="658" height="758" rx="12" fill="#0f172a" stroke="#334155" />
+  <text x="20" y="30" fill="#f8fafc" font-size="14" font-weight="bold">Andamiaje del test de combate (combat_system::tests)</text>
+
+  <!-- Paso 1 -->
+  <rect x="24" y="52" width="310" height="76" rx="10" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+  <text x="38" y="78" fill="#4ade80" font-size="12" font-weight="bold">1 · App de test con la cadena real</text>
+  <text x="38" y="100" fill="#94a3b8" font-size="10">MinimalPlugins · add_message ×2 · (…).chain()</text>
+  <text x="38" y="118" fill="#94a3b8" font-size="10">orden garantizado entre sistemas</text>
+  <rect x="354" y="52" width="284" height="76" rx="10" fill="#0f172a" stroke="#334155" stroke-dasharray="4 3" />
+  <text x="368" y="78" fill="#94a3b8" font-size="10">Sin ventana ni audio: no DefaultPlugins.</text>
+  <text x="368" y="98" fill="#94a3b8" font-size="10">gestionarse debe leer la muerte en el</text>
+  <text x="368" y="118" fill="#94a3b8" font-size="10">mismo frame que la emite procesar_combate</text>
+
+  <line x1="179" y1="128" x2="179" y2="150" stroke="#94a3b8" stroke-width="2" marker-end="url(#fl)" />
+
+  <!-- Paso 2 -->
+  <rect x="24" y="156" width="310" height="76" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+  <text x="38" y="182" fill="#38bdf8" font-size="12" font-weight="bold">2 · Spawn de las unidades de prueba</text>
+  <text x="38" y="204" fill="#94a3b8" font-size="10">Unidad + PosicionHex + Estadisticas</text>
+  <text x="38" y="222" fill="#94a3b8" font-size="10">+ PerfilCombate + Elevacion + Experiencia</text>
+  <rect x="354" y="156" width="284" height="76" rx="10" fill="#0f172a" stroke="#334155" stroke-dasharray="4 3" />
+  <text x="368" y="182" fill="#94a3b8" font-size="10">spawn_unidad() pone los 6 componentes;</text>
+  <text x="368" y="202" fill="#94a3b8" font-size="10">sin Experiencia la query_estado falla</text>
+  <text x="368" y="222" fill="#94a3b8" font-size="10">y el ataque no produce daño</text>
+
+  <line x1="179" y1="232" x2="179" y2="254" stroke="#94a3b8" stroke-width="2" marker-end="url(#fl)" />
+
+  <!-- Paso 3 -->
+  <rect x="24" y="260" width="310" height="76" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+  <text x="38" y="286" fill="#38bdf8" font-size="12" font-weight="bold">3 · Orden de ataque: OrdenPrueba</text>
+  <text x="38" y="308" fill="#94a3b8" font-size="10">atacar(app, atk, def)</text>
+  <text x="38" y="326" fill="#94a3b8" font-size="10">insert_resource(OrdenPrueba {…, veces})</text>
+  <rect x="354" y="260" width="284" height="76" rx="10" fill="#0f172a" stroke="#334155" stroke-dasharray="4 3" />
+  <text x="368" y="286" fill="#94a3b8" font-size="10">no se inyecta el mensaje a mano:</text>
+  <text x="368" y="306" fill="#94a3b8" font-size="10">el sistema gatillo lo escribe dentro del</text>
+  <text x="368" y="326" fill="#94a3b8" font-size="10">frame, como haría el ratón o la IA</text>
+
+  <line x1="179" y1="336" x2="179" y2="358" stroke="#94a3b8" stroke-width="2" marker-end="url(#fl)" />
+
+  <!-- Paso 4 -->
+  <rect x="24" y="364" width="310" height="76" rx="10" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+  <text x="38" y="390" fill="#4ade80" font-size="12" font-weight="bold">4 · app.update() — un frame</text>
+  <text x="38" y="412" fill="#94a3b8" font-size="10">gatillo → procesar_combate →</text>
+  <text x="38" y="430" fill="#94a3b8" font-size="10">gestionar_bajas → contador_muertes</text>
+  <rect x="354" y="364" width="284" height="76" rx="10" fill="#0f172a" stroke="#334155" stroke-dasharray="4 3" />
+  <text x="368" y="390" fill="#94a3b8" font-size="10">el gatillo escribe EventoAtaque;</text>
+  <text x="368" y="410" fill="#94a3b8" font-size="10">procesar escribe vida/XP en el mundo;</text>
+  <text x="368" y="430" fill="#94a3b8" font-size="10">ApplyDeferred aplica el despawn</text>
+
+  <line x1="179" y1="440" x2="179" y2="462" stroke="#94a3b8" stroke-width="2" marker-end="url(#fl)" />
+
+  <!-- Paso 5 -->
+  <rect x="24" y="468" width="310" height="76" rx="10" fill="#1e293b" stroke="#60a5fa" stroke-width="2" />
+  <text x="38" y="494" fill="#60a5fa" font-size="12" font-weight="bold">5 · Aserciones de estado</text>
+  <text x="38" y="516" fill="#94a3b8" font-size="10">vida(&amp;app, def) == 24 · xp(&amp;app, atk) == 10</text>
+  <text x="38" y="534" fill="#94a3b8" font-size="10">ambas lecturas con World::get</text>
+  <rect x="354" y="468" width="284" height="76" rx="10" fill="#0f172a" stroke="#334155" stroke-dasharray="4 3" />
+  <text x="368" y="490" fill="#f59e0b" font-size="10">Fórmula GDD 03: +25% rasgo, +15% altura</text>
+  <text x="368" y="510" fill="#94a3b8" font-size="10">25 × 1.25 = 31 ; 31 − 5 = 26</text>
+  <text x="368" y="530" fill="#94a3b8" font-size="10">vida 50 − 26 = 24 · XP +10 +50</text>
+
+  <line x1="179" y1="544" x2="179" y2="566" stroke="#94a3b8" stroke-width="2" marker-end="url(#fl)" />
+
+  <!-- Paso 6 -->
+  <rect x="24" y="572" width="310" height="76" rx="10" fill="#1e293b" stroke="#f87171" stroke-width="2" />
+  <text x="38" y="598" fill="#f87171" font-size="12" font-weight="bold">6 · Aserciones de muerte</text>
+  <text x="38" y="620" fill="#94a3b8" font-size="10">get::&lt;Estadisticas&gt;(victima).is_none()</text>
+  <text x="38" y="638" fill="#94a3b8" font-size="10">muertes == 1</text>
+  <rect x="354" y="572" width="284" height="76" rx="10" fill="#0f172a" stroke="#334155" stroke-dasharray="4 3" />
+  <text x="368" y="598" fill="#94a3b8" font-size="10">MuertesDetectadas (espía lector) prueba</text>
+  <text x="368" y="618" fill="#94a3b8" font-size="10">el mensaje sin acoplarse a gestionarse</text>
+
+  <text x="24" y="684" fill="#64748b" font-size="10">Receta de cada test:</text>
+  <text x="24" y="704" fill="#94a3b8" font-size="10">app_combate() → spawn_unidad() ×2 → atacar() → app.update() → vida() / xp() / is_none()</text>
+  <text x="24" y="732" fill="#64748b" font-size="10">20 tests en 4 bloques · números canónicos de diseño en doc/gdd/03-combate.md</text>
+</svg>

@@ -1,0 +1,60 @@
+<svg viewBox="0 0 460 300" width="100%" style="max-width: 460px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <!-- Escenario dorado (test real ventaja_de_rasgo_suma_25_por_ciento): InfanteriaLigera ataca a Distancia, ambos en Llano -->
+  <defs>
+    <marker id="fl2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b" />
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="458" height="298" rx="12" fill="#0f172a" stroke="#334155" />
+  <text x="16" y="28" fill="#f8fafc" font-size="13" font-weight="bold">Escenario del test ventaja_de_rasgo_suma_25_por_ciento</text>
+
+  <g transform="translate(90, 160)">
+    <!-- hex vecino vacío (0,1): x=26·(0+0.5)=13, y=-22.5 -->
+    <g transform="translate(13, -22.5)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    </g>
+    <!-- hex vecino vacío (1,-1): x=26·(1-0.5)=13, y=22.5 -->
+    <g transform="translate(13, 22.5)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    </g>
+
+    <!-- atacante (1,0,-1): x=26, y=0 -->
+    <g transform="translate(26, 0)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="3" />
+      <text y="-3" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="bold">ATK</text>
+      <text y="9" text-anchor="middle" fill="#94a3b8" font-size="7.5">Inf.</text>
+    </g>
+
+    <!-- defensor (0,0,0) -->
+    <g transform="translate(0, 0)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="3" />
+      <text y="-3" text-anchor="middle" fill="#f87171" font-size="9" font-weight="bold">DEF</text>
+      <text y="9" text-anchor="middle" fill="#94a3b8" font-size="7.5">Dist.</text>
+    </g>
+
+    <!-- orden de ataque: ATK (1,0) ataca a DEF (0,0) -->
+    <line x1="24" y1="-24" x2="3" y2="-24" stroke="#f59e0b" stroke-width="2" marker-end="url(#fl2)" />
+    <text x="13" y="-31" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="bold">+25%</text>
+    <text x="13" y="44" text-anchor="middle" fill="#64748b" font-size="8.5">(0,0,0) y (1,0,-1), las dos en Llano</text>
+    <text x="13" y="57" text-anchor="middle" fill="#64748b" font-size="8.5">sin bono de altura (mismo nivel)</text>
+  </g>
+
+  <!-- bloque de cálculo -->
+  <g transform="translate(250, 66)">
+    <text fill="#38bdf8" font-size="11" font-weight="bold">ATK — jugador (1,0)</text>
+    <text y="16" fill="#94a3b8" font-size="9.5">dano 25 · def 10 · InfanteriaLigera</text>
+    <text y="42" fill="#f87171" font-size="11" font-weight="bold">DEF — enemigo (0,0)</text>
+    <text y="58" fill="#94a3b8" font-size="9.5">vida 50 · def 5 · Distancia</text>
+
+    <rect x="-8" y="72" width="200" height="92" rx="8" fill="#1e293b" stroke="#334155" />
+    <text y="90" fill="#f59e0b" font-size="10" font-weight="bold">Infanteria &gt; Distancia</text>
+    <text y="106" fill="#f59e0b" font-size="10">(triángulo de rasgos)</text>
+    <text y="124" fill="#f8fafc" font-size="10">25 × 1.25 = 31.25 → round 31</text>
+    <text y="142" fill="#4ade80" font-size="10" font-weight="bold">31 − 5 = 26 daño · vida 50 → 24</text>
+    <text x="-8" y="178" fill="#94a3b8" font-size="9.5">XP atacante: +10 (sin golpe de gracia)</text>
+    <text x="-8" y="194" fill="#64748b" font-size="9">assert_eq!(vida(&amp;app, def), 24) ✓</text>
+  </g>
+
+  <text x="16" y="278" fill="#64748b" font-size="8.5">Números de diseño: doc/gdd/03-combate.md</text>
+  <text x="16" y="293" fill="#64748b" font-size="8.5">El código actual deletrea «Cabelleria»; el GDD escribe «Caballeria»</text>
+</svg>

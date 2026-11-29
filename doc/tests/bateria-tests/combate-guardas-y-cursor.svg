@@ -1,0 +1,57 @@
+<svg viewBox="0 0 620 340" width="100%" style="max-width: 620px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <rect width="620" height="340" rx="12" fill="#0f172a" />
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">Dos guards del World: un atacante ausente se descarta, y un frame repetido no repite el golpe</text>
+
+  <defs>
+    <marker id="gc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4ade80" /></marker>
+    <marker id="gd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b" /></marker>
+  </defs>
+
+  <!-- panel a: atacante muerto -->
+  <g transform="translate(14, 38)">
+    <rect width="286" height="238" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    <text x="12" y="22" fill="#f59e0b" font-size="9.5" font-weight="bold">a · atacante_ya_muerto_no_produce_nada</text>
+    <line x1="12" y1="32" x2="274" y2="32" stroke="#334155" stroke-width="1" />
+
+    <rect x="20" y="44" width="246" height="30" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" />
+    <text x="30" y="57" fill="#f59e0b" font-size="8">antes del frame: world.despawn(A)</text>
+    <text x="30" y="69" fill="#64748b" font-size="7.5">simula el contraataque previo que lo mató (012)</text>
+    <line x1="143" y1="74" x2="143" y2="90" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#gd)" />
+
+    <rect x="20" y="94" width="246" height="30" rx="6" fill="#14532d" fill-opacity="0.4" stroke="#4ade80" stroke-width="1.5" />
+    <text x="30" y="107" fill="#4ade80" font-size="8">update(): el gatillo escribe el EventoAtaque</text>
+    <text x="30" y="119" fill="#64748b" font-size="7.5">la orden llega igual: el mensaje no conoce el World</text>
+    <line x1="143" y1="124" x2="143" y2="140" stroke="#4ade80" stroke-width="1.5" marker-end="url(#gc)" />
+
+    <rect x="20" y="144" width="246" height="30" rx="6" fill="#14532d" fill-opacity="0.4" stroke="#4ade80" stroke-width="1.5" />
+    <text x="30" y="157" fill="#4ade80" font-size="8">procesar_combate: get(A) falla → continue</text>
+    <text x="30" y="169" fill="#64748b" font-size="7.5">la guarda deja el ataque sin calcular nada</text>
+
+    <text x="12" y="200" fill="#4ade80" font-size="9" font-weight="bold">assert vida(D) == 50 · muertes == 0</text>
+    <text x="12" y="222" fill="#64748b" font-size="8">Sin la guarda, D recibiría un golpe de un muerto.</text>
+  </g>
+
+  <!-- panel b: cursor del reader -->
+  <g transform="translate(320, 38)">
+    <rect width="286" height="238" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    <text x="12" y="22" fill="#38bdf8" font-size="9.5" font-weight="bold">b · el_cursor_del_reader_no_repite_el_dano</text>
+    <line x1="12" y1="32" x2="274" y2="32" stroke="#334155" stroke-width="1" />
+
+    <text x="12" y="54" fill="#94a3b8" font-size="8.5">atacar(app, A, D); update(); update();</text>
+
+    <text x="12" y="82" fill="#94a3b8" font-size="8">frame 0 · vida 50</text>
+    <rect x="12" y="88" width="180" height="12" rx="3" fill="#475569" />
+    <text x="12" y="122" fill="#94a3b8" font-size="8">frame 1 · M escrito y leído → golpe</text>
+    <rect x="12" y="128" width="86" height="12" rx="3" fill="#38bdf8" fill-opacity="0.7" />
+    <text x="106" y="138" fill="#f8fafc" font-size="8">vida 24</text>
+    <text x="12" y="162" fill="#94a3b8" font-size="8">frame 2 · el lector lee 0 mensajes</text>
+    <rect x="12" y="168" width="86" height="12" rx="3" fill="#38bdf8" fill-opacity="0.7" />
+    <text x="106" y="178" fill="#f8fafc" font-size="8">vida 24 otra vez</text>
+
+    <text x="12" y="200" fill="#4ade80" font-size="9" font-weight="bold">assert vida(D) == 24 · xp(A) == 10 (no 20)</text>
+    <text x="12" y="222" fill="#64748b" font-size="8">El cursor del MessageReader ya pasó M: nadie relee.</text>
+  </g>
+
+  <text x="14" y="304" fill="#94a3b8" font-size="9">Los dos tests prueban garantías del mundo ECS sin mirar logs: solo vida(), xp() y MuertesDetectadas.</text>
+  <text x="14" y="322" fill="#64748b" font-size="8.5">El mecanismo del cursor está explicado en conceptos/cadena-de-mensajes (cursors.svg): aquí solo la aserción.</text>
+</svg>
