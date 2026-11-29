@@ -1,0 +1,47 @@
+# 04 — Progresión y campaña
+
+> Pasos de origen: 015 (guardado RON), 016 (despliegue de veteranos), 017 (niveles), 018 (rasgos por nivel), 004 (XP base), 028 (curación entre batallas)
+
+Todo 📝 excepto la dependencia serde/ron ya añadida ✅.
+
+## 📈 XP y niveles (004 + 017)
+
+- XP: **+50** por eliminación (golpe de gracia), **+10** por impacto (004).
+- **Umbral de nivel: `100 × (nivel + 1)`** → 100 XP para nivel 1, 200 para nivel 2… El excedente se conserva; bucle `while` para subir varios niveles de un golpe.
+- Mejoras **permanentes** por nivel (vida/daño/defensa): **héroes (15, 4, 2)**, **regulares (10, 3, 1)** — los héroes crecen más.
+- **Curación táctica al subir**: `vida_actual += bono_vida + 10` («adrenalina en combate»), tope en vida máxima.
+- Todo reactivo por `Changed<Experiencia>`, evaluado en el mismo fotograma del golpe mortal; `EventoSubidaNivel` alimenta textos flotantes dorados (025).
+- 📐 La **etiqueta visible** del nivel es decisión abierta: el predecesor usaba rangos con nombre (Recluta/Veterano/Élite) frente al número puro de 017 — ver [12-futuro.md](12-futuro.md) § Decisiones abiertas.
+
+## 🎖️ Desbloqueo de rasgos por nivel (018)
+
+| Hito | Efecto |
+|---|---|
+| **Nivel 2** (todas las tropas) | segunda especialización según rasgo primario: `InfanteriaLigera → Anticaballeria`, `Distancia → Caballeria`, `Caballeria → InfanteriaLigera` |
+| **Nivel 4** (solo héroes) | rasgo maestro `Caballeria` |
+
+Sin duplicados (`contains` antes de `push`). Con multi-rasgo: más aristas de ventaja (+25 % por par que cumpla) y el doble de posibilidades de activar el **Ataque Combinado** de flanqueo (ver 03). Ver nota de inconsistencia de `Anticaballeria` en 03.
+
+## 💾 Campaña persistente (015)
+
+- Archivo único **`campana_guardada.ron`** en el directorio del juego, texto pretty (`ron::ser::to_string_pretty`).
+- **F5 = guardar, F9 = cargar** (eventos `EventoGuardarCampana`/`EventoCargarCampana`; el guardado automático también lo dispara la victoria, ver 08).
+- Recurso `DatosCampana { nivel_mapa_actual, oro_tesoreria, reserva_veteranos }`; solo se serializan unidades con `bando_jugador == true`.
+- `VeteranoGuardado`: nombre, es_heroe, vida actual/máxima, velocidad, daño, defensa, rango_ataque, **rasgos**, xp, nivel, **fatiga**.
+- Nomenclatura automática: `«Comandante (Héroe)»` para el héroe, `«Veterano #N»` para el resto.
+- Errores de archivo (ausente/corrupto) se avisan sin panicar.
+
+## 🛡️ Fatiga y despliegue (016)
+
+- Al guardar tras una batalla, cada veterano gana **`fatiga: 1`**.
+- Al desplegar con fatiga >0: **`velocidad = (velocidad − 2).max(1)`** — llega algo más lento pero suele bastar para mantener iniciativa (ej.: Comandante 15→13 sigue por delante del Orco 12).
+- Cadena de arranque garantizada (`.chain()`): escena → tablero → **desplegar_desde_reserva** → calcular_linea_de_tiempo (la iniciativa se calcula con los datos ya cargados).
+- **Escuadra inicial** (partida nueva, oro **50**): Comandante (Héroe) 100 PV / vel 15 / daño 25 / def 10 / rango 1 / InfanteriaLigera + Arquero Recluta 60 PV / vel 10 / daño 15 / def 5 / rango 2 / Distancia. Mantenimiento: héroe **0**, regulares **10** (ver 05).
+- Las tropas del jugador **vienen siempre de la reserva**: `configurar_escena` solo pone cámara y enemigos.
+- Despliegue 3×3: casillas `(0,1) (0,2) (−1,2)`; en mapas procedurales, las 5 aliadas seguras (ver 01). Si hay más veteranos que casillas, se recorta con aviso.
+
+## 🔗 Con la economía y el ciclo de mapas
+
+- Los niveles, rasgos y heridas viajan entre batallas; la tienda (05) amplía la reserva; la victoria sube `nivel_mapa_actual` que **semilla el siguiente mapa** (01/08).
+- Curación entre batallas **+30 PV** (028) + curación por nivel (017): los veteranos nunca vuelven a tope — es a propósito.
+- El máximo de escuadrón es **5 unidades** (05/029).

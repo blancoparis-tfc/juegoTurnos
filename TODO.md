@@ -2,6 +2,8 @@
 
 Lista de tareas pendientes para completar el desarrollo del motor táctico hexagonal.
 
+> El diseño completo del juego (reglas, números, controles) está destilado en el **GDD**: [`doc/gdd/`](doc/gdd/). Este archivo es el estado de trabajo; el GDD es el contrato de diseño.
+
 ## 📋 Estructura Básica
 
 - [x] Crear estructura de proyecto Rust con Bevy
@@ -98,19 +100,19 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 
 ### Tests de Integración
 - [ ] Crear tests para pathfinding básico
-- [ ] Testear sistema de turnos simple
+- [x] Testear sistema de turnos simple → 5 tests en `game_systems::tests` (iniciativa, movimiento/PA, economía) con `App` + `MinimalPlugins` — 2026-11-29
 - [ ] Verificar renderizado de tablero pequeño
 - [ ] Testear carga/guardado de partidas
 
 ## 📦 Documentación
 
 ### Código
-- [ ] Completar documentación `///` (rustdoc) de los sistemas en `src/game_systems.rs`
+- [x] Completar documentación `///` (rustdoc) de los sistemas en `src/game_systems.rs` → los 3 sistemas, componentes y recursos tienen doc comment — 2026-11-29
 
 ### Usuarios
 - [x] Crear archivo README.md básico
-- [ ] Añadir sección de instalación detallada
-- [ ] Escribir guía de desarrollo para contribuyentes
+- [ ] Añadir sección de instalación detallada (el README ya tiene "Compilación y Ejecución" y un "Contribuir" breve; falta detalle de prerequisitos por SO)
+- [x] Escribir guía de desarrollo para contribuyentes → `AGENTES.md` documenta estructura, comandos y convenciones del repo — 2026-11-29
 - [ ] Crear documentación de API con rustdoc
 - [ ] Añadir ejemplos de integración con Bevy
 
@@ -158,4 +160,4 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 
 ---
 
-Última actualización: 28 de noviembre de 2026
+Última actualización: 29 de noviembre de 2026 (revisión de estado contra el código; `cargo test`: 20/20 en verde)

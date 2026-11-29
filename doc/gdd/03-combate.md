@@ -1,0 +1,89 @@
+# 03 — Combate
+
+> Pasos de origen: 004 (reglas base), 010 (clic contextual), 012 (contraataques), 013 (distancia), 014 (modificadores de entorno), 031 (habilidades), 025/026 (feedback visual)
+
+Todo el bloque está diseñado (📝); en el código actual no hay nada de combate.
+
+## 🖱️ El clic decide (010, 013)
+
+Sobre una casilla objetivo, por orden:
+
+| Destino | Regla |
+|---|---|
+| Fuera del tablero | rechazado, no gasta nada |
+| **Aliado** adyacente | **bloqueo físico** — no gasta PA, no mueve (muro amigo) |
+| **Casilla libre** a distancia 1 | mover (coste según terreno, ver 07) |
+| **Enemigo** dentro de `rango_ataque` (y del `rango_efectivo` del entorno) | **atacar: 1 PA** → `EventoAtaque` |
+
+UX: anillos **cian** (movimiento) en vecinas libres, anillos **rojos** `srgba(0.95,0.2,0.2,0.70)` sobre enemigos atacables, ningún anillo sobre aliados. Movimiento siempre a distancia 1 (paso a paso); ataque hasta `rango_ataque`.
+
+## ⚔️ Fórmula de daño (004 + 012 + 014) — determinista
+
+```
+multiplicador = 1.0
+              + 0.25  si el rasgo del atacante tiene ventaja sobre el del defensor (triángulo)
+              + 0.15  si elevación(atacante) > elevación(defensor)
+              × 0.80  si Lluvia y el atacante tiene Rasgo::Distancia   (−20 %)
+              × 0.75  si es contraataque                               (−25 %)
+dano_bruto = round(dano_base × multiplicador)
+defensa_efectiva = 0                          si el objetivo está flanqueado
+                 = max(0, defensa_base + bono_terreno)   en caso contrario
+dano_final = max(1, dano_bruto − defensa_efectiva)       ← siempre pica ≥1
+muerte si vida_actual ≤ 0
+```
+
+Bonos de terreno defensivo (014): Llanura **0**, Bosque **+5**, Montaña **+8**, Agua **−3** (vado expuesto). Flanqueo anula armadura **y** cobertura.
+
+## 🔺 Triángulo de rasgos (004, 018)
+
+`RasgoCombate { InfanteriaLigera, Distancia, Caballeria }` (+ `Anticaballeria`, ver abajo), guardados como `Vec` → **unidades híbridas** (Jinete Arquero). Ventaja = **+25 % de daño**:
+
+- **Infantería Ligera** vence a **Distancia**
+- **Distancia** vence a **Caballería**
+- **Caballería** vence a **Infantería Ligera**
+
+Multi-rasgo: basta que cualquier par ( atacante×defensor ) cumpla la ventaja.
+
+> ⚠️ Inconsistencia registrada: 018 añade `Anticaballeria` (aprendida por Infantería Ligera al nivel 2) y le atribuye +25 % contra Caballería, pero esa arista **no está codificada** en `tiene_ventaja_rasgo` (004). Decisión GDD: la arista Anticaballería→Caballería **entra en el triángulo ampliado**; el código deberá implementarla así.
+
+**Flanqueo colectivo / Ataque Combinado** (004): si al objetivo le rodea un aliado con **algún rasgo distinto** del atacante principal → `defensa_efectiva = 0`. Solo en ataques directos, nunca en contraataques. Se señaliza en pantalla con «¡FLANQUEO!» (025).
+
+**Altura** (004): `Elevacion { Llanura = 0, Colina = 1, Montana = 2 }`; atacar desde cota más alta = **+15 %**.
+
+## 🏹 Contraataque (012)
+
+Si el defensor **sobrevive**, el golpe fue **cuerpo a cuerpo (distancia 1)** y **no era ya un contraataque**:
+
+- Devuelve el golpe a **×0.75** de potencia, **sin gastar sus PA**, sin aplicar flanqueo, resuelto en el fotograma siguiente (`commands.queue`). Cadena de longitud exactamente 1 — nunca hay contra-contraataque.
+- Los ataques a distancia >1 **no** sufren contraataque (inmunidad del arquero; variante con penalización en vez de inmunidad quedó descartada 💡).
+
+## 🏹 Combate a distancia (013)
+
+- `PerfilCombate.rango_ataque`: **1 = cuerpo a cuerpo**, **2+ = distancia** (arqueros).
+- Coste del disparo: 1 PA. Alcance real limitado por el entorno (Noche/Niebla → 1, ver 06).
+- Geometría de radio hexagonal exacta: `obtener_casillas_en_rango(N)` con bucle cúbico (`dr ∈ [max(−N, −dq−N), min(N, −dq+N)]`), sin raíces.
+
+## 🌟 Habilidades especiales (031)
+
+Tecla **`H`**, solo humano, exige **≥2 PA** (se anula si la unidad ya se movió). Dependiendo del rasgo de la unidad activa:
+
+| Rasgo | Habilidad | Efecto |
+|---|---|---|
+| Infantería | **Vendaje de Campo** | **+25 PV** a sí misma y aliados adyacentes (distancia ≤1), tope vida máxima |
+| Distancia | **Flecha Perforante** | enemigo vivo más cercano dentro del rango efectivo (empate: menos vida): **`dano_base + 12` puro** — ignora defensa, terreno y armadura |
+
+## 📈 Experiencia de combate
+
+- XP: **+50** por golpe de gracia, **+10** por impacto sin muerte (ver 04 para niveles).
+- **Números flotantes** (025): cada golpe muestra `−X` rojo subiendo a 45 px/s durante **1.1 s** en Z=20; «¡FLANQUEO!» añadido al mensaje; nivel up en dorado. Canal desacoplado `EventoTextoFlotante`.
+- **Barras de vida** (026): hijas de cada ficha (anchura `1.1·R`, alto 6, Y `−0.58·R`), vaciado de derecha a izquierda, semáforo: verde >50 %, amarillo 25–50 %, rojo <25 %. Reactivas a `Changed<Estadisticas>`.
+
+## Roster de ejemplo del esqueleto (001/009/010/013)
+
+| Unidad | PV | Vel | Daño | Def | Rango | Rasgo |
+|---|---:|---:|---:|---:|---:|---|
+| Comandante (Héroe) | 100 | 15 | 25 | 10 | 1 | InfanteriaLigera |
+| Soldado Arquero | 60 | 10 | 15 | 5 | 2 | Distancia |
+| Guerrero Orco (enemigo) | 50 | 12 | 18 | 5 | 1 | Distancia† |
+
+† el orco de prueba usa `Distancia` en 010; la oleada objetivo (030) lo redefine como `Infanteria` — manda 030.

@@ -4,15 +4,17 @@ Hex Tactics: un juego táctico por turnos en Rust + Bevy, construido siguiendo u
 
 ## Estructura
 
-- El directorio de trabajo es la **raíz del repo**: aquí vive el único crate de Rust (ejecutable único, `Cargo.toml` y `src/main.rs` en primer nivel). Todos los comandos de cargo se ejecutan aquí. (Desde 2026-11-29 el crate ya no está en la subcarpeta `hex_tactics/`.)
+- El directorio de trabajo es la **raíz del repo**: aquí vive el único crate de Rust (ejecutable único, `Cargo.toml` y `src/main.rs` en primer nivel). Todos los comandos de cargo se ejecutan aquí. (Desde 2026-11-29 el crate ya no está en la subcarpeta `hex_tactics/`; puede quedar la carpeta vacía en disco — git no guarda directorios vacíos — ignórala.)
 - `doc/` — guía de construcción paso a paso, en un **único árbol** (la copia duplicada en la raíz quedó eliminada el 2026-11-29; ya no hay que sincronizar espejos).
 - `doc/tests/` — documentación de los tests: una batería por archivo (p. ej. `bateria-tests-hex-grid.md`) con sus diagramas en una subcarpeta homónima (`bateria-tests/*.svg`). `doc/conceptos/` queda solo para teoría (tablero hexagonal, coordenadas cúbicas, invariantes…).
 - `doc/conceptos/` — teoría agrupada por tema en carpetas con `readme.md` como guía (p. ej. `conceptos/hex_grid/`): los diagramas van en `assets/`, y los de un readme concreto en `assets/<nombre-del-md>/` (p. ej. `assets/readme/`).
+- `doc/todo/opencode/` — planes de sesión en formato `NNN-AAAA-MM-DD-<slug>.md` (ver "Planificación y todos").
+- `doc/gdd/` — **GDD (contrato de diseño)** destilado de los 47 pasos: reglas y números exactos del juego, con estado ✅/📝/💡 por mecánica y matriz de trazabilidad paso↔sección. Empieza por `doc/gdd/readme.md`. Regla de mantenimiento al final de ese readme: al completar un paso, pasar su mecánica de 📝 a ✅ allí; los números de diseño viven solo en el GDD (los pasos históricos no se reescriben).
 - `TODO.md` — lista actual de lo que está implementado frente a lo pendiente. Confía en ella (y en el código) para conocer el estado real; los documentos describen el estado *objetivo*, en el que el código va por detrás.
 
 ## Cómo se trabaja aquí
 
-- El desarrollo sigue los documentos numerados estrictamente en orden: primero `doc/Parte1-Esqueleto/` (001–019), luego Parte2 (IA/pathfinding/cámara), Parte3 (música), Parte4 (arquitectura/release) y Parte5 (gráficos). Empieza por `doc/Parte1-Esqueleto/readme.md` para ver la hoja de ruta.
+- El desarrollo sigue los documentos numerados estrictamente en orden: primero `doc/Parte1-Esqueleto/` (001–019), luego `doc/Parte2-motor-ia/` (IA/pathfinding/cámara), `doc/Parte3-musica/`, `doc/Parte4-arquitectura/` y `doc/Parte5-imagines/` (gráficos). Empieza por `doc/Parte1-Esqueleto/readme.md` para ver la hoja de ruta.
 - Cada documento de paso contiene el código y el archivo de destino a añadir — trátalo como la especificación, especialmente para las APIs de Bevy 0.20.1 (fija en `Cargo.toml`; no confíes en recuerdos de APIs de Bevy antiguos).
 - Estado actual del código (~paso 003): existen `hex_grid.rs` (coordenadas cúbicas, invariante `q + r + s = 0`, distancia, 6 vectores de dirección fijos `VECINOS_DIRECCIONALES` 0–5) y `game_systems.rs` (componentes/recursos/sistemas de turnos), pero `main.rs` solo añade `DefaultPlugins` — los recursos (`ColaIniciativa`, `TesoreriaJugador`) y los sistemas **aún no están registrados** y generarán avisos de código muerto. La prioridad alta del TODO es conectarlos y crear unidades de prueba.
 
