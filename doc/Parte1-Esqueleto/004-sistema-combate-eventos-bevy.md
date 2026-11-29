@@ -1,6 +1,6 @@
 # ⚔️ SISTEMA DE COMBATE Y EVENTOS EN BEVY (RUST): PROYECTO HEX-TACTICS
 
-Este documento detalla la implementación del **Sistema de Combate** mediante la arquitectura orientada a **Eventos (`Events`)** de Bevy. Al desacoplar la acción de atacar de su resolución matemática, distintos sistemas pueden reaccionar de forma independiente para calcular el daño por rasgos, aplicar bonos de altura, detectar flanqueos hexagonales y otorgar experiencia (XP).
+Este documento detalla la implementación del **Sistema de Combate** mediante la arquitectura orientada a **Mensajes (`Messages`)** de Bevy (en Bevy 0.20 los antiguos `Event`/`EventReader`/`EventWriter` de lógica de juego fueron renombrados a `Message`/`MessageReader`/`MessageWriter`). Al desacoplar la acción de atacar de su resolución matemática, distintos sistemas pueden reaccionar de forma independiente para calcular el daño por rasgos, aplicar bonos de altura, detectar flanqueos hexagonales y otorgar experiencia (XP).
 
 ---
 
@@ -45,16 +45,16 @@ pub enum Elevacion {
 }
 
 // ==========================================
-// 2. EVENTOS (Mensajes entre Sistemas)
+// 2. MENSAJES (Comunicación entre Sistemas)
 // ==========================================
 
-#[derive(Event, Debug)]
+#[derive(Message, Debug, Clone)]
 pub struct EventoAtaque {
     pub atacante: Entity,
     pub defensor: Entity,
 }
 
-#[derive(Event, Debug)]
+#[derive(Message, Debug, Clone)]
 pub struct EventoUnidadEliminada {
     pub victima: Entity,
     pub asesino: Entity,
@@ -64,10 +64,10 @@ pub struct EventoUnidadEliminada {
 // 3. SISTEMAS DE RESOLUCIÓN DE COMBATE
 // ==========================================
 
-/// Sistema A: Escucha los eventos de ataque y aplica las fórmulas del GDD
+/// Sistema A: Escucha los mensajes de ataque y aplica las fórmulas del GDD
 pub fn procesar_combate(
-    mut eventos_ataque: EventReader<EventoAtaque>,
-    mut eventos_muerte: EventWriter<EventoUnidadEliminada>,
+    mut eventos_ataque: MessageReader<EventoAtaque>,
+    mut eventos_muerte: MessageWriter<EventoUnidadEliminada>,
     // Consultamos datos de lectura para calcular bonos
     query_info: Query<(&PosicionHex, &PerfilCombate, &Elevacion), With<Unidad>>,
     // Consultamos datos mutables para aplicar daño y XP
@@ -126,7 +126,7 @@ pub fn procesar_combate(
             if murio {
                 xp_atk.xp_actual += 50; // Gran bono por golpe de gracia (Last-hit)
                 println!("⭐ ¡Enemigo eliminado! +50 XP para el atacante.");
-                eventos_muerte.send(EventoUnidadEliminada {
+                eventos_muerte.write(EventoUnidadEliminada {
                     victima: evento.defensor,
                     asesino: evento.atacante,
                 });
@@ -140,7 +140,7 @@ pub fn procesar_combate(
 /// Sistema B: Limpia del tablero las unidades derrotadas
 pub fn gestionar_bajas(
     mut commands: Commands,
-    mut eventos_muerte: EventReader<EventoUnidadEliminada>,
+    mut eventos_muerte: MessageReader<EventoUnidadEliminada>,
 ) {
     for evento in eventos_muerte.read() {
         // Despachamos la entidad fuera del mundo de Bevy
@@ -193,9 +193,24 @@ fn verificar_flanqueo_colectivo(
 
 ---
 
+## 🔌 Registro de los mensajes en `src/main.rs`
+
+Todo tipo `Message` debe registrarse en el `App` antes de que ningún sistema lo use; si falta, Bevy hace *panic* en runtime ("message not initialized"):
+
+```rust
+App::new()
+    // ...
+    .add_message::<combat_system::EventoAtaque>()
+    .add_message::<combat_system::EventoUnidadEliminada>()
+    .add_systems(Update, (combat_system::procesar_combate, combat_system::gestionar_bajas))
+    // ...
+```
+
+---
+
 ## 🧠 2. Explicación de la Arquitectura de Combate
 
-* **Desacoplamiento mediante Eventos (`EventReader` / `EventWriter`):** Al disparar un `EventoAtaque`, el sistema de interfaz o movimiento no necesita saber cómo se calcula el daño. El sistema `procesar_combate` lee el evento, ejecuta las reglas y, si la vida llega a 0, emite un nuevo `EventoUnidadEliminada` para que otro sistema se encargue de borrar la ficha o activar el bono de chatarra/moral.
+* **Desacoplamiento mediante Mensajes (`MessageReader` / `MessageWriter`):** Al disparar un `EventoAtaque`, el sistema de interfaz o movimiento no necesita saber cómo se calcula el daño. El sistema `procesar_combate` lee el evento, ejecuta las reglas y, si la vida llega a 0, emite un nuevo `EventoUnidadEliminada` para que otro sistema se encargue de borrar la ficha o activar el bono de chatarra/moral.
 * **Unidades Híbridas (`Vec<RasgoCombate>`):** Al almacenar los rasgos en un vector en lugar de un único valor, las unidades avanzadas (como un *Jinete Arquero*) pueden evaluar automáticamente si alguno de sus dos rasgos tiene ventaja sobre el enemigo sin duplicar código.
 * **Flanqueo Colectivo Hexagonal:** La función `verificar_flanqueo_colectivo` aprovecha el método `.obtener_todos_los_vecinos()`. Revisa las 6 casillas alrededor del enemigo y recopila los rasgos de las tropas aliadas adyacentes en un `HashSet`. Si detecta al menos un rasgo distinto al del atacante principal, anula por completo la defensa del objetivo.
 * **Prevención de Conflictos de Memoria en Bevy:** En `procesar_combate` se realizan dos `Queries` separadas (`query_info` de solo lectura y `query_estado` mutable). Esto permite inspeccionar posiciones de todo el tablero mientras se modifica la vida y experiencia de los combatientes sin violar las reglas de préstamo de memoria de Rust.
