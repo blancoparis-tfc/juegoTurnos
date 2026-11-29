@@ -1,0 +1,64 @@
+<svg viewBox="0 0 600 320" width="100%" style="max-width: 600px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="320" rx="12" fill="#0f172a" />
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">La misma colina tiene dos reglas distintas: una vive hoy, la otra llega con 014</text>
+
+  <defs>
+    <marker id="ht" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4ade80" /></marker>
+  </defs>
+
+  <!-- colina central compartida -->
+  <g transform="translate(300, 170)">
+    <g transform="translate(-26, 0)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+      <text y="-2" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="bold">▲</text>
+      <text y="10" text-anchor="middle" fill="#f59e0b" font-size="7">c1</text>
+    </g>
+    <g transform="translate(0, 0)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+      <text y="-2" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="bold">▲</text>
+      <text y="10" text-anchor="middle" fill="#f59e0b" font-size="7">c1</text>
+    </g>
+    <g transform="translate(26, 0)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+      <text y="4" text-anchor="middle" fill="#94a3b8" font-size="7">c0</text>
+    </g>
+    <line x1="-46" y1="-26" x2="-14" y2="-26" stroke="#4ade80" stroke-width="2" marker-end="url(#ht)" />
+    <text x="-22" y="-34" text-anchor="middle" fill="#4ade80" font-size="8">ataca desde c1</text>
+    <text x="0" y="34" text-anchor="middle" fill="#94a3b8" font-size="8">defiende desde c1</text>
+  </g>
+
+  <!-- panel izquierda: altura (hoy) -->
+  <g transform="translate(14, 52)">
+    <rect width="232" height="212" rx="8" fill="#14532d" fill-opacity="0.4" stroke="#4ade80" stroke-width="1.5" />
+    <text x="12" y="22" fill="#4ade80" font-size="10" font-weight="bold">ALTURA — ✅ vive hoy (004)</text>
+    <text x="12" y="44" fill="#f8fafc" font-size="8.5">Beneficia al ATAQUE que está más alto:</text>
+    <text x="12" y="60" fill="#f8fafc" font-size="8.5">elev_atk.nivel() &gt; elev_def.nivel()</text>
+    <text x="12" y="82" fill="#4ade80" font-size="9" font-weight="bold">mult += 0.15 (en el ataque)</text>
+    <line x1="12" y1="94" x2="220" y2="94" stroke="#334155" stroke-width="1" />
+    <text x="12" y="112" fill="#94a3b8" font-size="8.5">Qué dato necesita: el componente</text>
+    <text x="12" y="126" fill="#94a3b8" font-size="8.5">Elevacion de atacante y defensor.</text>
+    <text x="12" y="148" fill="#94a3b8" font-size="8.5">No hay mapa: la cota viaja con la</text>
+    <text x="12" y="162" fill="#94a3b8" font-size="8.5">unidad y el combate solo compara.</text>
+    <text x="12" y="188" fill="#64748b" font-size="7.5">En la figura: el atacante de la izquierda (▲ c1)</text>
+    <text x="12" y="202" fill="#64748b" font-size="7.5">SÍ cobra +15 %; el defensor de arriba, NO.</text>
+  </g>
+
+  <!-- panel derecha: terreno (014) -->
+  <g transform="translate(354, 52)">
+    <rect width="232" height="212" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 4" />
+    <text x="12" y="22" fill="#f59e0b" font-size="10" font-weight="bold">TERRENO — 📝 llega con 014</text>
+    <text x="12" y="44" fill="#f8fafc" font-size="8.5">Beneficia al DEFENSOR por pisar:</text>
+    <text x="12" y="60" fill="#f8fafc" font-size="8.5">Bosque +5 · Montaña +8 · Agua −3</text>
+    <text x="12" y="82" fill="#f59e0b" font-size="9" font-weight="bold">defensa_efectiva = base + cobertura</text>
+    <line x1="12" y1="94" x2="220" y2="94" stroke="#334155" stroke-width="1" />
+    <text x="12" y="112" fill="#94a3b8" font-size="8.5">Qué dato necesita: un mapa con</text>
+    <text x="12" y="126" fill="#94a3b8" font-size="8.5">TipoTerreno por casilla (014 + gráficos).</text>
+    <text x="12" y="148" fill="#94a3b8" font-size="8.5">Hoy el código usa defensa_base a</text>
+    <text x="12" y="162" fill="#94a3b8" font-size="8.5">secas: estar en lo alto NO protege.</text>
+    <text x="12" y="188" fill="#64748b" font-size="7.5">En la figura: con 014, quien defienda la casilla ▲</text>
+    <text x="12" y="202" fill="#64748b" font-size="7.5">sumará +8 de cobertura: regla aparte del +15 %.</text>
+  </g>
+
+  <text x="14" y="292" fill="#94a3b8" font-size="9">Son complementarias y se sumarán en el mismo pipeline: la altura cambia el daño que LLEGA;</text>
+  <text x="14" y="306" fill="#94a3b8" font-size="9">el terreno cambia la armadura que AGUANTA. Confluyen en la misma casilla: la colina.</text>
+</svg>

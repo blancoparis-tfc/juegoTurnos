@@ -13,6 +13,7 @@ Todo 📝 excepto la dependencia serde/ron ya añadida ✅.
 - Todo reactivo por `Changed<Experiencia>`, evaluado en el mismo fotograma del golpe mortal; `EventoSubidaNivel` alimenta textos flotantes dorados (025).
 
 ![umbrales de nivel y fuentes de XP](assets/04-progresion/curva-niveles.svg)
+- Teoría detallada del reparto (quién cobra qué en cada desenlace, el verdugo único y qué parte de la máquina XP aún no está montada): [concepto de reparto de XP](../conceptos/sistema_combate/reparto-de-xp.md).
 - 📐 La **etiqueta visible** del nivel es decisión abierta: el predecesor usaba rangos con nombre (Recluta/Veterano/Élite) frente al número puro de 017 — ver [12-futuro.md](12-futuro.md) § Decisiones abiertas.
 
 ## 🎖️ Desbloqueo de rasgos por nivel (018)

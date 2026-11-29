@@ -1,0 +1,51 @@
+<svg viewBox="0 0 620 300" width="100%" style="max-width: 620px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <rect width="620" height="300" rx="12" fill="#0f172a" />
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">La tubería de XP: lo que corre hoy (verde) y la rama que falta (ámbar, 017/018)</text>
+
+  <defs>
+    <marker id="px" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4ade80" /></marker>
+    <marker id="pf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b" /></marker>
+  </defs>
+
+  <!-- tramo vivo -->
+  <g stroke-width="1.8" fill="#14532d" fill-opacity="0.4" stroke="#4ade80">
+    <rect x="20" y="48" width="150" height="34" rx="7" />
+    <rect x="20" y="104" width="150" height="34" rx="7" />
+    <rect x="200" y="104" width="170" height="34" rx="7" />
+    <rect x="20" y="160" width="350" height="34" rx="7" />
+  </g>
+  <text x="95" y="69" text-anchor="middle" fill="#f8fafc" font-size="9">golpe resuelto (dano escrito)</text>
+  <text x="95" y="125" text-anchor="middle" fill="#f8fafc" font-size="9">¿murio? (marca del golpe)</text>
+  <text x="285" y="125" text-anchor="middle" fill="#f8fafc" font-size="9">no → +10 · sí → +50 XP</text>
+  <text x="195" y="181" text-anchor="middle" fill="#4ade80" font-size="9" font-weight="bold">xp_actual += pago   (componente Experiencia)</text>
+  <line x1="95" y1="82" x2="95" y2="100" stroke="#4ade80" stroke-width="1.8" marker-end="url(#px)" />
+  <line x1="170" y1="121" x2="196" y2="121" stroke="#4ade80" stroke-width="1.8" marker-end="url(#px)" />
+  <line x1="285" y1="138" x2="285" y2="156" stroke="#4ade80" stroke-width="1.8" marker-end="url(#px)" />
+
+  <!-- bifurcación desde xp_actual -->
+  <text x="95" y="212" text-anchor="middle" fill="#4ade80" font-size="8.5">✅ hasta aquí funciona · tests lo fijan</text>
+
+  <line x1="370" y1="177" x2="400" y2="177" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#pf)" />
+
+  <!-- rama pendiente -->
+  <g stroke-width="1.8" fill="#1e293b" stroke="#f59e0b" stroke-dasharray="6 4">
+    <rect x="404" y="160" width="196" height="34" rx="7" />
+    <rect x="404" y="212" width="196" height="34" rx="7" />
+  </g>
+  <text x="502" y="176" text-anchor="middle" fill="#f59e0b" font-size="8.5" font-weight="bold">¿xp_actual ≥ 100 × (nivel+1)?</text>
+  <text x="502" y="190" text-anchor="middle" fill="#94a3b8" font-size="7.5">while, excedente se conserva · 017</text>
+  <text x="502" y="228" text-anchor="middle" fill="#f59e0b" font-size="8.5" font-weight="bold">nivel += 1 → rasgos (018) y veteranía</text>
+  <text x="502" y="242" text-anchor="middle" fill="#94a3b8" font-size="7.5">Anticaballería al nivel 2 · GDD 04</text>
+  <line x1="502" y1="194" x2="502" y2="208" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#pf)" />
+
+  <!-- aviso estado de nivel -->
+  <g transform="translate(200, 48)">
+    <rect width="400" height="34" rx="7" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+    <text x="10" y="15" fill="#94a3b8" font-size="8.5">Hoy nivel es un número muerto: siempre 0.</text>
+    <text x="10" y="28" fill="#94a3b8" font-size="8.5">Un soldado con 5.000 xp_actual es, a todos los efectos, un recluta.</text>
+  </g>
+
+  <!-- escalera acumulada (enlace al GDD, no se redibuja la curva) -->
+  <text x="20" y="266" fill="#94a3b8" font-size="9">Umbrales acumulados al activarse 017: 100 XP (nivel 1) · 300 (nivel 2) · 600 (nivel 3) — por nivel cuesta 100×(nivel+1).</text>
+  <text x="20" y="282" fill="#64748b" font-size="8.5">La escala canónica ya está diagramada en el GDD 04: curva-niveles.svg — aquí solo interesa DÓNDE se engancha la comprobación.</text>
+</svg>

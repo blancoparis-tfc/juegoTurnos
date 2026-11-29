@@ -1,0 +1,74 @@
+<svg viewBox="0 0 560 480" width="100%" style="max-width: 560px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <rect width="560" height="480" rx="12" fill="#0f172a" />
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">Interior de procesar_combate: el pipeline determinista de un golpe</text>
+
+  <defs>
+    <marker id="pd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b" /></marker>
+  </defs>
+
+  <!-- columna central del pipeline -->
+  <g stroke-width="1.8" fill="#1e293b">
+    <rect x="90" y="40" width="240" height="26" rx="6" stroke="#475569" />
+    <rect x="90" y="86" width="240" height="26" rx="6" stroke="#38bdf8" />
+    <rect x="90" y="132" width="240" height="26" rx="6" stroke="#f59e0b" />
+    <rect x="90" y="178" width="240" height="26" rx="6" stroke="#f87171" />
+    <rect x="90" y="286" width="240" height="26" rx="6" stroke="#475569" />
+    <rect x="90" y="332" width="240" height="26" rx="6" stroke="#475569" />
+    <rect x="90" y="378" width="240" height="26" rx="6" stroke="#4ade80" />
+  </g>
+  <text x="210" y="57" text-anchor="middle" fill="#f8fafc" font-size="9">multiplicador_dano = 1.0</text>
+  <text x="210" y="103" text-anchor="middle" fill="#38bdf8" font-size="9">+0.25 · tiene_ventaja_rasgo(rasgos_atk, rasgos_def)</text>
+  <text x="210" y="149" text-anchor="middle" fill="#f59e0b" font-size="9">+0.15 · elev_atk.nivel() &gt; elev_def.nivel()</text>
+  <text x="210" y="195" text-anchor="middle" fill="#f87171" font-size="9">¿verificar_flanqueo_colectivo?</text>
+
+  <!-- ramal de defensa -->
+  <g stroke-width="1.8" fill="#1e293b">
+    <rect x="20" y="234" width="170" height="30" rx="6" fill="#14532d" fill-opacity="0.5" stroke="#4ade80" />
+    <rect x="230" y="234" width="200" height="30" rx="6" stroke="#475569" />
+  </g>
+  <text x="105" y="253" text-anchor="middle" fill="#4ade80" font-size="9" font-weight="bold">sí → defensa_efectiva = 0</text>
+  <text x="330" y="253" text-anchor="middle" fill="#94a3b8" font-size="9">no → defensa_base (sin terreno: 014 no está)</text>
+  <line x1="150" y1="204" x2="110" y2="230" stroke="#64748b" stroke-width="1.5" marker-end="url(#pd)" />
+  <line x1="270" y1="204" x2="322" y2="230" stroke="#64748b" stroke-width="1.5" marker-end="url(#pd)" />
+  <text x="66" y="222" fill="#4ade80" font-size="8">sí</text>
+  <text x="300" y="222" fill="#94a3b8" font-size="8">no</text>
+  <line x1="105" y1="264" x2="160" y2="290" stroke="#64748b" stroke-width="1.5" marker-end="url(#pd)" />
+  <line x1="330" y1="264" x2="260" y2="290" stroke="#64748b" stroke-width="1.5" marker-end="url(#pd)" />
+
+  <text x="210" y="303" text-anchor="middle" fill="#f8fafc" font-size="9">dano_bruto = round(dano_base × multiplicador)</text>
+  <text x="210" y="349" text-anchor="middle" fill="#f8fafc" font-size="9">dano_final = max(1, bruto − defensa_efectiva)</text>
+  <text x="210" y="395" text-anchor="middle" fill="#4ade80" font-size="9">query_estado: vida_actual -= dano_final</text>
+
+  <line x1="210" y1="66" x2="210" y2="82" stroke="#64748b" stroke-width="1.5" marker-end="url(#pd)" />
+  <line x1="210" y1="112" x2="210" y2="128" stroke="#64748b" stroke-width="1.5" marker-end="url(#pd)" />
+  <line x1="210" y1="158" x2="210" y2="174" stroke="#64748b" stroke-width="1.5" marker-end="url(#pd)" />
+  <line x1="210" y1="312" x2="210" y2="328" stroke="#64748b" stroke-width="1.5" marker-end="url(#pd)" />
+  <line x1="210" y1="358" x2="210" y2="374" stroke="#64748b" stroke-width="1.5" marker-end="url(#pd)" />
+
+  <!-- desenlaces de XP -->
+  <g stroke-width="1.8" fill="#1e293b">
+    <rect x="20" y="424" width="180" height="30" rx="6" stroke="#475569" />
+    <rect x="240" y="424" width="260" height="30" rx="6" stroke="#f59e0b" />
+  </g>
+  <text x="110" y="443" text-anchor="middle" fill="#94a3b8" font-size="9">vive → atacante +10 XP</text>
+  <text x="370" y="443" text-anchor="middle" fill="#f59e0b" font-size="9">vida ≤ 0 → +50 XP · write(EventoUnidadEliminada)</text>
+  <line x1="160" y1="404" x2="120" y2="420" stroke="#64748b" stroke-width="1.5" marker-end="url(#pd)" />
+  <line x1="260" y1="404" x2="340" y2="420" stroke="#64748b" stroke-width="1.5" marker-end="url(#pd)" />
+
+  <!-- queries anotadas -->
+  <g transform="translate(372, 86)">
+    <rect width="176" height="72" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="5 3" />
+    <text x="10" y="18" fill="#38bdf8" font-size="9" font-weight="bold">query_info (inmutable)</text>
+    <text x="10" y="34" fill="#94a3b8" font-size="8">lee PosicionHex · PerfilCombate · Elevacion</text>
+    <text x="10" y="48" fill="#94a3b8" font-size="8">de TODAS las unidades: valida entidades,</text>
+    <text x="10" y="62" fill="#94a3b8" font-size="8">compara cotas y recorre el anillo del flanqueo</text>
+  </g>
+  <g transform="translate(372, 330)">
+    <rect width="176" height="58" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="5 3" />
+    <text x="10" y="18" fill="#4ade80" font-size="9" font-weight="bold">query_estado (mutable)</text>
+    <text x="10" y="34" fill="#94a3b8" font-size="8">get_mut solo sobre atacante y defensor:</text>
+    <text x="10" y="48" fill="#94a3b8" font-size="8">escribe Estadisticas y Experiencia</text>
+  </g>
+  <line x1="372" y1="122" x2="334" y2="145" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4 3" />
+  <line x1="372" y1="359" x2="334" y2="391" stroke="#4ade80" stroke-width="1.2" stroke-dasharray="4 3" />
+</svg>

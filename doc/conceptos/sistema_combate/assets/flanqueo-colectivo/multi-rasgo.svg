@@ -1,0 +1,48 @@
+<svg viewBox="0 0 600 340" width="100%" style="max-width: 600px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="340" rx="12" fill="#0f172a" />
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">Multi-rasgo (018): el veterano V [Inf. Ligera, Caballería] según el rol que juegue</text>
+
+  <!-- ─── izquierda: V como ATACANTE ─── -->
+  <g transform="translate(150, 140)">
+    <text x="0" y="-62" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">V como atacante principal</text>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="2.5" />
+    <text y="4" text-anchor="middle" fill="#f87171" font-size="9" font-weight="bold">OBJ</text>
+    <g transform="translate(26, 0)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" />
+      <text y="4" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="bold">V</text>
+    </g>
+    <g transform="translate(-26, 0)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#60a5fa" stroke-width="2.5" />
+      <text y="4" text-anchor="middle" fill="#60a5fa" font-size="9" font-weight="bold">S</text>
+    </g>
+    <text x="0" y="50" text-anchor="middle" fill="#94a3b8" font-size="9">set del anillo = {Inf. Ligera, Caballería}</text>
+    <text x="0" y="64" text-anchor="middle" fill="#94a3b8" font-size="9">atacante V = {Inf. Ligera, Caballería}</text>
+    <text x="0" y="78" text-anchor="middle" fill="#94a3b8" font-size="9">S solo aporta Inf. Ligera, que V ya tiene</text>
+    <text x="0" y="96" text-anchor="middle" fill="#f87171" font-size="10" font-weight="bold">✗ difícil de sorprender</text>
+  </g>
+
+  <!-- ─── derecha: V como ALIADO ─── -->
+  <g transform="translate(450, 140)">
+    <text x="0" y="-62" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">V como aliado del anillo</text>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="2.5" />
+    <text y="4" text-anchor="middle" fill="#f87171" font-size="9" font-weight="bold">OBJ</text>
+    <g transform="translate(26, 0)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" />
+      <text y="4" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="bold">C</text>
+    </g>
+    <g transform="translate(-26, 0)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="2.5" />
+      <text y="4" text-anchor="middle" fill="#4ade80" font-size="10" font-weight="bold">V</text>
+    </g>
+    <text x="0" y="50" text-anchor="middle" fill="#94a3b8" font-size="9">atacante C = {Inf. Ligera} (puro)</text>
+    <text x="0" y="64" text-anchor="middle" fill="#94a3b8" font-size="9">V en el anillo aporta Caballería: es nueva</text>
+    <text x="0" y="78" text-anchor="middle" fill="#94a3b8" font-size="9">para C → el predicado se cumple</text>
+    <text x="0" y="96" text-anchor="middle" fill="#4ade80" font-size="10" font-weight="bold">✓ ¡FLANQUEO! generoso como apoyo</text>
+  </g>
+
+  <line x1="300" y1="52" x2="300" y2="252" stroke="#334155" stroke-width="1" stroke-dasharray="4 4" />
+
+  <text x="14" y="286" fill="#64748b" font-size="9">El predicado compara CONJUNTOS, así que más rasgos ayudan en un rol y estorban en el otro:</text>
+  <text x="14" y="300" fill="#64748b" font-size="9">como atacante es más difícil encontrar un rasgo «nuevo»; como aliado híbrido, basta uno de los dos.</text>
+  <text x="14" y="318" fill="#f59e0b" font-size="9">De ahí el «doble de posibilidades» del nivel 2 (018) y la sinergia de reclutar Distancia (GDD 05).</text>
+</svg>

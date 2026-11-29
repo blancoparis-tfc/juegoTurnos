@@ -1,0 +1,65 @@
+<svg viewBox="0 0 640 356" width="100%" style="max-width: 640px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <rect width="640" height="356" rx="12" fill="#0f172a" />
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">El «0» del flanqueo se come el sustraendo, no los multiplicadores</text>
+  <text x="14" y="38" fill="#64748b" font-size="9">Ejemplo canónico del GDD 03: Comandante (daño base 25) golpea a un Orco (Def 5) atrincherado en Bosque (+5)</text>
+
+  <!-- ─── fila 1: SIN flanqueo ─── -->
+  <text x="14" y="66" fill="#94a3b8" font-size="10" font-weight="bold">SIN flanqueo</text>
+  <g transform="translate(14, 76)">
+    <rect width="210" height="64" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+    <text x="10" y="18" fill="#94a3b8" font-size="8.5">daño bruto (no cambia)</text>
+    <text x="10" y="38" fill="#f8fafc" font-size="13" font-weight="bold">round(25 × 1.25 × 1.15) = 36</text>
+    <text x="10" y="54" fill="#64748b" font-size="8">base 25 · rasgo ×1.25 · altura ×1.15</text>
+  </g>
+  <text x="234" y="114" fill="#64748b" font-size="18">−</text>
+  <g transform="translate(256, 76)">
+    <rect width="210" height="64" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+    <text x="10" y="18" fill="#94a3b8" font-size="8.5">defensa_efectiva = max(0, def + terreno)</text>
+    <text x="10" y="38" fill="#f8fafc" font-size="13" font-weight="bold">max(0, 5 + 5) = 10</text>
+    <text x="10" y="54" fill="#64748b" font-size="8">5 armadura de la ficha + 5 cobertura Bosque</text>
+  </g>
+  <text x="476" y="114" fill="#64748b" font-size="18">=</text>
+  <g transform="translate(496, 76)">
+    <rect width="130" height="64" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+    <text x="10" y="18" fill="#94a3b8" font-size="8.5">daño final</text>
+    <text x="10" y="42" fill="#f8fafc" font-size="16" font-weight="bold">36 − 10 = 26</text>
+  </g>
+
+  <!-- ─── fila 2: CON flanqueo ─── -->
+  <text x="14" y="186" fill="#4ade80" font-size="10" font-weight="bold">CON flanqueo colectivo</text>
+  <g transform="translate(14, 196)">
+    <rect width="210" height="64" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+    <text x="10" y="18" fill="#94a3b8" font-size="8.5">daño bruto — idéntico, intacto</text>
+    <text x="10" y="38" fill="#f8fafc" font-size="13" font-weight="bold">round(25 × 1.25 × 1.15) = 36</text>
+    <text x="10" y="54" fill="#64748b" font-size="8">los factores nunca los toca el flanqueo</text>
+  </g>
+  <text x="234" y="234" fill="#64748b" font-size="18">−</text>
+  <g transform="translate(256, 196)">
+    <rect width="210" height="64" rx="8" fill="#14532d" fill-opacity="0.45" stroke="#4ade80" stroke-width="1.5" />
+    <text x="10" y="18" fill="#4ade80" font-size="8.5">defensa_efectiva = 0 (objetivo flanqueado)</text>
+    <text x="10" y="38" fill="#4ade80" font-size="13" font-weight="bold">0</text>
+    <!-- chips tachados -->
+    <g transform="translate(30, 26)">
+      <rect width="76" height="18" rx="4" fill="#1e293b" stroke="#f87171" stroke-width="1" />
+      <text x="38" y="12" text-anchor="middle" fill="#f87171" font-size="8.5">5 armadura</text>
+      <line x1="4" y1="9" x2="72" y2="9" stroke="#f87171" stroke-width="1.5" />
+    </g>
+    <g transform="translate(116, 26)">
+      <rect width="84" height="18" rx="4" fill="#1e293b" stroke="#f87171" stroke-width="1" />
+      <text x="42" y="12" text-anchor="middle" fill="#f87171" font-size="8.5">+5 Bosque</text>
+      <line x1="4" y1="9" x2="80" y2="9" stroke="#f87171" stroke-width="1.5" />
+    </g>
+    <text x="10" y="58" fill="#94a3b8" font-size="8">rodeado por varios lados: la cobertura pierde su sentido</text>
+  </g>
+  <text x="476" y="234" fill="#64748b" font-size="18">=</text>
+  <g transform="translate(496, 196)">
+    <rect width="130" height="64" rx="8" fill="#14532d" fill-opacity="0.45" stroke="#4ade80" stroke-width="1.5" />
+    <text x="10" y="18" fill="#4ade80" font-size="8.5">daño final</text>
+    <text x="10" y="42" fill="#4ade80" font-size="16" font-weight="bold">36 − 0 = 36</text>
+    <text x="10" y="57" fill="#f59e0b" font-size="8.5" font-weight="bold">mismo golpe: +10 de daño</text>
+  </g>
+
+  <text x="14" y="296" fill="#64748b" font-size="9">El sustraendo tiene suelo: dano_final = max(1, …) — sin flanqueo, un golpe débil contra mucha defensa</text>
+  <text x="14" y="310" fill="#64748b" font-size="9">siempre pica al menos 1. Con flanqueo el suelo deja de importar: el 0 anula armadura Y terreno a la vez.</text>
+  <text x="14" y="330" fill="#f59e0b" font-size="9">Los contraataques nunca activan el «0» (012): en la devolución la defensa del objetivo se respeta entera.</text>
+</svg>

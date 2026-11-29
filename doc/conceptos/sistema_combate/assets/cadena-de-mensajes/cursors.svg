@@ -1,0 +1,74 @@
+<svg viewBox="0 0 620 356" width="100%" style="max-width: 620px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <rect width="620" height="356" rx="12" fill="#0f172a" />
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">El cursor es de cada lector: nadie procesa el mismo mensaje dos veces</text>
+  <text x="14" y="38" fill="#94a3b8" font-size="9">Registro de EventoUnidadEliminada y tres MessageReader — verde = ya leído por ese lector; ▲ = su cursor</text>
+
+  <!-- marco A -->
+  <g transform="translate(14, 52)">
+    <rect width="286" height="248" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    <text x="12" y="22" fill="#f8fafc" font-size="9.5" font-weight="bold">fin del update() 1 — M1 escrito por procesar_combate</text>
+
+    <text x="12" y="42" fill="#64748b" font-size="8">registro (la cola):</text>
+    <rect x="110" y="32" width="44" height="20" rx="4" fill="#14532d" fill-opacity="0.5" stroke="#4ade80" stroke-width="1.5" />
+    <text x="132" y="46" text-anchor="middle" fill="#f8fafc" font-size="8">M1</text>
+
+    <text x="12" y="78" fill="#f8fafc" font-size="8">gestionar_bajas (004)</text>
+    <rect x="110" y="64" width="44" height="18" rx="4" fill="#14532d" fill-opacity="0.5" stroke="#4ade80" stroke-width="1" />
+    <text x="132" y="77" text-anchor="middle" fill="#4ade80" font-size="8">M1 ✓</text>
+    <text x="162" y="77" fill="#4ade80" font-size="10">▲</text>
+
+    <text x="12" y="122" fill="#f8fafc" font-size="8">limpiar_cola (011, 📝)</text>
+    <rect x="110" y="108" width="44" height="18" rx="4" fill="#14532d" fill-opacity="0.5" stroke="#4ade80" stroke-width="1" />
+    <text x="132" y="121" text-anchor="middle" fill="#4ade80" font-size="8">M1 ✓</text>
+    <text x="162" y="121" fill="#4ade80" font-size="10">▲</text>
+
+    <text x="12" y="166" fill="#f8fafc" font-size="8">contador_muertes (test)</text>
+    <rect x="110" y="152" width="44" height="18" rx="4" fill="#14532d" fill-opacity="0.5" stroke="#4ade80" stroke-width="1" />
+    <text x="132" y="165" text-anchor="middle" fill="#4ade80" font-size="8">M1 ✓</text>
+    <text x="162" y="165" fill="#4ade80" font-size="10">▲</text>
+
+    <text x="12" y="204" fill="#94a3b8" font-size="8">Los tres leyeron M1 UNA vez cada uno: gestionar_bajas</text>
+    <text x="12" y="218" fill="#94a3b8" font-size="8">no «vacía» la cola para los demás — su cursor solo</text>
+    <text x="12" y="232" fill="#94a3b8" font-size="8">avanza el suyo, dentro de su propio MessageReader.</text>
+  </g>
+
+  <!-- marco B -->
+  <g transform="translate(320, 52)">
+    <rect width="286" height="248" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    <text x="12" y="22" fill="#f8fafc" font-size="9.5" font-weight="bold">fin del update() 2 — M2 escrito este frame</text>
+
+    <text x="12" y="42" fill="#64748b" font-size="8">registro (la cola):</text>
+    <rect x="110" y="32" width="44" height="20" rx="4" fill="#0f172a" stroke="#475569" stroke-width="1" stroke-dasharray="4 3" />
+    <text x="132" y="46" text-anchor="middle" fill="#64748b" font-size="8">M1</text>
+    <rect x="158" y="32" width="44" height="20" rx="4" fill="#14532d" fill-opacity="0.5" stroke="#38bdf8" stroke-width="2" />
+    <text x="180" y="46" text-anchor="middle" fill="#f8fafc" font-size="8">M2</text>
+
+    <text x="12" y="78" fill="#f8fafc" font-size="8">gestionar_bajas (004)</text>
+    <rect x="110" y="64" width="44" height="18" rx="4" fill="#14532d" fill-opacity="0.5" stroke="#4ade80" stroke-width="1" />
+    <text x="132" y="77" text-anchor="middle" fill="#4ade80" font-size="8">M1 ✓</text>
+    <rect x="158" y="64" width="44" height="18" rx="4" fill="#14532d" fill-opacity="0.5" stroke="#38bdf8" stroke-width="1.5" />
+    <text x="180" y="77" text-anchor="middle" fill="#4ade80" font-size="8">M2 ✓</text>
+    <text x="210" y="77" fill="#4ade80" font-size="10">▲</text>
+
+    <text x="12" y="122" fill="#f8fafc" font-size="8">limpiar_cola (011, 📝)</text>
+    <rect x="110" y="108" width="44" height="18" rx="4" fill="#14532d" fill-opacity="0.5" stroke="#4ade80" stroke-width="1" />
+    <text x="132" y="121" text-anchor="middle" fill="#4ade80" font-size="8">M1 ✓</text>
+    <rect x="158" y="108" width="44" height="18" rx="4" fill="#14532d" fill-opacity="0.5" stroke="#38bdf8" stroke-width="1.5" />
+    <text x="180" y="121" text-anchor="middle" fill="#4ade80" font-size="8">M2 ✓</text>
+    <text x="210" y="121" fill="#4ade80" font-size="10">▲</text>
+
+    <text x="12" y="166" fill="#f8fafc" font-size="8">contador_muertes (test)</text>
+    <rect x="110" y="152" width="44" height="18" rx="4" fill="#14532d" fill-opacity="0.5" stroke="#4ade80" stroke-width="1" />
+    <text x="132" y="165" text-anchor="middle" fill="#4ade80" font-size="8">M1 ✓</text>
+    <rect x="158" y="152" width="44" height="18" rx="4" fill="#14532d" fill-opacity="0.5" stroke="#38bdf8" stroke-width="1.5" />
+    <text x="180" y="165" text-anchor="middle" fill="#4ade80" font-size="8">M2 ✓</text>
+    <text x="210" y="165" fill="#4ade80" font-size="10">▲</text>
+
+    <text x="12" y="204" fill="#94a3b8" font-size="8">M2 (borde cian) es nuevo: lo procesan los tres, sin</text>
+    <text x="12" y="218" fill="#94a3b8" font-size="8">tocar M1. M1 ya no está (de cuadro gris): el registro</text>
+    <text x="12" y="232" fill="#94a3b8" font-size="8">se purga al acabar el frame — nadie relee fotogramas.</text>
+  </g>
+
+  <text x="14" y="322" fill="#4ade80" font-size="9">Con .chain(), M2 lo escribieron y leyeron sistemas del MISMO update(): procesar_combate → gestionar_bajas, sin esperar un frame.</text>
+  <text x="14" y="338" fill="#94a3b8" font-size="9">Añadir un 4.º lector (contadores, IA) no reinicia a los otros tres: nace con su cursor y solo verá los mensajes de los frames en que esté vivo.</text>
+</svg>
