@@ -15,6 +15,8 @@ Estado `EstadoPartida` (Bevy `States`), por defecto `EnCombate`:
 - Carteles centrados a pantalla completa (título 38 pt, subtítulo 18 pt, padding 32, radio 12; victoria dorado sobre verde oscuro `srgba(0.06,0.16,0.10,0.92)`, derrota rojo sobre `srgba(0.18,0.06,0.06,0.92)`).
 - `ENTER` (solo en `Victoria`) avanza al siguiente campo de batalla. Durante el cartel, clics y Espacio están bloqueados.
 
+![máquina de estados y ciclo de mapas](assets/08-victoria/maquina-estados.svg)
+
 ## 🔁 Ciclo de mapas (028)
 
 Al pulsar `ENTER`, en `OnExit(Victoria)` con orden estricto `.chain()`:

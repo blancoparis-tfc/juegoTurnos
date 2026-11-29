@@ -1,0 +1,50 @@
+<svg viewBox="0 0 470 280" width="100%" style="max-width: 470px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">El mismo clic decide (010): anillos cian, rojos y casillas sin anillo</text>
+
+  <g transform="translate(140, 150)">
+    <!-- terreno base -->
+    <g transform="translate(26, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(52, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(13, -22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(-13, -22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(-26, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(13, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(39, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+
+    <!-- anillos cian: vecinas libres → mover (1 PA según terreno) -->
+    <g transform="translate(26, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#22d3ee" stroke-width="3"/></g>
+    <g transform="translate(13, -22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#22d3ee" stroke-width="3"/></g>
+    <g transform="translate(-13, -22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#22d3ee" stroke-width="3"/></g>
+
+    <!-- anillos rojos: enemigos en rango_ataque 1 → atacar (1 PA) -->
+    <g transform="translate(13, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="rgba(242,51,51,0.25)" stroke="#f23333" stroke-width="3"/></g>
+    <g transform="translate(39, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="rgba(242,51,51,0.25)" stroke="#f23333" stroke-width="3"/></g>
+    <circle cx="13" cy="22.5" r="7" fill="#f87171"/>
+    <circle cx="39" cy="22.5" r="7" fill="#f87171"/>
+
+    <!-- aliado adyacente: sin anillo = bloqueo físico -->
+    <g transform="translate(-26, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#4ade80" stroke-width="2" stroke-dasharray="4 3"/></g>
+    <circle cx="-26" cy="0" r="7" fill="#4ade80"/>
+
+    <!-- enemigo fuera de rango: ningún anillo -->
+    <g transform="translate(52, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="2 3"/></g>
+    <circle cx="52" cy="0" r="7" fill="#f87171" opacity="0.55"/>
+
+    <!-- unidad activa -->
+    <circle cx="0" cy="0" r="9" fill="#38bdf8"/>
+    <text x="0" y="4" text-anchor="middle" fill="#0b1220" font-size="10" font-weight="bold">C</text>
+    <text x="0" y="-36" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="bold">unidad activa · rango 1 · 2 PA</text>
+  </g>
+
+  <text x="320" y="60" fill="#22d3ee" font-size="10" font-weight="bold">cian → casilla libre</text>
+  <text x="320" y="74" fill="#94a3b8" font-size="9">mover, a distancia exacta 1</text>
+  <text x="320" y="104" fill="#f23333" font-size="10" font-weight="bold">rojo → enemigo en rango</text>
+  <text x="320" y="118" fill="#94a3b8" font-size="9">atacar, gasta 1 PA</text>
+  <text x="320" y="148" fill="#4ade80" font-size="10" font-weight="bold">aliado sin anillo</text>
+  <text x="320" y="162" fill="#94a3b8" font-size="9">bloqueo físico: no gasta PA</text>
+  <text x="320" y="192" fill="#64748b" font-size="10" font-weight="bold">fuera de rango: nada</text>
+  <text x="320" y="206" fill="#94a3b8" font-size="9">a 2 casillas con rango 1</text>
+
+  <text x="14" y="266" fill="#64748b" font-size="9">Validación (007): ¿existe? → ¿distancia correcta? → ¿hay PA? Si algo falla, no se gasta nada.</text>
+</svg>

@@ -28,6 +28,8 @@ PA de todas las unidades → máximo
 | Explorar el 100 % del mapa (bono único por mapa) | **+50 Oro** | 045 |
 | Guardado automático | al ganar y con F5/F9 (`.ron`) | 015/027 |
 
+![ingresos y gastos de la campaña](assets/05-economia/flujo-oro.svg)
+
 ## 🛒 Tienda de campaña (029) 📝
 
 Menú integrado en el banner de Victoria, teclas `1/2/3` mientras dura el estado. El escuadrón está topado a **5 unidades** (`aliados en tablero + reserva`); la curación no se bloquea. Lo comprado va a `ejercito_reserva` y se despliega al pulsar `ENTER` (los supervivientes del mapa se anteponen a los reclutas).
@@ -60,6 +62,8 @@ Progresión objetivo:
 | 3+ | + Caudillo Blindado (140 PV, 12 def a nivel 3) | +30 PV / +6 Daño | exige **Ataque Combinado** |
 
 Máximo **4 enemigos** por mapa; el escalado numérico crece sin tope. Todos los enemigos con **2 PA**. Las 9 coordenadas de despliegue seguras (5 aliadas + 4 enemigas) se fuerzan a Llanura en la generación del mapa (ver 01).
+
+![spawns enemigos por nivel y su escalado](assets/05-economia/oleadas-nivel.svg)
 
 ## Decisión abierta
 

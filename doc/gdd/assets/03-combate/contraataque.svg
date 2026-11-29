@@ -1,0 +1,40 @@
+<svg viewBox="0 0 560 290" width="100%" style="max-width: 560px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">Contraataque (012/013): cadena de longitud exactamente 1</text>
+
+  <defs>
+    <marker id="f1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#f87171"/></marker>
+    <marker id="f2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#38bdf8"/></marker>
+    <marker id="f3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#60a5fa"/></marker>
+  </defs>
+
+  <!-- caso A: cuerpo a cuerpo -->
+  <text x="14" y="52" fill="#f59e0b" font-size="10" font-weight="bold">Cuerpo a cuerpo (distancia 1) → hay contraataque ×0.75, sin gastar PA</text>
+  <g transform="translate(60, 110)">
+    <g><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(26, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <circle cx="0" cy="0" r="8" fill="#f87171"/><text x="0" y="3.5" text-anchor="middle" fill="#0b1220" font-size="9" font-weight="bold">O</text>
+    <circle cx="26" cy="0" r="8" fill="#38bdf8"/><text x="26" y="3.5" text-anchor="middle" fill="#0b1220" font-size="9" font-weight="bold">C</text>
+    <line x1="8" y1="-6" x2="18" y2="-6" stroke="#f87171" stroke-width="2.5" marker-end="url(#f1)"/>
+    <line x1="18" y1="6" x2="8" y2="6" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4 3" marker-end="url(#f2)"/>
+  </g>
+  <text x="150" y="96" fill="#f87171" font-size="10">1 · Orco golpea: round(18×1.0) − 10 def = <tspan font-weight="bold">−8</tspan></text>
+  <text x="150" y="112" fill="#94a3b8" font-size="10">Comandante 100 → 92 PV: sobrevive → dispara el contraataque</text>
+  <text x="150" y="130" fill="#38bdf8" font-size="10">2 · Contraataque: round(25×<tspan font-weight="bold">0.75</tspan>) − 5 def = <tspan font-weight="bold">−14</tspan></text>
+  <text x="150" y="146" fill="#94a3b8" font-size="10">sin PA, sin flanqueo, fotograma siguiente (queue) · Orco 50 → 36</text>
+  <text x="150" y="162" fill="#64748b" font-size="10">3 · El Orco NO vuelve a contraatacar: cadena de longitud 1</text>
+
+  <!-- caso B: a distancia -->
+  <text x="14" y="196" fill="#f59e0b" font-size="10" font-weight="bold">A distancia 2 → sin contraataque (inmunidad del arquero)</text>
+  <g transform="translate(60, 246)">
+    <g><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(26, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(52, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <circle cx="0" cy="0" r="8" fill="#60a5fa"/><text x="0" y="3.5" text-anchor="middle" fill="#0b1220" font-size="9" font-weight="bold">A</text>
+    <circle cx="52" cy="0" r="8" fill="#f87171"/><text x="52" y="3.5" text-anchor="middle" fill="#0b1220" font-size="9" font-weight="bold">O</text>
+    <line x1="9" y1="0" x2="42" y2="0" stroke="#60a5fa" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#f3)"/>
+    <text x="26" y="-20" text-anchor="middle" fill="#60a5fa" font-size="9">rango_ataque = 2</text>
+  </g>
+  <text x="150" y="238" fill="#60a5fa" font-size="10">Disparo: round(15×1.0) − 5 def = <tspan font-weight="bold">−10</tspan> · 1 PA gastada</text>
+  <text x="150" y="254" fill="#94a3b8" font-size="10">El Orco sobrevive pero está a distancia &gt; 1: no devuelve el golpe.</text>
+  <text x="150" y="270" fill="#64748b" font-size="10">Contraataques solo en ataques directos: los sufriendo nunca los generan.</text>
+</svg>

@@ -9,11 +9,19 @@
 - **6 direcciones fijas** `VECINOS_DIRECCIONALES` (0 Noreste, 1 Este, 2 Sureste, 3 Suroeste, 4 Oeste, 5 Noroeste). ✅
 - Movimiento = suma vectorial de coordenadas (operador `+`). ✅
 
+![constructor y ejes: s nunca contradice el invariante](../conceptos/hex_grid/assets/readme/invariante-constructores.svg)
+
+![las 6 direcciones vecinas y sus parejas opuestas](../conceptos/hex_grid/assets/readme/tabla-vecinos.svg)
+
+La geometría completa (distancia, anillos, conversión hex↔píxel) ya está diagramada en [`doc/conceptos/hex_grid/`](../conceptos/hex_grid/readme.md) — el GDD no la redibuja, solo añade la capa de diseño.
+
 **Conversión a pantalla** (pointy-topped, radio `R`): `X = R·√3·(q + r/2)`, `Y = −R·1.5·r`. Altura del hexágono `2R`, anchura `√3·R`; las filas apilan con separación vertical `1.5R` (25 % menos que `2R`).
 **Conversión inversa** (mouse picking): coordenadas fraccionarias + **redondeo cúbico** (se descarta el eje con mayor error y se recalcula desde los otros dos: `rq = −rr − rs`): un clic nunca rompe el invariante, ni a un milímetro de la esquina común a 3 casillas.
 
 - Tamaño de malla dibujada: `RegularPolygon::new(RADIO_HEXAGONO × 0.94…0.95, 6)` (el 5–6 % restante es junta de separación entre casillas).
 - **Capas Z canónicas de todo el juego**: terreno **0.0** → velo de niebla **2.0** → barras de vida (1.0/2.0, hijas de la ficha) → indicadores de rango **5.0** → previsualización de ruta **6.0** → fichas **10.0** → textos flotantes **20.0**.
+
+![capas Z canónicas](assets/01-tablero/capas-z.svg)
 
 > ⚠️ Decisión de número: los docs de la Parte 1 usan `RADIO_HEXAGONO = 50.0`; toda la Parte 5 lo fija en **40.0** (losetas 138×160 derivan de él). **Estándar GDD: 40.0 px** — los documentos 005/006 se interpretan con R = 40.0 al implementar.
 
@@ -44,6 +52,8 @@ Cada batalla tiene un mapa hexagonal amplio con biomas orgánicos generados por 
 - **Zonas de despliegue seguras** (fuerzan Llanura, 9 coordenadas): aliadas `(−2,3) (−1,3) (0,3) (−3,3) (1,2)`; enemigas `(2,−3) (1,−3) (3,−3) (0,−2)`.
 - El tablero 3×3 (9 hexágonos) de los primeros pasos queda como **mapa de pruebas** del esqueleto, no como el mapa objetivo.
 
+![mapa procedural de nivel 1: biomas y despliegues](assets/01-tablero/mapa-procedencial.svg)
+
 ## 🌫️ Niebla de guerra (043) 📝
 
 Tres estados por casilla (recurso/componente `VisionCasilla { coord, estado }`), calculados por distancia a la **unidad aliada más cercana**:
@@ -56,6 +66,8 @@ Tres estados por casilla (recurso/componente `VisionCasilla { coord, estado }`),
 
 - **Radio de visión por unidad**: día **3**, noche **2**; **+1** con `Rasgo::Distancia` (exploradores: 4/3). 💡 Variante predecesora (§3): el original trataba la visión como estadística por unidad (`Vision: U`), variable por diseño; la guía la fijó en estos radios. El bonus del explorador ya es un paso hacia la variante por unidad si algún día se adopta.
 - Los enemigos fuera de todo radio se ocultan (`Visibility::Hidden`, se llevan su barra de vida hija); la transición Visible→Explorado es automática al perder cobertura.
+
+![los tres estados de la niebla alrededor de una aliada](assets/01-tablero/niebla-tres-estados.svg)
 
 ## 🗲 Minimapa (044–047) 📝
 

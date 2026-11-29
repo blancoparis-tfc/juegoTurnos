@@ -1,0 +1,94 @@
+<svg viewBox="0 0 560 320" width="100%" style="max-width: 560px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">Mapa procedural radio 4 (61 casillas) · semilla 1042 = nivel 1</text>
+
+  <g transform="translate(160, 172)">
+    <g transform="translate(-104, -0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-91, -22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-78, -45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-65, -67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-52, -90)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-91, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-78, -0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-65, -22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-52, -45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-39, -67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#38bdf8" stroke-width="2.5"/><text x="0" y="4" text-anchor="middle" fill="#0b1220" font-size="11" font-weight="bold">A</text></g>
+    <g transform="translate(-26, -90)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-78, 45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-65, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-52, -0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-39, -22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-26, -45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-13, -67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#38bdf8" stroke-width="2.5"/><text x="0" y="4" text-anchor="middle" fill="#0b1220" font-size="11" font-weight="bold">A</text></g>
+    <g transform="translate(0, -90)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-65, 67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-52, 45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-39, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-26, -0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-13, -22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(0, -45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(13, -67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#38bdf8" stroke-width="2.5"/><text x="0" y="4" text-anchor="middle" fill="#0b1220" font-size="11" font-weight="bold">A</text></g>
+    <g transform="translate(26, -90)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-52, 90)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-39, 67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-26, 45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#f87171" stroke-width="2.5"/><text x="0" y="4" text-anchor="middle" fill="#0b1220" font-size="11" font-weight="bold">E</text></g>
+    <g transform="translate(-13, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(0, -0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(13, -22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(26, -45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(39, -67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#38bdf8" stroke-width="2.5"/><text x="0" y="4" text-anchor="middle" fill="#0b1220" font-size="11" font-weight="bold">A</text></g>
+    <g transform="translate(52, -90)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-26, 90)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-13, 67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#f87171" stroke-width="2.5"/><text x="0" y="4" text-anchor="middle" fill="#0b1220" font-size="11" font-weight="bold">E</text></g>
+    <g transform="translate(0, 45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(13, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(26, -0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(39, -22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(52, -45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#38bdf8" stroke-width="2.5"/><text x="0" y="4" text-anchor="middle" fill="#0b1220" font-size="11" font-weight="bold">A</text></g>
+    <g transform="translate(65, -67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(0, 90)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(13, 67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#f87171" stroke-width="2.5"/><text x="0" y="4" text-anchor="middle" fill="#0b1220" font-size="11" font-weight="bold">E</text></g>
+    <g transform="translate(26, 45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(39, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(52, -0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(65, -22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(78, -45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(26, 90)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(39, 67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#f87171" stroke-width="2.5"/><text x="0" y="4" text-anchor="middle" fill="#0b1220" font-size="11" font-weight="bold">E</text></g>
+    <g transform="translate(52, 45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(65, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(78, -0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(91, -22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(52, 90)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(65, 67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(78, 45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(91, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(104, -0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.2"/></g>
+  </g>
+  <g transform="translate(160, 172)">
+    <text x="0" y="-19" text-anchor="middle" fill="#94a3b8" font-size="8">(0,)</text>
+    <text x="0" y="-19" text-anchor="middle" fill="#94a3b8" font-size="8">(0,)</text>
+    <text x="-13" y="-86.5" text-anchor="middle" fill="#94a3b8" font-size="8">(-2,3)</text>
+    <text x="13" y="-86.5" text-anchor="middle" fill="#94a3b8" font-size="8">(-1,3)</text>
+    <text x="39" y="-86.5" text-anchor="middle" fill="#94a3b8" font-size="8">(0,3)</text>
+    <text x="-39" y="-86.5" text-anchor="middle" fill="#94a3b8" font-size="8">(-3,3)</text>
+    <text x="52" y="-64" text-anchor="middle" fill="#94a3b8" font-size="8">(1,2)</text>
+    <text x="13" y="48.5" text-anchor="middle" fill="#94a3b8" font-size="8">(2,-3)</text>
+    <text x="-13" y="48.5" text-anchor="middle" fill="#94a3b8" font-size="8">(1,-3)</text>
+    <text x="39" y="48.5" text-anchor="middle" fill="#94a3b8" font-size="8">(3,-3)</text>
+    <text x="-26" y="26" text-anchor="middle" fill="#94a3b8" font-size="8">(0,-2)</text>
+  </g>
+
+  <text x="330" y="52" fill="#94a3b8" font-size="10">Biomas (umbrales de 022):</text>
+  <rect x="330" y="62" width="14" height="14" rx="3" fill="#59b859" /><text x="352" y="73" fill="#f8fafc" font-size="10">Llanura (&lt; 0.15) · 21 casillas</text>
+  <rect x="330" y="82" width="14" height="14" rx="3" fill="#26733a" /><text x="352" y="93" fill="#f8fafc" font-size="10">Bosque (&lt; 0.55) · 21</text>
+  <rect x="330" y="102" width="14" height="14" rx="3" fill="#8c8c99" /><text x="352" y="113" fill="#f8fafc" font-size="10">Montaña (≥ 0.55) · 13</text>
+  <rect x="330" y="122" width="14" height="14" rx="3" fill="#2e7ad9" /><text x="352" y="133" fill="#f8fafc" font-size="10">Agua (&lt; −0.52) · 6</text>
+
+  <text x="330" y="168" fill="#94a3b8" font-size="10">Despliegue forzado a Llanura:</text>
+  <text x="330" y="184" fill="#38bdf8" font-size="10">A aliadas (5): (−2,3) (−1,3) (0,3)</text>
+  <text x="330" y="198" fill="#38bdf8" font-size="10">   (−3,3) (1,2)</text>
+  <text x="330" y="216" fill="#f87171" font-size="10">E enemigas (4): (2,−3) (1,−3)</text>
+  <text x="330" y="230" fill="#f87171" font-size="10">   (3,−3) (0,−2)</text>
+
+  <text x="14" y="310" fill="#64748b" font-size="10">valor_bioma = onda_1 + onda_2 (determinista por semilla) · fase_x = 5.46 · fase_y = 0.17 · total 61 casillas</text>
+</svg>

@@ -11,6 +11,8 @@ Todo 📝 excepto la dependencia serde/ron ya añadida ✅.
 - Mejoras **permanentes** por nivel (vida/daño/defensa): **héroes (15, 4, 2)**, **regulares (10, 3, 1)** — los héroes crecen más.
 - **Curación táctica al subir**: `vida_actual += bono_vida + 10` («adrenalina en combate»), tope en vida máxima.
 - Todo reactivo por `Changed<Experiencia>`, evaluado en el mismo fotograma del golpe mortal; `EventoSubidaNivel` alimenta textos flotantes dorados (025).
+
+![umbrales de nivel y fuentes de XP](assets/04-progresion/curva-niveles.svg)
 - 📐 La **etiqueta visible** del nivel es decisión abierta: el predecesor usaba rangos con nombre (Recluta/Veterano/Élite) frente al número puro de 017 — ver [12-futuro.md](12-futuro.md) § Decisiones abiertas.
 
 ## 🎖️ Desbloqueo de rasgos por nivel (018)
@@ -39,6 +41,8 @@ Sin duplicados (`contains` antes de `push`). Con multi-rasgo: más aristas de ve
 - **Escuadra inicial** (partida nueva, oro **50**): Comandante (Héroe) 100 PV / vel 15 / daño 25 / def 10 / rango 1 / InfanteriaLigera + Arquero Recluta 60 PV / vel 10 / daño 15 / def 5 / rango 2 / Distancia. Mantenimiento: héroe **0**, regulares **10** (ver 05).
 - Las tropas del jugador **vienen siempre de la reserva**: `configurar_escena` solo pone cámara y enemigos.
 - Despliegue 3×3: casillas `(0,1) (0,2) (−1,2)`; en mapas procedurales, las 5 aliadas seguras (ver 01). Si hay más veteranos que casillas, se recorta con aviso.
+
+![un veterano viaja entre batallas: fatiga, heridas y niveles](assets/04-progresion/vida-del-veterano.svg)
 
 ## 🔗 Con la economía y el ciclo de mapas
 

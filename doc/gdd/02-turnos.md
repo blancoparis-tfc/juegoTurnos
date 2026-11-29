@@ -10,6 +10,8 @@
 - Solo la **unidad activa** puede actuar (acceso vía `query.get_mut(entidad_activa)`). ✅
 - Debe ejecutarse **antes** que el movimiento y el resto de sistemas de turno (orden de schedules). ⚠️ convención del repo.
 
+![cola de iniciativa con el índice actual](assets/02-turnos/cola-iniciativa.svg)
+
 ## ⚡ Puntos de Acción (PA)
 
 | Regla | Valor |
@@ -33,6 +35,8 @@
 - La economía ya **no** corre cada frame: solo reacciona al cierre de ronda.
 - Durante turnos de la IA, `Espacio`/clics quedan inertes: la IA misma emite `EventoFinTurno` al agotar PA (023).
 
+![ciclo de ronda: del turno individual al cierre global](assets/02-turnos/ciclo-ronda.svg)
+
 ## 🧹 Limpieza de cola por muertes (011) 📝
 
 `limpiar_cola_iniciativa` escucha `EventoUnidadEliminada`, retira a la víctima de `orden_unidades` y reajusta `indice_actual` con tres reglas exactas (evita *index out of bounds* y «turnos fantasma»):
@@ -44,6 +48,8 @@
 | El índice se sale (`indice ≥ len`) — murió la última o la que tenía el turno | `indice_actual = 0` **y se emite `EventoFinRondaGlobal`** (recarga PA de supervivientes) |
 
 Ejemplo del diseño con cola `[Héroe, Orco, Soldado]`: Héroe (0) mata Orco (1) → el índice sigue en 0; Soldado (2) mata Héroe (0) → índice pasa a 1; Soldado (2) muere en su propio turno → índice 0 + fin de ronda global.
+
+![las tres reglas de reajuste de índice](assets/02-turnos/limpieza-cola.svg)
 
 **Orden canónico de `Update`** fijado por los docs (010/017): `detectar_clic_tablero → detectar_input_fin_turno → gestionar_avance_turno → sistema_movimiento_tactico → sistema_economia_ronda → procesar_combate → procesar_subida_nivel → limpiar_cola_iniciativa → gestionar_bajas → sincronizar_visuales_unidades → actualizar_indicadores_rango → actualizar_entorno_ronda → detectar_input_guardado → sistema_guardar_campana → sistema_cargar_campana → actualizar_hud_tactico` (más IA, cámara, VFX y tienda en turnos propios).
 

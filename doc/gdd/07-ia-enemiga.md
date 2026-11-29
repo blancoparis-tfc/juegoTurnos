@@ -23,6 +23,8 @@ Un clic en una casilla lejana mueve a la unidad **en un solo clic** siguiendo la
 - Implementación: `obtener_coste_movimiento(terreno, clima) -> Option<u32>` y `calcular_ruta_hexagonal(inicio, destino, tablero, entorno, ocupadas) -> Option<(Vec<HexCoord>, u32)>` en `src/pathfinding_system.rs`.
 - **Previsualización de ruta** (021): al pasar el cursor, puntos A* bajo el ratón — **verde** si la paga, **naranja** si existe pero no le alcanzan los PA; radios 0.18/0.28 × `RADIO_HEXAGONO`, Z = 6.0; solo recalcula al cambiar de hexágono (recurso `HexagonHoverActual`); nada de ruta en turnos de IA ni sobre la propia unidad.
 
+![ruta óptima bordeando el lago con su previsualización](assets/07-ia/ruta-a-estrella.svg)
+
 ## 🤖 IA enemiga (023)
 
 Las unidades con `bando_jugador == false` juegan solas. Un pulso cada **0.6 s** (temporizador `TemporizadorIA`, para que el jugador vea qué hace la IA) ejecuta esta regla de tres prioridades:
@@ -37,6 +39,8 @@ Comportamiento emergente buscado (ejemplos del diseño):
 - En **Ronda 4** llega la Noche y su `rango_efectivo` cae a 1 → pasa a cuerpo a cuerpo (la IA se adapta al entorno, ver 06).
 
 La IA no usa habilidades especiales (💡 futuro) y se congela fuera del estado `EnCombate` (ver 08).
+
+![las tres prioridades de la IA en cada pulso](assets/07-ia/ia-prioridades.svg)
 
 ## Conexiones
 

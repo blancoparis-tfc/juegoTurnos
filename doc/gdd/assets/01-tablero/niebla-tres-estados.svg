@@ -1,0 +1,54 @@
+<svg viewBox="0 0 470 300" width="100%" style="max-width: 470px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">Niebla de guerra (043): los tres estados alrededor de un aliado</text>
+
+  <g transform="translate(130, 160)">
+    <!-- terreno base (axiales reales, aliado en (0,0)) -->
+    <g transform="translate(26, -45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-13, -67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-39, -67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(0, -90)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(78, -90)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(65, -67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(52, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(78, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(39, 67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(13, 67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(52, 90)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-26, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-26, -45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-52, 45)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-52, 90)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(-104, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.2"/></g>
+    <g transform="translate(130, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.2"/></g>
+
+    <!-- Explorado (fue visible, perdió cobertura): penumbra rgba(0.05,0.08,0.14,0.55), en (0,-4) -->
+    <g transform="translate(-52, 90)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#0d1424" fill-opacity="0.55" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3 2"/></g>
+    <!-- Inexplorado (nunca vigilada): velo casi opaco rgba(0.02,0.03,0.05,0.94) -->
+    <g transform="translate(-104, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#020305" fill-opacity="0.94" stroke="#1e293b" stroke-width="1"/></g>
+    <g transform="translate(130, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#020305" fill-opacity="0.94" stroke="#1e293b" stroke-width="1"/></g>
+    <g transform="translate(65, -67.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#020305" fill-opacity="0.94" stroke="#1e293b" stroke-width="1"/></g>
+
+    <!-- enemigo oculto fuera del radio (Visibility::Hidden) -->
+    <circle cx="130" cy="0" r="7" fill="none" stroke="#f87171" stroke-width="1.6" stroke-dasharray="3 3"/>
+
+    <!-- anillos de visión: distancia 2 y 3 desde la arquera en (0,0) -->
+    <circle cx="0" cy="0" r="50" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3 4"/>
+    <circle cx="0" cy="0" r="76" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+
+    <!-- unidad aliada (arquera) -->
+    <circle cx="0" cy="0" r="8" fill="#38bdf8"/>
+    <text x="0" y="3.5" text-anchor="middle" fill="#0b1220" font-size="9" font-weight="bold">A</text>
+  </g>
+
+  <text x="330" y="60" fill="#94a3b8" font-size="10">Estados por casilla:</text>
+  <rect x="330" y="70" width="14" height="14" rx="3" fill="#59b859"/><text x="352" y="81" fill="#f8fafc" font-size="10">Visible · sin velo</text>
+  <rect x="330" y="90" width="14" height="14" rx="3" fill="#16233d" stroke="#64748b" stroke-dasharray="3 2"/><text x="352" y="101" fill="#f8fafc" font-size="10">Explorado · penumbra</text>
+  <rect x="330" y="110" width="14" height="14" rx="3" fill="#020305" stroke="#1e293b"/><text x="352" y="121" fill="#f8fafc" font-size="10">Inexplorado · casi negro</text>
+
+  <text x="330" y="156" fill="#38bdf8" font-size="10">Radio de visión:</text>
+  <text x="330" y="172" fill="#f8fafc" font-size="10">día 3 · noche 2</text>
+  <text x="330" y="188" fill="#f59e0b" font-size="10">exploradores: 4 / 3</text>
+
+  <text x="14" y="284" fill="#64748b" font-size="10">Dentro del anillo cian (distancia ≤ 3): Visible. La casilla punteada fue visible y perdió</text>
+  <text x="14" y="296" fill="#64748b" font-size="10">cobertura: Explorado, nunca retrocede. El enemigo fuera del radio se oculta.</text>
+</svg>

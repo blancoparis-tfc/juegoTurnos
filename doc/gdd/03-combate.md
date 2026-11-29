@@ -17,6 +17,8 @@ Sobre una casilla objetivo, por orden:
 
 UX: anillos **cian** (movimiento) en vecinas libres, anillos **rojos** `srgba(0.95,0.2,0.2,0.70)` sobre enemigos atacables, ningún anillo sobre aliados. Movimiento siempre a distancia 1 (paso a paso); ataque hasta `rango_ataque`.
 
+![qué pinta cada clic según la casilla](assets/03-combate/anillos-clic.svg)
+
 ## ⚔️ Fórmula de daño (004 + 012 + 014) — determinista
 
 ```
@@ -34,6 +36,8 @@ muerte si vida_actual ≤ 0
 
 Bonos de terreno defensivo (014): Llanura **0**, Bosque **+5**, Montaña **+8**, Agua **−3** (vado expuesto). Flanqueo anula armadura **y** cobertura.
 
+![triángulo de rasgos con la arista ampliada](assets/03-combate/triangulo-rasgos.svg)
+
 ## 🔺 Triángulo de rasgos (004, 018)
 
 `RasgoCombate { InfanteriaLigera, Distancia, Caballeria }` (+ `Anticaballeria`, ver abajo), guardados como `Vec` → **unidades híbridas** (Jinete Arquero). Ventaja = **+25 % de daño**:
@@ -48,6 +52,8 @@ Multi-rasgo: basta que cualquier par ( atacante×defensor ) cumpla la ventaja.
 
 **Flanqueo colectivo / Ataque Combinado** (004): si al objetivo le rodea un aliado con **algún rasgo distinto** del atacante principal → `defensa_efectiva = 0`. Solo en ataques directos, nunca en contraataques. Se señaliza en pantalla con «¡FLANQUEO!» (025).
 
+![ejemplo con números: altura +25 % y flanqueo](assets/03-combate/ejemplo-flanqueo-altura.svg)
+
 **Altura** (004): `Elevacion { Llanura = 0, Colina = 1, Montana = 2 }`; atacar desde cota más alta = **+15 %**.
 
 ## 🏹 Contraataque (012)
@@ -56,6 +62,8 @@ Si el defensor **sobrevive**, el golpe fue **cuerpo a cuerpo (distancia 1)** y *
 
 - Devuelve el golpe a **×0.75** de potencia, **sin gastar sus PA**, sin aplicar flanqueo, resuelto en el fotograma siguiente (`commands.queue`). Cadena de longitud exactamente 1 — nunca hay contra-contraataque.
 - Los ataques a distancia >1 **no** sufren contraataque (inmunidad del arquero; variante con penalización en vez de inmunidad quedó descartada 💡).
+
+![cuerpo a cuerpo contra ataque a distancia 2](assets/03-combate/contraataque.svg)
 
 ## 🏹 Combate a distancia (013)
 

@@ -12,6 +12,8 @@
   - **Visión**: los radios de visión de la niebla de guerra se encogen (3→2; exploradores 4→3, ver 01/043).
 - El render de indicadores se refresca también cuando `entorno.is_changed()`.
 
+![rondas 1–9: noche en la 4, alba en la 7](assets/06-entorno/ciclo-dia-noche.svg)
+
 ## 🌧️ Clima `ClimaActual { Despejado, Lluvia, Niebla }`
 
 | Clima | Efecto |

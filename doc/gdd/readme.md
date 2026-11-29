@@ -28,6 +28,8 @@ Pilares:
 
 ## 🔁 Bucle de juego
 
+![Bucle de juego: despliegue → ronda → turno → cierre global → progreso → victoria](assets/readme/bucle-juego.svg)
+
 ```text
 Despliegue (veteranos del .ron o escuadra inicial)
    └─ Ronda: la unidad más rápida actúa (cola de iniciativa por velocidad)
@@ -59,6 +61,12 @@ Flujo de eventos que lo sostiene (diseño de la Parte 1, 📝 mientras `main.rs`
 | [10-arte-y-audio.md](10-arte-y-audio.md) | Dirección de arte, sprites, música y SFX | 033–036, 039–042 |
 | [11-arquitectura.md](11-arquitectura.md) | Mapa de módulos y build de distribución | 037, 038 |
 | [12-futuro.md](12-futuro.md) | Fuera de alcance: multiplayer, scripting, optimizaciones | TODO.md |
+
+## 📐 Diagramas
+
+Cada sección se ilustra con **SVGs externos** en `doc/gdd/assets/<seccion>/` (diagramas del `readme.md`, en `assets/readme/`), al estilo de [`doc/conceptos/hex_grid/`](../conceptos/hex_grid/): `viewBox` autoescalado, hexágonos pointy-top (radio 15, pasos 26 en `q` y `(13,−22.5)` en `r`), paleta slate `#0f172a`/`#1e293b`/`#475569` con acentos cian `#38bdf8`, ámbar `#f59e0b`, rojo `#f87171`, verde `#4ade80` y azul `#60a5fa`, fuente `system-ui`, texto dentro del SVG (sin JS ni imágenes incrustadas). Se renderizan en la preview Markdown de Zed con rutas relativas.
+
+Regla anti-duplicación: la geometría cúbica ya diagramada en `conceptos/hex_grid/assets/readme/` **no se redibuja aquí**; el GDD solo dibuja la capa de diseño (reglas, números y ejemplos jugados sobre el tablero).
 
 ## 🔗 Matriz de trazabilidad
 
@@ -134,5 +142,6 @@ Los documentos de paso citan literalmente «Sección 2/4/6 del GDD» — ese GDD
 2. **Los números de diseño viven solo aquí.** Los documentos de paso históricos no se reescriben; si un parámetro cambia al implementar, se cambia en este GDD y se anota la desviación en el paso correspondiente mediante nota nueva, no borrando el original.
 3. **GDD = contrato de diseño; `TODO.md` = estado de trabajo.** Si una decisión de diseño cambia (p. ej. formato de mapa RON vs JSON), se actualiza aquí primero y luego `TODO.md`.
 4. Al final de cada sesión que toque diseño, actualizar la fecha de la línea siguiente.
+5. **Los diagramas del GDD viven solo en `doc/gdd/assets/<seccion>/`** y siguen la hoja de estilo de `doc/conceptos/hex_grid/` (ver «📐 Diagramas»); si un número de diseño cambia, actualizar también el SVG que lo muestra.
 
-Última revisión: 2026-11-29 (generación inicial a partir de `doc/Parte1`–`Parte5`; ese mismo día se aplicaron los 5 huecos de la auditoría de `doc/informes/` según el plan 009).
+Última revisión: 2026-11-29 (generación inicial a partir de `doc/Parte1`–`Parte5`; ese mismo día se aplicaron los 5 huecos de la auditoría de `doc/informes/` según el plan 009, y se añadieron los 19 diagramas SVG del plan 010).
