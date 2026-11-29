@@ -8,3 +8,4 @@ Resumen mínimo:
 - Desarrollo guiado por documentos numerados en `doc/` — la especificación manda sobre recuerdos de APIs (Bevy fijado en 0.20.1).
 - Verificar cada paso con `cargo run --features bevy/dynamic_linking`; tests con `cargo test` (nunca `DefaultPlugins` en tests).
 - Identificadores, comentarios y logs en español. Planes de sesión en `doc/todo/opencode/`.
+- Al documentar: diagramas y tableros hexagonales de ejemplo en **SVG separados compatibles con Zed** (hoja de estilo y verificación en `AGENTES.md` → «Documentación visual»).

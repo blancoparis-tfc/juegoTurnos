@@ -32,6 +32,17 @@ Hex Tactics: un juego táctico por turnos en Rust + Bevy, construido siguiendo u
 - Los sistemas registran mensajes con `tracing::info!` y emojis (🏃 ⚔️ 💰); los "ejemplos prácticos" de los documentos verifican cada paso comprobando estas trazas de consola, así que conserva los mensajes de log al editar sistemas.
 - El orden de los sistemas de Bevy importa: `calcular_linea_de_tiempo` debe ejecutarse antes que `sistema_movimiento_tactico`.
 
+## Documentación visual (diagramas y tableros de ejemplo)
+
+Al documentar cualquier cosa (pasos, conceptos, GDD, baterías de tests), las ilustraciones siguen estas reglas:
+
+- **SVGs en ficheros separados**, referenciados en el Markdown con ruta relativa (`![descripción](assets/…/nombre.svg)`) — es lo que renderiza la preview de Markdown de **Zed**. Nunca SVG inline, ni Mermaid, ni diagramas con JS o `<image>`. Los ejemplos con **tableros hexagonales** van también en su propio SVG.
+- Dónde viven: dentro de la carpeta del documento, en `assets/<nombre-del-md>/` para el readme guía (p. ej. `conceptos/sistema_combate/assets/readme/`) o `assets/` a secas; las baterías de tests usan `doc/tests/bateria-tests/` con prefijo del módulo (p. ej. `combate-*.svg`) para no colisionar.
+- Hoja de estilo común (hex pointy-top radio 15): `viewBox` autoescalado con `width="100%"`, fondo oscuro `#0f172a` redondeado (`rx="12"`), hex vacíos rellenos `#1e293b` y borde `#334155`, texto embebido con fuente system-ui; acentos cian `#38bdf8` (jugador/ataque), ámbar `#f59e0b` (altura/avisos), rojo `#f87171` (enemigo/muerte), verde `#4ade80` (acierto/sistema), azul `#60a5fa`. Para situar el hex `(q, r)`: `x = 26·(q + r/2)`, `y = −22.5·r`, polígono `points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"`.
+- Evita glifos que salen como tofu (☾ ① ② ③ y emoji en texto pequeño); ✓ ✗ ▲ · «» son seguros.
+- Anti-duplicación: la geometría cúbica ya está dibujada en `doc/conceptos/hex_grid/assets/readme/` — enlázala, no la redibujes; los números de diseño canónicos viven solo en el GDD (los conceptos y tests enlazan y, si muestran cifras del código actual que difieren del GDD, lo dicen explícitamente).
+- Verificación obligatoria antes de firmar casillas de un plan: cada SVG nuevo parsea como XML y tiene `viewBox` (p. ej. `[xml](Get-Content …)` en PowerShell), todas las rutas `![]()` y enlaces del md resuelven a archivo existente, y los SVG se revisan **visualmente** en navegador (corregir recortes, desbordes, solapamientos y glifos tofu).
+
 ## Planificación y todos
 
 - Todo plan o lista de tareas (todos) que genere la sesión se escribe en `doc/todo/opencode/` como `NNN-AAAA-MM-DD-<slug>.md`, con casillas `- [ ]` / `- [x]`. `NNN` es un correlativo de 3 dígitos por antigüedad (el primer plan del proyecto es `001`; el siguiente es el mayor número existente + 1). Se actualiza el mismo archivo conforme se avanza (una sesión = un archivo). Ver `doc/todo/opencode/README.md`.
