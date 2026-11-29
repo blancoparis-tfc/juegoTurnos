@@ -106,7 +106,7 @@ En 0.20.1 el componente de la cámara es el enum `Projection` (`bevy::camera::Pr
 
 ### Opcional (deprecado, no error)
 
-- [ ] **P23.** `doc/Parte5-imagines/046-CLIC-EN-EL-MINIMAPA-PARA-CENTRAR-CAMARA.md`: sustituir `Interaction` (alias deprecado `DeprecatedInteraction`) por el patrón de picking 0.20.1 — `MessageReader<PointerClick>` (observer/sistema sobre `ContenedorMinimapa`) manteniendo `RelativeCursorPosition::normalized` (sigue vigente). Añadir nota al margen de que la API antigua compila con deprecation warning. — 2026-11-29: APLAZADA (se añadió al doc la nota de deprecación de `Interaction` y la vía moderna de picking; el código del paso sigue con la API deprecada que aún compila)
+- [ ] **P23.** `doc/Parte5-imagines/046-CLIC-EN-EL-MINIMAPA-PARA-CENTRAR-CAMARA.md`: sustituir `Interaction` (alias deprecado `DeprecatedInteraction`) por el patrón de picking 0.20.1 — `MessageReader<PointerClick>` (observer/sistema sobre `ContenedorMinimapa`) manteniendo `RelativeCursorPosition::normalized` (sigue vigente). Añadir nota al margen de que la API antigua compila con deprecation warning. — 2026-11-29: APLAZADA (se añadió al doc la nota de deprecación de `Interaction` y la vía moderna de picking; el código del paso sigue con la API deprecada que aún compila) → se ejecuta en el plan 019 (`doc/todo/opencode/019-2026-11-29-minimapa-clic-picking.md`)
 
 ### Verificación final
 
