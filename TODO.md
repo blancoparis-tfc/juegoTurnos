@@ -7,7 +7,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 ## 📋 Estructura Básica
 
 - [x] Crear estructura de proyecto Rust con Bevy
-- [x] Configurar `Cargo.toml` con dependencias principales
+- [x] Configurar `Cargo.toml` con dependencias principales — Bevy `0.20.1` (fija), `pathfinding 4.11`, `serde 1.0` + `ron 0.8`, `tracing`
 - [x] Implementar sistema de coordenadas hexagonales (q, r, s)
 - [x] Documentar invariante matemático q + r + s = 0 (ver `src/hex_grid.rs`)
 
@@ -17,20 +17,34 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Implementar estructura `HexCoord`
 - [x] Crear constructor seguro que calcula automáticamente `s`
 - [x] Implementar método `distancia_a()` sin raíces cuadradas
-- [ ] Implementar método `distancia_lineal()` para movimiento diagonal
+- [ ] Implementar método `distancia_lineal()` para movimiento diagonal — no existe en `src/hex_grid.rs`; el GDD no lo usa (la distancia canónica es la cúbica) → **candidato a borrar** de la lista
 - [x] Añadir método para acceso a vecinos → implementado como `obtener_vecino(direccion: u8)` (ver `src/hex_grid.rs`)
+- [x] Añadir `obtener_todos_los_vecinos()` (los 6 vecinos de una casilla) — 2026-11-30
 
 ### Tablero Táctico
 - [x] Definir enum `TipoTerreno` (Llanura, Bosque, Montana, Casa)
 - [x] Crear estructura `TableroTactico` con HashMap
-- [ ] Implementar método `obtener_terreno(&self, coord: &HexCoord) -> Option<&TipoTerreno>`
-- [ ] Añadir soporte para unidades en el tablero (ocupación por casilla)
+- [ ] Implementar método `obtener_terreno(&self, coord: &HexCoord) -> Option<&TipoTerreno>` — `TableroTactico` hoy solo tiene el campo `casillas`; el paso 010 añade el acceso → 2026-11-30
+- [ ] Añadir soporte para unidades en el tablero (ocupación por casilla) → paso 010 → 2026-11-30
 - [x] Implementar sistema de movimiento por turnos → `sistema_movimiento_tactico` (mueve unidad activa y gasta 1 PA, dirección fija por ahora)
 - [ ] Hacer el movimiento por entrada del ratón (evento `EventoOrdenMovimiento`, ver `doc/Parte1-Esqueleto/007`)
 
+### Combate (módulo `src/combat_system.rs`) — 2026-11-30
+- [x] Triángulo de rasgos `RasgoCombate` (Infantería Ligera / Distancia / Caballería) con `tiene_ventaja_rasgo` (+25 %)
+- [x] Componente `PerfilCombate` (daño base, defensa base, rasgos múltiples, `bando_jugador`) y `Experiencia` (XP + nivel)
+- [x] Componente `Elevacion` (Llanura 0 / Colina 1 / Montaña 2) con bono de altura **+15 %**
+- [x] Flanqueo colectivo (aliados con distinto rasgo rodeando al objetivo) → `verificar_flanqueo_colectivo`
+- [x] Mensajes `EventoAtaque` y `EventoUnidadEliminada` con la API de mensajes de Bevy 0.20 (`#[derive(Message)]`, `MessageReader`/`MessageWriter`, `add_message`) — migrado en el plan 018
+- [x] Sistemas `procesar_combate` (resuelve ataques, daño, last-hit, XP, guarda de contraataque del 012) y `gestionar_bajas` (limpia el tablero al morir una unidad)
+- [x] Tests de combate → 20 tests en `combat_system::tests` (rasgos, altura, flanqueo, suelo de daño, cursor del reader), documentados en `doc/tests/bateria-tests-combat-system.md`
+- [ ] Registrar los sistemas y mensajes de combate en `main.rs` (hoy `combat_system` está escrito y testado pero **no montado** en el `App`) → 2026-11-30
+- [ ] Contraataque como sistema propio (`sistema_contraataques`, doc 012) → 2026-11-30
+- [ ] Combate a distancia (rango y proyección de línea, doc 013) y bonos de terreno (doc 014) → 2026-11-30
+- [ ] Subida de nivel y desbloqueo de rasgos (`Experiencia` ya guarda XP/nivel; docs 017–018) → 2026-11-30
+
 ### Operadores Matemáticos
 - [x] Sobrecargar operador `+` para suma vectorial
-- [ ] Sobrecargar operador `-` para resta vectorial
+- [ ] Sobrecargar operador `-` para resta vectorial → sigue sin implementar (y sin tests) → 2026-11-30
 - [ ] Implementar multiplicación escalar (`HexCoord * i32`)
 - [ ] Añadir método `rotar_90_grados()` para rotaciones
 
@@ -39,23 +53,23 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 ### Configuración Básica
 - [x] Configurar ventana principal (1280x720)
 - [x] Establecer título "Proyecto Hex-tactis"
-- [ ] Añadir sistema de cámaras ortográficas
-- [ ] Configurar sistema de coordenadas para hexágonos
+- [ ] Añadir sistema de cámaras ortográficas — `main.rs` no spawnea ninguna cámara; el paso 024 introduce `Camera2d` + zoom → 2026-11-30
+- [ ] Configurar sistema de coordenadas para hexágonos → `a_pixel()` llega con el paso 005 → 2026-11-30
 
 ### Integración con Bevy (conectar lo ya escrito)
-- [ ] Registrar recursos en `App`: `.init_resource::<ColaIniciativa>()` y `.init_resource::<TesoreriaJugador>()`
-- [ ] Registrar sistemas en `App`: `.add_systems(Update, ...)` con `calcular_linea_de_tiempo`, `sistema_movimiento_tactico`, `sistema_economia_ronda`
-- [ ] Crear/spawnar unidades de prueba (entidades con `Unidad`, `PosicionHex`, `Estadisticas`, `PuntosAccion`)
+- [ ] Registrar recursos en `App`: `.init_resource::<ColaIniciativa>()` y `.init_resource::<TesoreriaJugador>()` — `main.rs` solo añade `DefaultPlugins` + `WindowPlugin` → 2026-11-30
+- [ ] Registrar sistemas en `App`: `.add_systems(Update, ...)` con `calcular_linea_de_tiempo`, `sistema_movimiento_tactico`, `sistema_economia_ronda` (y ahora también `procesar_combate` + `gestionar_bajas`) → 2026-11-30
+- [ ] Crear/spawnar unidades de prueba (entidades con `Unidad`, `PosicionHex`, `Estadisticas`, `PuntosAccion`) — hoy solo se spawnan **dentro de los tests**, nunca en la app → 2026-11-30
 - [ ] Definir el orden de ejecución de los sistemas (iniciativa antes que movimiento)
 
 ### Componentes Gráficos
-- [ ] Crear componente `HexTile` para renderizar casillas
-- [ ] Implementar shaders personalizados para hexágonos
-- [ ] Añadir soporte para diferentes texturas por tipo de terreno
-- [ ] Crear sistema de selección visual (resaltado)
+- [ ] Crear componente `HexTile` para renderizar casillas → en el roadmap se llama `CasillaVisual` (doc 005) → 2026-11-30
+- [ ] Implementar shaders personalizados para hexágonos → no previsto: Bevy lo resuelve con `RegularPolygon` + `ColorMaterial` (docs 005 y 048) → 2026-11-30
+- [ ] Añadir soporte para diferentes texturas por tipo de terreno → diseñado en 039 y 048 (Kenney Hexagon Pack, CC0) → 2026-11-30
+- [ ] Crear sistema de selección visual (resaltado) → anillos de rango, doc 008
 
 ### Interfaz de Usuario
-- [ ] Diseñar HUD básico (turnos, unidades seleccionadas)
+- [ ] Diseñar HUD básico (turnos, unidades seleccionadas) → docs 019 y 032
 - [ ] Implementar sistema de menús pausados
 - [ ] Añadir botones para acciones comunes
 - [ ] Crear sistema de tooltips para información contextual
@@ -63,15 +77,15 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 ## 🔍 Pathfinding y Lógica de Juego
 
 ### Algoritmos de Ruta
-- [x] Añadir dependencia `pathfinding`
-- [ ] Implementar búsqueda A* para movimiento hexagonal
+- [x] Añadir dependencia `pathfinding` (4.11 en `Cargo.toml`)
+- [ ] Implementar búsqueda A* para movimiento hexagonal — la dependencia está declarada pero **no se usa aún** en `src/` → 2026-11-30 (docs 020–021)
 - [ ] Crear sistema de obstáculos dinámicos
 - [ ] Añadir soporte para costos variables por terreno
 
 ### Sistema de Turnos
 - [x] Implementar estructura de jugador/tropo activa → `ColaIniciativa` (orden + índice actual, ver `src/game_systems.rs`)
 - [x] Calcular línea de tiempo por velocidad → `calcular_linea_de_tiempo()`
-- [ ] Crear sistema de acciones disponibles por unidad
+- [ ] Crear sistema de acciones disponibles por unidad → en parte cubierto por `PuntosAccion` y `EstadoGuardia`; falta la UI de acciones (docs 021/031) → 2026-11-30
 - [x] Añadir lógica de puntos de acción (AP) → componente `PuntosAccion` (se gasta al moverse y se rellena al fin de ronda)
 - [x] Fin de ronda: economía + reset de PA → `sistema_economia_ronda()`
 - [ ] Avance de turno: pasar `indice_actual` a la siguiente unidad de la cola (`gestionar_avance_turno`)
@@ -79,8 +93,8 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 ## 💾 Persistencia y Configuración
 
 ### Guardado/Carga
-- [x] Añadir dependencias `serde` y `ron`
-- [ ] Implementar serialización para `HexCoord`
+- [x] Añadir dependencias `serde` y `ron` (declaradas en `Cargo.toml`; aún sin usar en `src/`) → 2026-11-30
+- [ ] Implementar serialización para `HexCoord` — ningún tipo tiene `#[derive(Serialize/Deserialize)]` todavía (doc 015) → 2026-11-30
 - [ ] Crear sistema de guardado de partidas
 - [ ] Implementar carga de partidas guardadas
 
@@ -88,7 +102,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [ ] Crear archivo `config.ron` con opciones por defecto
 - [ ] Implementar sistema de configuración en tiempo real
 - [ ] Añadir soporte para resoluciones personalizadas
-- [ ] Configurar opciones de sonido/música
+- [ ] Configurar opciones de sonido/música → docs 033–036
 
 ## 🧪 Testing y Calidad
 
@@ -97,6 +111,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Testear método `distancia_a()` con casos conocidos → 5 tests en `hex_grid::tests`
 - [x] Verificar invariante q + r + s = 0 → `invariante_se_mantiene_en_rejilla` (rejilla -5..=5)
 - [x] Testear operadores matemáticos (+, -) → solo `+` tiene tests (la resta aún no está implementada)
+- [x] Batería completa de `hex_grid` → **17 tests** (distancia cúbica, vecinos y `VECINOS_DIRECCIONALES`, operador `+`, invariante y uso como clave de HashMap), ver `doc/tests/bateria-tests-hex-grid.md` — 2026-11-30
 
 ### Tests de Integración
 - [ ] Crear tests para pathfinding básico
@@ -108,27 +123,28 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 
 ### Código
 - [x] Completar documentación `///` (rustdoc) de los sistemas en `src/game_systems.rs` → los 3 sistemas, componentes y recursos tienen doc comment — 2026-11-29
+- [x] Completar documentación `///` de `src/combat_system.rs` y de la API de mensajes de Bevy 0.20 — 2026-11-30
 
 ### Usuarios
 - [x] Crear archivo README.md básico
 - [ ] Añadir sección de instalación detallada (el README ya tiene "Compilación y Ejecución" y un "Contribuir" breve; falta detalle de prerequisitos por SO)
 - [x] Escribir guía de desarrollo para contribuyentes → `AGENTES.md` documenta estructura, comandos y convenciones del repo — 2026-11-29
-- [ ] Crear documentación de API con rustdoc
-- [ ] Añadir ejemplos de integración con Bevy
+- [ ] Crear documentación de API con rustdoc (`cargo doc`)
+- [ ] Añadir ejemplos de integración con Bevy → cubierto de hecho por los 48 pasos de `doc/Parte1`–`Parte5` → marcar cuando se cierre la edición de docs → 2026-11-30
 
 ## 🚀 Features Avanzadas (Futuro)
 
 ### Mejoras Gráficas
-- [ ] Implementar zoom y panorámica en el tablero
-- [ ] Añadir efectos visuales para movimientos/ataques
-- [ ] Crear sistema de animaciones para unidades
+- [ ] Implementar zoom y panorámica en el tablero → diseñado en el doc 024 (pendiente de implementar) → 2026-11-30
+- [ ] Añadir efectos visuales para movimientos/ataques → números flotantes, doc 025 → 2026-11-30
+- [ ] Crear sistema de animaciones para unidades → sprite sheets, docs 040 y 042 → 2026-11-30
 - [ ] Implementar iluminación dinámica
 
 ### Gameplay
-- [ ] Sistema de línea de visión (line of sight)
-- [ ] Implementar área de efecto (AoE) para habilidades
-- [ ] Añadir soporte para unidades aliadas/enemigas
-- [ ] Crear sistema de objetivos tácticos
+- [ ] Sistema de línea de visión (line of sight) → relacionado con la niebla de guerra, doc 043
+- [ ] Implementar área de efecto (AoE) para habilidades → docs 030–031
+- [ ] Añadir soporte para unidades aliadas/enemigas → en parte cubierto: `PerfilCombate.bando_jugador` ya diferencia bandos y el flanqueo lo usa; falta la IA enemiga (doc 023) y el spawn de ambos bandos → 2026-11-30
+- [ ] Crear sistema de objetivos tácticos → condiciones de victoria, doc 027
 
 ### Optimizaciones
 - [ ] Implementar pooling de objetos para mejor rendimiento
@@ -140,7 +156,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 
 ### Pendientes de Decisión
 - [x] Definir sistema de coordenadas → se eligieron **coordenadas cúbicas** (q, r, s) con invariante `q + r + s = 0`
-- [ ] Decidir formato final para archivos de mapa (JSON vs RON)
+- [ ] Decidir formato final para archivos de mapa (JSON vs RON) → los guardados de campaña ya están encaminados a **RON** (doc 015, `campana_guardada.ron`, con `serde` en `Cargo.toml`), pero el formato de **mapas** no decide nada: el doc 022 los genera proceduralmente → 2026-11-30
 - [x] Establecer convenciones de naming para direcciones hexagonales → 6 direcciones fijas en `VECINOS_DIRECCIONALES` (0-5)
 - [ ] Definir estructura de paquetes para multiplayer
 
@@ -152,12 +168,12 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 
 ## 🎯 Próximos Pasos Sugeridos
 
-1. **Prioridad Alta**: Conectar en `main.rs` (recursos + sistemas + spawn de unidades) para que la lógica deje de ser `dead_code`
+1. **Prioridad Alta**: Conectar en `main.rs` (recursos + sistemas + mensajes + spawn de unidades) para que la lógica deje de ser `dead_code` — incluye ya los sistemas de `combat_system.rs`
 2. **Prioridad Alta**: Movimiento por ratón (`EventoOrdenMovimiento`) en lugar de dirección fija
-3. **Prioridad Media**: Avance de turno (`gestionar_avance_turno`) y tests de `HexCoord`
-4. **Prioridad Media**: Componente `HexTile` y renderizado del tablero
-5. **Prioridad Baja**: Operadores `-` y multiplicación escalar, rustdoc completo
+3. **Prioridad Media**: Avance de turno (`gestionar_avance_turno`) y tests de `HexCoord` (resta de vectores, que aún no existe)
+4. **Prioridad Media**: Componente de casilla visual (`CasillaVisual`, doc 005) y renderizado del tablero
+5. **Prioridad Baja**: Operadores `-` y multiplicación escalar, rustdoc público (`cargo doc`)
 
 ---
 
-Última actualización: 29 de noviembre de 2026 (revisión de estado contra el código; `cargo test`: 20/20 en verde)
+Última actualización: 30 de noviembre de 2026 (revisión casilla a casilla contra `src/`: `hex_grid.rs` 17 tests + `game_systems.rs` 5 + `combat_system.rs` 20; `cargo test` → **42 passed, 0 failed**. Añadida la sección «Combate»: existe e implementado, pero **sin registrar en `main.rs`**. Los docs de paso van por 048 y el código por ~003–013.)
