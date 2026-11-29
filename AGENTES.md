@@ -9,7 +9,7 @@ Hex Tactics: un juego táctico por turnos en Rust + Bevy, construido siguiendo u
 - `doc/tests/` — documentación de los tests: una batería por archivo (p. ej. `bateria-tests-hex-grid.md`) con sus diagramas en una subcarpeta homónima (`bateria-tests/*.svg`). `doc/conceptos/` queda solo para teoría (tablero hexagonal, coordenadas cúbicas, invariantes…).
 - `doc/conceptos/` — teoría agrupada por tema en carpetas con `readme.md` como guía (p. ej. `conceptos/hex_grid/`): los diagramas van en `assets/`, y los de un readme concreto en `assets/<nombre-del-md>/` (p. ej. `assets/readme/`).
 - `doc/todo/opencode/` — planes de sesión en formato `NNN-AAAA-MM-DD-<slug>.md` (ver "Planificación y todos").
-- `doc/gdd/` — **GDD (contrato de diseño)** destilado de los 47 pasos: reglas y números exactos del juego, con estado ✅/📝/💡 por mecánica y matriz de trazabilidad paso↔sección. Empieza por `doc/gdd/readme.md`. Regla de mantenimiento al final de ese readme: al completar un paso, pasar su mecánica de 📝 a ✅ allí; los números de diseño viven solo en el GDD (los pasos históricos no se reescriben).
+- `doc/gdd/` — **GDD (contrato de diseño)** destilado de los 48 pasos (001–048): reglas y números exactos del juego, con estado ✅/📝/💡 por mecánica y matriz de trazabilidad paso↔sección. Empieza por `doc/gdd/readme.md`. Regla de mantenimiento al final de ese readme: al completar un paso, pasar su mecánica de 📝 a ✅ allí; los números de diseño viven solo en el GDD (los pasos históricos no se reescriben).
 - `TODO.md` — lista actual de lo que está implementado frente a lo pendiente. Confía en ella (y en el código) para conocer el estado real; los documentos describen el estado *objetivo*, en el que el código va por detrás.
 
 ## Cómo se trabaja aquí

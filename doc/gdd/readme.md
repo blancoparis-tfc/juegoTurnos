@@ -1,6 +1,6 @@
 # 📓 GDD — Hex Tactics
 
-Documento de Diseño de Juego: el **contrato de diseño** del proyecto. Recoge, destilado de los 47 documentos de paso (`doc/Parte1`–`Parte5`), todo el diseño del juego con sus números exactos. Los documentos de paso siguen siendo la guía de *cómo implementar*; este GDD es la referencia de *qué es el juego*.
+Documento de Diseño de Juego: el **contrato de diseño** del proyecto. Recoge, destilado de los 48 documentos de paso (`doc/Parte1`–`Parte5`), todo el diseño del juego con sus números exactos. Los documentos de paso siguen siendo la guía de *cómo implementar*; este GDD es la referencia de *qué es el juego*.
 
 - Estado de avance del código: vive en [`TODO.md`](../../TODO.md) y en el plan de sesión en curso (`doc/todo/opencode/`).
 - Teoría de hexágonos/ECS: no se duplica aquí, ver [`doc/conceptos/`](../conceptos/).
@@ -49,7 +49,7 @@ Flujo de eventos que lo sostiene (diseño de la Parte 1, 📝 mientras `main.rs`
 
 | Archivo | Cubre | Pasos de origen |
 |---------|-------|-----------------|
-| [01-tablero-y-mundo.md](01-tablero-y-mundo.md) | Coordenadas, terrenos, generación de mapa, niebla de guerra, minimapa | 002, 005, 006, 022, 043–047 |
+| [01-tablero-y-mundo.md](01-tablero-y-mundo.md) | Coordenadas, terrenos, generación de mapa, niebla de guerra, minimapa | 002, 005, 006, 022, 043–048 |
 | [02-turnos.md](02-turnos.md) | Iniciativa, PA, fin de turno/ronda, limpieza de cola | 003, 007, 009, 011 |
 | [03-combate.md](03-combate.md) | Triángulo de rasgos, altura, flanqueo, contraataque, rango, feedback | 004, 010, 012, 013, 025, 026 |
 | [04-progresion.md](04-progresion.md) | XP, niveles, rasgos, veteranos y despliegue | 015–018 |
@@ -58,7 +58,7 @@ Flujo de eventos que lo sostiene (diseño de la Parte 1, 📝 mientras `main.rs`
 | [07-ia-enemiga.md](07-ia-enemiga.md) | Pathfinding y IA enemiga | 020, 023 |
 | [08-victoria.md](08-victoria.md) | Victoria, derrota, reinicio de mapa | 027, 028 |
 | [09-ui-controles.md](09-ui-controles.md) | HUD, indicadores, cámara, controles | 008, 019, 021, 024, 032 |
-| [10-arte-y-audio.md](10-arte-y-audio.md) | Dirección de arte, sprites, música y SFX | 033–036, 039–042 |
+| [10-arte-y-audio.md](10-arte-y-audio.md) | Dirección de arte, sprites, música y SFX | 033–036, 039–042, 048 |
 | [11-arquitectura.md](11-arquitectura.md) | Mapa de módulos y build de distribución | 037, 038 |
 | [12-futuro.md](12-futuro.md) | Fuera de alcance: multiplayer, scripting, optimizaciones | TODO.md |
 
@@ -70,7 +70,7 @@ Regla anti-duplicación: la geometría cúbica ya diagramada en `conceptos/hex_g
 
 ## 🔗 Matriz de trazabilidad
 
-Cada uno de los 47 pasos alimenta una o varias secciones del GDD (verificación inversa: todo «Pasos de origen» apunta a un archivo real de `doc/Parte1`–`Parte5`):
+Cada uno de los 48 pasos alimenta una o varias secciones del GDD (verificación inversa: todo «Pasos de origen» apunta a un archivo real de `doc/Parte1`–`Parte5`):
 
 | Paso | Tema | Sección GDD | Estado de su mecánica |
 |:---:|---|:---:|:---:|
@@ -121,10 +121,11 @@ Cada uno de los 47 pasos alimenta una o varias secciones del GDD (verificación 
 | 045 | Progreso de exploración +50 Oro | 01 · 05 | 📝 |
 | 046 | Clic en minimapa = cámara | 01 | 📝 |
 | 047 | Rectángulo de encuadre | 01 | 📝 |
+| 048 | Terreno prehecho Kenney (CC0, losetas pointy-top) | 10 · 01 | 📝 |
 
 \* = implementado y con tests, pero **aún no registrado en `main.rs`** (ver 11 y `TODO.md`: la integración es la prioridad alta actual).
 
-Resumen: **✅ 2 pasos completos** (002, 003 con reserva) sobre 47 — el proyecto está en el paso ~003 de su roadmap, y el GDD documenta el diseño completo objetivo.
+Resumen: **✅ 2 pasos completos** (002, 003 con reserva) sobre 48 — el proyecto está en el paso ~003 de su roadmap, y el GDD documenta el diseño completo objetivo.
 
 ## 📜 Documento predecesor
 

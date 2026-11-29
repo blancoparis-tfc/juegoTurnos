@@ -18,13 +18,17 @@ Estilo objetivo: **ilustración 2D hand-painted/vectorial nítida con contornos 
 | Elemento | Valor |
 |---|---|
 | `RADIO_HEXAGONO` | **40.0 px** (pointy-top: ancho √3·40 ≈ 69.28, alto 80.0) |
-| Loseta de terreno | **138 × 160 px** (aspecto 7:8) |
+| Loseta de terreno | **138 × 160 px** (aspecto 7:8) generada, o **120 × 140 px** (Kenney Hexagon Pack, CC0) |
 | Sprite de unidad (creado) | 64 × 64 px (también se admite 32×32) |
 | Ficha mostrada en pantalla | `custom_size` (56.0, 56.0) |
-| Filtro de imagen | **Nearest** (`ImagePlugin::default_nearest()`) — pixel art sin suavizado |
+| Filtro de imagen | **Nearest** (`ImagePlugin::default_nearest()`) para pixel art; **linear** (`ImagePlugin::default_linear()`) si el terreno son losetas vector de Kenney (048) |
 | Capas Z del juego | terreno **0.0** → velo de niebla **2.0** → indicadores **5.0** → unidades **10.0** |
 
 Roster visual inicial: `comandante.png`, `arquero.png` (aliados), `orco.png`, `arquero_esqueleto.png` (enemigos); terrenos `hex_llanura/bosque/montana/agua.png` en `assets/sprites/`. 📝 (los PNG aún no existen en el repo)
+
+### Losetas de terreno prehechas: Kenney Hexagon Pack (048) 💡
+
+Alternativa a generar las losetas con IA: el **Hexagon Pack** de Kenney (**CC0**, sin atribución obligatoria). Sus tiles miden **120 × 140 px** (`w/h ≈ 0.857 ≈ √3/2`) → hexágonos **pointy-top regulares** con circunradio 70 px, la misma geometría de `a_pixel`, en el estilo vector con contorno que define esta sección. Cobertura real medida sobre el pack: `grass` → Llanura, `stone` + decoración `rockGrey_*` → Montaña, `grass` + `treePine_*` → Bosque; **no trae losetas de Agua** (se generan con los prompts de arriba o se pintan con color plano). Las **fichas de unidad no** se compran: `Tiny Dungeon` es pixel art y choca con el terreno vector. Reglas de integración (UV con `ColorMaterial::uv_transform`, capa `Z = 1.0` para decoraciones, filtro linear) en `doc/Parte5-imagines/048-*`.
 
 ## 🎞️ Animación (040, 042)
 

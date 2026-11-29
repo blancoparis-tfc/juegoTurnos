@@ -18,6 +18,8 @@ Para evitar que cada activo parezca sacado de un juego distinto, todo prompt deb
 
 ## 🗺️ 1. Prompts para Losetas Hexagonales (`Pointy-Top`)
 
+> **Terreno prehecho (048):** las losetas de Llanura y Montaña pueden salir directamente del **Kenney Hexagon Pack** (CC0, tiles pointy-top de 120×140 px, mismo estilo que estos prompts). En ese caso los prompts de esta sección se usan solo para lo que Kenney **no** cubre: **agua**, losetas de **bosque** completas y variantes propias. Ver `048-INTEGRACION-DE-ASSETS-KENNEY-HEXAGON-PACK.md`.
+
 Usa estos prompts para generar los 4 terrenos principales de `TipoTerreno` (recuerda recortarlos con proporción `138 x 160 px` antes de guardarlos en `assets/sprites/`):
 
 * **Llanura (`hex_llanura.png`):**
