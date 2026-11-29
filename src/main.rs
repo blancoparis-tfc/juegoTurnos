@@ -1,3 +1,4 @@
+mod combat_system;
 mod game_systems;
 mod hex_grid; // el archivo hex_grid.rs existe, pero Rust no lo conoce si no lo declaras
 

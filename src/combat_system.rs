@@ -1,0 +1,850 @@
+use crate::game_systems::{Estadisticas, PosicionHex, Unidad};
+use crate::hex_grid::HexCoord;
+use bevy::prelude::*;
+use std::collections::HashSet;
+
+//
+// 1. Componentes de combate y rasgos
+//
+
+/// Rasgos de combate de una unidad (triángulo de ventajas del GDD).
+/// Sin datos payload: el enum ocupa 1 byte y se copia gratis (Copy),
+/// lo que lo hace ideal para compararlo y guardarlo en HashSet/Vec.
+/// Los rasgos nuevos que añadas exigen decidir su pareja en `tiene_ventaja_rasgo`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum RasgoCombate {
+    InfanteriaLigera,
+    Distancia,
+    Cabelleria,
+}
+
+/// Componente con la identidad militar de la unidad: cómo golpea, cómo se
+/// defiende y en qué bando juega. No cambia durante la partida (lo inmutable
+/// del diseño); lo mutable (vida, XP) vive en `Estadisticas`/`Experiencia`.
+#[derive(Component, Debug)]
+pub struct PerfilCombate {
+    pub dano_base: i32,
+    pub defensa_base: i32,
+    pub rasgos: Vec<RasgoCombate>, // Permite tener varios rasgos (híbridos, doc 004)
+    pub bando_jugador: bool,
+}
+
+/// Progreso de la unidad dentro de la partida. `Default` permite spawnear con
+/// xp=0/nivel=0 sin repetirlo en cada `commands.spawn`.
+#[derive(Component, Debug, Default)]
+pub struct Experiencia {
+    pub xp_actual: u32,
+    pub nivel: u32,
+}
+
+/// Terreno elevado de la casilla. Los discriminantes (0/1/2) son el "nivel de
+/// altura" del GDD: se comparan vía `nivel()` y un futuro delta de altura
+/// (regla +15% del GDD, Sección 2).
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Elevacion {
+    Llanura = 0,
+    Colina = 1,
+    Montana = 2,
+}
+
+impl Elevacion {
+    /// Nivel numérico de altura (usa el discriminante del enum).
+    /// Un solo punto de conversión enum→número: los condicionales comparan
+    /// `nivel()` legiblemente en vez de hacer casts sueltos.
+    pub fn nivel(&self) -> i32 {
+        *self as i32
+    }
+}
+
+//
+// 2. MENSAJES (Comunicación entre Sistemas — Bevy 0.20: Message/MessageReader/MessageWriter)
+//
+
+/// Orden de ataque: la la IA, el ratón o un contraataque la emiten; no contiene
+/// nada de resolución, solo quién ataca a quién (desacopla la decisión de su cálculo).
+#[derive(Message, Debug, Clone)]
+pub struct EventoAtaque {
+    pub atacante: Entity,
+    pub defensor: Entity,
+}
+
+/// Notificación de muerte: solo la emite `procesar_combate` tras detectar
+/// vida <= 0. `gestionar_bajas` la consume para limpiar el tablero; doc 011 la
+/// usa para purgar la ColaIniciativa.
+#[derive(Message, Debug, Clone)]
+pub struct EventoUnidadEliminada {
+    pub victima: Entity,
+    pub asesino: Entity,
+}
+
+/// Sistema A: resuelve los ataques encolados durante el frame.
+///
+/// Lee los `EventoAtaque` pendientes (el `MessageReader` recuerda qué ya leyó
+/// este sistema, no repite eventos), aplica el triángulo de rasgos + altura +
+/// flanqueo y escribe vida/XP. Si alguien muere, emite `EventoUnidadEliminada`
+/// para que otros sistemas reaccionen (bajas, cola de iniciativa, IA).
+///
+/// Dos queries deliberadas: `query_info` (solo lectura de todo el tablero) y
+/// `query_estado` (mutable de vida/XP). Así se pueden inspeccionar posiciones y
+/// perfiles de todos mientras se modifican stats sin violar los préstamos de Rust.
+pub fn procesar_combate(
+    mut eventos_ataque: MessageReader<EventoAtaque>,
+    mut eventos_muerte: MessageWriter<EventoUnidadEliminada>,
+    // Consultamos datos de lectura para calcular bonos
+    query_info: Query<(&PosicionHex, &PerfilCombate, &Elevacion), With<Unidad>>,
+    // Consultamos datos mutables para aplica daño y xp
+    mut query_estado: Query<(&mut Estadisticas, &mut Experiencia), With<Unidad>>,
+) {
+    // .read() entrega solo los eventos no consumidos por este sistema (cursor propio)
+    for evento in eventos_ataque.read() {
+        // El atacante o el defensor pueden haber sido despawneados este mismo frame
+        // (contraataque previo, doc 012): si la entidad ya no existe, este ataque se descarta.
+        let Ok((pos_atk, perfil_atk, elev_atk)) = query_info.get(evento.atacante) else {
+            continue;
+        };
+        let Ok((pos_def, perfil_def, elev_def)) = query_info.get(evento.defensor) else {
+            continue;
+        };
+
+        // El multiplicador es f32 para poder apilar bonos porcentuales (1.25 = +25%).
+        let mut multiplicador_dano = 1.0;
+
+        // 1. Bono del Triángulo de Combate (+25% daño)
+        if tiene_ventaja_rasgo(&perfil_atk.rasgos, &perfil_def.rasgos) {
+            multiplicador_dano += 0.25;
+            tracing::trace!("⚔️ ¡Ventaja de rasgo aplicada! (+25%)");
+        }
+
+        // 2. Bono de Altura (Sección 2 del GDD: +15% si ataca desde arriba)
+        if elev_atk.nivel() > elev_def.nivel() {
+            multiplicador_dano += 0.15;
+            tracing::trace!("⛰️ ¡Bono de altura aplicado! (+15%)")
+        }
+
+        // 3. Flanqueo Colectivo (Sección 6 del GDD: aliados con distinto rasgo rodeando al objetivo)
+        // pos_def.0 extrae el HexCoord dentro de la tuple struct PosicionHex
+        let flanqueado = verificar_flanqueo_colectivo(
+            pos_def.0,
+            perfil_atk.bando_jugador,
+            &perfil_atk.rasgos,
+            &query_info,
+        );
+
+        let defensa_efectiva = if flanqueado {
+            tracing::info!("🛡️💥 ¡Ataque Combinado! Defensa del enemigo anulada.");
+            0 // Anula los bonos defensivos
+        } else {
+            perfil_def.defensa_base
+        };
+
+        // Cálculo final determinista: (base × bonos) redondeado − defensa.
+        // .max(1): suelo de daño — un defensor muy tanque no puede curarse restando negativo.
+        let dano_bruto = (perfil_atk.dano_base as f32 * multiplicador_dano).round() as i32;
+        let dano_final = (dano_bruto - defensa_efectiva).max(1); // Mínimo 1 de daño
+
+        // Aplicamos el daño al defensor (get_mut escribe EN el mundo: otros sistemas ven la vida nueva)
+        let mut murio = false;
+        if let Ok((mut stats_def, _)) = query_estado.get_mut(evento.defensor) {
+            stats_def.vida_actual -= dano_final;
+            if stats_def.vida_actual <= 0 {
+                murio = true; // marca el last-hit para el reparto de XP de abajo
+            }
+        }
+
+        // Otorgamos experiencia (XP) al atacante
+        if let Ok((_, mut xp_atk)) = query_estado.get_mut(evento.atacante) {
+            if murio {
+                xp_atk.xp_actual += 50; // Gran bono por golpe de gracia (last-hit): incentiva rematar
+                tracing::info!("⭐ ¡Enemigo eliminado! +50 XP para el atacante");
+                // En 0.20 el método es write() (antes send()). Encola el mensaje para
+                // que lo consuman los lectores en esta u otras fases del frame.
+                eventos_muerte.write(EventoUnidadEliminada {
+                    victima: evento.defensor,
+                    asesino: evento.atacante,
+                });
+            } else {
+                xp_atk.xp_actual += 10; // XP base por combatir
+            }
+        }
+    }
+}
+
+/// Regla del triángulo (GDD Sección 1): Infantería > Distancia > Caballería > Infantería.
+/// Devuelve true si ALGÚN rasgo del atacante tiene ventaja sobre ALGÚN rasgo del
+/// defensor (híbridos incluidos). No es simétrica: el primer argumento es el atacante.
+fn tiene_ventaja_rasgo(atacante: &[RasgoCombate], defensor: &[RasgoCombate]) -> bool {
+    // `for &atk` desestructura la &RasgoCombate del Vec y copia el enum (es Copy)
+    for &atk in atacante {
+        for &def in defensor {
+            // match sobre la TUPLA de ambos enums: cada rama exige las dos variantes
+            match (atk, def) {
+                (RasgoCombate::InfanteriaLigera, RasgoCombate::Distancia) => return true,
+                (RasgoCombate::Distancia, RasgoCombate::Cabelleria) => return true,
+                (RasgoCombate::Cabelleria, RasgoCombate::InfanteriaLigera) => return true,
+                _ => {} // sin ventaja para este par: prueba la siguiente combinación
+            }
+        }
+    }
+    false
+}
+
+/// GDD Sección 6: si aliados del atacante rodean al objetivo con un rasgo que el
+/// atacante NO tiene, la defensa del objetivo queda anulada (0).
+/// Solo lee (recibe `&Query` inmutable): no toca el mundo.
+fn verificar_flanqueo_colectivo(
+    pos_objetivo: HexCoord,
+    bando_atacante: bool,
+    rasgos_atacante: &[RasgoCombate],
+    query_info: &Query<(&PosicionHex, &PerfilCombate, &Elevacion), With<Unidad>>,
+) -> bool {
+    // Los 6 vecinos del objetivo (anillo de radio 1, sin contar su propia casilla)
+    let vecinos = pos_objetivo.obtener_todos_los_vecinos();
+    // HashSet en vez de Vec: deduplica rasgos (dos piqueros adyacentes cuentan como uno)
+    let mut rasgos_aliados_adyacentes = HashSet::new();
+
+    // Revisamos qué aliados del atacante están "tocando" al enemigo (en casilla vecina)
+    for (pos, perfil, _) in query_info.iter() {
+        if perfil.bando_jugador == bando_atacante && vecinos.contains(&pos.0) {
+            for &r in &perfil.rasgos {
+                rasgos_aliados_adyacentes.insert(r);
+            }
+        }
+    }
+    // Basta un aliado adyacente con un rasgo DISTINTO al del atacante principal para
+    // activar la sinergia
+    rasgos_aliados_adyacentes
+        .iter()
+        .any(|r| !rasgos_atacante.contains(r))
+}
+
+/// Sistema B: consume las muertes y borra las unidades del mundo.
+/// Separado a propósito de `procesar_combate`: otros consumidores del mismo
+/// mensaje (limpieza de ColaIniciativa, contadores de bajas, IA) pueden leerlo
+/// sin enterarse del despawn.
+pub fn gestionar_bajas(
+    mut commands: Commands,
+    mut eventos_muerte: MessageReader<EventoUnidadEliminada>,
+) {
+    for evento in eventos_muerte.read() {
+        // commands encola la orden (no borra al instante); se aplica en ApplyDeferred.
+        // Aquí evaluaríamos antes si es Héroe para enviarlo a la lista de "Heridos" (campaña).
+        // Ojo: despawn NO borra de la ColaIniciativa — doc 011 (limpiar_cola_iniciativa) se encarga.
+        commands.entity(evento.victima).despawn();
+        tracing::info!("💀 Entidad {:?} eliminada del tablero.", evento.victima);
+    }
+}
+
+//
+// 3. PRUEBAS UNITARIAS — batería documentada en doc/tests/bateria-tests-combat-system.md
+//
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::MinimalPlugins;
+
+    // ---- Andamiaje de test ----------------------------------------------------
+
+    /// Orden de ataque de prueba: el sistema gatillo la escribe como `EventoAtaque`
+    /// justo antes de `procesar_combate` y se consume sola (no se repite en los
+    /// fotogramas siguientes).
+    #[derive(Resource)]
+    struct OrdenPrueba {
+        atacante: Entity,
+        defensor: Entity,
+        veces: usize,
+    }
+
+    fn gatillo_ataque(
+        mut commands: Commands,
+        orden: Option<ResMut<OrdenPrueba>>,
+        mut escritor: MessageWriter<EventoAtaque>,
+    ) {
+        if let Some(o) = orden {
+            for _ in 0..o.veces {
+                escritor.write(EventoAtaque {
+                    atacante: o.atacante,
+                    defensor: o.defensor,
+                });
+            }
+            commands.remove_resource::<OrdenPrueba>();
+        }
+    }
+
+    /// Espía de `EventoUnidadEliminada`: cuenta cuántos mensajes de muerte se emitieron.
+    #[derive(Resource, Default)]
+    struct MuertesDetectadas {
+        cantidad: u32,
+    }
+
+    fn contador_muertes(
+        mut contador: ResMut<MuertesDetectadas>,
+        mut lector: MessageReader<EventoUnidadEliminada>,
+    ) {
+        contador.cantidad += lector.read().count() as u32;
+    }
+
+    /// App mínima de test (sin ventana ni audio): registra los dos mensajes y la
+    /// cadena real de sistemas, con el gatillo delante y el espía de muertes detrás.
+    fn app_combate() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_message::<EventoAtaque>()
+            .add_message::<EventoUnidadEliminada>()
+            .init_resource::<MuertesDetectadas>()
+            .add_systems(
+                Update,
+                (
+                    gatillo_ataque,
+                    procesar_combate,
+                    gestionar_bajas,
+                    contador_muertes,
+                )
+                    .chain(),
+            );
+        app
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn spawn_unidad(
+        app: &mut App,
+        q: i32,
+        r: i32,
+        bando_jugador: bool,
+        rasgos: Vec<RasgoCombate>,
+        vida: i32,
+        defensa: i32,
+        dano: i32,
+        elevacion: Elevacion,
+    ) -> Entity {
+        app.world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(HexCoord::new(q, r)),
+                Estadisticas {
+                    vida_actual: vida,
+                    vida_maxima: vida,
+                    velocidad: 5,
+                },
+                PerfilCombate {
+                    dano_base: dano,
+                    defensa_base: defensa,
+                    rasgos,
+                    bando_jugador,
+                },
+                Experiencia::default(),
+                elevacion,
+            ))
+            .id()
+    }
+
+    /// Encola un ataque para que el gatillo lo emita en el próximo `update()`.
+    fn atacar(app: &mut App, atacante: Entity, defensor: Entity) {
+        app.insert_resource(OrdenPrueba {
+            atacante,
+            defensor,
+            veces: 1,
+        });
+    }
+
+    fn vida(app: &App, e: Entity) -> i32 {
+        app.world().get::<Estadisticas>(e).unwrap().vida_actual
+    }
+
+    fn xp(app: &App, e: Entity) -> u32 {
+        app.world().get::<Experiencia>(e).unwrap().xp_actual
+    }
+
+    // ---- Bloque 1: triángulo de rasgos (`tiene_ventaja_rasgo`, puro) ----------
+
+    #[test]
+    fn triangulo_cada_arista_da_ventaja() {
+        assert!(tiene_ventaja_rasgo(
+            &[RasgoCombate::InfanteriaLigera],
+            &[RasgoCombate::Distancia]
+        ));
+        assert!(tiene_ventaja_rasgo(
+            &[RasgoCombate::Distancia],
+            &[RasgoCombate::Cabelleria]
+        ));
+        assert!(tiene_ventaja_rasgo(
+            &[RasgoCombate::Cabelleria],
+            &[RasgoCombate::InfanteriaLigera]
+        ));
+    }
+
+    #[test]
+    fn triangulo_al_reves_no_da_ventaja() {
+        assert!(!tiene_ventaja_rasgo(
+            &[RasgoCombate::Distancia],
+            &[RasgoCombate::InfanteriaLigera]
+        ));
+        assert!(!tiene_ventaja_rasgo(
+            &[RasgoCombate::Cabelleria],
+            &[RasgoCombate::Distancia]
+        ));
+        assert!(!tiene_ventaja_rasgo(
+            &[RasgoCombate::InfanteriaLigera],
+            &[RasgoCombate::Cabelleria]
+        ));
+    }
+
+    #[test]
+    fn mismo_rasgo_enfrentados_no_da_ventaja() {
+        for rasgo in [
+            RasgoCombate::InfanteriaLigera,
+            RasgoCombate::Distancia,
+            RasgoCombate::Cabelleria,
+        ] {
+            assert!(!tiene_ventaja_rasgo(&[rasgo], &[rasgo]));
+        }
+    }
+
+    #[test]
+    fn hibrido_gana_por_cualquiera_de_sus_aristas() {
+        // El híbrido [Distancia, Caballería] ataca a Infantería: gana por la arista
+        // Caballería→Infantería, aunque su otro rasgo (Distancia) no sirva aquí.
+        assert!(tiene_ventaja_rasgo(
+            &[RasgoCombate::Distancia, RasgoCombate::Cabelleria],
+            &[RasgoCombate::InfanteriaLigera]
+        ));
+        // Y al revés: el defensor híbrido no protege si ALGÚN rasgo del atacante pega.
+        assert!(tiene_ventaja_rasgo(
+            &[RasgoCombate::InfanteriaLigera],
+            &[RasgoCombate::Distancia, RasgoCombate::Cabelleria]
+        ));
+    }
+
+    #[test]
+    fn sin_rasgos_no_hay_ventaja() {
+        assert!(!tiene_ventaja_rasgo(&[], &[RasgoCombate::Distancia]));
+        assert!(!tiene_ventaja_rasgo(&[RasgoCombate::Distancia], &[]));
+        assert!(!tiene_ventaja_rasgo(&[], &[]));
+    }
+
+    // ---- Bloque 2: flanqueo colectivo (indirecto vía procesar_combate) --------
+    // Escala común: atacante [Distancia] 25 de daño vs defensor [Infantería]
+    // Def 5, ambos Llanura: sin flanqueo round(25)-5 = 20; con flanqueo 25-0 = 25.
+
+    /// Defensor en (0,0) y atacante en (1,0); el test añade al aliado que toque.
+    fn escena_flanqueo(app: &mut App) -> (Entity, Entity) {
+        let defensor = spawn_unidad(
+            app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::InfanteriaLigera],
+            50,
+            5,
+            0,
+            Elevacion::Llanura,
+        );
+        let atacante = spawn_unidad(
+            app,
+            1,
+            0,
+            true,
+            vec![RasgoCombate::Distancia],
+            50,
+            0,
+            25,
+            Elevacion::Llanura,
+        );
+        (atacante, defensor)
+    }
+
+    #[test]
+    fn atacante_solo_no_flanquea() {
+        let mut app = app_combate();
+        let (atk, def) = escena_flanqueo(&mut app);
+        atacar(&mut app, atk, def);
+        app.update();
+        assert_eq!(vida(&app, def), 30); // 25 - 5: defensa intacta
+    }
+
+    #[test]
+    fn aliado_adyacente_con_rasgo_distinto_anula_defensa() {
+        let mut app = app_combate();
+        let (atk, def) = escena_flanqueo(&mut app);
+        spawn_unidad(
+            &mut app,
+            -1,
+            0,
+            true,
+            vec![RasgoCombate::Cabelleria],
+            50,
+            0,
+            0,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        assert_eq!(vida(&app, def), 25); // 25 - 0: defensa anulada
+    }
+
+    #[test]
+    fn aliado_adyacente_mismo_rasgo_no_flanquea() {
+        let mut app = app_combate();
+        let (atk, def) = escena_flanqueo(&mut app);
+        spawn_unidad(
+            &mut app,
+            -1,
+            0,
+            true,
+            vec![RasgoCombate::Distancia],
+            50,
+            0,
+            0,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        assert_eq!(vida(&app, def), 30);
+    }
+
+    #[test]
+    fn aliado_a_distancia_2_no_flanquea() {
+        let mut app = app_combate();
+        let (atk, def) = escena_flanqueo(&mut app);
+        spawn_unidad(
+            &mut app,
+            2,
+            0, // fuera del anillo de radio 1 del defensor
+            true,
+            vec![RasgoCombate::Cabelleria],
+            50,
+            0,
+            0,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        assert_eq!(vida(&app, def), 30);
+    }
+
+    #[test]
+    fn enemigo_adyacente_no_aporta_flanqueo() {
+        let mut app = app_combate();
+        let (atk, def) = escena_flanqueo(&mut app);
+        spawn_unidad(
+            &mut app,
+            -1,
+            0,
+            false, // mismo bando que el defensor: no es aliado del atacante
+            vec![RasgoCombate::Cabelleria],
+            50,
+            0,
+            0,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        assert_eq!(vida(&app, def), 30);
+    }
+
+    #[test]
+    fn aliado_hibrido_aporta_el_rasgo_nuevo() {
+        let mut app = app_combate();
+        let (atk, def) = escena_flanqueo(&mut app);
+        spawn_unidad(
+            &mut app,
+            -1,
+            0,
+            true,
+            vec![RasgoCombate::Distancia, RasgoCombate::Cabelleria],
+            50,
+            0,
+            0,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        // El atacante solo tiene [Distancia]; el aliado aporta Caballería al anillo → flanqueo.
+        assert_eq!(vida(&app, def), 25);
+    }
+
+    // ---- Bloque 3: procesar_combate end-to-end --------------------------------
+
+    #[test]
+    fn ventaja_de_rasgo_suma_25_por_ciento() {
+        let mut app = app_combate();
+        // Roster del esqueleto: Comandante 25/Inf vs Orco Def5/[Dist].
+        let def = spawn_unidad(
+            &mut app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::Distancia],
+            50,
+            5,
+            10,
+            Elevacion::Llanura,
+        );
+        let atk = spawn_unidad(
+            &mut app,
+            1,
+            0,
+            true,
+            vec![RasgoCombate::InfanteriaLigera],
+            50,
+            10,
+            25,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        assert_eq!(vida(&app, def), 24); // round(25×1.25)=31 − 5 = 26
+        assert_eq!(xp(&app, atk), 10); // impacto sin muerte
+        assert_eq!(xp(&app, def), 0); // el defensor no gana XP por recibir golpes
+    }
+
+    #[test]
+    fn bono_de_altura_suma_15_por_ciento() {
+        let mut app = app_combate();
+        let def = spawn_unidad(
+            &mut app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::Distancia],
+            50,
+            5,
+            0,
+            Elevacion::Llanura,
+        );
+        let atk = spawn_unidad(
+            &mut app,
+            1,
+            0,
+            true,
+            vec![RasgoCombate::Distancia],
+            50,
+            0,
+            25,
+            Elevacion::Colina,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        assert_eq!(vida(&app, def), 26); // round(25×1.15)=29 − 5 = 24
+    }
+
+    #[test]
+    fn atacar_hacia_arriba_no_da_bono() {
+        let mut app = app_combate();
+        let def = spawn_unidad(
+            &mut app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::Distancia],
+            50,
+            5,
+            0,
+            Elevacion::Colina,
+        );
+        let atk = spawn_unidad(
+            &mut app,
+            1,
+            0,
+            true,
+            vec![RasgoCombate::Distancia],
+            50,
+            0,
+            25,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        assert_eq!(vida(&app, def), 30); // 25 − 5 = 20: la comparación es estricta
+    }
+
+    #[test]
+    fn bonos_apilados_multiplicador_140() {
+        let mut app = app_combate();
+        let def = spawn_unidad(
+            &mut app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::Distancia],
+            50,
+            5,
+            0,
+            Elevacion::Llanura,
+        );
+        let atk = spawn_unidad(
+            &mut app,
+            1,
+            0,
+            true,
+            vec![RasgoCombate::InfanteriaLigera],
+            50,
+            0,
+            25,
+            Elevacion::Colina,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        assert_eq!(vida(&app, def), 20); // round(25×1.40)=35 − 5 = 30
+    }
+
+    #[test]
+    fn suelo_de_dano_minimo_uno() {
+        let mut app = app_combate();
+        let def = spawn_unidad(
+            &mut app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::Distancia],
+            50,
+            10,
+            0,
+            Elevacion::Llanura,
+        );
+        let atk = spawn_unidad(
+            &mut app,
+            1,
+            0,
+            true,
+            vec![RasgoCombate::InfanteriaLigera],
+            50,
+            0,
+            3,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        assert_eq!(vida(&app, def), 49); // max(1, round(3×1.25) − 10) = 1: no se cura
+    }
+
+    #[test]
+    fn golpe_de_gracia_da_50_xp_y_emite_mensaje() {
+        let mut app = app_combate();
+        let def = spawn_unidad(
+            &mut app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::Distancia],
+            20,
+            5,
+            0,
+            Elevacion::Llanura,
+        );
+        let atk = spawn_unidad(
+            &mut app,
+            1,
+            0,
+            true,
+            vec![RasgoCombate::InfanteriaLigera],
+            50,
+            10,
+            25,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        assert_eq!(xp(&app, atk), 50); // last-hit, no +10
+        assert_eq!(app.world().resource::<MuertesDetectadas>().cantidad, 1);
+    }
+
+    #[test]
+    fn atacante_ya_muerto_no_produce_nada() {
+        let mut app = app_combate();
+        let def = spawn_unidad(
+            &mut app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::Distancia],
+            50,
+            5,
+            0,
+            Elevacion::Llanura,
+        );
+        let atk = spawn_unidad(
+            &mut app,
+            1,
+            0,
+            true,
+            vec![RasgoCombate::InfanteriaLigera],
+            50,
+            10,
+            25,
+            Elevacion::Llanura,
+        );
+        // Simula el contraataque previo (012): el atacante ya no existe en el mundo.
+        app.world_mut().despawn(atk);
+        atacar(&mut app, atk, def);
+        app.update();
+        assert_eq!(vida(&app, def), 50); // el ataque se descarta con continue
+        assert_eq!(app.world().resource::<MuertesDetectadas>().cantidad, 0);
+    }
+
+    #[test]
+    fn el_cursor_del_reader_no_repite_el_dano() {
+        let mut app = app_combate();
+        let def = spawn_unidad(
+            &mut app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::Distancia],
+            50,
+            5,
+            0,
+            Elevacion::Llanura,
+        );
+        let atk = spawn_unidad(
+            &mut app,
+            1,
+            0,
+            true,
+            vec![RasgoCombate::InfanteriaLigera],
+            50,
+            10,
+            25,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        app.update(); // segundo fotograma: el mensaje ya fue consumido por el cursor
+        assert_eq!(vida(&app, def), 24); // un solo golpe (no 50→24→…)
+        assert_eq!(xp(&app, atk), 10);
+    }
+
+    // ---- Bloque 4: gestionar_bajas ---------------------------------------------
+
+    #[test]
+    fn la_victima_desaparece_del_mundo_y_el_asesino_no() {
+        let mut app = app_combate();
+        let def = spawn_unidad(
+            &mut app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::Distancia],
+            20,
+            5,
+            0,
+            Elevacion::Llanura,
+        );
+        let atk = spawn_unidad(
+            &mut app,
+            1,
+            0,
+            true,
+            vec![RasgoCombate::InfanteriaLigera],
+            50,
+            10,
+            25,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        // El despawn se aplica en ApplyDeferred, dentro del mismo update().
+        assert!(app.world().get::<Estadisticas>(def).is_none());
+        assert!(app.world().get::<Estadisticas>(atk).is_some());
+    }
+}

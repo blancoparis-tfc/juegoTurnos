@@ -62,6 +62,16 @@ impl HexCoord {
         *self + Self::VECINOS_DIRECCIONALES[(direccion % 6) as usize]
     }
 
+    // Devuelve las 6 casillas adyacentes en orden direccional (0 = Noreste ... 5 = Noroeste).
+    // Uso: flanqueo (doc 004), IA buscando objetivos cercanos (doc 023), despliegue.
+    // Se delega en obtener_vecino para que VECINOS_DIRECCIONALES siga siendo la única
+    // fuente de verdad de la geometría.
+    pub fn obtener_todos_los_vecinos(&self) -> Vec<Self> {
+        (0..6)
+            .map(|direccion| self.obtener_vecino(direccion))
+            .collect()
+    }
+
     // Constantes fijas de desplazamiento para las 6 direciones
     const VECINOS_DIRECCIONALES: [HexCoord; 6] = [
         HexCoord { q: 1, r: 0, s: -1 }, // Dirección 0: Noreste
@@ -208,6 +218,27 @@ mod tests {
             }
             assert_eq!(vecinos[i].q + vecinos[i].r + vecinos[i].s, 0);
         }
+    }
+
+    /// obtener_todos_los_vecinos devuelve exactamente los 6 vecinos inmediatos,
+    /// cada uno a distancia 1 y coincidente con obtener_vecino(d).
+    #[test]
+    fn obtener_todos_los_vecinos_son_los_seis_adyacentes() {
+        let origen = HexCoord::new(2, -5);
+        let vecinos = origen.obtener_todos_los_vecinos();
+        assert_eq!(vecinos.len(), 6);
+        for (direccion, vecino) in vecinos.iter().enumerate() {
+            assert_eq!(*vecino, origen.obtener_vecino(direccion as u8));
+            assert_eq!(origen.distancia_a(vecino), 1);
+            assert_eq!(vecino.q + vecino.r + vecino.s, 0);
+        }
+    }
+
+    /// Los vecinos no incluyen la casilla central (útil para radios de ataque, doc 013).
+    #[test]
+    fn obtener_todos_los_vecinos_excluye_el_origen() {
+        let origen = HexCoord::new(0, 0);
+        assert!(!origen.obtener_todos_los_vecinos().contains(&origen));
     }
 
     /// Caminar la dirección d y luego d+3 (opuesta) devuelve al origen.
