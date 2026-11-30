@@ -80,7 +80,7 @@ x = t · √3 · (q + r/2)
 y = t · (3/2) · r
 ```
 
-Es la fórmula "hex → píxel" que aparece en la doc 005; su inversa (píxel → hex, para clics) se hace con **redondeo cúbico**: dividir por el tamaño, redondear cada componente y corregir la que más se desvió, para no romper nunca `q + r + s = 0` (doc 006).
+Es la fórmula "hex → píxel" que aparece en la doc 005; su inversa (píxel → hex, para clics) se hace con **redondeo cúbico**: dividir por el tamaño, redondear cada componente y corregir la que más se desvió, para no romper nunca `q + r + s = 0` (doc 006). De dónde salen geométricamente los factores `√3` y `3/2` (el hexágono pointy-top y sus triángulos equiláteros) lo explica [geometria-del-hexagono.md](geometria-del-hexagono.md).
 
 ## El tablero: un `HashMap`, no una matriz
 

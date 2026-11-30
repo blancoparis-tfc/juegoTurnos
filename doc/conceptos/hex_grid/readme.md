@@ -32,6 +32,21 @@ Seis vectores fijos, uno por dirección (0–5). `obtener_vecino(d)` devuelve la
 
 ![suma de vector](assets/readme/suma-vector.svg)
 
+## `a_pixel`: hex → píxel
+
+El único puente entre la aritmética y el motor gráfico (paso 005): lleva `(q, r)` al centro de la casilla en pantalla.
+
+```rust
+x = radio * sqrt_3 * (q + r / 2.0)   // radio * 1.732 * ...
+y = -radio * 1.5 * r
+```
+
+![geometría de a_pixel: ancho raíz3·R, alto 2·R y filas escalonadas 1.5·R](assets/readme/a-pixel.svg)
+
+Los factores no son magia: en un hexágono **pointy-top** de circunradio `R` (centro a vértice, el mismo radio que se pasa a `RegularPolygon`), el ancho mide `√3·R` —de ahí el `√3`— y cada fila baja `1.5·R` y se desfaza media columna —de ahí el `1.5` y el término `r/2`. El signo `−` de `y` existe porque el eje Y de Bevy apunta hacia arriba, así que crecer `r` baja la casilla. La fórmula general y su deduccion están en [tablero-hexagonal.md](tablero-hexagonal.md).
+
+La proyección es **lineal** (`a.a_pixel(R) + b.a_pixel(R) == (a + b).a_pixel(R)`) y **proporcional al radio**: se puede sumar desplazamientos cúbicos y proyectar al final (rutas 021, minimapa 044), y cambiar el radio solo hace zoom (losetas Kenney de circunradio 70 px, doc 048). Su inversa —píxel → hex con redondeo cúbico, paso 006— todavía no está implementada.
+
 ## Terreno: `TipoTerreno` y `TableroTactico`
 
 El mapa no es una matriz: es un `HashMap<HexCoord, TipoTerreno>` que solo guarda las casillas que existen (mapas irregulares, islas, cuevas), con consultas `O(1)` y la coordenada como clave directa gracias a `#[derive(Hash, Eq)]`.
@@ -42,6 +57,7 @@ El mapa no es una matriz: es un `HashMap<HexCoord, TipoTerreno>` que solo guarda
 
 | Documento | De qué trata |
 |---|---|
+| [geometria-del-hexagono.md](geometria-del-hexagono.md) | La pieza suelta: anatomía del hexágono pointy-top (ángulos, lado = R, apotema) y pointy vs flat |
 | [tablero-hexagonal.md](tablero-hexagonal.md) | Guía general: hexágonos pointy-top, ejes, coordenadas axiales y conversión a pantalla |
 | [explicacion_tablero_hexagonal.md](explicacion_tablero_hexagonal.md) | El tablero y el invariante cúbico en detalle |
 | [desigualdadTriangular.md](desigualdadTriangular.md) | Por qué la distancia cúbica es una métrica (ruta óptima vs. rodeo) |

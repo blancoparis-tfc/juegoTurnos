@@ -1,0 +1,64 @@
+<svg viewBox="0 0 460 290" width="100%" style="max-width: 460px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <!-- anatomia del hexagono pointy-top: 6 triangulos equilateros, angulos y apotema -->
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">Anatomía del hexágono pointy-top</text>
+
+  <g transform="translate(160, 155)">
+    <!-- acotada del alto 2·R, fuera del hexagon, con guias -->
+    <line x1="0" y1="-70" x2="-80" y2="-70" stroke="#475569" stroke-width="1" stroke-dasharray="3 3" />
+    <line x1="0" y1="70" x2="-80" y2="70" stroke="#475569" stroke-width="1" stroke-dasharray="3 3" />
+    <line x1="-80" y1="-70" x2="-80" y2="70" stroke="#4ade80" stroke-width="1.5" />
+    <polygon points="-80,-70 -83,-63 -77,-63" fill="#4ade80" />
+    <polygon points="-80,70 -83,63 -77,63" fill="#4ade80" />
+    <text x="-86" y="-4" fill="#4ade80" font-size="10" font-weight="bold" text-anchor="end">2·R</text>
+
+    <!-- el hexagon -->
+    <polygon points="0,-70 60.6,-35 60.6,35 0,70 -60.6,35 -60.6,-35" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" />
+
+    <!-- los 6 radios que lo parten en 6 triangulos -->
+    <line x1="0" y1="0" x2="60.6" y2="-35" stroke="#4ade80" stroke-width="1.2" />
+    <line x1="0" y1="0" x2="60.6" y2="35" stroke="#4ade80" stroke-width="1.2" />
+    <line x1="0" y1="0" x2="0" y2="70" stroke="#4ade80" stroke-width="1.2" />
+    <line x1="0" y1="0" x2="-60.6" y2="35" stroke="#4ade80" stroke-width="1.2" />
+    <line x1="0" y1="0" x2="-60.6" y2="-35" stroke="#4ade80" stroke-width="1.2" />
+    <line x1="0" y1="0" x2="0" y2="-70" stroke="#f59e0b" stroke-width="2.5" />
+    <text x="-6" y="-40" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="end">R = lado</text>
+
+    <!-- angulo central de 60 grados -->
+    <path d="M 0,-26 A 26 26 0 0 1 22.5,-13" fill="none" stroke="#f59e0b" stroke-width="1.5" />
+    <text x="16" y="-16" fill="#f59e0b" font-size="10" font-weight="bold">60°</text>
+
+    <!-- angulo interior de 120 grados en el vertice de arriba -->
+    <path d="M -19.05,-59 A 22 22 0 0 1 19.05,-59" fill="none" stroke="#f87171" stroke-width="1.5" />
+    <text x="26" y="-48" fill="#f87171" font-size="10" font-weight="bold">120°</text>
+
+    <!-- apotema perpendicular al lado este -->
+    <line x1="0" y1="0" x2="60.6" y2="0" stroke="#60a5fa" stroke-width="2" />
+    <path d="M 52.6,0 L 52.6,-8 L 60.6,-8" fill="none" stroke="#60a5fa" stroke-width="1" />
+    <text x="30" y="18" fill="#60a5fa" font-size="9" font-weight="bold" text-anchor="middle">apotema = raíz3·R/2</text>
+
+    <!-- vertices -->
+    <circle cx="0" cy="-70" r="3" fill="#f59e0b" />
+    <circle cx="60.6" cy="-35" r="3" fill="#f59e0b" />
+    <circle cx="60.6" cy="35" r="3" fill="#f59e0b" />
+    <circle cx="0" cy="70" r="3" fill="#f59e0b" />
+    <circle cx="-60.6" cy="35" r="3" fill="#f59e0b" />
+    <circle cx="-60.6" cy="-35" r="3" fill="#f59e0b" />
+    <circle cx="0" cy="0" r="3" fill="#f59e0b" />
+  </g>
+
+  <text x="262" y="66" fill="#f8fafc" font-size="10" font-weight="bold">Por qué el lado = R</text>
+  <text x="262" y="82" fill="#94a3b8" font-size="9">6 radios al centro dejan un</text>
+  <text x="262" y="96" fill="#94a3b8" font-size="9">ángulo central de 60° (360/6).</text>
+  <text x="262" y="110" fill="#94a3b8" font-size="9">Cada triangulo tiene dos lados = R,</text>
+  <text x="262" y="124" fill="#94a3b8" font-size="9">luego es isosceles y su angulo de</text>
+  <text x="262" y="138" fill="#94a3b8" font-size="9">la base vale (180-60)/2 = 60°:</text>
+  <text x="262" y="152" fill="#4ade80" font-size="9" font-weight="bold">triangulo EQUILATERO, lado = R.</text>
+
+  <text x="262" y="182" fill="#f8fafc" font-size="10" font-weight="bold">Y de ahi</text>
+  <text x="262" y="198" fill="#f87171" font-size="9">angulo interior = 2·60° = 120°</text>
+  <text x="262" y="212" fill="#60a5fa" font-size="9">apotema = R·cos 30° = raíz3·R/2</text>
+  <text x="262" y="226" fill="#4ade80" font-size="9">alto = 2·R · ancho = 2·apotema = raíz3·R</text>
+
+  <text x="14" y="262" fill="#64748b" font-size="10">El radius que recibe RegularPolygon (docs 005 y 048) es este R: de centro a vertice,</text>
+  <text x="14" y="276" fill="#64748b" font-size="10">igual al lado. Por eso RADIO_HEXAGONO controla el tamano real de la loseta.</text>
+</svg>
