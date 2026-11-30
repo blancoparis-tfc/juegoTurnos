@@ -1,0 +1,62 @@
+<svg viewBox="0 0 460 272" width="100%" style="max-width: 460px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <!-- a_pixel: geometria del hexagono pointy-top que explica los factores raiz3 y 1.5 de la formula -->
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">a_pixel: de coordenada cubica a centro en pantalla</text>
+
+  <!-- hexagono de referencia: radio = circunradio (centro a vertice) -->
+  <g transform="translate(105, 140)">
+    <polygon points="0,-50 43.3,-25 43.3,25 0,50 -43.3,25 -43.3,-25" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" />
+
+    <!-- R: de centro a vertice -->
+    <line x1="0" y1="0" x2="0" y2="-50" stroke="#f59e0b" stroke-width="2" />
+    <circle cx="0" cy="0" r="3" fill="#f59e0b" />
+    <text x="6" y="-24" fill="#f59e0b" font-size="11" font-weight="bold">R</text>
+
+    <!-- ancho = raiz3·R -->
+    <line x1="-43.3" y1="0" x2="43.3" y2="0" stroke="#4ade80" stroke-width="1.5" />
+    <polygon points="-43.3,0 -36,-3 -36,3" fill="#4ade80" />
+    <polygon points="43.3,0 36,-3 36,3" fill="#4ade80" />
+    <text y="74" text-anchor="middle" fill="#4ade80" font-size="10" font-weight="bold">ancho = raíz3·R</text>
+
+    <!-- alto = 2·R -->
+    <line x1="58" y1="-50" x2="58" y2="50" stroke="#4ade80" stroke-width="1.5" />
+    <polygon points="58,-50 55,-43 61,-43" fill="#4ade80" />
+    <polygon points="58,50 55,43 61,43" fill="#4ade80" />
+    <text x="66" y="4" fill="#4ade80" font-size="10" font-weight="bold">2·R</text>
+    <text x="66" y="16" fill="#4ade80" font-size="9">(alto)</text>
+  </g>
+
+  <!-- escalonado de filas: cada fila baja 1.5·R y se desfaza media columna -->
+  <g transform="translate(255, 0)">
+    <!-- guias de la separacion horizontal en la misma fila -->
+    <line x1="40" y1="66" x2="40" y2="95" stroke="#475569" stroke-width="1" stroke-dasharray="3 3" />
+    <line x1="83.3" y1="66" x2="83.3" y2="95" stroke="#475569" stroke-width="1" stroke-dasharray="3 3" />
+    <line x1="40" y1="66" x2="83.3" y2="66" stroke="#f59e0b" stroke-width="1.5" />
+    <polygon points="40,66 47,63 47,69" fill="#f59e0b" />
+    <polygon points="83.3,66 76.3,63 76.3,69" fill="#f59e0b" />
+    <text x="61.65" y="58" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="bold">raíz3·R</text>
+
+    <!-- hexes de la fila r -->
+    <g transform="translate(40, 95)">
+      <polygon points="0,-25 21.65,-12.5 21.65,12.5 0,25 -21.65,12.5 -21.65,-12.5" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    </g>
+    <g transform="translate(83.3, 95)">
+      <polygon points="0,-25 21.65,-12.5 21.65,12.5 0,25 -21.65,12.5 -21.65,-12.5" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    </g>
+    <!-- hex de la fila siguiente: medio desfase y 1.5·R mas abajo -->
+    <g transform="translate(61.65, 132.5)">
+      <polygon points="0,-25 21.65,-12.5 21.65,12.5 0,25 -21.65,12.5 -21.65,-12.5" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    </g>
+    <line x1="61.65" y1="95" x2="61.65" y2="132.5" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 3" />
+    <text x="68" y="118" fill="#f59e0b" font-size="9" font-weight="bold">1.5·R</text>
+    <line x1="61.65" y1="95" x2="83.3" y2="95" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="3 3" />
+    <text x="88" y="92" fill="#60a5fa" font-size="8">raíz3·R/2 de desfase</text>
+  </g>
+
+  <!-- la formula del codigo, con los factores que acaba de mostrar el dibujo -->
+  <text x="255" y="196" fill="#4ade80" font-size="11" font-weight="bold">x = radio · raíz3 · (q + r/2)</text>
+  <text x="255" y="212" fill="#4ade80" font-size="11" font-weight="bold">y = -radio · 1.5 · r</text>
+  <text x="255" y="228" fill="#64748b" font-size="9">el - invierte r: el eje Y de Bevy apunta arriba</text>
+
+  <text x="14" y="248" fill="#64748b" font-size="10">El radio es el circunradio (centro a vertice): el hexagono mide raíz3·R de ancho y 2·R de alto.</text>
+  <text x="14" y="262" fill="#64748b" font-size="10">Cada fila baja 1.5·R y se desplaza media columna (raíz3·R/2): por eso la x usa el termino r/2.</text>
+</svg>

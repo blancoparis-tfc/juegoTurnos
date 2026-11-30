@@ -1,6 +1,6 @@
 # Batería de tests de `hex_grid.rs`
 
-Explicación de los 17 tests unitarios del módulo `hex_grid::tests` (en `src/hex_grid.rs`). Cubren la aritmética de coordenadas cúbicas: la base matemática sobre la que se apoyan movimiento, distancias de ataque y el tablero.
+Explicación de los 23 tests unitarios del módulo `hex_grid::tests` (en `src/hex_grid.rs`). Cubren la aritmética de coordenadas cúbicas —la base matemática sobre la que se apoyan movimiento, distancias de ataque y el tablero— y la proyección hex → píxel `a_pixel`, que coloca cada casilla en pantalla.
 
 ## Cómo ejecutarlos
 
@@ -16,6 +16,7 @@ cargo test hex_grid::tests::nombre      # un test concreto
 - **Sin dependencias de test** (ni `proptest` ni dev-deps): las propiedades se verifican con rejillas deterministas (`-5..=5`), que son reproducibles y suficientes para enteros pequeños.
 - **Se fijan comportamientos por contrato de test**: por ejemplo, la normalización `% 6` de `obtener_vecino` queda escrita como test, no como comentario. Si alguien la cambia, el test lo grita.
 - Los campos `q, r, s` son `pub` (los docs de los pasos los usan), así que el invariante `q + r + s = 0` se defiende **por convención + tests**, no por visibilidad.
+- **Los `f32` de `a_pixel` se comparan con tolerancia `1e-3`** (helper `casi_iguales`): la fórmula y los literales `15.0 * raiz3` comparten el mismo redondeo de `3.0f32.sqrt()`, pero el margen evita tests frágiles ante refactorings.
 
 ## Bloque 1 — Invariante cúbico (`q + r + s = 0`)
 
@@ -103,10 +104,34 @@ cargo test hex_grid::tests::nombre      # un test concreto
 
 ![Dos coordenadas creadas por separado coinciden como clave del HashMap](bateria-tests/coordenada-como-clave-hashmap.svg)
 
+## Bloque 6 — Proyección hex → píxel (`a_pixel`)
+
+`a_pixel(radio)` traduce la coordenada cúbica al centro de la casilla en pantalla: `x = radio·√3·(q + r/2)`, `y = −radio·1.5·r` (fórmula del paso 005). Es el único puente entre la aritmética del tablero y el motor gráfico, y hasta 2026-11-30 era el único método público del módulo sin tests.
+
+| Test | Qué comprueba | Por qué importa |
+|---|---|---|
+| `a_pixel_origen_es_cero` | `(0,0,0)` se proyecta en `(0, 0)` para cualquier radio (1, 15, 70) | El origen cúbico es el centro de la pantalla; si desplazara todo, la cámara y el minimapa (044) mentirían. |
+| `a_pixel_valores_conocidos_en_ejes` | Con radio 15: `(1,0,-1)` → `(25.98, 0)` y `(0,-1,1)` → `(-12.99, 22.5)` | Valores calculados a mano: fijan el factor `√3`, el factor `1.5` y los signos. Un signo cambiado invertiría el tablero entero. |
+| `a_pixel_es_proporcional_al_radio` | `a_pixel(2R) = 2·a_pixel(R)` componente a componente en la rejilla `-3..=3` | El radio es el "zoom" del tablero (losetas Kenney de circunradio 70 px, doc 048): la proyección no puede introducir términos no lineales. |
+| `a_pixel_seis_vecinos_a_la_distancia_correcta` | Los 6 vecinos del origen caen a distancia euclídea `√3·radio` del centro | Une la tabla `VECINOS_DIRECCIONALES` con la fórmula: es la versión en píxeles de `distancia_a_los_seis_vecinos_es_uno`. Si los hexágonos dibujados se solaparan o dejaran huecos, salta aquí. |
+| `a_pixel_es_lineal_con_la_suma` | `a.a_pixel(R) + b.a_pixel(R) == (a + b).a_pixel(R)` | Autoriza a sumar desplazamientos cúbicos y proyectar al final: lo que hacen la previsualización de rutas (021) y el minimapa (044). |
+| `a_pixel_signo_y_invertido` | Subir `r` baja `y`; subir `q` mueve en `+X` | El signo `−` de la fórmula existe porque el eje Y de Bevy apunta arriba. Sin este test, un tablero boca abajo pasaría desapercibido hasta ver la ventana. |
+
+![Los 6 vecinos proyectados caen sobre el círculo de radio √3·R](bateria-tests/pixel-proyeccion-origen-vecinos.svg)
+
+*Con radio 22, los centros de los 6 vecinos proyectados caen exactamente sobre el círculo punteado de `√3·R = 38.1 px`: en un hexágono pointy-top regular, el segmento entre dos centros vecinos mide siempre `√3·R`. El test (que usa radio 15) mide esa distancia euclídea para cada dirección 0–5.*
+
+![Los dos destinos del test de ejes, con guías de desfase y altura de fila](bateria-tests/pixel-valores-conocidos-ejes.svg)
+
+*El test assertion dos puntos calculados a mano: `(1,0,-1)`, a lo largo del eje q, da `(√3·R, 0)`; `(0,-1,1)` baja una fila —desfase `−√3·R/2` por el término `r/2` y altura `+1.5·R`— y su `y` sale positiva porque el signo `−` de la fórmula invierte el eje r respecto al eje Y de Bevy.*
+
+> De dónde salen los factores `√3` y `1.5` lo ilustra la geometría del hexágono en [a-pixel.svg](../conceptos/hex_grid/assets/readme/a-pixel.svg) (readme de conceptos) y la fórmula general está en [tablero-hexagonal.md](../conceptos/hex_grid/tablero-hexagonal.md) — aquí solo se fija por test lo que hace el código.
+
 ## Qué NO cubre todavía
 
 - `TipoTerreno` y `TableroTactico` no tienen tests propios: `TipoTerreno` no deriva `PartialEq`/`Debug` y a `TableroTactico` le falta el método `obtener_terreno` (pendiente en `TODO.md`). Cuando se implementen, 2–3 tests de casilla existente/inexistente cerrarán el hueco.
 - Desbordes `i32` en los extremos (`i32::MIN`, restas límite): se descartaron a propósito — los mapas reales no se acercan a esos valores y el coste en tests no compensa.
+- La **inversa** de `a_pixel` (píxel → hex, redondeo cúbico del paso 006) no existe aún en el código: cuando se implemente (`desde_pixel`), heredará este bloque con tests de ida y vuelta `desde_pixel(c.a_pixel(R)) == c`.
 
 ## Relación con el resto del proyecto
 
@@ -115,3 +140,4 @@ Cada bloque sostiene una feature futura de las docs:
 - Invariante + distancia → rangos de ataque (008), mouse picking por redondeo cúbico (006), anillos de rango (013).
 - Vecinos + operador → movimiento táctico (007), flanqueo (004) vía `obtener_todos_los_vecinos`, IA enemiga (023), empujones/retrocesos.
 - HashMap → validación de casilla "existe" en la validación triple de movimiento (007) y el tablero con niebla de guerra (043).
+- Proyección `a_pixel` → renderizado del tablero (005), indicadores de rango (008/013), animación de desplazamiento (042), previsualización de rutas (021) y minimapa (044); su inversa sostendrá el mouse picking (006).

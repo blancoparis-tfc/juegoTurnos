@@ -54,7 +54,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Configurar ventana principal (1280x720)
 - [x] Establecer título "Proyecto Hex-tactis"
 - [ ] Añadir sistema de cámaras ortográficas — `main.rs` no spawnea ninguna cámara; el paso 024 introduce `Camera2d` + zoom → 2026-11-30
-- [ ] Configurar sistema de coordenadas para hexágonos → `a_pixel()` llega con el paso 005 → 2026-11-30
+- [ ] Configurar sistema de coordenadas para hexágonos → `a_pixel()` ya está implementado **y testado** (bloque 6 de la batería, 2026-11-30); falta montarlo con el renderizado del paso 005 → 2026-11-30
 
 ### Integración con Bevy (conectar lo ya escrito)
 - [ ] Registrar recursos en `App`: `.init_resource::<ColaIniciativa>()` y `.init_resource::<TesoreriaJugador>()` — `main.rs` solo añade `DefaultPlugins` + `WindowPlugin` → 2026-11-30

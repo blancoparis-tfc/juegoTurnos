@@ -1,6 +1,6 @@
+use bevy::math::Vec2;
 use std::collections::HashMap;
 use std::ops::Add;
-
 // 1. Estructura de la coordena hexagonal cºubica
 //
 // Representa una coordenada en un sistema hexagonal usando coordenadas cùbicas.
@@ -81,6 +81,18 @@ impl HexCoord {
         HexCoord { q: -1, r: 1, s: 0 }, // Dirección 4: Oeste
         HexCoord { q: 0, r: 1, s: -1 }, // Dirección 5: Noroeste
     ];
+
+    /// Traduce coordenas cúbicas (q, r) a pixelex 2D en pantalla (X,Y)
+    pub fn a_pixel(&self, radio: f32) -> Vec2 {
+        // Calculamos la raiz cuadrada de 3 en punto flotante de 32 bits
+        let sqrt_3 = 3.0_f32.sqrt();
+        // Aplicamos las ecuaciones geométricas convirtiendo los enteros (i32)
+        let x = radio * sqrt_3 * (self.q as f32 + self.r as f32 / 2.0);
+        let y = -radio * 1.5 * (self.r as f32);
+
+        // Devolvemos un vector bidimensional listo para usar en el motro grafico
+        Vec2::new(x, y)
+    }
 }
 
 // Sobrecarga del operador suma (+) para permitir hacer: hex_actual + desplazamiento
@@ -320,5 +332,106 @@ mod tests {
         casillas.insert(HexCoord::new(2, -3), TipoTerreno::Bosque);
         assert!(casillas.contains_key(&HexCoord::new(2, -3)));
         assert!(!casillas.contains_key(&HexCoord::new(-3, 2)));
+    }
+
+    // ─── Bloque 6 — Proyección hex → píxel (a_pixel) ──────────────────────────
+    /*
+     * Los f32 se comparan con tolerancia: la fórmula y los literales comparten el
+     * mismo redondeo de 3.0f32.sqrt(), pero un margen evita tests frágiles ante
+     * refactorings. Uso real de a_pixel: renderizado (005), indicadores (008/013),
+     * rutas (021) y minimapa (044).
+     */
+    const TOLERANCIA: f32 = 1e-3;
+
+    fn casi_iguales(a: Vec2, b: Vec2) -> bool {
+        (a - b).length() < TOLERANCIA
+    }
+
+    /// La proyección del origen es el centro de la pantalla para cualquier radio.
+    #[test]
+    fn a_pixel_origen_es_cero() {
+        let origen = HexCoord::new(0, 0);
+        for radio in [1.0, 15.0, 70.0] {
+            assert!(casi_iguales(origen.a_pixel(radio), Vec2::ZERO));
+        }
+    }
+
+    /// Valores conocidos calculados a mano con radio 15: fijan los signos y el factor 1.5.
+    /// (1,0,-1) va a lo largo del eje q; (0,-1,1) baja una fila (q + r/2 = -1/2) y
+    /// su y sale positiva porque el signo − de la fórmula invierte el eje r.
+    #[test]
+    fn a_pixel_valores_conocidos_en_ejes() {
+        let raiz3 = 3.0_f32.sqrt();
+        assert!(casi_iguales(
+            HexCoord::new(1, 0).a_pixel(15.0),
+            Vec2::new(15.0 * raiz3, 0.0)
+        ));
+        assert!(casi_iguales(
+            HexCoord::new(0, -1).a_pixel(15.0),
+            Vec2::new(-7.5 * raiz3, 22.5)
+        ));
+    }
+
+    /// Duplicar el radio duplica la proyección coordenada a coordenada: el radio es
+    /// solo el "zoom" del tablero y no puede introducir términos no lineales.
+    #[test]
+    fn a_pixel_es_proporcional_al_radio() {
+        for q in -3..=3 {
+            for r in -3..=3 {
+                let c = HexCoord::new(q, r);
+                assert!(
+                    casi_iguales(c.a_pixel(30.0), 2.0 * c.a_pixel(15.0)),
+                    "escala rota en ({q}, {r})"
+                );
+            }
+        }
+    }
+
+    /// Los 6 vecinos del origen caen a distancia euclídea √3·radio del centro.
+    /// En un hexágono pointy-top regular el segmento entre centros vecinos mide √3·R:
+    /// si la tabla VECINOS_DIRECCIONALES y la fórmula de a_pixel se contradicen, salta aquí
+    /// (el paralelo geométrico de distancia_a_los_seis_vecinos_es_uno).
+    #[test]
+    fn a_pixel_seis_vecinos_a_la_distancia_correcta() {
+        let radio = 15.0;
+        let esperado = radio * 3.0_f32.sqrt();
+        let origen = HexCoord::new(0, 0);
+        for direccion in 0..6 {
+            let centro = origen.a_pixel(radio);
+            let vecino = origen.obtener_vecino(direccion).a_pixel(radio);
+            assert!(
+                ((vecino - centro).length() - esperado).abs() < TOLERANCIA,
+                "dirección {direccion} no está a √3·R en pantalla"
+            );
+        }
+    }
+
+    /// La proyección respeta la aritmética cúbica: proyectar y sumar da lo mismo que
+    /// sumar desplazamientos y proyectar al final. Rutas (021) y minimapa (044) dibujan
+    /// tramos de esa forma, sumando coordenadas antes de pasar al motor gráfico.
+    #[test]
+    fn a_pixel_es_lineal_con_la_suma() {
+        let pares = [
+            (HexCoord::new(2, -1), HexCoord::new(0, -1)),
+            (HexCoord::new(-3, 4), HexCoord::new(1, 1)),
+            (HexCoord::new(5, 0), HexCoord::new(-5, 5)),
+        ];
+        for (a, b) in pares {
+            assert!(casi_iguales(
+                a.a_pixel(15.0) + b.a_pixel(15.0),
+                (a + b).a_pixel(15.0)
+            ));
+        }
+    }
+
+    /// El signo − de `y`: subir r baja la casilla en pantalla, y subir q la mueve
+    /// en +X. Un signo cambiado en la fórmula pondría el tablero boca abajo y pasa
+    /// desapercibido sin este test.
+    #[test]
+    fn a_pixel_signo_y_invertido() {
+        let radio = 15.0;
+        assert!(HexCoord::new(0, 1).a_pixel(radio).y < 0.0);
+        assert!(HexCoord::new(0, -1).a_pixel(radio).y > 0.0);
+        assert!(HexCoord::new(1, 0).a_pixel(radio).x > HexCoord::new(0, 0).a_pixel(radio).x);
     }
 }
