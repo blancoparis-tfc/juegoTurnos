@@ -47,6 +47,8 @@ Los factores no son magia: en un hexágono **pointy-top** de circunradio `R` (ce
 
 La proyección es **lineal** (`a.a_pixel(R) + b.a_pixel(R) == (a + b).a_pixel(R)`) y **proporcional al radio**: se puede sumar desplazamientos cúbicos y proyectar al final (rutas 021, minimapa 044), y cambiar el radio solo hace zoom (losetas Kenney de circunradio 70 px, doc 048). Su inversa —píxel → hex con redondeo cúbico, paso 006— todavía no está implementada.
 
+De la propia fórmula sale una restricción útil: cada `y` es un múltiplo exacto de `1.5·radio`, así que hay valores que **nunca** corresponden al centro de un hex —es el motivo de que el `Transform` centinela de los tests use `999.0` (ver [el centinela imposible](../ecs/el-centinela-imposible.md)).
+
 ## Terreno: `TipoTerreno` y `TableroTactico`
 
 El mapa no es una matriz: es un `HashMap<HexCoord, TipoTerreno>` que solo guarda las casillas que existen (mapas irregulares, islas, cuevas), con consultas `O(1)` y la coordenada como clave directa gracias a `#[derive(Hash, Eq)]`.

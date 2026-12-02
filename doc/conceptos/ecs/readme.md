@@ -1,0 +1,28 @@
+# ecs — cómo funciona Bevy por dentro
+
+Aquí va la **teoría** del modelo mental que usan todos los `src/*.rs` del proyecto: qué es el `World`, qué puede tocar un sistema y qué no, y por qué Bevy obliga a ciertos rodeos. No hay reglas de diseño del juego en esta carpeta (eso está en [`doc/gdd/`](../../gdd/readme.md)) ni procedimientos paso a paso (eso está en [`doc/Parte1-Esqueleto/`](../../Parte1-Esqueleto/readme.md)).
+
+![plano de las piezas: qué se aplica ya y qué se encola](assets/readme/mapa-ecs-bevy.svg)
+
+## Qué hay en esta carpeta
+
+| Página | Trata | Cuándo leerla |
+|---|---|---|
+| [fundamentos-ecs.md](fundamentos-ecs.md) | los 3 pilares (entidad, componente, sistema) y las piezas propias de Bevy: `World`, recursos, queries, schedules y plugins | si nunca has visto ECS o vienes de Unity/Godot |
+| [comandos-diferidos.md](comandos-diferidos.md) | `Commands`: la cola de cambios estructurales, `ApplyDeferred`, el conflicto de préstamos y qué parámetros son diferidos en Bevy 0.20 | en cuanto escribas un sistema que spawnée, despawnee o toque recursos |
+| [el-centinela-imposible.md](el-centinela-imposible.md) | el valor centinela: por qué una unidad nace con `Transform::from_xyz(999.0, 999.0, 999.0)` y por qué ese valor tiene que ser imposible, no un cero | cuando veas un `Transform` centinela en los tests o te haga falta un marcador de «sin valor todavía» |
+
+## Orden recomendado
+
+1. [fundamentos-ecs.md](fundamentos-ecs.md) para el vocabulario.
+2. [comandos-diferidos.md](comandos-diferidos.md) para el mecanismo que explica por qué el sistema de combate está partido en dos (`procesar_combate` escribe, `gestionar_bajas` borra) y por qué los tests necesitan `.chain()`.
+3. Luego la práctica: [cadena de mensajes del combate](../sistema_combate/cadena-de-mensajes.md) y la [batería de tests de combate](../../tests/bateria-tests-combat-system.md).
+4. [el-centinela-imposible.md](el-centinela-imposible.md) cuando aparezca el primer componente obligatorio al que aún no le toca un valor real: es la pareja del `Changed<T>` que ya viste en el punto 2.
+
+## Estado del proyecto frente a esta teoría
+
+El crate está en la raíz del repo. A fecha de esta carpeta, `main.rs` **aún no registra** los recursos ni los sistemas de `game_systems.rs` y `combat_system.rs`, así que la teoría de schedules, mensajes y `Commands` está en marcha solo dentro de los tests (cada test monta su `App` con `MinimalPlugins`). Ver [`TODO.md`](../../../TODO.md).
+
+## Convención de verificación
+
+Toda afirmación sobre la API de Bevy de esta carpeta está comprobada contra la fuente de la versión fijada en `Cargo.toml` (bevy 0.20.1), en `~/.cargo/registry/src/*/bevy_ecs-0.20.1/src/`. No contra recuerdos de versiones anteriores: en Bevy los nombres cambian entre versiones (`event`→`message`, `send`→`write`, `add_event`→`add_message`).
