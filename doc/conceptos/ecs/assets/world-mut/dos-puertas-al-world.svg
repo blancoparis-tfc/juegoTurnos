@@ -1,0 +1,47 @@
+<svg viewBox="0 0 640 436" width="100%" style="max-width: 640px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <!-- Las dos puertas al World: parámetros de sistema dentro del schedule, world_mut() fuera -->
+  <rect x="1" y="1" width="638" height="434" rx="12" fill="#0f172a" stroke="#334155" />
+  <text x="20" y="30" fill="#f8fafc" font-size="14" font-weight="bold">Las dos puertas al World</text>
+
+  <!-- Puerta A: dentro de update() -->
+  <rect x="24" y="50" width="292" height="238" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+  <text x="38" y="72" fill="#38bdf8" font-size="11" font-weight="bold">A · dentro de update(): préstamos parciales</text>
+  <text x="38" y="94" fill="#94a3b8" font-size="9">fn gestionar_bajas(</text>
+  <text x="38" y="110" fill="#94a3b8" font-size="9">    mut commands: Commands,</text>
+  <text x="38" y="126" fill="#94a3b8" font-size="9">    q: Query&lt;&amp;mut Estadisticas&gt;,</text>
+  <text x="38" y="142" fill="#94a3b8" font-size="9">) { .. }</text>
+  <text x="38" y="168" fill="#4ade80" font-size="9">Query / ResMut: prestan un trozo,</text>
+  <text x="38" y="182" fill="#4ade80" font-size="9">escriben YA dentro del sistema</text>
+  <text x="38" y="204" fill="#f59e0b" font-size="9">Commands: solo encola; se aplica</text>
+  <text x="38" y="218" fill="#f59e0b" font-size="9">en ApplyDeferred, ya exclusive</text>
+  <text x="38" y="244" fill="#4ade80" font-size="10" font-weight="bold">✓ el scheduler puede paralelizar</text>
+  <text x="38" y="266" fill="#64748b" font-size="9">pedir &amp;mut World aquí ✗ (comandos-diferidos)</text>
+
+  <!-- Puerta B: entre updates -->
+  <rect x="324" y="50" width="292" height="238" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+  <text x="338" y="72" fill="#f59e0b" font-size="11" font-weight="bold">B · entre update(): préstamo exclusivo</text>
+  <text x="338" y="94" fill="#94a3b8" font-size="9">app.world_mut().spawn((Unidad,</text>
+  <text x="338" y="110" fill="#94a3b8" font-size="9">    PosicionHex(1, 0))).id();</text>
+  <text x="338" y="126" fill="#94a3b8" font-size="9">app.world_mut().despawn(atk);</text>
+  <text x="338" y="142" fill="#94a3b8" font-size="9">app.update();</text>
+  <text x="338" y="168" fill="#4ade80" font-size="9">El executor no lo usa ahora: todo</text>
+  <text x="338" y="182" fill="#4ade80" font-size="9">existe al instante, sin cola</text>
+  <text x="338" y="244" fill="#4ade80" font-size="10" font-weight="bold">✓ spawn / despawn / resource_mut</text>
+  <text x="338" y="266" fill="#60a5fa" font-size="9">dónde: tests y arranque · combat_system.rs:320</text>
+
+  <!-- flechas a la barra World -->
+  <line x1="170" y1="288" x2="170" y2="312" stroke="#38bdf8" stroke-width="2" />
+  <polygon points="170,318 165,308 175,308" fill="#38bdf8" />
+  <line x1="470" y1="288" x2="470" y2="312" stroke="#f59e0b" stroke-width="2" />
+  <polygon points="470,318 465,308 475,308" fill="#f59e0b" />
+
+  <!-- barra World -->
+  <rect x="24" y="318" width="592" height="52" rx="10" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+  <text x="320" y="340" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">World · todas las entidades, componentes y recursos</text>
+  <text x="320" y="358" fill="#64748b" font-size="9" text-anchor="middle">lo que siembra la puerta B es lo que trabajan los sistemas de la puerta A</text>
+
+  <!-- nota: sistemas exclusivos -->
+  <text x="24" y="394" fill="#f59e0b" font-size="9" font-weight="bold">Puerta B dentro del schedule = sistema exclusivo: fn exclusiva(world: &amp;mut World)</text>
+  <text x="24" y="410" fill="#64748b" font-size="9">siempre en conflicto con todo, sin paralelismo, con ApplyDeferred delante (config.rs:436)</text>
+  <text x="24" y="426" fill="#64748b" font-size="9">en este repo world_mut() se usa solo en tests: game_systems.rs, combat_system.rs, render_system.rs</text>
+</svg>

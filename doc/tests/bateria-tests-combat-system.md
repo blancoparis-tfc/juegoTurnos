@@ -23,9 +23,9 @@ Reglas no negociables del andamiaje (las mismas que ya usan los tests de `game_s
 | Pieza | Qué es | Por qué |
 |---|---|---|
 | `App::new() + MinimalPlugins` | App sin render, ventana ni audio | Regla del repo: **nunca `DefaultPlugins` en tests**. |
-| `add_message::<...>()` | Registra `EventoAtaque` y `EventoUnidadEliminada` (inserta su recurso `Messages<M>`) | Sin registro no hay canal: `World::write_message` devuelve `None` y loguea un error en lugar de escribir el mensaje. |
+| `add_message::<...>()` | Registra `EventoAtaque` y `EventoUnidadEliminada` (inserta su recurso `Messages<M>`) | Sin registro no hay canal: `World::write_message` devuelve `None` y loguea un error, y el `SystemParam` de `MessageReader`/`MessageWriter` falla la validación con «Message not initialized». |
 | App **nueva por test** | Cada `#[test]` construye su propio `app_combate()` | Cero filtraciones de estado entre tests; los fallos son aislables. |
-| `world_mut().spawn(bundle)` | Componentes de prueba directos | No hace falta `commands.spawn` + `flush`: el spawn directo ya está en el mundo al instante. |
+| `world_mut().spawn(bundle)` | Componentes de prueba directos | No hace falta `commands.spawn` + `flush`: el spawn directo ya está en el mundo al instante ([`world-mut.md`](../conceptos/ecs/world-mut.md)). |
 | `app.update()` | Ejecuta el frame con los sistemas registrados | Cada `update()` es un frame lógico: los sistemas leen el mensaje, mutan el mundo y `ApplyDeferred` aplica los `despawn`. |
 
 ### 1 · La App con la cadena real de sistemas

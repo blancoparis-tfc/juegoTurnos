@@ -10,14 +10,16 @@ Aquí va la **teoría** del modelo mental que usan todos los `src/*.rs` del proy
 |---|---|---|
 | [fundamentos-ecs.md](fundamentos-ecs.md) | los 3 pilares (entidad, componente, sistema) y las piezas propias de Bevy: `World`, recursos, queries, schedules y plugins | si nunca has visto ECS o vienes de Unity/Godot |
 | [comandos-diferidos.md](comandos-diferidos.md) | `Commands`: la cola de cambios estructurales, `ApplyDeferred`, el conflicto de préstamos y qué parámetros son diferidos en Bevy 0.20 | en cuanto escribas un sistema que spawnée, despawnee o toque recursos |
+| [world-mut.md](world-mut.md) | `world_mut()`: la puerta directa y exclusiva al `World`, por qué en este repo solo se usa en los tests, y qué es un sistema exclusivo | cuando veas `app.world_mut().spawn(..)` en un test y quieras saber por qué un sistema del juego no puede hacer eso |
 | [el-centinela-imposible.md](el-centinela-imposible.md) | el valor centinela: por qué una unidad nace con `Transform::from_xyz(999.0, 999.0, 999.0)` y por qué ese valor tiene que ser imposible, no un cero | cuando veas un `Transform` centinela en los tests o te haga falta un marcador de «sin valor todavía» |
 
 ## Orden recomendado
 
 1. [fundamentos-ecs.md](fundamentos-ecs.md) para el vocabulario.
 2. [comandos-diferidos.md](comandos-diferidos.md) para el mecanismo que explica por qué el sistema de combate está partido en dos (`procesar_combate` escribe, `gestionar_bajas` borra) y por qué los tests necesitan `.chain()`.
-3. Luego la práctica: [cadena de mensajes del combate](../sistema_combate/cadena-de-mensajes.md) y la [batería de tests de combate](../../tests/bateria-tests-combat-system.md).
-4. [el-centinela-imposible.md](el-centinela-imposible.md) cuando aparezca el primer componente obligatorio al que aún no le toca un valor real: es la pareja del `Changed<T>` que ya viste en el punto 2.
+3. [world-mut.md](world-mut.md) es la otra cara de la moneda: si `Commands` es la puerta de dentro del schedule, `app.world_mut()` es la puerta de fuera — la que usan todos los tests para sembrar y comprobar.
+4. Luego la práctica: [cadena de mensajes del combate](../sistema_combate/cadena-de-mensajes.md) y la [batería de tests de combate](../../tests/bateria-tests-combat-system.md).
+5. [el-centinela-imposible.md](el-centinela-imposible.md) cuando aparezca el primer componente obligatorio al que aún no le toca un valor real: es la pareja del `Changed<T>` que ya viste en el punto 2.
 
 ## Estado del proyecto frente a esta teoría
 
