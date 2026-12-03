@@ -12,7 +12,7 @@ Al terminar esta parte tendrás un prototipo jugable con: tablero hexagonal 3x3,
 * **Bevy 0.20.1** (se descarga solo como dependencia al compilar).
 * Tiempo para la primera compilación: Bevy compila muchas dependencias la primera vez (varios minutos). Las siguientes tardan segundos gracias al perfil `dev` optimizado del paso 001.
 
-> 💡 Concepto previo recomendado: si nunca has visto ECS, lee primero [`doc/conceptos/ecs-bevy.md`](../conceptos/ecs-bevy.md) (entidades, componentes, sistemas, recursos y eventos).
+> 💡 Concepto previo recomendado: si nunca has visto ECS, lee primero [`doc/conceptos/ecs/`](../conceptos/ecs/readme.md) (entidades, componentes, sistemas, recursos y mensajes; y su [página de `Commands`](../conceptos/ecs/comandos-diferidos.md)).
 
 ---
 

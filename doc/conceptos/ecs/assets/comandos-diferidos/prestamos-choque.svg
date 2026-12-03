@@ -1,0 +1,29 @@
+<svg viewBox="0 0 600 320" width="100%" style="max-width: 600px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <!-- Por qué Commands existe: un sistema no puede prestar el mundo entero y trozos a la vez -->
+  <rect x="1" y="1" width="598" height="318" rx="12" fill="#0f172a" stroke="#334155" />
+  <text x="20" y="30" fill="#f8fafc" font-size="14" font-weight="bold">Por qué no se puede mutar el mundo desde un sistema</text>
+
+  <rect x="24" y="52" width="268" height="188" rx="10" fill="#1e293b" stroke="#f87171" stroke-width="2" />
+  <text x="38" y="74" fill="#f87171" font-size="11" font-weight="bold">sin Commands: no compila</text>
+  <text x="38" y="96" fill="#94a3b8" font-size="9">fn sistema(</text>
+  <text x="38" y="112" fill="#94a3b8" font-size="9">    q: Query&lt;&amp;mut Estadisticas&gt;,</text>
+  <text x="38" y="128" fill="#94a3b8" font-size="9">    w: &amp;mut World,</text>
+  <text x="38" y="144" fill="#94a3b8" font-size="9">) { .. }</text>
+  <text x="38" y="168" fill="#94a3b8" font-size="9">q presta trozos del mundo;</text>
+  <text x="38" y="184" fill="#94a3b8" font-size="9">w pide el mundo entero, a la vez</text>
+  <text x="38" y="212" fill="#f87171" font-size="10" font-weight="bold">✗ préstamos solapados</text>
+
+  <rect x="308" y="52" width="268" height="188" rx="10" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+  <text x="322" y="74" fill="#4ade80" font-size="11" font-weight="bold">con Commands: compila</text>
+  <text x="322" y="96" fill="#94a3b8" font-size="9">fn sistema(</text>
+  <text x="322" y="112" fill="#94a3b8" font-size="9">    q: Query&lt;&amp;mut Estadisticas&gt;,</text>
+  <text x="322" y="128" fill="#94a3b8" font-size="9">    mut commands: Commands,</text>
+  <text x="322" y="144" fill="#94a3b8" font-size="9">) { commands.entity(v).despawn(); }</text>
+  <text x="322" y="168" fill="#94a3b8" font-size="9">Commands no presta el mundo:</text>
+  <text x="322" y="184" fill="#94a3b8" font-size="9">empuja closures a su propia cola</text>
+  <text x="322" y="212" fill="#4ade80" font-size="10" font-weight="bold">✓ cero solapamiento</text>
+
+  <text x="24" y="266" fill="#64748b" font-size="9">Commands es un parámetro Deferred: su contenido se aplica en ApplyDeferred, con acceso exclusivo</text>
+  <text x="24" y="282" fill="#64748b" font-size="9">En Bevy 0.20 MessageWriter no es diferido (es ResMut&lt;Messages&lt;M&gt;&gt;); Commands sí lo es</text>
+  <text x="24" y="298" fill="#64748b" font-size="9">Por eso el orden de los sistemas manda sobre los mensajes, y ApplyDeferred sobre los despawn</text>
+</svg>

@@ -1,0 +1,43 @@
+<svg viewBox="0 0 660 400" width="100%" style="max-width: 660px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <!-- Línea de tiempo de un app.update() sobre la cadena del test: gatillo, ApplyDeferred, procesar, bajas, espía -->
+  <rect x="1" y="1" width="658" height="398" rx="12" fill="#0f172a" stroke="#334155" />
+  <text x="20" y="30" fill="#f8fafc" font-size="14" font-weight="bold">Un update() de la cadena del test, en orden</text>
+
+  <rect x="24" y="52" width="340" height="44" rx="10" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+  <text x="38" y="70" fill="#4ade80" font-size="10.5" font-weight="bold">gatillo_ataque</text>
+  <text x="38" y="88" fill="#94a3b8" font-size="9">escribe el EventoAtaque de prueba</text>
+  <text x="380" y="68" fill="#64748b" font-size="9">MessageWriter escribe en el recurso</text>
+  <text x="380" y="84" fill="#64748b" font-size="9">Messages: vale desde ya</text>
+
+  <rect x="24" y="104" width="340" height="24" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-dasharray="4 3" />
+  <text x="38" y="121" fill="#f59e0b" font-size="9.5" font-weight="bold">ApplyDeferred</text>
+  <text x="380" y="120" fill="#64748b" font-size="9">sin cola que aplicar: los mensajes no se encolan</text>
+
+  <rect x="24" y="134" width="340" height="44" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+  <text x="38" y="152" fill="#38bdf8" font-size="10.5" font-weight="bold">procesar_combate</text>
+  <text x="38" y="170" fill="#94a3b8" font-size="9">baja vida y XP y escribe EventoUnidadEliminada</text>
+  <text x="380" y="150" fill="#64748b" font-size="9">defensor: 20 PV → menos de cero</text>
+  <text x="380" y="166" fill="#64748b" font-size="9">atacante: +10 XP y +50 de gracia</text>
+
+  <rect x="24" y="186" width="340" height="24" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-dasharray="4 3" />
+  <text x="38" y="203" fill="#f59e0b" font-size="9.5" font-weight="bold">ApplyDeferred</text>
+  <text x="380" y="202" fill="#64748b" font-size="9">la vida ya estaba escrita: no había cola</text>
+
+  <rect x="24" y="216" width="340" height="44" rx="10" fill="#1e293b" stroke="#f87171" stroke-width="2" />
+  <text x="38" y="234" fill="#f87171" font-size="10.5" font-weight="bold">gestionar_bajas</text>
+  <text x="38" y="252" fill="#94a3b8" font-size="9">lee el mensaje y ENCOLA el despawn</text>
+  <text x="380" y="232" fill="#64748b" font-size="9">commands.entity(victima).despawn()</text>
+  <text x="380" y="248" fill="#64748b" font-size="9">la víctima todavía existe aquí</text>
+
+  <rect x="24" y="268" width="340" height="26" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+  <text x="38" y="286" fill="#f59e0b" font-size="9.5" font-weight="bold">ApplyDeferred ← aquí desaparece de verdad</text>
+  <text x="380" y="286" fill="#64748b" font-size="9">get::&lt;Estadisticas&gt;(victima) → None</text>
+
+  <rect x="24" y="302" width="340" height="44" rx="10" fill="#1e293b" stroke="#60a5fa" stroke-width="2" />
+  <text x="38" y="320" fill="#60a5fa" font-size="10.5" font-weight="bold">contador_muertes</text>
+  <text x="38" y="338" fill="#94a3b8" font-size="9">el espía apunta 1 muerte leída</text>
+  <text x="380" y="334" fill="#64748b" font-size="9">lee el mismo mensaje con su propio cursor</text>
+
+  <text x="24" y="372" fill="#64748b" font-size="9">Basta un solo app.update(): el chain() encaja los ApplyDeferred entre sistemas</text>
+  <text x="24" y="388" fill="#64748b" font-size="9">sin él, gestionar_bajas podría correr antes de que procesar_combate escriba la muerte</text>
+</svg>

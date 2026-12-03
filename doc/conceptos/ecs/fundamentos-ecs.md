@@ -1,5 +1,7 @@
 # Arquitectura ECS en Bevy
 
+> Página de [la carpeta `ecs`](readme.md). Para el mecanismo de `Commands` y `ApplyDeferred`, ver [comandos-diferidos.md](comandos-diferidos.md).
+
 La arquitectura de **Bevy** (el motor de videojuegos en Rust) se basa en el patrón **ECS (Entity Component System)**. A diferencia de los motores tradicionales orientados a objetos (como Unity o Godot, que usan jerarquías de clases), Bevy separa completamente los datos de la lógica.
 
 ## Los 3 pilares del ECS en Bevy

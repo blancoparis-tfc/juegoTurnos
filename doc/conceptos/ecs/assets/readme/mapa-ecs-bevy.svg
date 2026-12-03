@@ -1,0 +1,65 @@
+<svg viewBox="0 0 660 500" width="100%" style="max-width: 660px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <!-- Plano de las piezas de un App de Bevy: qué presta el mundo directamente y qué se encola -->
+  <defs>
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8" />
+    </marker>
+    <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b" />
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="658" height="498" rx="12" fill="#0f172a" stroke="#334155" />
+  <text x="20" y="30" fill="#f8fafc" font-size="14" font-weight="bold">Piezas del mundo ECS: qué se aplica ya y qué se encola</text>
+
+  <!-- sistemas -->
+  <rect x="24" y="50" width="196" height="56" rx="10" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+  <text x="38" y="72" fill="#4ade80" font-size="10.5" font-weight="bold">Query&lt;&amp;mut Estadisticas&gt;</text>
+  <text x="38" y="92" fill="#94a3b8" font-size="9">prestamo de trozos del mundo</text>
+
+  <rect x="232" y="50" width="196" height="56" rx="10" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+  <text x="246" y="72" fill="#4ade80" font-size="10.5" font-weight="bold">Res / ResMut / MessageWriter</text>
+  <text x="246" y="92" fill="#94a3b8" font-size="9">recursos y mensajes: prestamo</text>
+
+  <rect x="440" y="50" width="196" height="56" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+  <text x="454" y="72" fill="#f59e0b" font-size="10.5" font-weight="bold">Commands</text>
+  <text x="454" y="92" fill="#94a3b8" font-size="9">cambios estructurales: encola</text>
+
+  <line x1="122" y1="106" x2="122" y2="186" stroke="#94a3b8" stroke-width="2" marker-end="url(#m1)" />
+  <line x1="330" y1="106" x2="330" y2="186" stroke="#94a3b8" stroke-width="2" marker-end="url(#m1)" />
+  <line x1="538" y1="106" x2="538" y2="124" stroke="#f59e0b" stroke-width="2" marker-end="url(#m2)" />
+
+  <!-- cola de comandos -->
+  <rect x="440" y="126" width="196" height="44" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-dasharray="4 3" />
+  <text x="454" y="144" fill="#f59e0b" font-size="10.5" font-weight="bold">CommandQueue</text>
+  <text x="454" y="162" fill="#94a3b8" font-size="9">buffer Deferred del sistema</text>
+
+  <line x1="538" y1="170" x2="538" y2="186" stroke="#f59e0b" stroke-width="2" marker-end="url(#m2)" />
+  <text x="352" y="176" fill="#f59e0b" font-size="9" font-weight="bold">ApplyDeferred (acceso exclusivo)</text>
+
+  <!-- World -->
+  <rect x="24" y="190" width="612" height="270" rx="10" fill="#1e293b" stroke="#60a5fa" stroke-width="2" />
+  <text x="40" y="216" fill="#60a5fa" font-size="11" font-weight="bold">World — el contenedor de todo</text>
+
+  <rect x="40" y="230" width="180" height="136" rx="8" fill="#0f172a" stroke="#334155" />
+  <text x="52" y="252" fill="#f8fafc" font-size="10.5" font-weight="bold">Entities + arquetipos</text>
+  <text x="52" y="272" fill="#94a3b8" font-size="9">una Entity es solo un id;</text>
+  <text x="52" y="288" fill="#94a3b8" font-size="9">los componentes viven en</text>
+  <text x="52" y="304" fill="#94a3b8" font-size="9">tablas contiguas por tipo</text>
+
+  <rect x="236" y="230" width="180" height="136" rx="8" fill="#0f172a" stroke="#334155" />
+  <text x="248" y="252" fill="#f8fafc" font-size="10.5" font-weight="bold">Resources</text>
+  <text x="248" y="272" fill="#94a3b8" font-size="9">datos globales y únicos:</text>
+  <text x="248" y="288" fill="#94a3b8" font-size="9">ColaIniciativa,</text>
+  <text x="248" y="304" fill="#94a3b8" font-size="9">TesoreriaJugador</text>
+
+  <rect x="432" y="230" width="180" height="136" rx="8" fill="#0f172a" stroke="#334155" />
+  <text x="444" y="252" fill="#f8fafc" font-size="10.5" font-weight="bold">Messages&lt;M&gt;</text>
+  <text x="444" y="272" fill="#94a3b8" font-size="9">el canal de mensajes; lo</text>
+  <text x="444" y="288" fill="#94a3b8" font-size="9">crea add_message::&lt;T&gt;()</text>
+  <text x="444" y="304" fill="#94a3b8" font-size="9">sin registro: panic</text>
+
+  <text x="40" y="404" fill="#94a3b8" font-size="9">Cambiar la forma del mundo (spawn, despawn, añadir o quitar componentes, recursos)</text>
+  <text x="40" y="420" fill="#94a3b8" font-size="9">pide el mundo entero: por eso va por la cola ámbar y no por un préstamo</text>
+
+  <text x="40" y="450" fill="#64748b" font-size="9">verde = prestamo directo durante el sistema · ámbar = diferido, se aplica en ApplyDeferred</text>
+</svg>

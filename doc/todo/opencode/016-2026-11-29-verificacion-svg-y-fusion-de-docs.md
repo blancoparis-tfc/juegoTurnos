@@ -20,3 +20,12 @@ Sesión de cierre del paso 004: comprobar que los diagramas de la batería de co
 - [ ] `combate-anillo-mundo.svg` escribe «Caballería» en las etiquetas mientras el código usa `Cabelleria`; unificar el identificador (enum + `match` + tests + docs) cuando se decida
 - [ ] `doc/tests/medir-svg.py` es herramienta auxiliar: decidir si se queda en el repo o se referencia desde la sección «Documentación visual» de `AGENTES.md`
 - [ ] `TODO.md` sigue diciendo «20/20 en verde» en su última línea; ahora son 42
+
+## Añadido: concepto de `Commands` en `doc/conceptos/ecs/`
+
+- [x] Crear la carpeta `doc/conceptos/ecs/` con `readme.md` como guía (convención de `AGENTES.md` para `conceptos/`) — 2026-11-29
+- [x] Llevar `doc/conceptos/ecs-bevy.md` a `doc/conceptos/ecs/fundamentos-ecs.md` y actualizar el único enlace que apuntaba a él (`doc/Parte1-Esqueleto/readme.md`) — 2026-11-29
+- [x] Escribir `doc/conceptos/ecs/comandos-diferidos.md`: qué es `Commands`, el conflicto de préstamos, `ApplyDeferred`, tabla de parámetros diferidos de 0.20, API verificada y trampas — 2026-11-29
+- [x] Cuatro SVG en `doc/conceptos/ecs/assets/` (`readme/mapa-ecs-bevy.svg` y `comandos-diferidos/{cola-y-applydeferred,prestamos-choque,cadena-update}.svg`), XML válido y sin desbordes según `doc/tests/medir-svg.py` — 2026-11-29
+- [x] Verificar en la fuente de `bevy_ecs-0.20.1`: `Commands { queue: Deferred<CommandQueue>, .. }`; `MessageWriter { ResMut<Messages<M>> }` y `MessageReader { Local<MessageCursor<M>>, Res<Messages<M>> }` (los mensajes **no** son diferidos en 0.20); los tres llevan `validation_message = "Message not initialized"` — 2026-11-29
+- [x] Con esa evidencia, restaurar en la ficha de tests la consecuencia exacta de no registrar un mensaje (falla la validación del parámetro) — 2026-11-29
