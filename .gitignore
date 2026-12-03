@@ -3,3 +3,6 @@ target/
 
 # Editor
 .zed/
+
+# Artefactos de sesión (logs de playwright MCP)
+.playwright-mcp/
