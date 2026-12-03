@@ -1,0 +1,53 @@
+<svg viewBox="0 0 640 320" width="100%" style="max-width: 640px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <rect width="640" height="320" rx="12" fill="#0f172a" />
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">sincronizar_visuales_unidades: solo escribe el Transform cuando PosicionHex cambia</text>
+
+  <defs>
+    <marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8" /></marker>
+    <marker id="mx" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f87171" /></marker>
+  </defs>
+
+  <!-- panel a: cambio de PosicionHex mueve el sprite -->
+  <g transform="translate(14, 40)">
+    <rect width="306" height="236" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    <text x="12" y="22" fill="#38bdf8" font-size="9.5" font-weight="bold">a - cambio_de_posicion_mueve_el_sprite</text>
+    <line x1="12" y1="32" x2="294" y2="32" stroke="#334155" stroke-width="1" />
+
+    <g transform="translate(70, 120)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+      <text y="-20" text-anchor="middle" fill="#94a3b8" font-size="7.5">hex (-1,0)</text>
+      <circle r="6" fill="#38bdf8" opacity="0.35" />
+    </g>
+    <g transform="translate(210, 120)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" />
+      <text y="-20" text-anchor="middle" fill="#38bdf8" font-size="7.5" font-weight="bold">hex (1,2)</text>
+      <circle r="6" fill="#38bdf8" />
+    </g>
+    <line x1="88" y1="118" x2="192" y2="118" stroke="#38bdf8" stroke-width="2" marker-end="url(#mb)" />
+    <text x="140" y="108" text-anchor="middle" fill="#38bdf8" font-size="8">get_mut + update()</text>
+
+    <text x="12" y="182" fill="#94a3b8" font-size="8.5">antes:  Transform = a_pixel(-1,0) = (-86.6, 0.0, 10)</text>
+    <text x="12" y="200" fill="#f8fafc" font-size="8.5">despues: Transform = a_pixel(1,2) = (173.2, -150.0, 10)</text>
+    <text x="12" y="222" fill="#4ade80" font-size="9" font-weight="bold">assert translation coincide con el nuevo hex</text>
+  </g>
+
+  <!-- panel b: sin cambio no reescribe -->
+  <g transform="translate(336, 40)">
+    <rect width="290" height="236" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    <text x="12" y="22" fill="#f59e0b" font-size="9.5" font-weight="bold">b - sin_cambio_no_vuelve_a_mover</text>
+    <line x1="12" y1="32" x2="278" y2="32" stroke="#334155" stroke-width="1" />
+
+    <g transform="translate(70, 120)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+      <text y="-20" text-anchor="middle" fill="#94a3b8" font-size="7.5">hex (0,-2) -&gt; (-86.60, 150.00)</text>
+      <circle r="6" fill="#38bdf8" />
+    </g>
+    <text x="12" y="172" fill="#94a3b8" font-size="8.5">update 1 coloca la unidad; luego el test mueve</text>
+    <text x="12" y="188" fill="#f8fafc" font-size="8.5">el Transform a mano: (-123, -456, 7).</text>
+    <text x="12" y="210" fill="#f87171" font-size="8.5">update 2 -&gt; Changed&lt;PosicionHex&gt; es falso: ✗ no pisa</text>
+    <text x="12" y="226" fill="#4ade80" font-size="9" font-weight="bold">assert Transform sigue en (-123, -456, 7)</text>
+  </g>
+
+  <text x="14" y="300" fill="#94a3b8" font-size="8.5">unidad_colocada_en_su_hex_con_z_10: nace con Transform (999, 999, 999) y en el primer update queda en a_pixel(2,-1) = (129.9, 75.0, 10).</text>
+  <text x="14" y="316" fill="#64748b" font-size="8">ignoradas_entidades_sin_unidad: el suelo (CasillaVisual) y entidades sin Unidad no se tocan. El Z = 10 eleva la ficha sobre el suelo (Z = 0).</text>
+</svg>

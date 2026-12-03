@@ -1,0 +1,87 @@
+<svg viewBox="0 0 640 320" width="100%" style="max-width: 640px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <rect width="640" height="320" rx="12" fill="#0f172a" />
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">unidad_colocada_en_su_hex_con_z_10: un spawn nuevo se coloca de golpe y a Z = 10</text>
+
+  <defs>
+    <marker id="mz" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8" /></marker>
+  </defs>
+
+  <!-- panel a: donde cae la unidad en el tablero -->
+  <g transform="translate(14, 44)">
+    <rect width="290" height="236" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    <text x="12" y="22" fill="#38bdf8" font-size="9.5" font-weight="bold">a - el hex de la prueba, (2,-1)</text>
+    <line x1="12" y1="32" x2="278" y2="32" stroke="#334155" stroke-width="1" />
+
+    <text x="12" y="52" fill="#94a3b8" font-size="8.5">en el World solo hay UNA entidad (la ficha</text>
+    <text x="12" y="66" fill="#94a3b8" font-size="8.5">azul); las 6 vecinas salen grises de contexto</text>
+
+    <g transform="translate(105, 140)">
+      <!-- fila r = 0 -->
+      <g transform="translate(26, 0)">
+        <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+        <text y="3" text-anchor="middle" fill="#64748b" font-size="7">(1,0)</text>
+      </g>
+      <g transform="translate(52, 0)">
+        <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+        <text y="3" text-anchor="middle" fill="#64748b" font-size="7">(2,0)</text>
+      </g>
+      <!-- fila r = -1 -->
+      <g transform="translate(13, 22.5)">
+        <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+        <text y="3" text-anchor="middle" fill="#64748b" font-size="7">(1,-1)</text>
+      </g>
+      <g transform="translate(39, 22.5)">
+        <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#0e3a53" stroke="#38bdf8" stroke-width="2.5" />
+        <circle r="6" fill="#38bdf8" />
+        <text y="-9" text-anchor="middle" fill="#38bdf8" font-size="7.5" font-weight="bold">(2,-1)</text>
+      </g>
+      <g transform="translate(65, 22.5)">
+        <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+        <text y="3" text-anchor="middle" fill="#64748b" font-size="7">(3,-1)</text>
+      </g>
+      <!-- fila r = -2 -->
+      <g transform="translate(26, 45)">
+        <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+        <text y="3" text-anchor="middle" fill="#64748b" font-size="7">(2,-2)</text>
+      </g>
+      <g transform="translate(52, 45)">
+        <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+        <text y="3" text-anchor="middle" fill="#64748b" font-size="7">(3,-2)</text>
+      </g>
+    </g>
+
+    <text x="12" y="212" fill="#4ade80" font-size="9" font-weight="bold">assert x = 129.90   y = 75.00   z = 10.0</text>
+    <text x="12" y="228" fill="#64748b" font-size="8">ninguna vecina recibe entidad: el query no la inventa.</text>
+  </g>
+
+  <!-- panel b: el test en tres pasos -->
+  <g transform="translate(320, 44)">
+    <rect width="306" height="236" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    <text x="12" y="22" fill="#4ade80" font-size="9.5" font-weight="bold">b - lo que ocurre en el unico update()</text>
+    <line x1="12" y1="32" x2="294" y2="32" stroke="#334155" stroke-width="1" />
+
+    <rect x="12" y="40" width="282" height="38" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1" />
+    <text x="22" y="55" fill="#f8fafc" font-size="8.5">1 · world_mut().spawn((Unidad, PosicionHex(2,-1)))</text>
+    <text x="22" y="69" fill="#f59e0b" font-size="8.5">Transform = (999, 999, 999) · centinela imposible</text>
+
+    <line x1="153" y1="80" x2="153" y2="88" stroke="#38bdf8" stroke-width="2" marker-end="url(#mz)" />
+
+    <rect x="12" y="90" width="282" height="66" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1" />
+    <text x="22" y="105" fill="#38bdf8" font-size="8.5" font-weight="bold">2 · app.update() -&gt; sincronizar_visuales_unidades</text>
+    <text x="22" y="120" fill="#94a3b8" font-size="8.5">Query&lt;(&amp;PosicionHex, &amp;mut Transform)&gt;</text>
+    <text x="22" y="135" fill="#94a3b8" font-size="8.5">con With&lt;Unidad&gt; y Changed&lt;PosicionHex&gt;</text>
+    <text x="22" y="150" fill="#4ade80" font-size="8.5">recien anadido cuenta como Changed: si entra</text>
+
+    <line x1="153" y1="158" x2="153" y2="164" stroke="#38bdf8" stroke-width="2" marker-end="url(#mz)" />
+
+    <rect x="12" y="166" width="282" height="42" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1" />
+    <text x="22" y="181" fill="#4ade80" font-size="8.5" font-weight="bold">3 · Transform = (129.90, 75.00, 10)</text>
+    <text x="22" y="196" fill="#94a3b8" font-size="8.5">x = 50 · 1.73205 · (2 − 0.5) · y = −75 · (−1)</text>
+
+    <text x="12" y="220" fill="#f59e0b" font-size="8.5">capas: casillas en Z = 0 · ficha en Z = 10</text>
+    <text x="12" y="233" fill="#64748b" font-size="8">casi_iguales compara con |a − b| &lt; 1e-3</text>
+  </g>
+
+  <text x="14" y="296" fill="#64748b" font-size="8">El test no copia la cifra: recalcula coord.a_pixel(RADIO_HEXAGONO). La proyeccion esta diagramada en la bateria de hex_grid (bloque 6).</text>
+  <text x="14" y="310" fill="#64748b" font-size="8">Si un componente recien creado no contara como Changed, ni el despliegue inicial ni el carga-guardado (doc 015) colocarian las fichas.</text>
+</svg>

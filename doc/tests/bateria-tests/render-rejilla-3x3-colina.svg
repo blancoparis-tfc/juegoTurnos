@@ -1,0 +1,84 @@
+<svg viewBox="0 0 640 300" width="100%" style="max-width: 640px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <rect width="640" height="300" rx="12" fill="#0f172a" />
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">dibujar_tablero_inicial: la rejilla 3x3 y la colina sobre el hex (0,1)</text>
+
+  <defs>
+    <marker id="ra" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b" /></marker>
+  </defs>
+
+  <!-- panel a: rejilla generada (x = 26(q + r/2), y = -22.5r) -->
+  <g transform="translate(14, 44)">
+    <rect width="290" height="236" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    <text x="12" y="22" fill="#4ade80" font-size="9.5" font-weight="bold">a - las 9 CasillaVisual del bucle q en (0-r)..(3-r)</text>
+    <line x1="12" y1="32" x2="278" y2="32" stroke="#334155" stroke-width="1" />
+
+    <g transform="translate(110, 160)">
+      <!-- fila r = 0 -->
+      <g transform="translate(0, 0)">
+        <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+        <text y="3" text-anchor="middle" fill="#94a3b8" font-size="7">(0,0)</text>
+      </g>
+      <g transform="translate(26, 0)">
+        <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+        <text y="3" text-anchor="middle" fill="#94a3b8" font-size="7">(1,0)</text>
+      </g>
+      <g transform="translate(52, 0)">
+        <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+        <text y="3" text-anchor="middle" fill="#94a3b8" font-size="7">(2,0)</text>
+      </g>
+      <!-- fila r = 1 -->
+      <g transform="translate(-13, -22.5)">
+        <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+        <text y="3" text-anchor="middle" fill="#94a3b8" font-size="7">(-1,1)</text>
+      </g>
+      <g transform="translate(13, -22.5)">
+        <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#451a03" stroke="#f59e0b" stroke-width="3" />
+        <text y="-3" text-anchor="middle" fill="#f59e0b" font-size="7" font-weight="bold">(0,1)</text>
+        <text y="7" text-anchor="middle" fill="#f59e0b" font-size="6">colina</text>
+      </g>
+      <g transform="translate(39, -22.5)">
+        <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+        <text y="3" text-anchor="middle" fill="#94a3b8" font-size="7">(1,1)</text>
+      </g>
+      <!-- fila r = 2 -->
+      <g transform="translate(-26, -45)">
+        <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+        <text y="3" text-anchor="middle" fill="#94a3b8" font-size="6.5">(-2,2)</text>
+      </g>
+      <g transform="translate(0, -45)">
+        <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+        <text y="3" text-anchor="middle" fill="#94a3b8" font-size="7">(-1,2)</text>
+      </g>
+      <g transform="translate(26, -45)">
+        <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+        <text y="3" text-anchor="middle" fill="#94a3b8" font-size="7">(0,2)</text>
+      </g>
+      <!-- flecha a la colina -->
+      <line x1="88" y1="-64" x2="34" y2="-34" stroke="#f59e0b" stroke-width="2" marker-end="url(#ra)" />
+      <text x="62" y="-70" fill="#f59e0b" font-size="8">única casilla marrón</text>
+    </g>
+  </g>
+
+  <!-- panel b: qué assertion cada test -->
+  <g transform="translate(320, 44)">
+    <rect width="306" height="236" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    <text x="12" y="22" fill="#38bdf8" font-size="9.5" font-weight="bold">b - lo que fixan los tests del bloque 1</text>
+    <line x1="12" y1="32" x2="294" y2="32" stroke="#334155" stroke-width="1" />
+
+    <text x="12" y="54" fill="#f8fafc" font-size="8.5">Cada hex (q,r) se coloca en a_pixel(50):</text>
+    <text x="12" y="70" fill="#94a3b8" font-size="8.5">x = 50·√3·(q + r/2)   ·   y = -75·r</text>
+
+    <text x="12" y="96" fill="#f59e0b" font-size="8.5">colina (0,1) -&gt; pixel (43.3, -75.0)</text>
+    <text x="12" y="112" fill="#f59e0b" font-size="8.5">color srgb(0.55, 0.45, 0.30)  ·  solo 1</text>
+
+    <text x="12" y="138" fill="#4ade80" font-size="8.5">8 llanuras srgb(0.35, 0.55, 0.30)</text>
+    <text x="12" y="154" fill="#f8fafc" font-size="8.5">todas las casillas en Z = 0 (suelo)</text>
+
+    <text x="12" y="180" fill="#38bdf8" font-size="8.5">una unica Handle&lt;Mesh&gt; para las 9</text>
+    <text x="12" y="196" fill="#38bdf8" font-size="8.5">Mesh2d + MeshMaterial2d + Transform</text>
+
+    <text x="12" y="222" fill="#64748b" font-size="8">9 casillas = 9 posiciones esperadas, sin duplicados.</text>
+  </g>
+
+  <text x="14" y="296" fill="#64748b" font-size="8">Geometría cúbica de referencia: doc/tests/bateria-tests-hex-grid.md y doc/conceptos/hex_grid/.</text>
+</svg>
