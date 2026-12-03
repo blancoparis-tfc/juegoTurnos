@@ -1,0 +1,54 @@
+<svg viewBox="0 0 640 372" width="100%" style="max-width: 640px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <!-- Anatomía de un sprite: la ficha ligera en el World, los píxeles pesados en Assets<Image> -->
+  <rect x="1" y="1" width="638" height="370" rx="12" fill="#0f172a" stroke="#334155" />
+  <text x="20" y="30" fill="#f8fafc" font-size="14" font-weight="bold">Anatomía de un sprite: ficha ligera + píxeles pesados</text>
+
+  <!-- entidad -->
+  <rect x="24" y="52" width="236" height="200" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+  <text x="38" y="74" fill="#38bdf8" font-size="11" font-weight="bold">Entidad (la ficha) · en el World</text>
+  <text x="38" y="96" fill="#94a3b8" font-size="9">id: 42h v1</text>
+  <text x="38" y="112" fill="#94a3b8" font-size="9">Transform:</text>
+  <text x="38" y="126" fill="#94a3b8" font-size="9">  (129.9, 75.0, 10.0)</text>
+  <text x="38" y="142" fill="#f59e0b" font-size="9">Sprite {</text>
+  <text x="38" y="156" fill="#f59e0b" font-size="9">  image: Handle&lt;Image&gt;,</text>
+  <text x="38" y="170" fill="#f59e0b" font-size="9">  color, flip_x, custom_size,</text>
+  <text x="38" y="184" fill="#f59e0b" font-size="9">}</text>
+  <text x="38" y="214" fill="#4ade80" font-size="9" font-weight="bold">barato: handles y valores sueltos</text>
+  <text x="38" y="232" fill="#64748b" font-size="8.5">viaja por Query, se copia en cada spawn</text>
+
+  <!-- flecha handle -->
+  <line x1="260" y1="156" x2="292" y2="156" stroke="#4ade80" stroke-width="2" />
+  <polygon points="296,156 288,152 288,160" fill="#4ade80" />
+  <text x="278" y="148" fill="#4ade80" font-size="8" text-anchor="middle">Handle</text>
+
+  <!-- assets -->
+  <rect x="298" y="82" width="176" height="150" rx="10" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+  <text x="312" y="104" fill="#4ade80" font-size="11" font-weight="bold">Assets&lt;Image&gt;</text>
+  <text x="312" y="124" fill="#94a3b8" font-size="9">recurso compartido del World:</text>
+  <text x="312" y="138" fill="#94a3b8" font-size="9">una Image, N consumidores</text>
+  <rect x="318" y="152" width="136" height="48" rx="6" fill="#0f172a" stroke="#334155" />
+  <line x1="352" y1="152" x2="352" y2="200" stroke="#334155" stroke-width="1" />
+  <line x1="386" y1="152" x2="386" y2="200" stroke="#334155" stroke-width="1" />
+  <line x1="420" y1="152" x2="420" y2="200" stroke="#334155" stroke-width="1" />
+  <text x="386" y="180" fill="#60a5fa" font-size="8.5" text-anchor="middle">píxeles · una vez en GPU</text>
+  <text x="312" y="222" fill="#60a5fa" font-size="8.5">igual que el Handle&lt;Mesh&gt; de las 9 casillas</text>
+
+  <!-- flecha cámara -->
+  <line x1="476" y1="156" x2="494" y2="156" stroke="#f59e0b" stroke-width="2" />
+  <polygon points="498,156 490,152 490,160" fill="#f59e0b" />
+
+  <!-- cámara -->
+  <rect x="500" y="82" width="116" height="150" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+  <text x="512" y="104" fill="#f59e0b" font-size="11" font-weight="bold">Cámara 2D</text>
+  <rect x="514" y="118" width="88" height="72" rx="6" fill="#0f172a" stroke="#334155" />
+  <rect x="536" y="130" width="44" height="40" fill="#38bdf8" opacity="0.35" stroke="#38bdf8" stroke-width="1.5" />
+  <text x="558" y="154" fill="#0f172a" font-size="8" text-anchor="middle" font-weight="bold">quad</text>
+  <text x="558" y="210" fill="#94a3b8" font-size="8.5" text-anchor="middle">dibuja el rect con la</text>
+  <text x="558" y="222" fill="#94a3b8" font-size="8.5" text-anchor="middle">imagen recortada</text>
+
+  <!-- notas -->
+  <text x="24" y="282" fill="#94a3b8" font-size="9">#[require(Transform, Visibility, VisibilityClass, Anchor)] · sprite.rs:14</text>
+  <text x="24" y="300" fill="#4ade80" font-size="9" font-weight="bold">añadir el Sprite añade su Transform: «mover el sprite» = mutar el Transform</text>
+  <text x="24" y="318" fill="#64748b" font-size="9">por eso sincronizar_visuales_unidades solo escribe Transform (Z = 10 sobre el suelo, Z = 0)</text>
+  <text x="24" y="336" fill="#64748b" font-size="9">en el repo la ficha es aún Mesh2d + ColorMaterial: la misma anatomía, otra receta (ver el otro SVG)</text>
+</svg>

@@ -110,5 +110,6 @@ El precio: el scheduler trata a los exclusivos como **siempre en conflicto** con
 
 - [readme de la carpeta `ecs`](readme.md): el plano general de las piezas.
 - [comandos-diferidos.md](comandos-diferidos.md): **la otra puerta** — por qué dentro de un sistema se encolan los cambios estructurales en vez de pedir `&mut World`.
+- [el-sprite.md](el-sprite.md): caso práctico del contraste — animar un sprite es mutar `atlas.index` con `Query<&mut TextureAtlas>` dentro del schedule; `world_mut()` ahí ni existe.
 - [fundamentos-ecs.md](fundamentos-ecs.md): el vocabulario (`World`, recursos, queries, schedules).
 - [Batería de tests del combate](../../tests/bateria-tests-combat-system.md): el andamiaje `spawn_unidad` / `app_combate` donde vive todo este acceso directo.

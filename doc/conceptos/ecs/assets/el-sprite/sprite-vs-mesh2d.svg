@@ -1,0 +1,49 @@
+<svg viewBox="0 0 640 396" width="100%" style="max-width: 640px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <!-- Sprite (paso 040) vs Mesh2d+ColorMaterial (hoy y paso 048): dos puertas a la misma cámara 2D -->
+  <rect x="1" y="1" width="638" height="394" rx="12" fill="#0f172a" stroke="#334155" />
+  <text x="20" y="30" fill="#f8fafc" font-size="14" font-weight="bold">Las dos puertas 2D: Sprite y Mesh2d</text>
+
+  <!-- carril izquierdo: Sprite + atlas -->
+  <rect x="24" y="50" width="292" height="232" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+  <text x="38" y="72" fill="#f59e0b" font-size="11" font-weight="bold">Objetivo paso 040: Sprite + TextureAtlas</text>
+  <text x="38" y="90" fill="#64748b" font-size="8.5">una hoja, cuatro fotogramas:</text>
+  <rect x="38" y="104" width="176" height="44" fill="#0f172a" stroke="#334155" />
+  <line x1="82" y1="104" x2="82" y2="148" stroke="#334155" />
+  <line x1="126" y1="104" x2="126" y2="148" stroke="#334155" />
+  <line x1="170" y1="104" x2="170" y2="148" stroke="#334155" />
+  <rect x="82" y="104" width="44" height="44" fill="#f59e0b" opacity="0.35" />
+  <polygon points="104,100 99,94 109,94" fill="#f59e0b" />
+  <text x="104" y="129" fill="#f59e0b" font-size="8" text-anchor="middle" font-weight="bold">index</text>
+  <text x="230" y="122" fill="#64748b" font-size="8">hoja 4 x 64 px</text>
+  <text x="230" y="136" fill="#64748b" font-size="8">TextureAtlasLayout</text>
+  <text x="230" y="148" fill="#64748b" font-size="8">from_grid(64, 64, 4, 1)</text>
+  <text x="38" y="176" fill="#94a3b8" font-size="9">Sprite::from_atlas_image(imagen, atlas)</text>
+  <text x="38" y="192" fill="#94a3b8" font-size="9">animar: atlas.index += 1 (Timer 0.18 s)</text>
+  <text x="38" y="208" fill="#60a5fa" font-size="9">en 0.20.1 los tipos viven en bevy_image</text>
+  <text x="38" y="232" fill="#4ade80" font-size="9" font-weight="bold">✓ 4 fotogramas, un solo Image en GPU</text>
+  <text x="38" y="254" fill="#64748b" font-size="8.5">el quad siempre es rect: el alfa del PNG hace la silueta</text>
+
+  <!-- carril derecho: Mesh2d -->
+  <rect x="324" y="50" width="292" height="232" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+  <text x="338" y="72" fill="#38bdf8" font-size="11" font-weight="bold">Hoy + paso 048: Mesh2d + ColorMaterial</text>
+  <g transform="translate(388,130)">
+    <polygon points="0,-36 31,-18 31,18 0,36 -31,18 -31,-18" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+    <text x="0" y="4" fill="#94a3b8" font-size="8" text-anchor="middle">hex</text>
+  </g>
+  <text x="432" y="112" fill="#94a3b8" font-size="8.5">RegularPolygon(6) · RADIO_HEXAGONO = 50</text>
+  <text x="432" y="126" fill="#94a3b8" font-size="8.5">forma exacta: sin esquinas de rect</text>
+  <text x="432" y="140" fill="#60a5fa" font-size="8.5">048: textura + uv_transform (RADIO_PNG = 70)</text>
+  <text x="338" y="176" fill="#94a3b8" font-size="9">Mesh2d(malla hexagonal) · render_system.rs:83</text>
+  <text x="338" y="192" fill="#94a3b8" font-size="9">MeshMaterial2d&lt;ColorMaterial { color, texture }&gt;</text>
+  <text x="338" y="208" fill="#94a3b8" font-size="9">hoy color plano; 048 pinta Kenney encima</text>
+  <text x="338" y="232" fill="#4ade80" font-size="9" font-weight="bold">✓ la loseta es la geometría, no un recorte</text>
+  <text x="338" y="254" fill="#64748b" font-size="8.5">los UV del fan de triángulos hay que corregirlos</text>
+
+  <!-- terreno común -->
+  <rect x="24" y="302" width="592" height="60" rx="10" fill="#1e293b" stroke="#4ade80" stroke-width="2" />
+  <text x="38" y="324" fill="#4ade80" font-size="10" font-weight="bold">Terreno común de las dos puertas</text>
+  <text x="38" y="342" fill="#94a3b8" font-size="9">la posición la manda el Transform · Z = 0 el suelo, Z = 10 la unidad (render_system.rs:110) · misma cámara 2D</text>
+  <text x="38" y="356" fill="#64748b" font-size="8.5">los tests hablan de «mover el sprite» (render_system.rs:299): en ambos carriles eso es escribir un Transform</text>
+
+  <text x="24" y="384" fill="#64748b" font-size="9">Ningún src/*.rs usa Sprite todavía: el carril ámbar llega con el paso 040; el azul es lo que hay hoy</text>
+</svg>
