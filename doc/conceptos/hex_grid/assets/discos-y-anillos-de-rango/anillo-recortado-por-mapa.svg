@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 262" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="262" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">El anillo de alcance se recorta contra el mapa que existe</text>
+
+  <!-- casillas del mapa fuera del disco (el mapa sigue) -->
+  <g fill="#1e293b" stroke="#334155">
+    <polygon transform="translate(68,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(198,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(198,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  </g>
+
+  <!-- disco del arquero (0,0), origen (120,140): anillo 1 azul, anillo 2 ambar -->
+  <g fill="#60a5fa" stroke="#334155">
+    <polygon transform="translate(107,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(133,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(94,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(146,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(107,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(133,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  </g>
+  <g fill="#1e293b" stroke="#f59e0b" stroke-width="1.6">
+    <polygon transform="translate(94,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(107,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(120,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(81,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(159,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(172,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(159,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(107,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(120,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  </g>
+  <!-- arquero en (0,0) -->
+  <polygon transform="translate(120,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#38bdf8" stroke="#334155"/>
+  <text x="120" y="145" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="bold">&#9650;</text>
+
+  <!-- cascos del anillo 2 que caen fuera del mapa (q < -1): no existen en el HashMap -->
+  <g fill="none" stroke="#f87171" stroke-dasharray="3 3">
+    <polygon transform="translate(68,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(81,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(94,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  </g>
+  <g fill="#f87171" font-size="11" text-anchor="middle">
+    <text x="68" y="145">x</text>
+    <text x="81" y="122">x</text>
+    <text x="94" y="100">x</text>
+  </g>
+
+  <!-- columna de texto -->
+  <text x="260" y="66" fill="#f59e0b" font-size="10">Anillo de ataque (radio 2): 12 cascos geometricos</text>
+  <text x="260" y="88" fill="#94a3b8" font-size="9.5">9 cascos existen en el mapa (ambar)</text>
+  <text x="260" y="102" fill="#94a3b8" font-size="9.5">3 caen al oeste de q = -1: no hay casilla</text>
+  <text x="260" y="130" fill="#f8fafc" font-size="10">indicador = anillo geometrico INTERSECCION</text>
+  <text x="260" y="144" fill="#f8fafc" font-size="10">TableroTactico.casillas</text>
+  <text x="260" y="172" fill="#94a3b8" font-size="9.5">Sin el recorte, el jugador veria objetivos</text>
+  <text x="260" y="186" fill="#94a3b8" font-size="9.5">pintados sobre el vacio: el primer chequeo</text>
+  <text x="260" y="200" fill="#94a3b8" font-size="9.5">de validacion del paso 007 («la casilla</text>
+  <text x="260" y="214" fill="#94a3b8" font-size="9.5">existe») rechazaria ese clic. La pinta y la</text>
+  <text x="260" y="228" fill="#94a3b8" font-size="9.5">regla deben intersectar el mismo HashMap.</text>
+
+  <text x="14" y="242" fill="#64748b" font-size="8">Mapa irregular a la izquierda: hay casillas fuera del disco y cascos del disco fuera del mapa</text>
+  <text x="14" y="254" fill="#64748b" font-size="8">hex pointy-top radio 15 (escema) · azul = radio 1 · ambar = radio 2 · rojo punteado = cascos inexistentes</text>
+</svg>

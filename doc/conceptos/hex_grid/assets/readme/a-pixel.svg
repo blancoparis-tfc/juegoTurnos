@@ -57,6 +57,6 @@
   <text x="255" y="212" fill="#4ade80" font-size="11" font-weight="bold">y = -radio · 1.5 · r</text>
   <text x="255" y="228" fill="#64748b" font-size="9">el - invierte r: el eje Y de Bevy apunta arriba</text>
 
-  <text x="14" y="248" fill="#64748b" font-size="10">El radio es el circunradio (centro a vertice): el hexagono mide raíz3·R de ancho y 2·R de alto.</text>
-  <text x="14" y="262" fill="#64748b" font-size="10">Cada fila baja 1.5·R y se desplaza media columna (raíz3·R/2): por eso la x usa el termino r/2.</text>
+  <text x="14" y="248" fill="#64748b" font-size="10">El radio es el circunradio (centro a vértice): ancho = raíz3·R, alto = 2·R.</text>
+  <text x="14" y="262" fill="#64748b" font-size="10">Cada fila baja 1.5·R y se desplaza media columna (raíz3·R/2): de ahí el r/2.</text>
 </svg>

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 262" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="460" height="262" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Disco (distancia &lt;= N) frente a anillo (distancia = N), con N = 2</text>
+
+  <!-- panel izquierdo: disco completo, origen (95,145) -->
+  <text x="110" y="66" text-anchor="middle" fill="#94a3b8" font-size="10">alcance y mover: todo el disco</text>
+  <g stroke-width="1">
+    <!-- anillo 2 (12) -->
+    <g fill="#38bdf8" fill-opacity="0.30" stroke="#38bdf8">
+      <polygon transform="translate(147,145)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+      <polygon transform="translate(134,167.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+      <polygon transform="translate(121,190)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+      <polygon transform="translate(95,190)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+      <polygon transform="translate(69,190)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+      <polygon transform="translate(56,167.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+      <polygon transform="translate(43,145)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+      <polygon transform="translate(56,122.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+      <polygon transform="translate(69,100)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+      <polygon transform="translate(95,100)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+      <polygon transform="translate(121,100)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+      <polygon transform="translate(134,122.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    </g>
+    <!-- anillo 1 (6) -->
+    <g fill="#60a5fa" stroke="#334155">
+      <polygon transform="translate(121,145)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+      <polygon transform="translate(108,167.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+      <polygon transform="translate(82,167.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+      <polygon transform="translate(69,145)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+      <polygon transform="translate(82,122.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+      <polygon transform="translate(108,122.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    </g>
+    <!-- centro -->
+    <polygon transform="translate(95,145)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#38bdf8" stroke="#334155"/>
+  </g>
+
+  <!-- panel derecho: solo el anillo 2, origen (330,145) -->
+  <text x="330" y="66" text-anchor="middle" fill="#94a3b8" font-size="10">rodeos: solo la frontera</text>
+  <g fill="#1e293b" stroke="#334155">
+    <polygon transform="translate(356,145)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(343,167.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(317,167.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(304,145)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(317,122.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(343,122.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(330,145)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  </g>
+  <g fill="#1e293b" stroke="#f59e0b" stroke-width="1.6">
+    <polygon transform="translate(382,145)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(369,167.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(356,190)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(330,190)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(304,190)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(291,167.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(278,145)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(291,122.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(304,100)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(330,100)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(356,100)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(369,122.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  </g>
+
+  <text x="14" y="232" fill="#94a3b8" font-size="9">Conteos del mosaico: disco N = 3N(N+1)+1 = 19 · anillo N = 6N = 12 (anillo dentro del disco)</text>
+  <text x="14" y="248" fill="#64748b" font-size="8">Hex pointy-top radio 15 (escema) · los radios de juego (PA, rango_ataque) los fija el GDD, no esta pagina</text>
+</svg>

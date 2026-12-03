@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 262" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="262" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">El rectangulo [-N..N] en (q, r) es un rombo en pantalla</text>
+
+  <!-- 19 casillas validas del cuadrado en (dq, dr), origen (110,140): x=26(dq+dr/2), y=140-22.5dr -->
+  <g fill="#1e293b" stroke="#334155">
+    <polygon transform="translate(84,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(110,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(136,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(71,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(97,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(123,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(149,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(58,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(84,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(136,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(162,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(71,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(97,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(123,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(149,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(84,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(110,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(136,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(110,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#38bdf8"/>
+  </g>
+  <!-- las 6 esquinas descartadas: |dq + dr| > 2, o sea |ds| > N -->
+  <g fill="none" stroke="#f87171" stroke-dasharray="3 3">
+    <polygon transform="translate(32,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(58,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(45,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(162,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(188,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(175,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  </g>
+  <g fill="#f87171" font-size="11" text-anchor="middle">
+    <text x="32" y="190">x</text>
+    <text x="58" y="190">x</text>
+    <text x="45" y="167">x</text>
+    <text x="162" y="100">x</text>
+    <text x="188" y="100">x</text>
+    <text x="175" y="122">x</text>
+  </g>
+
+  <!-- pseudocodigo del recorte, a la derecha -->
+  <g font-family="ui-monospace, monospace" font-size="10" fill="#f8fafc">
+    <text x="240" y="72">for dq in -n..=n {</text>
+    <text x="252" y="90">r_min = (-n).max(-dq - n);</text>
+    <text x="252" y="108">r_max = n.min(-dq + n);</text>
+    <text x="252" y="126">for dr in r_min..=r_max {</text>
+    <text x="264" y="144">// saltar (0,0) y construir</text>
+    <text x="264" y="162">// HexCoord con s = -dq - dr</text>
+    <text x="252" y="180">}</text>
+    <text x="240" y="198">}</text>
+  </g>
+  <text x="240" y="222" fill="#94a3b8" font-size="9.5">Cota exacta: si |ds| &gt; N, la distancia ya supera N.</text>
+  <text x="240" y="236" fill="#94a3b8" font-size="9.5">25 intentadas - 6 esquinas = 19 = 3N(N+1)+1</text>
+
+  <text x="14" y="242" fill="#64748b" font-size="8">Código del paso 013 (obtener_casillas_en_rango) · centro cian: la propia casilla</text>
+  <text x="14" y="254" fill="#64748b" font-size="8">variante equivalente: recorrer el cuadrado completo y filtrar distancia_a &lt;= N</text>
+</svg>
