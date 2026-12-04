@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 250" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="560" height="250" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Ciclo de turno: del turno individual al cierre global (paso 009)</text>
+
+  <defs>
+    <marker id="flecha" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0,0 8,4 0,8" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <!-- bucle superior: decision -> volver al turno -->
+  <path d="M 485 48 L 485 40 L 91 40 L 91 48" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <text x="288" y="36" text-anchor="middle" fill="#4ade80" font-size="7.5">no: ronda en curso, turno de la siguiente unidad</text>
+
+  <!-- A: estado del turno -->
+  <rect x="16" y="48" width="150" height="44" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="91" y="66" text-anchor="middle" fill="#f8fafc" font-size="8.5">Turno de la unidad activa</text>
+  <text x="91" y="82" text-anchor="middle" fill="#94a3b8" font-size="7">actua orden_unidades[indice_actual]</text>
+
+  <line x1="166" y1="70" x2="222" y2="70" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <text x="196" y="62" text-anchor="middle" fill="#f59e0b" font-size="7">EventoFinTurno</text>
+  <text x="194" y="82" text-anchor="middle" fill="#94a3b8" font-size="7">Espacio o IA</text>
+
+  <!-- B: avanzar indice -->
+  <rect x="226" y="48" width="160" height="44" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="306" y="66" text-anchor="middle" fill="#f8fafc" font-size="8.5">gestionar_avance_turno</text>
+  <text x="306" y="82" text-anchor="middle" fill="#94a3b8" font-size="7.5">indice_actual += 1</text>
+
+  <line x1="386" y1="70" x2="422" y2="70" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+  <!-- D: decision -->
+  <rect x="426" y="48" width="118" height="44" rx="8" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="485" y="66" text-anchor="middle" fill="#f8fafc" font-size="8.5">¿Cola agotada?</text>
+  <text x="485" y="82" text-anchor="middle" fill="#94a3b8" font-size="7">indice_actual &gt;= len</text>
+
+  <line x1="485" y1="92" x2="485" y2="136" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <text x="493" y="118" fill="#f59e0b" font-size="8">si</text>
+
+  <!-- fila inferior: cierre global -->
+  <text x="358" y="134" text-anchor="middle" fill="#94a3b8" font-size="7">la economia ya no corre cada frame</text>
+  <text x="170" y="134" text-anchor="middle" fill="#94a3b8" font-size="7">nueva ronda</text>
+
+  <line x1="412" y1="166" x2="400" y2="166" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <line x1="232" y1="166" x2="190" y2="166" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+  <!-- E: evento de cierre -->
+  <rect x="416" y="140" width="138" height="52" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="485" y="160" text-anchor="middle" fill="#f8fafc" font-size="8.5">indice_actual = 0</text>
+  <text x="485" y="178" text-anchor="middle" fill="#f59e0b" font-size="8">y EventoFinRondaGlobal</text>
+
+  <!-- F: economia -->
+  <rect x="236" y="140" width="160" height="52" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="316" y="160" text-anchor="middle" fill="#f8fafc" font-size="8.5">sistema_economia_ronda</text>
+  <text x="316" y="178" text-anchor="middle" fill="#94a3b8" font-size="7.5">cobro + casas + PA a maximos</text>
+
+  <!-- G: recalculo -->
+  <rect x="16" y="140" width="170" height="52" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="101" y="160" text-anchor="middle" fill="#f8fafc" font-size="8.5">calcular_linea_de_tiempo</text>
+  <text x="101" y="178" text-anchor="middle" fill="#94a3b8" font-size="7.5">reordena por velocidad</text>
+
+  <line x1="56" y1="140" x2="56" y2="96" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <text x="64" y="122" fill="#38bdf8" font-size="7.5">vuelve el ciclo</text>
+
+  <text x="14" y="222" fill="#64748b" font-size="8">En turnos de la IA, Espacio y clics quedan inertes: es la IA quien emite EventoFinTurno al agotar sus PA (paso 023).</text>
+</svg>

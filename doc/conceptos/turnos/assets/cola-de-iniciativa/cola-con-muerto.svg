@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 205" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="560" height="205" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">El despawn no toca la cola: limpiar_cola_iniciativa es obligatorio (011)</text>
+
+  <!-- panel izquierdo: sin purgar -->
+  <text x="24" y="42" fill="#f87171" font-size="9">Sin purgar: al llegar el índice al muerto...</text>
+  <text x="188" y="56" text-anchor="middle" fill="#f59e0b" font-size="7.5">indice_actual = 2 (vivo)</text>
+  <polygon points="182,60 194,60 188,68" fill="#f59e0b"/>
+  <g stroke="#334155" fill="#1e293b">
+    <rect x="24" y="70" width="56" height="30" rx="6"/>
+    <rect x="92" y="70" width="56" height="30" rx="6" stroke="#f87171"/>
+    <rect x="160" y="70" width="56" height="30" rx="6"/>
+    <rect x="228" y="70" width="56" height="30" rx="6"/>
+  </g>
+  <g fill="#f8fafc" font-size="8">
+    <text x="52" y="89" text-anchor="middle">Héroe</text>
+    <text x="120" y="89" text-anchor="middle">Orco</text>
+    <text x="188" y="89" text-anchor="middle" font-size="7.5">Soldado</text>
+    <text x="256" y="89" text-anchor="middle">Lobo</text>
+  </g>
+  <g fill="#64748b" font-size="7">
+    <text x="52" y="112" text-anchor="middle">0</text><text x="120" y="112" text-anchor="middle">1</text><text x="188" y="112" text-anchor="middle">2</text><text x="256" y="112" text-anchor="middle">3</text>
+  </g>
+  <line x1="96" y1="85" x2="144" y2="85" stroke="#f87171" stroke-width="1.5"/>
+  <text x="24" y="134" fill="#f87171" font-size="8">get_mut(Orco) = Err(NotSpawned): el if let Ok</text>
+  <text x="24" y="148" fill="#f87171" font-size="8">salta el bloque: nadie actúa y el índice avanza</text>
+
+  <!-- panel derecho: purgada -->
+  <text x="310" y="42" fill="#4ade80" font-size="9">Con limpiar_cola_iniciativa (011)</text>
+  <text x="406" y="56" text-anchor="middle" fill="#f59e0b" font-size="7.5">indice: de 2 pasa a 1</text>
+  <polygon points="400,60 412,60 406,68" fill="#f59e0b"/>
+  <g stroke="#334155" fill="#1e293b">
+    <rect x="310" y="70" width="56" height="30" rx="6"/>
+    <rect x="378" y="70" width="56" height="30" rx="6"/>
+    <rect x="446" y="70" width="56" height="30" rx="6"/>
+  </g>
+  <g fill="#f8fafc" font-size="8">
+    <text x="338" y="89" text-anchor="middle">Héroe</text>
+    <text x="406" y="89" text-anchor="middle" font-size="7.5">Soldado</text>
+    <text x="474" y="89" text-anchor="middle">Lobo</text>
+  </g>
+  <g fill="#64748b" font-size="7">
+    <text x="338" y="112" text-anchor="middle">0</text><text x="406" y="112" text-anchor="middle">1</text><text x="474" y="112" text-anchor="middle">2</text>
+  </g>
+  <text x="310" y="134" fill="#4ade80" font-size="8">position() de la víctima, remove(), y ajuste:</text>
+  <text x="310" y="148" fill="#4ade80" font-size="8">pos &lt; indice =&gt; indice -= 1 (la lista se corre)</text>
+
+  <text x="14" y="176" fill="#64748b" font-size="8">Sin ajustar tras el remove, indice_actual puede quedar &gt;= len y el acceso cola[indice] entra en panic.</text>
+  <text x="14" y="192" fill="#64748b" font-size="8">Y si muere la última justo en su turno: indice = 0 + EventoFinRondaGlobal (no se pierde el cierre). Tabla: GDD 02.</text>
+</svg>

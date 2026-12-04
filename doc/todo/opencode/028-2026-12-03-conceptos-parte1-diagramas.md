@@ -58,9 +58,9 @@
 
 ### 1.5 `conceptos/turnos/` — carpeta nueva con `readme.md` + `cola-de-iniciativa.md` (pasos 003, 009, 011)
 
-- [ ] Crear `conceptos/turnos/readme.md` como guía (convención de `conceptos/`): qué es la `ColaIniciativa` (orden por velocidad recalculado por ronda, `indice_actual`), el ciclo turno → cola agotada → `EventoFinRondaGlobal` (economía + recarga de PA) y su relación con `game_systems.rs` (que ya tiene `calcular_linea_de_tiempo`).
-- [ ] Página `cola-de-iniciativa.md`: entidades como referencias dentro del recurso (el `despawn` no borra entradas: por qué `limpiar_cola_iniciativa` del 011 es obligatorio o hay turnos fantasma / *index out of bounds*), qué pasa si el índice apunta a un muerto, y por qué el orden por velocidad recalcula cada ronda.
-- [ ] SVG en `conceptos/turnos/assets/`:
+- [x] Crear `conceptos/turnos/readme.md` como guía (convención de `conceptos/`): qué es la `ColaIniciativa` (orden por velocidad recalculado por ronda, `indice_actual`), el ciclo turno → cola agotada → `EventoFinRondaGlobal` (economía + recarga de PA) y su relación con `game_systems.rs` (que ya tiene `calcular_linea_de_tiempo`). — 2026-12-04
+- [x] Página `cola-de-iniciativa.md`: entidades como referencias dentro del recurso (el `despawn` no borra entradas: por qué `limpiar_cola_iniciativa` del 011 es obligatorio o hay turnos fantasma / *index out of bounds*), qué pasa si el índice apunta a un muerto, y por qué el orden por velocidad recalcula cada ronda. — 2026-12-04
+- [x] SVG en `conceptos/turnos/assets/`: — 2026-12-04
   - `readme/linea-de-tiempo-velocidad.svg` — barra de ronda con los turnos asignados por velocidad (ejemplo 6:3:1 en 10 slots, estilo tablero simple de cajas, no hexes), marcando el cierre de ronda.
   - `readme/ciclo-turno-ronda.svg` — diagrama de estados: turno de unidad → `EventoFinTurno` → siguiente índice → cola vacía → `EventoFinRondaGlobal` (💰 + PA) → nueva línea de tiempo.
   - `cola-de-iniciativa/cola-con-muerto.svg` — la cola con 4 entidades, una tachada en rojo (`despawn` ya ejecutado), el `indice_actual` señalándola y el fallo resultante si no se purgó; al lado la cola limpia con el índice reajustado (⚠ sin tofu).
