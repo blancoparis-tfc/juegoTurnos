@@ -41,9 +41,9 @@
 
 ### 1.3 `conceptos/ecs/deteccion-de-cambios.md` (pasos 005, 008, 010, 017)
 
-- [ ] Página: qué son los *change ticks* de `bevy_ecs` (verificado en la fuente de 0.20.1, no de memoria), `Changed<T>` / `Added<T>` / `Ref<T>` / `is_changed()`, por qué «recién añadido cuenta como cambiado» (enlaza [el-centinela-imposible.md](../../conceptos/ecs/el-centinela-imposible.md) en vez de repetir el caso), y el patrón reactivo «solo redibuja cuando cambia» de 005/008 y el `Changed<Experiencia>` previsto del 017.
-- [ ] Enlazar la prueba existente: los tests `sin_cambio_no_vuelve_a_mover` y `cambio_de_posicion_mueve_el_sprite` y su diagrama [render-sincronizar-antes-despues.svg](../../tests/bateria-tests/render-sincronizar-antes-despues.svg) — no redibujar el ejemplo.
-- [ ] SVG en `conceptos/ecs/assets/deteccion-de-cambios/`:
+- [x] Página: qué son los *change ticks* de `bevy_ecs` (verificado en la fuente de 0.20.1, no de memoria), `Changed<T>` / `Added<T>` / `Ref<T>` / `is_changed()`, por qué «recién añadido cuenta como cambiado» (enlaza [el-centinela-imposible.md](../../conceptos/ecs/el-centinela-imposible.md) en vez de repetir el caso), y el patrón reactivo «solo redibuja cuando cambia» de 005/008 y el `Changed<Experiencia>` previsto del 017. — 2026-12-04
+- [x] Enlazar la prueba existente: los tests `sin_cambio_no_vuelve_a_mover` y `cambio_de_posicion_mueve_el_sprite` y su diagrama [render-sincronizar-antes-despues.svg](../../tests/bateria-tests/render-sincronizar-antes-despues.svg) — no redibujar el ejemplo. — 2026-12-04
+- [x] SVG en `conceptos/ecs/assets/deteccion-de-cambios/`: — 2026-12-04
   - `ticks-linea-del-tiempo.svg` — fotogramas `update()` 1..4 en el eje, marcas de «se mutó aquí» y de «sistema con `Changed` corre aquí», y cómo cada sistema recuerda *su* último tick leído (por eso el mismo cambio no se procesa dos veces).
   - `added-vs-changed.svg` — tres columnas (spawn con `Added<T>`, mutación posterior, sin tocar) x dos filtros, con los resultados ✓/✗ de cada celda.
 

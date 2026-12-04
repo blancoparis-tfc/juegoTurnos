@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 270" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="270" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Added lee la etiqueta de nacimiento; Changed la de ultima mutacion</text>
+
+  <!-- cabeceras de escenario -->
+  <g fill="#1e293b" stroke="#334155">
+    <rect x="168" y="42" width="112" height="42" rx="8"/>
+    <rect x="288" y="42" width="112" height="42" rx="8"/>
+    <rect x="408" y="42" width="104" height="42" rx="8"/>
+  </g>
+  <g fill="#f8fafc" font-size="8">
+    <text x="184" y="60">recien creada</text>
+    <text x="192" y="74">al nacer</text>
+    <text x="296" y="60">mutada despues</text>
+    <text x="318" y="74">de nacer</text>
+    <text x="425" y="60">sin tocar</text>
+    <text x="422" y="74">desde hace</text>
+  </g>
+
+  <!-- fila Added -->
+  <text x="16" y="112" fill="#38bdf8" font-size="10">Added&lt;T&gt;</text>
+  <g fill="none" stroke="#334155">
+    <rect x="168" y="94" width="112" height="40" rx="6"/>
+    <rect x="288" y="94" width="112" height="40" rx="6"/>
+    <rect x="408" y="94" width="104" height="40" rx="6"/>
+  </g>
+  <text x="224" y="120" text-anchor="middle" fill="#4ade80" font-size="15">&#10003;</text>
+  <text x="344" y="120" text-anchor="middle" fill="#f87171" font-size="15">&#10007;</text>
+  <text x="460" y="120" text-anchor="middle" fill="#f87171" font-size="15">&#10007;</text>
+  <text x="16" y="126" fill="#94a3b8" font-size="7.5">solo la primera vez</text>
+
+  <!-- fila Changed -->
+  <text x="16" y="156" fill="#38bdf8" font-size="10">Changed&lt;T&gt;</text>
+  <g fill="none" stroke="#334155">
+    <rect x="168" y="138" width="112" height="40" rx="6"/>
+    <rect x="288" y="138" width="112" height="40" rx="6"/>
+    <rect x="408" y="138" width="104" height="40" rx="6"/>
+  </g>
+  <text x="224" y="164" text-anchor="middle" fill="#4ade80" font-size="15">&#10003;</text>
+  <text x="344" y="164" text-anchor="middle" fill="#4ade80" font-size="15">&#10003;</text>
+  <text x="460" y="164" text-anchor="middle" fill="#f87171" font-size="15">&#10007;</text>
+  <text x="16" y="170" fill="#94a3b8" font-size="7.5">nacimiento o escritura</text>
+
+  <!-- nota -->
+  <rect x="16" y="190" width="488" height="46" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="28" y="208" fill="#f8fafc" font-size="8.5">Al spawnear, ComponentTicks::new pone el mismo tick en added y changed (tick.rs:223).</text>
+  <text x="28" y="226" fill="#f8fafc" font-size="8.5">Added y Changed filtran por entidad (filter.rs:893/1130), leyendo los sellos de la columna.</text>
+
+  <text x="14" y="256" fill="#64748b" font-size="8">sistema con last_run &gt; 0; uno nuevo (0) entra con todo la primera vez</text>
+</svg>

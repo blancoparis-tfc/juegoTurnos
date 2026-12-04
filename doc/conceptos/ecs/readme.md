@@ -13,6 +13,8 @@ Aquí va la **teoría** del modelo mental que usan todos los `src/*.rs` del proy
 | [world-mut.md](world-mut.md) | `world_mut()`: la puerta directa y exclusiva al `World`, por qué en este repo solo se usa en los tests, y qué es un sistema exclusivo | cuando veas `app.world_mut().spawn(..)` en un test y quieras saber por qué un sistema del juego no puede hacer eso |
 | [el-sprite.md](el-sprite.md) | qué es un sprite en Bevy 0.20 (el componente `Sprite`: un quad con imagen para la cámara 2D), qué vive en la entidad y qué en `Assets<Image>`, y por qué hoy el tablero se dibuja con `Mesh2d` + `ColorMaterial` | en cuanto toques `render_system.rs` o leas los pasos 040/048 de gráficos |
 | [el-centinela-imposible.md](el-centinela-imposible.md) | el valor centinela: por qué una unidad nace con `Transform::from_xyz(999.0, 999.0, 999.0)` y por qué ese valor tiene que ser imposible, no un cero | cuando veas un `Transform` centinela en los tests o te haga falta un marcador de «sin valor todavía» |
+| [deteccion-de-cambios.md](deteccion-de-cambios.md) | los *change ticks* de `bevy_ecs` 0.20.1: `ComponentTicks`, `is_newer_than`, y los filtros `Changed<T>` / `Added<T>` / `Ref::is_changed` con sus salidas `set_changed` y `bypass_change_detection` | cuando uses (o te preguntes por) el `Changed<PosicionHex>` de `render_system.rs` o el previsto `Changed<Experiencia>` del 017 |
+| [camara-y-espacios-de-coordenadas.md](camara-y-espacios-de-coordenadas.md) | los cuatro espacios del puntero (ventana física/lógica, viewport, mundo) y la pasarela `Camera::viewport_to_world_2d` en Bevy 0.20.1; hoy `main.rs` no spawnea `Camera2d` | antes de implementar el picking del 006 o el zoom/paneo del 024 |
 
 ## Orden recomendado
 
