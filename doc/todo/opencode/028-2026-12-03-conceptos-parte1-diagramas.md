@@ -96,7 +96,7 @@
 
 - [x] 3.1 `conceptos/ecs/serializacion-serde-ron.md` (015–016): qué se serializa (campaña ≠ estado de batalla), `#[derive(Serialize/Deserialize)]`, formato RON y versionado del guardado. SVG: `capa-campana-vs-batalla.svg` (qué sobrevive a F5 y qué no), `flujo-f5-f9.svg`. — 2026-12-04 *(el versionado no existe en el diseño: la página documenta el agujero que abre 016 al añadir `fatiga` y los mecanismos `#[serde(default)]` / cabecera `version`, dejando la decisión al GDD)*
 - [x] 3.2 `conceptos/sistema_combate/curva-de-nivel.md` (017–018): umbral y detección con `Changed<Experiencia>` (enlaza 1.3); cifras enlazando el GDD; enlazar [reparto-de-xp.md](../../conceptos/sistema_combate/reparto-de-xp.md) para la otra mitad. SVG: `escalera-umbral.svg` (XP acumulada vs nivel). — 2026-12-04 *(el SVG no duplica la escalera canónica del GDD: muestra la mecánica del fotograma — while multi-peldaño, excedente y orden de registro— y enlaza `curva-niveles.svg` del GDD)*
-- [ ] 3.3 `conceptos/ecs/hud-bevy-ui.md` (019): Nodos/FlexBox/Text y binding reactivo, página estilo `el-sprite`. SVG: `arbol-nodos-hud.svg`, `flujo-reactivo-hud.svg`.
+- [x] 3.3 `conceptos/ecs/hud-bevy-ui.md` (019): Nodos/FlexBox/Text y binding reactivo, página estilo `el-sprite`. SVG: `arbol-nodos-hud.svg`, `flujo-reactivo-hud.svg`. — 2026-12-04 *(API de `bevy_ui` 0.20.1 verificada en la fuente: `Text(pub String)` widget/text.rs:128, campos `Node` ui_node.rs:485+, raíz de UI = nodo sin padre → cámara por defecto ui_node.rs:3403-3408, `UiStack`/`ZIndex` stack.rs:20-38)*
 - [ ] 3.4 *Menor*: sección «capas Z y orden de dibujo» en el readme de `hex_grid` (Z=0/5/10 de 005/008/010) — sin página nueva; el centinela ya roza el tema.
 
 ---

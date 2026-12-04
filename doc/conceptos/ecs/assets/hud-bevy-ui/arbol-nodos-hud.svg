@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 250" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="560" height="250" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">El HUD es un árbol de entidades: raíz Flexbox, paneles, hojas de texto</text>
+
+  <rect x="170" y="36" width="220" height="34" rx="8" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="280" y="50" text-anchor="middle" fill="#60a5fa" font-size="7.5">Raíz (sin padre) · Node</text>
+  <text x="280" y="63" text-anchor="middle" fill="#94a3b8" font-size="6.5">Column · SpaceBetween · padding 16</text>
+
+  <path d="M 280 70 L 280 84 L 100 84 L 100 96" fill="none" stroke="#334155" stroke-width="1.5"/>
+  <path d="M 280 70 L 280 84 L 460 84 L 460 96" fill="none" stroke="#334155" stroke-width="1.5"/>
+
+  <rect x="30" y="100" width="140" height="34" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="100" y="114" text-anchor="middle" fill="#f59e0b" font-size="7.5">panel_sup · Node</text>
+  <text x="100" y="127" text-anchor="middle" fill="#94a3b8" font-size="6.5">BackgroundColor · padding</text>
+
+  <rect x="390" y="100" width="140" height="34" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="460" y="114" text-anchor="middle" fill="#f59e0b" font-size="7.5">panel_inf · Node</text>
+  <text x="460" y="127" text-anchor="middle" fill="#94a3b8" font-size="6.5">BackgroundColor · padding</text>
+
+  <path d="M 100 134 L 100 150" fill="none" stroke="#334155" stroke-width="1.5"/>
+  <path d="M 460 134 L 460 150" fill="none" stroke="#334155" stroke-width="1.5"/>
+
+  <rect x="16" y="154" width="190" height="40" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="111" y="170" text-anchor="middle" fill="#4ade80" font-size="7.5">hoja: TextoInfoEntorno</text>
+  <text x="111" y="186" text-anchor="middle" fill="#94a3b8" font-size="6.5">Text + TextFont + TextColor dorado</text>
+
+  <rect x="354" y="154" width="190" height="40" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="449" y="170" text-anchor="middle" fill="#4ade80" font-size="7.5">hoja: TextoInfoUnidad</text>
+  <text x="449" y="186" text-anchor="middle" fill="#94a3b8" font-size="6.5">Text + TextColor blanco</text>
+
+  <text x="14" y="218" fill="#64748b" font-size="7.5">Un Node sin padre es raíz de UI: va a la cámara UI por defecto (IsDefaultUiCamera, ui_node.rs:3403-3408).</text>
+  <text x="14" y="236" fill="#64748b" font-size="7.5">El orden de dibujo de la UI es el UiStack (stack.rs), independiente del Z de Transform del mundo.</text>
+</svg>

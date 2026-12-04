@@ -16,6 +16,7 @@ Aquí va la **teoría** del modelo mental que usan todos los `src/*.rs` del proy
 | [deteccion-de-cambios.md](deteccion-de-cambios.md) | los *change ticks* de `bevy_ecs` 0.20.1: `ComponentTicks`, `is_newer_than`, y los filtros `Changed<T>` / `Added<T>` / `Ref::is_changed` con sus salidas `set_changed` y `bypass_change_detection` | cuando uses (o te preguntes por) el `Changed<PosicionHex>` de `render_system.rs` o el previsto `Changed<Experiencia>` del 017 |
 | [camara-y-espacios-de-coordenadas.md](camara-y-espacios-de-coordenadas.md) | los cuatro espacios del puntero (ventana física/lógica, viewport, mundo) y la pasarela `Camera::viewport_to_world_2d` en Bevy 0.20.1; hoy `main.rs` no spawnea `Camera2d` | antes de implementar el picking del 006 o el zoom/paneo del 024 |
 | [serializacion-serde-ron.md](serializacion-serde-ron.md) | la capa de campaña vs el estado de batalla: qué se serializa (PODs, nunca `Entity`s), RON «crudo» vs escenas de Bevy, el flujo F5/F9 sin pánico y el versionado pendiente | al implementar 015/016 o al tocar `campana_guardada.ron` |
+| [hud-bevy-ui.md](hud-bevy-ui.md) | el HUD como árbol de entidades: `Node` FlexBox (no `Transform`), `Text(pub String)`, marcadores para las queries y el enlace reactivo por `is_changed()` de recursos | al implementar 019/032 o al leer el GDD 09 §HUD |
 
 ## Orden recomendado
 

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 248" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="560" height="248" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">El enlace reactivo: del World al texto, con y sin compuerta</text>
+
+  <defs>
+    <marker id="flh" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#94a3b8"/></marker>
+  </defs>
+
+  <!-- panel superior -->
+  <rect x="16" y="34" width="130" height="32" rx="8" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="81" y="47" text-anchor="middle" fill="#f8fafc" font-size="7">TesoreriaJugador</text>
+  <text x="81" y="60" text-anchor="middle" fill="#94a3b8" font-size="6.5">recurso · hoy en el código</text>
+  <rect x="16" y="70" width="130" height="32" rx="8" fill="none" stroke="#64748b" stroke-dasharray="4 3"/>
+  <text x="81" y="83" text-anchor="middle" fill="#94a3b8" font-size="7">EntornoBatalla</text>
+  <text x="81" y="96" text-anchor="middle" fill="#94a3b8" font-size="6.5">llega con 014</text>
+
+  <line x1="146" y1="50" x2="172" y2="60" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flh)"/>
+  <line x1="146" y1="86" x2="172" y2="74" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flh)"/>
+
+  <rect x="176" y="38" width="150" height="58" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="251" y="54" text-anchor="middle" fill="#4ade80" font-size="7.5">compuerta de refresco</text>
+  <text x="251" y="68" text-anchor="middle" fill="#94a3b8" font-size="6.5">tesoreria.is_changed() ||</text>
+  <text x="251" y="82" text-anchor="middle" fill="#94a3b8" font-size="6.5">entorno.is_changed()</text>
+
+  <line x1="326" y1="67" x2="352" y2="67" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flh)"/>
+
+  <rect x="356" y="38" width="188" height="58" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="450" y="54" text-anchor="middle" fill="#38bdf8" font-size="7.5">texto_entorno.0 = format!(…)</text>
+  <text x="450" y="68" text-anchor="middle" fill="#94a3b8" font-size="6.5">cadena completa, no parches</text>
+  <text x="450" y="82" text-anchor="middle" fill="#94a3b8" font-size="6.5">oro · ronda · momento · clima</text>
+
+  <!-- panel inferior -->
+  <rect x="16" y="122" width="130" height="58" rx="8" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="81" y="138" text-anchor="middle" fill="#f8fafc" font-size="7">ColaIniciativa</text>
+  <text x="81" y="152" text-anchor="middle" fill="#94a3b8" font-size="6.5">orden_unidades[indice_actual]</text>
+  <text x="81" y="166" text-anchor="middle" fill="#94a3b8" font-size="6.5">+ query de la ficha</text>
+
+  <line x1="146" y1="151" x2="172" y2="151" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flh)"/>
+
+  <rect x="176" y="122" width="150" height="58" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="251" y="138" text-anchor="middle" fill="#f59e0b" font-size="7.5">sin compuerta</text>
+  <text x="251" y="152" text-anchor="middle" fill="#94a3b8" font-size="6.5">cada fotograma lee y</text>
+  <text x="251" y="166" text-anchor="middle" fill="#94a3b8" font-size="6.5">reconstruye la ficha</text>
+
+  <line x1="326" y1="151" x2="352" y2="151" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flh)"/>
+
+  <rect x="356" y="122" width="188" height="58" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="450" y="138" text-anchor="middle" fill="#38bdf8" font-size="7.5">texto_unidad.0 = format!(…)</text>
+  <text x="450" y="152" text-anchor="middle" fill="#94a3b8" font-size="6.5">bando · nivel · xp/umbral · PV · PA</text>
+  <text x="450" y="166" text-anchor="middle" fill="#94a3b8" font-size="6.5">ataque · defensa · rasgos</text>
+
+  <text x="14" y="206" fill="#64748b" font-size="7.5">El HUD solo lee: ningún ResMut de reglas — presentación, no decisiones.</text>
+  <text x="14" y="224" fill="#64748b" font-size="7.5">Los dos queries &amp;mut Text se separan con With/Without para evitar préstamos ambiguos.</text>
+</svg>
