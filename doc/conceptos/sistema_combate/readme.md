@@ -136,6 +136,7 @@ El estado global de implementación está en [TODO.md](../../../TODO.md); los pa
 | [reparto-de-xp.md](reparto-de-xp.md) | La **teoría** de la economía de XP: +10 participación y +50 remate, el verdugo único (`murio`) y la rama pendiente 017/018. 2 diagramas. |
 | [cadena-de-mensajes.md](cadena-de-mensajes.md) | La **teoría** de la arquitectura: decisión/resolución/consecuencias separadas, el cursor por `MessageReader` y la taxonomía futura (011/012/025). 2 diagramas. |
 | [flanqueo-colectivo.md](flanqueo-colectivo.md) | La **teoría** del Ataque Combinado: el anillo de radio 1, los conjuntos de rasgos, por qué los contraataques nunca flanquean y el multi-rasgo. 4 diagramas. |
+| [guarda-y-contraataque.md](guarda-y-contraataque.md) | La **teoría** de las reacciones en cadena: la puerta `es_contraataque` que corta la recursión, el `commands.queue` del 012 y qué debería cuidar la futura guardia/overwatch. 2 diagramas. |
 
 ## Relación con el resto de la documentación
 

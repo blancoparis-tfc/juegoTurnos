@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 235" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="560" height="235" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Estados de guardia (propuesta) y la puerta anti-recursión</text>
+
+  <defs>
+    <marker id="fl2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#94a3b8"/></marker>
+  </defs>
+
+  <text x="24" y="44" fill="#94a3b8" font-size="8">EstadoGuardia es hoy un componente huérfano: esbozo de futuro en GDD 12-futuro (A15)</text>
+
+  <path d="M 120 75 L 164 75" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#fl2)"/>
+  <text x="143" y="60" text-anchor="middle" fill="#38bdf8" font-size="7">gasta sus 2 PA</text>
+  <path d="M 260 75 L 294 75" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#fl2)"/>
+  <text x="278" y="60" text-anchor="middle" fill="#f59e0b" font-size="7">incursión: dispara</text>
+  <path d="M 350 90 L 350 118 L 75 118 L 75 94" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#fl2)"/>
+  <text x="212" y="112" text-anchor="middle" fill="#94a3b8" font-size="7">descarga tras disparar; si el diseño recargase cada turno, volvería a En guardia</text>
+
+  <rect x="30" y="60" width="90" height="30" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="75" y="79" text-anchor="middle" fill="#f8fafc" font-size="8">Sin guardia</text>
+  <rect x="170" y="60" width="90" height="30" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="215" y="79" text-anchor="middle" fill="#f8fafc" font-size="8">En guardia</text>
+  <rect x="300" y="60" width="100" height="30" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="350" y="79" text-anchor="middle" fill="#f8fafc" font-size="8">Última guardia</text>
+
+  <!-- invariantes -->
+  <rect x="16" y="140" width="528" height="54" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="28" y="160" fill="#4ade80" font-size="8">Invariante del 012: el marcador terminal viaja en el mensaje y la puerta se evalúa al emitir.</text>
+  <text x="28" y="178" fill="#f8fafc" font-size="8">Sin marcador, el objetivo vivo contraatacaría a la guardia: cascadas entre guardias cruzadas.</text>
+
+  <text x="14" y="214" fill="#64748b" font-size="8">Las transiciones no están cerradas en el GDD: las cifras (2 PA, x0.75) viven solo en GDD 02 y GDD 03.</text>
+</svg>

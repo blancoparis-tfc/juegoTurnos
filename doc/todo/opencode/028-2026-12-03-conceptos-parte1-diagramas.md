@@ -71,8 +71,8 @@
 
 ### 2.1 `conceptos/sistema_combate/guarda-y-contraataque.md` (paso 012)
 
-- [ ] Página: el estado `EstadoGuardia` (ya en `combat_system.rs`), la regla del 75 % y la bandera `es_contraataque`; **por qué no hay bucle infinito** (el contraataque no pone guardia / no vuelve a contraatacar), y el `commands.queue` como mecanismo — enlazando [comandos-diferidos.md](../../conceptos/ecs/comandos-diferidos.md) en vez de repetir la cola diferida.
-- [ ] SVG en `conceptos/sistema_combate/assets/guarda-y-contraataque/`:
+- [x] Página: el estado `EstadoGuardia` (ya en `combat_system.rs`), la regla del 75 % y la bandera `es_contraataque`; **por qué no hay bucle infinito** (el contraataque no pone guardia / no vuelve a contraatacar), y el `commands.queue` como mecanismo — enlazando [comandos-diferidos.md](../../conceptos/ecs/comandos-diferidos.md) en vez de repetir la cola diferida. — 2026-12-04 *(nota: `EstadoGuardia` está en `game_systems.rs:37-39`, no en `combat_system.rs`, y es un componente huérfano 💡 — la página lo dice explícitamente y enlaza GDD 12-futuro A15)*
+- [x] SVG en `conceptos/sistema_combate/assets/guarda-y-contraataque/`: — 2026-12-04
   - `bucle-bloqueado.svg` — cadena A→B→(contra)→… con la puerta `es_contraataque` cerrando la recursión (segundo intento tachado en rojo).
   - `estados-guardia.svg` — estados (Sin guardia / En guardia / Última guardia) con las transiciones por ataque, turno propio y contraataque consumido.
 
