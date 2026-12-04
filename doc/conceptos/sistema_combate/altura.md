@@ -48,5 +48,5 @@ Son complementarias y se sumarán en el mismo pipeline: un defensor en Montaña 
 - **[GDD 03 — Combate](../../gdd/03-combate.md)**: número canónico (+15 %) y cuadro de terrenos.
 - **[readme del módulo](readme.md)**: dónde exacto del pipeline se aplica y su [diagrama de cotas](assets/readme/tablero-elevacion.svg).
 - **[reparto-de-xp.md](reparto-de-xp.md)**: el tercer premio del mismo pipeline (XP).
-- **[Batería de tests](../../tests/bateria-tests-combat-system.md)**: los tres tests de altura del bloque 3.
+- **[Batería de tests](../../tests/bateria-tests/bateria-tests-combat-system.md)**: los tres tests de altura del bloque 3.
 - Pasos de origen: [004](../../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md) (bono de altura) y [014](../../Parte1-Esqueleto/014-bono-terreno-ciclo-dia-noche-clima.md) (terreno y clima).

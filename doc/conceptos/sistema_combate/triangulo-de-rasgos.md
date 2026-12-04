@@ -56,7 +56,7 @@ No confundir con la otra regla que mira los mismos `Vec`: el [flanqueo colectivo
 ## Qué fija el código hoy (y qué cambiará con 018)
 
 - El `match` de `tiene_ventaja_rasgo` cubre **3 aristas**; con `Vec` vacíos o espejos devuelve `false`.
-- La batería [bateria-tests-combat-system.md](../../tests/bateria-tests-combat-system.md) fija ese contrato: su bloque 1 (5 tests) y el diagrama [combate-triangulo-seis-pares.svg](../../tests/bateria-tests/combate-triangulo-seis-pares.svg) muestran los 6 pares que el `match` evalúa hoy.
+- La batería [bateria-tests-combat-system.md](../../tests/bateria-tests/bateria-tests-combat-system.md) fija ese contrato: su bloque 1 (5 tests) y el diagrama [combate-triangulo-seis-pares.svg](../../tests/bateria-tests/combate-triangulo-seis-pares.svg) muestran los 6 pares que el `match` evalúa hoy.
 - Al implementarse 018, esos tests **deben crecer a propósito**: variante nueva en el enum, arista nueva en el `match`, y tests de la arista Anticaballería→Caballería (y su inversa, que debe seguir dando `false`).
 
 Hasta entonces, la arista ampliada es diseño decidido pero no ejecución: si una partida de prueba muestra una Caballería campando a sus anchas ante una Infantería "anticanallera", el motivo es este hueco, no las estadísticas.
@@ -66,5 +66,5 @@ Hasta entonces, la arista ampliada es diseño decidido pero no ejecución: si un
 - **[GDD 03 — Combate](../../gdd/03-combate.md)**: contrato y números canónicos (+25 %, las aristas, la decisión `Anticaballeria`) y el triángulo de diseño con la arista ampliada.
 - **[readme del módulo](readme.md)**: `RasgoCombate` y `tiene_ventaja_rasgo` como código (enum `Copy`, tupla del `match`, doble bucle).
 - **[flanqueo-colectivo.md](flanqueo-colectivo.md)**: la otra regla multi-rasgo (anula defensa, no multiplica daño).
-- **[Batería de tests del combate](../../tests/bateria-tests-combat-system.md)**: los 5 tests del bloque triángulo y su diagrama de 6 pares.
+- **[Batería de tests del combate](../../tests/bateria-tests/bateria-tests-combat-system.md)**: los 5 tests del bloque triángulo y su diagrama de 6 pares.
 - Pasos de origen: [004](../../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md) (triángulo base) y [018](../../Parte1-Esqueleto/018-desbloqueo-rasgos-por-nivel.md) (desbloqueo por nivel y `Anticaballeria`).

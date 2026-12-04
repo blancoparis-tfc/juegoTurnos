@@ -15,6 +15,7 @@ Aquí va la **teoría** del modelo mental que usan todos los `src/*.rs` del proy
 | [el-centinela-imposible.md](el-centinela-imposible.md) | el valor centinela: por qué una unidad nace con `Transform::from_xyz(999.0, 999.0, 999.0)` y por qué ese valor tiene que ser imposible, no un cero | cuando veas un `Transform` centinela en los tests o te haga falta un marcador de «sin valor todavía» |
 | [deteccion-de-cambios.md](deteccion-de-cambios.md) | los *change ticks* de `bevy_ecs` 0.20.1: `ComponentTicks`, `is_newer_than`, y los filtros `Changed<T>` / `Added<T>` / `Ref::is_changed` con sus salidas `set_changed` y `bypass_change_detection` | cuando uses (o te preguntes por) el `Changed<PosicionHex>` de `render_system.rs` o el previsto `Changed<Experiencia>` del 017 |
 | [camara-y-espacios-de-coordenadas.md](camara-y-espacios-de-coordenadas.md) | los cuatro espacios del puntero (ventana física/lógica, viewport, mundo) y la pasarela `Camera::viewport_to_world_2d` en Bevy 0.20.1; hoy `main.rs` no spawnea `Camera2d` | antes de implementar el picking del 006 o el zoom/paneo del 024 |
+| [serializacion-serde-ron.md](serializacion-serde-ron.md) | la capa de campaña vs el estado de batalla: qué se serializa (PODs, nunca `Entity`s), RON «crudo» vs escenas de Bevy, el flujo F5/F9 sin pánico y el versionado pendiente | al implementar 015/016 o al tocar `campana_guardada.ron` |
 
 ## Orden recomendado
 
@@ -22,7 +23,7 @@ Aquí va la **teoría** del modelo mental que usan todos los `src/*.rs` del proy
 2. [el-sprite.md](el-sprite.md) para el vocabulario del `render_system.rs` que ya está escrito: ficha ligera en el `World`, imagen pesada en `Assets`, y por qué hoy son `Mesh2d`.
 3. [comandos-diferidos.md](comandos-diferidos.md) para el mecanismo que explica por qué el sistema de combate está partido en dos (`procesar_combate` escribe, `gestionar_bajas` borra) y por qué los tests necesitan `.chain()`.
 4. [world-mut.md](world-mut.md) es la otra cara de la moneda: si `Commands` es la puerta de dentro del schedule, `app.world_mut()` es la puerta de fuera — la que usan todos los tests para sembrar y comprobar.
-5. Luego la práctica: [cadena de mensajes del combate](../sistema_combate/cadena-de-mensajes.md) y la [batería de tests de combate](../../tests/bateria-tests-combat-system.md).
+5. Luego la práctica: [cadena de mensajes del combate](../sistema_combate/cadena-de-mensajes.md) y la [batería de tests de combate](../../tests/bateria-tests/bateria-tests-combat-system.md).
 6. [el-centinela-imposible.md](el-centinela-imposible.md) cuando aparezca el primer componente obligatorio al que aún no le toca un valor real: es la pareja del `Changed<T>` que ya viste en el punto 3.
 
 ## Estado del proyecto frente a esta teoría
