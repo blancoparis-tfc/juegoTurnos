@@ -55,6 +55,18 @@ El mapa no es una matriz: es un `HashMap<HexCoord, TipoTerreno>` que solo guarda
 
 ![tablero hashmap](assets/readme/tablero-hashmap.svg)
 
+## Capas Z y orden de dibujo
+
+La aritmética hexagonal decide **dónde** cae cada cosa en pantalla; el eje Z del `Transform` decide **qué se ve por encima**. En 2D Bevy no ordena por profundidad como en 3D: con cámara ortográfica y sin sorting por distancia, dos sprites que se solapan ganan por su `translation.z` mayor — así que el Z es un carril reservado, no un número libre. Los documentos de la Parte 1 fijan tres carriles y el código ya los usa:
+
+| Carril | Quién lo ocupa | Referencia |
+|---|---|---|
+| **Z = 0.0** | mallas del terreno (el «suelo») | 005; `render_system.rs` (`from_xyz(x, y, 0.0)`) |
+| **Z = 5.0** | indicadores: anillos cian/rojos de rango | 008/010 — el hueco se dejó a propósito en 005 («deja libre el espacio intermedio») |
+| **Z = 10.0** | fichas de unidad | 005; `sincronizar_visuales_unidades` fija Z = 10 en cada recolocación |
+
+La jerarquía canónica completa (añade velo de niebla 2.0, barras de vida 1.0/2.0, previsualización de ruta 6.0 y textos flotantes 20.0) es propiedad del [GDD 01 §Capas Z](../../gdd/01-tablero-y-mundo.md), con su diagrama `assets/01-tablero/capas-z.svg` — aquí no se duplica. Lo que sí es de esta casa: **ningún sistema debe elegir un Z sobre la marcha**. Los números «redondos» con huecos de 5 existen para que los pasos futuros (021 de ruta, 025 de textos, 043 de niebla) encajen sin renumerar nada, igual que las coordenadas cúbicas dejan hexes libres entre bloques. Y un detalle que roza [el centinela imposible](../ecs/el-centinela-imposible.md): el `Transform` centinela de spawn usa `Z = 999.0`, que no es un carril — si una unidad se quedara en él, saldría por encima de todo, y esa es parte de la señal de alarma de un Z imposible.
+
 ## Documentación de esta carpeta
 
 | Documento | De qué trata |
