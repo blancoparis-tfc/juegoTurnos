@@ -85,8 +85,8 @@
 
 ### 2.3 `conceptos/sistema_combate/stacking-de-modificadores.md` (paso 014)
 
-- [ ] Página: cómo se combinan los multiplicadores cuando 014 añade terreno/clima/día-noche al pipeline actual (ordinales aditivos dentro de cada categoría, producto entre categorías, dónde va `round()` y el suelo `max(1)`); **las cifras concretas (+5/+8 cobertura, −20 % lluvia…) se citan enlazando el GDD**, no se copian como fuente. Avisar del riesgo de desync GDD↔código y enlazar el `pipeline-dano.svg` del readme de `sistema_combate` (extenderlo, no redibujar el tramo ya dibujado).
-- [ ] SVG en `conceptos/sistema_combate/assets/stacking-de-modificadores/`:
+- [x] Página: cómo se combinan los multiplicadores cuando 014 añade terreno/clima/día-noche al pipeline actual (ordinales aditivos dentro de cada categoría, producto entre categorías, dónde va `round()` y el suelo `max(1)`); **las cifras concretas (+5/+8 cobertura, −20 % lluvia…) se citan enlazando el GDD**, no se copian como fuente. Avisar del riesgo de desync GDD↔código y enlazar el `pipeline-dano.svg` del readme de `sistema_combate` (extenderlo, no redibujar el tramo ya dibujado). — 2026-12-04
+- [x] SVG en `conceptos/sistema_combate/assets/stacking-de-modificadores/`: — 2026-12-04
   - `pipeline-con-entorno.svg` — el pipeline actual (triángulo → altura → flanqueo → defensa → suelo) con las tres etapas nuevas de entorno insertadas en su punto exacto.
   - `aditivo-vs-multiplicativo.svg` — dos formas de combinar dos bonos del 25 % (×1.50 vs ×1.25·1.25=1.5625) y por qué el orden de operaciones cambia el entero final tras `round()`.
 
