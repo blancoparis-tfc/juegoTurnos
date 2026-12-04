@@ -24,18 +24,18 @@
 
 ### 1.1 `conceptos/hex_grid/redondeo-cubico-y-picking.md` (paso 006)
 
-- [ ] Página: la inversa de `a_pixel` (despejar `q, r` de la proyección), **redondeo cúbico** (`cube_round`: redondear las tres, corregir la que más se desvió), por qué redondear ejes sueltos rompe el invariante `q + r + s = 0`, y a qué casilla pertenece realmente un punto entre centros (diagramas de Voronoi hexagonal).
-- [ ] Dejar constancia con enlace, no repetir: la directa `a_pixel` y su geometría ya están en el [readme de hex_grid](../../conceptos/hex_grid/readme.md); la precisión flotante en [derivaAcumulativa.md](../../conceptos/hex_grid/derivaAcumulativa.md).
-- [ ] SVG en `conceptos/hex_grid/assets/redondeo-cubico-y-picking/`:
+- [x] Página: la inversa de `a_pixel` (despejar `q, r` de la proyección), **redondeo cúbico** (`cube_round`: redondear las tres, corregir la que más se desvió), por qué redondear ejes sueltos rompe el invariante `q + r + s = 0`, y a qué casilla pertenece realmente un punto entre centros (diagramas de Voronoi hexagonal). — 2026-12-04
+- [x] Dejar constancia con enlace, no repetir: la directa `a_pixel` y su geometría ya están en el [readme de hex_grid](../../conceptos/hex_grid/readme.md); la precisión flotante en [derivaAcumulativa.md](../../conceptos/hex_grid/derivaAcumulativa.md). — 2026-12-04
+- [x] SVG en `conceptos/hex_grid/assets/redondeo-cubico-y-picking/`: — 2026-12-04
   - `plano-partido-en-hexes.svg` — el plano de píxeles dividido en las celdas de «a qué hex pertenece este punto»: centro, vértice equidistante de 3 hexes, arista.
   - `redondeo-independiente-vs-cubico.svg` — un punto que redondeado eje a eje da `(1, -1, 0)` + error que rompe `q+r+s=0`, al lado del `cube_round` que corrige la componente con mayor desviación (con las tres desviaciones calculadas y marcadas).
   - `inversa-de-a-pixel.svg` — despeje de las dos fórmulas (`r` desde `y`, `q` desde `x` y `r`), flechas análogas a las del `a-pixel.svg` del readme pero en sentido inverso.
-- [ ] Actualizar el readme de `hex_grid`: la frase «Su inversa —píxel → hex con redondeo cúbico, paso 006— todavía no está implementada» pasa a enlazar la página nueva, y añadir la fila a la tabla «Documentación de esta carpeta».
+- [x] Actualizar el readme de `hex_grid`: la frase «Su inversa —píxel → hex con redondeo cúbico, paso 006— todavía no está implementada» pasa a enlazar la página nueva, y añadir la fila a la tabla «Documentación de esta carpeta». — 2026-12-04
 
 ### 1.2 `conceptos/ecs/camara-y-espacios-de-coordenadas.md` (paso 006)
 
-- [ ] Página: el pipeline ventana → viewport → mundo (`viewport_to_world_2d`, el offset del centro de la ventana), la `Camera2d` ortográfica por defecto de Bevy 0.20 (tamaño = píxeles lógicos, `y` hacia arriba — mismo criterio que el signo `−` de `a_pixel`), y el hecho actual: **`main.rs` no spawnea ninguna cámara** (flag del TODO), por lo que el picking del 006 no funcionará hasta registrarla.
-- [ ] SVG en `conceptos/ecs/assets/camara-y-espacios-de-coordenadas/`:
+- [x] Página: el pipeline ventana → viewport → mundo (`viewport_to_world_2d`, el offset del centro de la ventana), la `Camera2d` ortográfica por defecto de Bevy 0.20 (tamaño = píxeles lógicos, `y` hacia arriba — mismo criterio que el signo `−` de `a_pixel`), y el hecho actual: **`main.rs` no spawnea ninguna cámara** (flag del TODO), por lo que el picking del 006 no funcionará hasta registrarla. — 2026-12-04
+- [x] SVG en `conceptos/ecs/assets/camara-y-espacios-de-coordenadas/`: — 2026-12-04
   - `ventana-viewport-mundo.svg` — tres rectángulos anidados (ventana, viewport, recta de mundo) con los orígenes marcados (arriba‑izquierda en píxeles, centro en mundo) y las dos transformaciones nombradas.
   - `camara-off-screen-un-dia.svg` — el hex `(0,0)` proyectado con `a_pixel(50)` frente al clic que el ratón reporta, mostrando el desplazamiento que `viewport_to_world_2d` corrige (tablero pointy-top radio 15, fórmula de `AGENTES.md`).
 
@@ -49,9 +49,9 @@
 
 ### 1.4 `conceptos/hex_grid/discos-y-anillos-de-rango.md` (pasos 008, 013)
 
-- [ ] Página: la diferencia **disco** (`distancia_a ≤ N`, movimiento y alcance) vs **anillo** (`= N`, flanqueo); conteos 1, 7, 19, 37 (fórmula `3N(N+1)+1` para el disco); las dos formas de generarlo (recorrer el bounding box cúbico filtrando por distancia vs espiral de cascos), con la del bounding box como la del código previsible de `obtener_casillas_en_rango`; recorte por casillas inexistentes del `HashMap` (mismo límite que el anillo de flanqueo).
-- [ ] Enlazar, no repetir: anillo de radio 1 → [flanqueo-colectivo.md](../../conceptos/sistema_combate/flanqueo-colectivo.md); métrica y desigualdad triangular → [readme de hex_grid](../../conceptos/hex_grid/readme.md) y [desigualdadTriangular.md](../../conceptos/hex_grid/desigualdadTriangular.md).
-- [ ] SVG en `conceptos/hex_grid/assets/discos-y-anillos-de-rango/`:
+- [x] Página: la diferencia **disco** (`distancia_a ≤ N`, movimiento y alcance) vs **anillo** (`= N`, flanqueo); conteos 1, 7, 19, 37 (fórmula `3N(N+1)+1` para el disco); las dos formas de generarlo (recorrer el bounding box cúbico filtrando por distancia vs espiral de cascos), con la del bounding box como la del código previsible de `obtener_casillas_en_rango`; recorte por casillas inexistentes del `HashMap` (mismo límite que el anillo de flanqueo). — 2026-12-04
+- [x] Enlazar, no repetir: anillo de radio 1 → [flanqueo-colectivo.md](../../conceptos/sistema_combate/flanqueo-colectivo.md); métrica y desigualdad triangular → [readme de hex_grid](../../conceptos/hex_grid/readme.md) y [desigualdadTriangular.md](../../conceptos/hex_grid/desigualdadTriangular.md). — 2026-12-04
+- [x] SVG en `conceptos/hex_grid/assets/discos-y-anillos-de-rango/`: — 2026-12-04
   - `disco-vs-anillo-radio-2.svg` — mismo centro, dos paneles: las 19 casillas del disco coloreadas por distancia (cian 0–1, azul 2) frente a solo los 12 cascos del anillo (borde ámbar).
   - `bounding-box-cubico.svg` — el rectángulo cúbico `[-2..2]²` con las casillas que se descartan por distancia (tachadas con ✗) y las que sobreviven, mostrando que el filtro es gratis.
   - `anillo-recortado-por-mapa.svg` — anillo de ataque sobre un borde de mapa irregular (`HashMap`): los cascos que no existen en el tablero no generan indicador (previene el bug de anillos sobre el vacío en 008/013).
