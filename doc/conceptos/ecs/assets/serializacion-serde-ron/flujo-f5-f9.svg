@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 292" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="560" height="292" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">F5 y F9: la tecla emite un evento; los sistemas tocan disco</text>
+
+  <defs>
+    <marker id="flf" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#94a3b8"/></marker>
+  </defs>
+
+  <!-- fila F5 -->
+  <rect x="16" y="40" width="88" height="46" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="60" y="60" text-anchor="middle" fill="#38bdf8" font-size="8.5">F5</text>
+  <text x="60" y="76" text-anchor="middle" fill="#94a3b8" font-size="7">just_pressed</text>
+  <line x1="104" y1="63" x2="112" y2="63" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flf)"/>
+
+  <rect x="114" y="40" width="104" height="46" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="166" y="60" text-anchor="middle" fill="#f8fafc" font-size="7.5">EventoGuardar</text>
+  <text x="166" y="76" text-anchor="middle" fill="#94a3b8" font-size="7">decisión</text>
+  <line x1="218" y1="63" x2="226" y2="63" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flf)"/>
+
+  <rect x="228" y="40" width="104" height="46" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="280" y="60" text-anchor="middle" fill="#f8fafc" font-size="7.5">sistema guardar</text>
+  <text x="280" y="76" text-anchor="middle" fill="#94a3b8" font-size="6.5">query -> DatosCampana</text>
+  <line x1="332" y1="63" x2="340" y2="63" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flf)"/>
+
+  <rect x="342" y="40" width="88" height="46" rx="8" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="386" y="60" text-anchor="middle" fill="#60a5fa" font-size="7.5">ron pretty</text>
+  <text x="386" y="76" text-anchor="middle" fill="#94a3b8" font-size="6.5">texto completo</text>
+  <line x1="430" y1="63" x2="438" y2="63" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flf)"/>
+
+  <rect x="440" y="40" width="104" height="46" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="492" y="60" text-anchor="middle" fill="#f59e0b" font-size="7.5">fs::write</text>
+  <text x="492" y="76" text-anchor="middle" fill="#94a3b8" font-size="6.5">campana_guardada.ron</text>
+
+  <!-- fila F9 -->
+  <rect x="16" y="118" width="88" height="46" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="60" y="138" text-anchor="middle" fill="#38bdf8" font-size="8.5">F9</text>
+  <text x="60" y="154" text-anchor="middle" fill="#94a3b8" font-size="7">just_pressed</text>
+  <line x1="104" y1="141" x2="112" y2="141" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flf)"/>
+
+  <rect x="114" y="118" width="104" height="46" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="166" y="138" text-anchor="middle" fill="#f8fafc" font-size="7.5">EventoCargar</text>
+  <text x="166" y="154" text-anchor="middle" fill="#94a3b8" font-size="7">decisión</text>
+  <line x1="218" y1="141" x2="226" y2="141" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flf)"/>
+
+  <rect x="228" y="118" width="104" height="46" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="280" y="138" text-anchor="middle" fill="#f59e0b" font-size="7.5">fs::read_to_string</text>
+  <text x="280" y="154" text-anchor="middle" fill="#94a3b8" font-size="7">puede faltar</text>
+  <line x1="332" y1="141" x2="340" y2="141" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flf)"/>
+
+  <rect x="342" y="118" width="88" height="46" rx="8" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="386" y="138" text-anchor="middle" fill="#60a5fa" font-size="7.5">ron::from_str</text>
+  <text x="386" y="154" text-anchor="middle" fill="#94a3b8" font-size="7">puede ser inválido</text>
+  <line x1="430" y1="141" x2="438" y2="141" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flf)"/>
+
+  <rect x="440" y="118" width="104" height="46" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="492" y="138" text-anchor="middle" fill="#4ade80" font-size="7.5">ResMut</text>
+  <text x="492" y="154" text-anchor="middle" fill="#94a3b8" font-size="6.5">&lt;DatosCampana&gt;</text>
+
+  <!-- ramas de error -->
+  <line x1="280" y1="164" x2="280" y2="188" stroke="#f87171" stroke-width="1.5" marker-end="url(#flf)"/>
+  <line x1="386" y1="164" x2="386" y2="188" stroke="#f87171" stroke-width="1.5" marker-end="url(#flf)"/>
+  <rect x="228" y="192" width="202" height="40" rx="8" fill="none" stroke="#f87171" stroke-dasharray="5 4"/>
+  <text x="329" y="208" text-anchor="middle" fill="#f87171" font-size="7.5">Err: aviso por consola, sin pánico</text>
+  <text x="329" y="224" text-anchor="middle" fill="#94a3b8" font-size="7">la batalla en curso no se toca</text>
+
+  <!-- arranque -->
+  <rect x="16" y="192" width="196" height="40" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="114" y="208" text-anchor="middle" fill="#4ade80" font-size="7.5">arranque: desplegar_desde_reserva</text>
+  <text x="114" y="224" text-anchor="middle" fill="#94a3b8" font-size="7">lee directo; si falta, escuadra inicial</text>
+
+  <text x="14" y="258" fill="#64748b" font-size="8">Orden en guardar: se forma el texto RON completo antes de tocar disco; un fallo de disco deja la memoria intacta.</text>
+  <text x="14" y="276" fill="#64748b" font-size="8">just_pressed (button_input.rs:188) y KeyCode::F5 (keyboard.rs:663), bevy_input 0.20.1.</text>
+</svg>

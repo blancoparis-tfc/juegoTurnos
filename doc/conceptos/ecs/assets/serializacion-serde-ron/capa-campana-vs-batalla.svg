@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="560" height="200" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">La campaña viaja a disco; la batalla se reconstruye</text>
+
+  <defs>
+    <marker id="flc1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#94a3b8"/></marker>
+  </defs>
+
+  <rect x="16" y="46" width="160" height="76" rx="8" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="96" y="66" text-anchor="middle" fill="#60a5fa" font-size="9">Batalla (en el World)</text>
+  <text x="96" y="84" text-anchor="middle" fill="#94a3b8" font-size="7">PosicionHex · cola · PA</text>
+  <text x="96" y="98" text-anchor="middle" fill="#94a3b8" font-size="7">enemigos · terreno</text>
+  <text x="96" y="114" text-anchor="middle" fill="#f87171" font-size="7.5">✗ no viaja a disco</text>
+
+  <line x1="176" y1="84" x2="196" y2="84" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flc1)"/>
+  <text x="186" y="72" text-anchor="middle" fill="#f59e0b" font-size="7">F5</text>
+
+  <rect x="200" y="46" width="160" height="76" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="280" y="66" text-anchor="middle" fill="#f59e0b" font-size="9">campana_guardada.ron</text>
+  <text x="280" y="84" text-anchor="middle" fill="#94a3b8" font-size="7">nivel_mapa · oro · reserva</text>
+  <text x="280" y="98" text-anchor="middle" fill="#94a3b8" font-size="7">VeteranoGuardado[] (PODs)</text>
+  <text x="280" y="114" text-anchor="middle" fill="#4ade80" font-size="7.5">✓ sobrevive al reinicio</text>
+
+  <line x1="360" y1="84" x2="380" y2="84" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flc1)"/>
+  <text x="370" y="40" text-anchor="middle" fill="#4ade80" font-size="7">arranque</text>
+
+  <rect x="384" y="46" width="160" height="76" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="464" y="66" text-anchor="middle" fill="#4ade80" font-size="9">Batalla siguiente</text>
+  <text x="464" y="84" text-anchor="middle" fill="#94a3b8" font-size="7">desplegar_desde_reserva</text>
+  <text x="464" y="98" text-anchor="middle" fill="#94a3b8" font-size="7">.chain() + línea de tiempo</text>
+  <text x="464" y="114" text-anchor="middle" fill="#94a3b8" font-size="7">entidades nuevas, fatiga</text>
+
+  <path d="M 96 122 L 96 148 L 464 148 L 464 126" fill="none" stroke="#f87171" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#flc1)"/>
+  <text x="280" y="143" text-anchor="middle" fill="#f87171" font-size="7.5">el estado táctico no se serializa: se reconstruye desde la campaña</text>
+
+  <text x="14" y="178" fill="#64748b" font-size="8">VeteranoGuardado no guarda ninguna Entity: un Entity es (índice, generación) y muere con el proceso.</text>
+</svg>

@@ -94,7 +94,7 @@
 
 ## Fase 3 — 🟢 se escribe al llegar a su paso (no bloquea nada)
 
-- [ ] 3.1 `conceptos/ecs/serializacion-serde-ron.md` (015–016): qué se serializa (campaña ≠ estado de batalla), `#[derive(Serialize/Deserialize)]`, formato RON y versionado del guardado. SVG: `capa-campana-vs-batalla.svg` (qué sobrevive a F5 y qué no), `flujo-f5-f9.svg`.
+- [x] 3.1 `conceptos/ecs/serializacion-serde-ron.md` (015–016): qué se serializa (campaña ≠ estado de batalla), `#[derive(Serialize/Deserialize)]`, formato RON y versionado del guardado. SVG: `capa-campana-vs-batalla.svg` (qué sobrevive a F5 y qué no), `flujo-f5-f9.svg`. — 2026-12-04 *(el versionado no existe en el diseño: la página documenta el agujero que abre 016 al añadir `fatiga` y los mecanismos `#[serde(default)]` / cabecera `version`, dejando la decisión al GDD)*
 - [ ] 3.2 `conceptos/sistema_combate/curva-de-nivel.md` (017–018): umbral y detección con `Changed<Experiencia>` (enlaza 1.3); cifras enlazando el GDD; enlazar [reparto-de-xp.md](../../conceptos/sistema_combate/reparto-de-xp.md) para la otra mitad. SVG: `escalera-umbral.svg` (XP acumulada vs nivel).
 - [ ] 3.3 `conceptos/ecs/hud-bevy-ui.md` (019): Nodos/FlexBox/Text y binding reactivo, página estilo `el-sprite`. SVG: `arbol-nodos-hud.svg`, `flujo-reactivo-hud.svg`.
 - [ ] 3.4 *Menor*: sección «capas Z y orden de dibujo» en el readme de `hex_grid` (Z=0/5/10 de 005/008/010) — sin página nueva; el centinela ya roza el tema.
@@ -103,18 +103,18 @@
 
 ## Cierre transversal
 
-- [ ] `conceptos/ecs/readme.md`: enlazar las páginas nuevas (detección de cambios, cámara, serialización) en su lista de lectura.
-- [ ] `conceptos/sistema_combate/readme.md` y `conceptos/hex_grid/readme.md`: filas nuevas en sus tablas de «Documentación de esta carpeta».
-- [ ] Desde la guía: enlazar los conceptos 🔴 desde los pasos correspondientes solo si el paso se toca (no reescribir pasos históricos en masa).
-- [ ] Un commit por página o bloque, estilo repo (`docs conceptos: …`); commits locales, **sin push** (lo decide el humano).
-- [ ] Extra opcional si esta sesión toca enlaces de batería: arreglar los ~8 enlaces a `bateria-tests-combat-system.md` que quedaron rotos al moverse a `doc/tests/bateria-tests/` (anotado en el plan 027).
+- [x] `conceptos/ecs/readme.md`: enlazar las páginas nuevas (detección de cambios, cámara, serialización) en su lista de lectura. — 2026-12-04 (las tres en la tabla de la carpeta)
+- [x] `conceptos/sistema_combate/readme.md` y `conceptos/hex_grid/readme.md`: filas nuevas en sus tablas de «Documentación de esta carpeta». — 2026-12-04 (hex_grid: redondeo + discos; sistema_combate: guarda, clic, stacking)
+- [x] Desde la guía: enlazar los conceptos 🔴 desde los pasos correspondientes solo si el paso se toca (no reescribir pasos históricos en masa). — 2026-12-04 (ningún paso fue tocado esta sesión: nada que enlazar)
+- [x] Un commit por página o bloque, estilo repo (`docs conceptos: …`); commits locales, **sin push** (lo decide el humano). — 2026-12-04 (028→7031d4d, cámara 053030e, cambios 6471c96, turnos 8fb4e15, guarda d0ab7e6, clic 4beadac, stacking 50f93d5, registro de 1.1 49eba5d)
+- [x] Extra opcional si esta sesión toca enlaces de batería: arreglar los ~8 enlaces a `bateria-tests-combat-system.md` que quedaron rotos al moverse a `doc/tests/bateria-tests/` (anotado en el plan 027). — 2026-12-04 (9 enlaces en 8 md de conceptos corregidos; los planes históricos se dejan tal cual)
 
 ## Verificación (obligatoria antes de firmar casillas, regla de `AGENTES.md`)
 
-- [ ] Cada SVG nuevo parsea como XML y tiene `viewBox` + `width="100%"`: `([xml](Get-Content …))` en PowerShell.
-- [ ] Pasar `python doc/tests/medir-svg.py` sobre los SVG nuevos: sin desbordes de lienzo/caja ni solapes (fuera ~5 % conservador).
-- [ ] Todas las rutas `![]()` y `[]()` de cada md nuevo y tocado resuelven a archivo existente (comprobar con script o grep manual).
-- [ ] Revisión **visual** de los SVG en navegador (Edge headless sobre `python -m http.server`): sin recortes, desbordes, solapamientos ni glifos tofu (evitar ☾ ① ② ③; ✓ ✗ ▲ · «» son seguros).
-- [ ] Números de diseño citados solo como enlace al GDD; si se muestra una cifra del código actual que difiera, decirlo explícitamente.
-- [ ] APIs de Bevy verificadas contra la fuente de 0.20.1 (crates en `~/.cargo/registry`), especialmente *change ticks* y `viewport_to_world_2d`.
-- [ ] Firmar cada casilla `[x]` con `— AAAA-MM-DD` al dejarla verificada; este archivo se actualiza en la propia sesión.
+- [x] Cada SVG nuevo parsea como XML y tiene `viewBox` + `width="100%"`: `([xml](Get-Content …))` en PowerShell. — 2026-12-04 (19 SVG de la sesión: todos OK)
+- [x] Pasar `python doc/tests/medir-svg.py` sobre los SVG nuevos: sin desbordes de lienzo/caja ni solapes (fuera ~5 % conservador). — 2026-12-04 (todos OK tras corregir desbordes detectados)
+- [x] Todas las rutas `![]()` y `[]()` de cada md nuevo y tocado resuelven a archivo existente (comprobar con script o grep manual). — 2026-12-04 (verificado md a md con Test-Path; solo quedan colgantes los planes de Fase 3, que no se escriben hasta su paso)
+- [x] Revisión **visual** de los SVG en navegador (Edge headless sobre `python -m http.server`): sin recortes, desbordes, solapamientos ni glifos tofu (evitar ☾ ① ② ③; ✓ ✗ ▲ · «» son seguros). — 2026-12-04 (revisados vía Playwright + http.server en lotes de `_revision_svg.html`; corregido un 💡 tofu en estados-guardia.svg)
+- [x] Números de diseño citados solo como enlace al GDD; si se muestra una cifra del código actual que difiera, decirlo explícitamente. — 2026-12-04 (stacking: diferencias código↔GDD declaradas; turnos: cifras vía enlace GDD 02)
+- [x] APIs de Bevy verificadas contra la fuente de 0.20.1 (crates en `~/.cargo/registry`), especialmente *change ticks* y `viewport_to_world_2d`. — 2026-12-04 (citas línea a línea en cámara y detección; `Commands::queue`/`Command`/`write_message` verificadas para guarda)
+- [x] Firmar cada casilla `[x]` con `— AAAA-MM-DD` al dejarla verificada; este archivo se actualiza en la propia sesión. — 2026-12-04
