@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="560" height="200" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">La misma casilla clicada: aliado bloquea, enemigo se ataca</text>
+
+  <defs>
+    <marker id="flp" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#f87171"/></marker>
+    <polygon id="hex" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  </defs>
+
+  <line x1="280" y1="40" x2="280" y2="188" stroke="#334155" stroke-width="1"/>
+
+  <!-- panel izquierdo: aliado -->
+  <text x="130" y="50" text-anchor="middle" fill="#60a5fa" font-size="9">destino con un aliado</text>
+  <g transform="translate(130,112)" fill="#1e293b" stroke="#334155">
+    <use href="#hex" transform="translate(0,0)"/>
+    <use href="#hex" transform="translate(-26,0)"/>
+    <use href="#hex" transform="translate(13,-22.5)"/>
+    <use href="#hex" transform="translate(-13,-22.5)"/>
+    <use href="#hex" transform="translate(13,22.5)"/>
+    <use href="#hex" transform="translate(-13,22.5)"/>
+  </g>
+  <g transform="translate(130,112)">
+    <use href="#hex" transform="translate(26,0)" fill="#1e293b" stroke="#f8fafc" stroke-dasharray="4 3"/>
+    <circle cx="0" cy="0" r="7" fill="#38bdf8"/>
+    <circle cx="26" cy="0" r="7" fill="#60a5fa"/>
+    <text x="13" y="4" text-anchor="middle" fill="#f87171" font-size="10">✗</text>
+    <text x="0" y="34" text-anchor="middle" fill="#64748b" font-size="6.5">(0,0)</text>
+    <text x="26" y="34" text-anchor="middle" fill="#64748b" font-size="6.5">(1,0)</text>
+  </g>
+  <text x="130" y="176" text-anchor="middle" fill="#60a5fa" font-size="8">bloqueo: no gasta PA, no mueve</text>
+
+  <!-- panel derecho: enemigo -->
+  <text x="420" y="50" text-anchor="middle" fill="#f87171" font-size="9">destino con un enemigo</text>
+  <g transform="translate(420,112)" fill="#1e293b" stroke="#334155">
+    <use href="#hex" transform="translate(0,0)"/>
+    <use href="#hex" transform="translate(-26,0)"/>
+    <use href="#hex" transform="translate(13,-22.5)"/>
+    <use href="#hex" transform="translate(-13,-22.5)"/>
+    <use href="#hex" transform="translate(13,22.5)"/>
+    <use href="#hex" transform="translate(-13,22.5)"/>
+  </g>
+  <g transform="translate(420,112)">
+    <use href="#hex" transform="translate(26,0)" fill="#1e293b" stroke="#f8fafc" stroke-dasharray="4 3"/>
+    <circle cx="0" cy="0" r="7" fill="#38bdf8"/>
+    <circle cx="26" cy="0" r="7" fill="#f87171"/>
+    <line x1="10" y1="-6" x2="19" y2="-6" stroke="#f87171" stroke-width="1.5" marker-end="url(#flp)"/>
+    <text x="0" y="34" text-anchor="middle" fill="#64748b" font-size="6.5">(0,0)</text>
+    <text x="26" y="34" text-anchor="middle" fill="#64748b" font-size="6.5">(1,0)</text>
+  </g>
+  <text x="420" y="176" text-anchor="middle" fill="#f87171" font-size="8">ataque: valida rango y PA (010)</text>
+</svg>

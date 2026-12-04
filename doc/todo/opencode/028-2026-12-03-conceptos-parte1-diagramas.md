@@ -78,8 +78,8 @@
 
 ### 2.2 `conceptos/sistema_combate/intencion-contextual-del-clic.md` (pasos 007, 010)
 
-- [ ] Página: un clic = tres intenciones según contenido de la casilla (vacía→mover, aliado→bloqueo, enemigo→atacar), por qué la entrada se emite como **mensaje de orden** desacoplado (`EventoOrdenMovimiento`/`EventoAtaque`) y la validación triple del 007 vive en el lado de reglas; enlazar [cadena-de-mensajes.md](../../conceptos/sistema_combate/cadena-de-mensajes.md).
-- [ ] SVG en `conceptos/sistema_combate/assets/intencion-contextual-del-clic/`:
+- [x] Página: un clic = tres intenciones según contenido de la casilla (vacía→mover, aliado→bloqueo, enemigo→atacar), por qué la entrada se emite como **mensaje de orden** desacoplado (`EventoOrdenMovimiento`/`EventoAtaque`) y la validación triple del 007 vive en el lado de reglas; enlazar [cadena-de-mensajes.md](../../conceptos/sistema_combate/cadena-de-mensajes.md). — 2026-12-04
+- [x] SVG en `conceptos/sistema_combate/assets/intencion-contextual-del-clic/`: — 2026-12-04
   - `un-clic-tres-ramas.svg` — diagrama de decisión (clic → ¿existe la casilla? → ¿contiene unidad? → bando) con las tres salidas en los acentos de estilo (cian/azul/rojo).
   - `prioridad-en-casilla-ocupada.svg` — tablero pointy-top radio 15: la casilla clicada contiene un aliado → rama bloqueo (no ataque); la misma posición con enemigo → ataque.
 

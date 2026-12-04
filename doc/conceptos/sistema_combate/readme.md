@@ -137,6 +137,7 @@ El estado global de implementación está en [TODO.md](../../../TODO.md); los pa
 | [cadena-de-mensajes.md](cadena-de-mensajes.md) | La **teoría** de la arquitectura: decisión/resolución/consecuencias separadas, el cursor por `MessageReader` y la taxonomía futura (011/012/025). 2 diagramas. |
 | [flanqueo-colectivo.md](flanqueo-colectivo.md) | La **teoría** del Ataque Combinado: el anillo de radio 1, los conjuntos de rasgos, por qué los contraataques nunca flanquean y el multi-rasgo. 4 diagramas. |
 | [guarda-y-contraataque.md](guarda-y-contraataque.md) | La **teoría** de las reacciones en cadena: la puerta `es_contraataque` que corta la recursión, el `commands.queue` del 012 y qué debería cuidar la futura guardia/overwatch. 2 diagramas. |
+| [intencion-contextual-del-clic.md](intencion-contextual-del-clic.md) | La **teoría** del clic contextual: un puntero con tres intenciones según la casilla, las órdenes como mensajes y la validación triple antes de gastar. 2 diagramas. |
 
 ## Relación con el resto de la documentación
 
