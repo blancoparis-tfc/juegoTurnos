@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 234" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="234" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Inversa de a_pixel: despejar el clic hasta un cubo fraccionado</text>
+
+  <defs>
+    <marker id="flea" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <g fill="#1e293b" stroke="#334155">
+    <rect x="14" y="48" width="96" height="40" rx="8"/>
+    <rect x="140" y="48" width="130" height="40" rx="8"/>
+    <rect x="300" y="48" width="150" height="40" rx="8"/>
+    <rect x="300" y="124" width="150" height="40" rx="8"/>
+    <rect x="120" y="124" width="150" height="40" rx="8"/>
+    <rect x="14" y="124" width="96" height="40" rx="8" stroke="#f59e0b"/>
+  </g>
+
+  <g font-family="ui-monospace, monospace" font-size="10" fill="#f8fafc">
+    <text x="62" y="72" text-anchor="middle">clic (x, y)</text>
+    <text x="205" y="72" text-anchor="middle">r = -y / (1.5 R)</text>
+    <text x="375" y="72" text-anchor="middle">q = x / (sqrt3 R) - r/2</text>
+    <text x="375" y="148" text-anchor="middle">s = -q - r</text>
+    <text x="195" y="144" text-anchor="middle">cubo fraccionado</text>
+    <text x="195" y="158" text-anchor="middle" fill="#94a3b8">(q, r, s) con decimales</text>
+    <text x="62" y="148" text-anchor="middle" fill="#f59e0b">cube_round</text>
+  </g>
+
+  <g stroke="#38bdf8" stroke-width="1.5">
+    <line x1="110" y1="68" x2="134" y2="68" marker-end="url(#flea)"/>
+    <line x1="270" y1="68" x2="294" y2="68" marker-end="url(#flea)"/>
+    <line x1="375" y1="88" x2="375" y2="118" marker-end="url(#flea)"/>
+    <line x1="300" y1="144" x2="276" y2="144" marker-end="url(#flea)"/>
+    <line x1="120" y1="144" x2="116" y2="144" marker-end="url(#flea)"/>
+  </g>
+
+  <text x="14" y="194" fill="#94a3b8" font-size="9.5">Orden del despeje: primero r (solo y), luego q (usa r), y s se rellena: la suma 0 vale en exactitud.</text>
+  <text x="14" y="212" fill="#64748b" font-size="8">Sentido contrario a a-pixel.svg (assets/readme/): cada clic se redondea desde cero</text>
+  <text x="14" y="224" fill="#64748b" font-size="8">no se encadenan fracciones (ver derivaAcumulativa.md) · el hex final sale entero y con suma 0</text>
+</svg>

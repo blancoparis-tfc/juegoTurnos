@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 262" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="262" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">El picking reparte el plano: cada punto pide la casilla mas cercana</text>
+
+  <!-- disco de radio 2 (19 casillas), origen en (140,140), radio 15: x=26(q+r/2), y=-22.5r -->
+  <g fill="#1e293b" stroke="#334155">
+    <polygon transform="translate(114,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(127,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(140,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(101,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(127,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(153,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(179,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(88,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(114,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(140,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(166,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(192,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(101,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(127,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(153,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(179,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(114,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(127,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(140,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  </g>
+
+  <!-- A: punto interior (centro de (1,0)) -->
+  <circle cx="166" cy="140" r="3.5" fill="#38bdf8"/>
+  <text x="176" y="136" fill="#38bdf8" font-size="10">A</text>
+  <!-- B: punto sobre la arista comun (0,0)-(1,0) -->
+  <circle cx="153" cy="140" r="3.5" fill="#60a5fa"/>
+  <text x="147" y="130" fill="#60a5fa" font-size="10">B</text>
+  <!-- C: vertice comun a (0,0), (1,0), (1,-1) -->
+  <circle cx="153" cy="147.5" r="3.5" fill="#f59e0b"/>
+  <text x="147" y="160" fill="#f59e0b" font-size="10">C</text>
+
+  <!-- legenda a la derecha -->
+  <g>
+    <circle cx="256" cy="106" r="3.5" fill="#38bdf8"/>
+    <text x="266" y="110" fill="#f8fafc" font-size="10">A · interior: gana una casilla, sin ambiguedad</text>
+    <circle cx="256" cy="134" r="3.5" fill="#60a5fa"/>
+    <text x="266" y="138" fill="#f8fafc" font-size="10">B · sobre una arista: empata con 1 vecina</text>
+    <circle cx="256" cy="162" r="3.5" fill="#f59e0b"/>
+    <text x="266" y="166" fill="#f8fafc" font-size="10">C · sobre un vertice: empata con 2 vecinas</text>
+    <text x="266" y="192" fill="#94a3b8" font-size="9">Los empates B y C son validos en cualquiera</text>
+    <text x="266" y="206" fill="#94a3b8" font-size="9">de sus casillas: el redondeo cúbico elige</text>
+    <text x="266" y="220" fill="#94a3b8" font-size="9">una de forma determinista, jamas un (q,r,s)</text>
+    <text x="266" y="234" fill="#94a3b8" font-size="9">con suma distinta de 0.</text>
+  </g>
+
+  <text x="14" y="248" fill="#64748b" font-size="8">Disco de radio 2 (19 casillas) · hex pointy-top radio 15, escema · el juego dibuja con RADIO_HEXAGONO = 50</text>
+</svg>
