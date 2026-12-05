@@ -1,5 +1,4 @@
 use bevy::math::Vec2;
-use std::collections::HashMap;
 use std::ops::Add;
 // 1. Estructura de la coordena hexagonal cºubica
 //
@@ -155,10 +154,12 @@ impl HexCoord {
     /// Nota sobre empates: `f32::round` redondea el `.5` lejos de cero, y los `if`
     /// comparan con `>` estricto, así que un doble empate cae siempre al mismo brazo.
     fn redondeo_cubico(q_frac: f32, r_frac: f32, s_frac: f32) -> Self {
+        // redondeamos
         let mut rq = q_frac.round();
         let mut rr = r_frac.round();
         let mut rs = s_frac.round();
 
+        // Calculamos el error
         let error_q = (rq - q_frac).abs();
         let error_r = (rr - r_frac).abs();
         let error_s = (rs - s_frac).abs();
@@ -203,6 +204,12 @@ impl Add for HexCoord {
 /*
  * En lugar de reservar memoria para una matriz bidimensional gigante con casillas vacías (ineficiente para mapas irregulares), el tablero se indexa mediante las coordenadas como llave. El motor Bevy puede validar si una casilla existe u obtener sus modificadores de terreno en tiempo constante O(1).
  */
+/// Terreno de una casilla. Valor simple y copiable, comparable e imprimible:
+/// `Debug`/`PartialEq` para los tests, `Copy` para leerlo de un `get()` del
+/// mapa (p. ej. minimapa doc 044) y `Hash` por si se usa como clave (doc 048).
+/// El `TableroTactico` que indexa estos terrenos es un Recurso de juego y
+/// vive en `game_systems` (paso 007).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum TipoTerreno {
     Llanura,
     Bosque,
@@ -210,13 +217,10 @@ pub enum TipoTerreno {
     Casa,
 }
 
-pub struct TableroTactico {
-    pub casillas: HashMap<HexCoord, TipoTerreno>,
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::HashMap;
 
     /// El constructor preserva q/r y calcula s para cumplir el invariante.
     /// q + r + s = 0  (2 -1 -1 = 0)
@@ -579,7 +583,10 @@ mod tests {
             HexCoord::desde_pixel(Vec2::new(43.3013, -75.0), radio),
             HexCoord::new(0, 1)
         );
-        assert_eq!(HexCoord::desde_pixel(Vec2::ZERO, radio), HexCoord::new(0, 0));
+        assert_eq!(
+            HexCoord::desde_pixel(Vec2::ZERO, radio),
+            HexCoord::new(0, 0)
+        );
     }
 
     /// Ida y vuelta: desde_pixel(c.a_pixel(R), R) == c en las 37 casillas del disco de

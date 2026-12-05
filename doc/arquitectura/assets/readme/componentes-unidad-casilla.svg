@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 780" width="100%" role="img" aria-label="Componentes por entidad">
+<style>text{font-family:system-ui,Segoe UI,Arial,sans-serif}</style>
+<rect x="0" y="0" width="1180" height="780" rx="12" fill="#0f172a"/>
+<rect x="20.0" y="16.0" width="470.0" height="28.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="30.0" y="34.0" font-size="14" fill="#38bdf8" text-anchor="start">define game_systems / combat_system</text>
+<rect x="620.0" y="16.0" width="540.0" height="28.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="630.0" y="34.0" font-size="14" fill="#38bdf8" text-anchor="start">define render_system</text>
+<rect x="40.0" y="70.0" width="540.0" height="230.0" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2.0" stroke-dasharray="6,4"/>
+<text x="40.0" y="60.0" font-size="13" fill="#38bdf8" text-anchor="start">ENTIDAD: la ficha de combate (muchos componentes en una sola entidad)</text>
+<path d="M20,0 L64,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(60.0,92.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="105.0" y="109.0" font-size="13" fill="#38bdf8" text-anchor="middle">Unidad</text>
+<path d="M20,0 L89,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(170.0,92.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="227.5" y="109.0" font-size="13" fill="#38bdf8" text-anchor="middle">PosicionHex</text>
+<text x="305.0" y="109.0" font-size="12" fill="#94a3b8" text-anchor="start">marcador + casilla cubica</text>
+<path d="M20,0 L94,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(60.0,142.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="120.0" y="159.0" font-size="13" fill="#38bdf8" text-anchor="middle">Estadisticas</text>
+<path d="M20,0 L94,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(200.0,142.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="260.0" y="159.0" font-size="13" fill="#38bdf8" text-anchor="middle">PuntosAccion</text>
+<path d="M20,0 L114,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(340.0,142.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="410.0" y="159.0" font-size="13" fill="#38bdf8" text-anchor="middle">EconomiaUnidad</text>
+<path d="M20,0 L104,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(60.0,192.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="125.0" y="209.0" font-size="13" fill="#38bdf8" text-anchor="middle">EstadoGuardia</text>
+<path d="M20,0 L104,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(210.0,192.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="275.0" y="209.0" font-size="13" fill="#38bdf8" text-anchor="middle">PerfilCombate</text>
+<path d="M20,0 L74,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(350.0,192.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="400.0" y="209.0" font-size="13" fill="#38bdf8" text-anchor="middle">Elevacion</text>
+<path d="M20,0 L94,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(460.0,192.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="520.0" y="209.0" font-size="13" fill="#38bdf8" text-anchor="middle">Experiencia</text>
+<text x="60.0" y="255.0" font-size="12" fill="#94a3b8" text-anchor="start">PerfilCombate, Elevacion y Experiencia los aporta combat_system</text>
+<text x="40.0" y="325.0" font-size="12" fill="#e2e8f0" text-anchor="start">bundle de hecho hoy: spawn_bundle, solo en los tests de game_systems</text>
+<rect x="620.0" y="70.0" width="540.0" height="150.0" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2.0" stroke-dasharray="6,4"/>
+<text x="620.0" y="60.0" font-size="13" fill="#38bdf8" text-anchor="start">ENTIDAD: la casilla dibujada (spawn en lote)</text>
+<path d="M20,0 L114,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(640.0,92.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="710.0" y="109.0" font-size="13" fill="#38bdf8" text-anchor="middle">CasillaVisual</text>
+<text x="800.0" y="109.0" font-size="12" fill="#94a3b8" text-anchor="start">marcador: la spawn dibujar_tablero_inicial</text>
+<path d="M20,0 L74,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(640.0,142.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="690.0" y="159.0" font-size="13" fill="#38bdf8" text-anchor="middle">Mesh2d</text>
+<path d="M20,0 L134,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(760.0,142.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="840.0" y="159.0" font-size="13" fill="#38bdf8" text-anchor="middle">MeshMaterial2d</text>
+<path d="M20,0 L114,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(940.0,142.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="1010.0" y="159.0" font-size="13" fill="#38bdf8" text-anchor="middle">Transform</text>
+<text x="640.0" y="200.0" font-size="12" fill="#94a3b8" text-anchor="start">una casilla NO lleva PosicionHex: la posicion logica es de la ficha</text>
+<text x="620.0" y="260.0" font-size="12" fill="#94a3b8" text-anchor="start">spawn mas Transform (posicion en pixel desde a_pixel)</text>
+<rect x="20.0" y="380.0" width="560.0" height="250.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+<text x="20.0" y="404.0" font-size="14" fill="#38bdf8" text-anchor="start">quien escribe cada componente</text>
+<text x="28.0" y="432.0" font-size="12" fill="#94a3b8" text-anchor="start">PosicionHex</text>
+<line x1="150.0" y1="428.0" x2="170.0" y2="428.0" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="170.0,428.0 161.8,431.7 161.8,424.3" fill="#4ade80"/>
+<text x="176.0" y="432.0" font-size="12" fill="#60a5fa" text-anchor="start">sistema_movimiento_tactico (unico escritor)</text>
+<text x="28.0" y="460.0" font-size="12" fill="#94a3b8" text-anchor="start">Estadisticas</text>
+<line x1="150.0" y1="456.0" x2="170.0" y2="456.0" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="170.0,456.0 161.8,459.7 161.8,452.3" fill="#4ade80"/>
+<text x="176.0" y="460.0" font-size="12" fill="#60a5fa" text-anchor="start">procesar_combate (dano) y gestionar_bajas</text>
+<text x="28.0" y="488.0" font-size="12" fill="#94a3b8" text-anchor="start">Experiencia</text>
+<line x1="150.0" y1="484.0" x2="170.0" y2="484.0" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="170.0,484.0 161.8,487.7 161.8,480.3" fill="#4ade80"/>
+<text x="176.0" y="488.0" font-size="12" fill="#60a5fa" text-anchor="start">procesar_combate (xp)</text>
+<text x="28.0" y="516.0" font-size="12" fill="#94a3b8" text-anchor="start">Transform</text>
+<line x1="150.0" y1="512.0" x2="170.0" y2="512.0" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="170.0,512.0 161.8,515.7 161.8,508.3" fill="#4ade80"/>
+<text x="176.0" y="516.0" font-size="12" fill="#60a5fa" text-anchor="start">sincronizar_visuales_unidades (desde PosicionHex)</text>
+<text x="28.0" y="544.0" font-size="12" fill="#94a3b8" text-anchor="start">PuntosAccion</text>
+<line x1="150.0" y1="540.0" x2="170.0" y2="540.0" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="170.0,540.0 161.8,543.7 161.8,536.3" fill="#4ade80"/>
+<text x="176.0" y="544.0" font-size="12" fill="#60a5fa" text-anchor="start">movimiento lo gasta, economia lo recarga</text>
+<text x="28.0" y="572.0" font-size="12" fill="#94a3b8" text-anchor="start">los demas</text>
+<line x1="150.0" y1="568.0" x2="170.0" y2="568.0" stroke="#4ade80" stroke-width="1.6" stroke-dasharray="5,4"/>
+<polygon points="170.0,568.0 161.8,571.7 161.8,564.3" fill="#4ade80"/>
+<text x="176.0" y="572.0" font-size="12" fill="#94a3b8" text-anchor="start">solo lectura, o sin usar aun (EstadoGuardia)</text>
+<rect x="620.0" y="380.0" width="540.0" height="220.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+<text x="620.0" y="404.0" font-size="14" fill="#38bdf8" text-anchor="start">los tres sistemas de render</text>
+<text x="628.0" y="432.0" font-size="12" fill="#60a5fa" text-anchor="start">dibujar_tablero_inicial (Startup): spawn de la casilla</text>
+<text x="628.0" y="460.0" font-size="12" fill="#60a5fa" text-anchor="start">sincronizar_visuales_unidades (Update): el espejo</text>
+<text x="644.0" y="484.0" font-size="12" fill="#94a3b8" text-anchor="start">Query (&amp;PosicionHex, &amp;mut Transform) + With&lt;Unidad&gt; + Changed</text>
+<text x="628.0" y="512.0" font-size="12" fill="#60a5fa" text-anchor="start">detectar_clic_tablero (Update): ventana + camara + raton</text>
+<text x="644.0" y="536.0" font-size="12" fill="#94a3b8" text-anchor="start">debe ir despues de TransformSystems::Propagate</text>
+<text x="628.0" y="572.0" font-size="12" fill="#94a3b8" text-anchor="start">sincronizar y clic ya en main.rs; falta dibujar</text>
+<rect x="20.0" y="640.0" width="1140.0" height="120.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28.0" y="666.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">unidad = Unidad + PosicionHex + Estadisticas + PuntosAccion + EconomiaUnidad + EstadoGuardia</text>
+<text x="28.0" y="686.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">         + PerfilCombate + Elevacion + Experiencia  (los tres, de combat_system)</text>
+<text x="28.0" y="706.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">casilla = CasillaVisual + Mesh2d + MeshMaterial2d&lt;ColorMaterial&gt; + Transform</text>
+<text x="28.0" y="726.0" font-family="Consolas,monospace" font-size="12" fill="#94a3b8">un Bundle explicito llegara con el doc 021: hoy es una convencion entre spawns de test</text>
+<text x="20.0" y="754.0" font-size="12" fill="#94a3b8" text-anchor="start">ningun spawn en la app real todavia: los unicos existentes estan en los tests.</text>
+</svg>

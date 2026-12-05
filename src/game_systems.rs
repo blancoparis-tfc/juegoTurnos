@@ -1,5 +1,5 @@
-use crate::hex_grid::HexCoord; // crate:: empieza desde la raíz del proyecto; hex_grid es el módulo donde definimos HexCoord
-use bevy::prelude::*;
+use crate::hex_grid::{HexCoord, TipoTerreno}; // crate:: empieza desde la raíz del proyecto; hex_grid es el módulo donde definimos HexCoord y TipoTerreno
+use bevy::{platform::collections::HashMap, prelude::*};
 /*
  * 1. COMPONENTES (Estructuras de Datos)
  */
@@ -54,6 +54,17 @@ pub struct ColaIniciativa {
     pub indice_actual: usize,        // Posición de la unidad que tiene el turno
 }
 
+// Convertimos el tablero en un Recurso global accesible por cualquier sistema
+#[derive(Resource, Debug, Default)]
+pub struct TableroTactico {
+    pub casillas: HashMap<HexCoord, TipoTerreno>,
+}
+// Nuevo Evento: Se dispara cuando el jugador hace clic en la pantalla
+#[derive(Message, Debug)]
+pub struct EventoOrdenMovimiento {
+    pub destino: HexCoord,
+}
+
 /*
  * SISTEMAS (La lógica del juego)
  */
@@ -90,44 +101,58 @@ pub fn calcular_linea_de_tiempo(
 }
 
 /// Sistema B: mueve la unidad activa del turno a la casilla vecina y le descuenta 1 PA.
-///
-/// Por ahora la dirección es fija (este) como prueba; la entrada real llegará por clic de ratón.
+/*
+El sistema comprobará tres reglas fundamentales antes de autorizar el paso:
+1. Que el hexágono destino exista dentro del diccionario TableroTactico.
+2. Que esté a exactamente 1 casilla de distancia (movimiento paso a paso).
+3. Que la unidad activa tenga al menos 1 Punto de Acción (PA) disponible.
+*/
 pub fn sistema_movimiento_tactico(
+    mut eventos_movimiento: MessageReader<EventoOrdenMovimiento>,
     mut query: Query<(&mut PosicionHex, &mut PuntosAccion), With<Unidad>>,
     cola: Res<ColaIniciativa>,
+    tablero: Res<TableroTactico>,
 ) {
-    // Si la cola está vacía, no hay nada que hacer
-    if cola.orden_unidades.is_empty() {
-        return;
-    }
+    // Leemos todos los clics ocurridos en este fotograma
+    for evento in eventos_movimiento.read() {
+        // Si la cola está vacía, no hay nada que hacer
+        if cola.orden_unidades.is_empty() {
+            return;
+        }
 
-    // Obtenemos la entidad que tiene el turno actual
-    let entidad_activa = cola.orden_unidades[cola.indice_actual];
+        // 1. Validamos que el destino exista dentro de los limites del mapa
+        if !tablero.casillas.contains_key(&evento.destino) {
+            // Avisamos por log de que el clic no corresponde a ninguna casilla del mapa
+            tracing::info!("🚫 Clic fuera del tablero: {:?}", evento.destino);
+            // Descartamos la orden y pasamos al siguiente evento pendiente
+            continue;
+        }
 
-    // Buscamos los componentes de la unidad activa mediante su ID
-    if let Ok((mut posicion, mut pa)) = query.get_mut(entidad_activa) {
-        let movimientos = 1; // Coste en puntos de acción de un movimiento
-        if pa.actuales >= movimientos {
-            // TODO: dirección fija (este) solo para probar; luego vendrá el clic del ratón
-            let direccion_este: u8 = 1; // Índice en VECINOS_DIRECCIONALES (0-5)
-            let nueva_posicion = posicion.0.obtener_vecino(direccion_este);
+        let entidad_activa = cola.orden_unidades[cola.indice_actual];
 
-            // Aplicamos el cambio: nueva posición y descuento de PA
-            posicion.0 = nueva_posicion;
-            pa.actuales -= movimientos;
+        if let Ok((mut posicion, mut pa)) = query.get_mut(entidad_activa) {
+            // 2. Validamos que el destino sea un vecino directo (distancia == 1)
+            let distancia = posicion.0.distancia_a(&evento.destino);
+            if distancia != 1 {
+                tracing::warn!(
+                    "⚠️ Solo puedes moverte a casillas adyacentes (Distancia actual: {})",
+                    distancia
+                );
+                continue;
+            }
 
-            tracing::info!(
-                "Unidad activa {} movida a: {:?}",
-                entidad_activa,
-                nueva_posicion
-            );
-        } else {
-            tracing::info!(
-                "Unidad {} no tiene suficientes puntos de acción para moverse (necesita {}, tiene {})",
-                entidad_activa,
-                movimientos,
-                pa.actuales
-            );
+            // 3. Validamos Puntos de accion disponibles
+            if pa.actuales >= 1 {
+                posicion.0 = evento.destino;
+                pa.actuales -= 1;
+                tracing::info!(
+                    "🏃 Unidad movida a {:?}. PA restantes: {}",
+                    posicion.0,
+                    pa.actuales
+                );
+            } else {
+                tracing::warn!("🚫 ¡Sin Puntos de Acción! Termina el turno de esta unidad.");
+            }
         }
     }
 }
@@ -176,8 +201,54 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .init_resource::<ColaIniciativa>()
-            .init_resource::<TesoreriaJugador>();
+            .init_resource::<TesoreriaJugador>()
+            .init_resource::<TableroTactico>()
+            .add_message::<EventoOrdenMovimiento>();
         app
+    }
+
+    /// Marcador de un solo uso: la orden de movimiento que debe emitir `emisor_orden`.
+    #[derive(Resource)]
+    struct OrdenPendiente(pub HexCoord);
+
+    /// Emite una única `EventoOrdenMovimiento` y se quita de en medio (igual que el
+    /// `gatillo_ataque` de la batería de combate): la orden real llegará del clic (007).
+    fn emisor_orden(
+        mut commands: Commands,
+        orden: Option<Res<OrdenPendiente>>,
+        mut escritor: MessageWriter<EventoOrdenMovimiento>,
+    ) {
+        if let Some(o) = orden {
+            escritor.write(EventoOrdenMovimiento { destino: o.0 });
+            commands.remove_resource::<OrdenPendiente>();
+        }
+    }
+
+    /// Añade `casilla` al tablero de test como Llanura, para que el destino exista.
+    fn con_casilla(app: &mut App, casilla: HexCoord) {
+        app.world_mut()
+            .resource_mut::<TableroTactico>()
+            .casillas
+            .insert(casilla, TipoTerreno::Llanura);
+    }
+
+    /// Varias ordenes para un mismo fotograma (varios clics en un frame).
+    #[derive(Resource)]
+    struct OrdenesPendientes(Vec<HexCoord>);
+
+    /// Emite todas las ordenes pendientes de golpe y se quita de en medio: sirve para
+    /// ejercitar el bucle `for evento in eventos_movimiento.read()` del sistema.
+    fn emisor_ordenes(
+        mut commands: Commands,
+        ordenes: Option<Res<OrdenesPendientes>>,
+        mut escritor: MessageWriter<EventoOrdenMovimiento>,
+    ) {
+        if let Some(o) = ordenes {
+            for destino in o.0.iter() {
+                escritor.write(EventoOrdenMovimiento { destino: *destino });
+            }
+            commands.remove_resource::<OrdenesPendientes>();
+        }
     }
 
     /// Línea de tiempo: la cola queda ordenada por velocidad de mayor a menor
@@ -188,15 +259,36 @@ mod tests {
         app.add_systems(Update, calcular_linea_de_tiempo);
         let lento = app
             .world_mut()
-            .spawn((Unidad, Estadisticas { vida_actual: 10, vida_maxima: 10, velocidad: 3 }))
+            .spawn((
+                Unidad,
+                Estadisticas {
+                    vida_actual: 10,
+                    vida_maxima: 10,
+                    velocidad: 3,
+                },
+            ))
             .id();
         let rapida = app
             .world_mut()
-            .spawn((Unidad, Estadisticas { vida_actual: 10, vida_maxima: 10, velocidad: 10 }))
+            .spawn((
+                Unidad,
+                Estadisticas {
+                    vida_actual: 10,
+                    vida_maxima: 10,
+                    velocidad: 10,
+                },
+            ))
             .id();
         let media = app
             .world_mut()
-            .spawn((Unidad, Estadisticas { vida_actual: 10, vida_maxima: 10, velocidad: 5 }))
+            .spawn((
+                Unidad,
+                Estadisticas {
+                    vida_actual: 10,
+                    vida_maxima: 10,
+                    velocidad: 5,
+                },
+            ))
             .id();
 
         app.update();
@@ -206,50 +298,87 @@ mod tests {
         assert_eq!(cola.indice_actual, 0);
     }
 
-    /// Movimiento táctico: la unidad activa se mueve al vecino Este y gasta 1 PA.
+    /// Movimiento táctico: la unidad activa se mueve al vecino Este que se le
+    /// ordene por mensaje y gasta 1 PA.
     #[test]
     fn movimiento_gasta_punto_y_mueve_al_este() {
         let mut app = app_base();
-        app.add_systems(Update, sistema_movimiento_tactico);
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico).chain(),
+        );
         let origen = HexCoord::new(0, 0);
+        let destino = origen.obtener_vecino(1); // dirección Este
+        con_casilla(&mut app, destino);
+        app.world_mut()
+            .insert_resource(OrdenPendiente(destino));
         let unidad = app
             .world_mut()
             .spawn((
                 Unidad,
                 PosicionHex(origen),
-                PuntosAccion { actuales: 2, maximos: 2 },
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
             ))
             .id();
-        app.world_mut().resource_mut::<ColaIniciativa>().orden_unidades = vec![unidad];
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![unidad];
 
         app.update();
 
-        let pos = app.world().get::<PosicionHex>(unidad).expect("componente PosicionHex");
-        let pa = app.world().get::<PuntosAccion>(unidad).expect("componente PuntosAccion");
+        let pos = app
+            .world()
+            .get::<PosicionHex>(unidad)
+            .expect("componente PosicionHex");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(unidad)
+            .expect("componente PuntosAccion");
         assert_eq!(pos.0, origen.obtener_vecino(1)); // dirección Este
         assert_eq!(pa.actuales, 1);
     }
 
-    /// Movimiento táctico: sin puntos de acción la unidad no se mueve.
+    /// Movimiento táctico: sin puntos de acción la unidad no se mueve, aunque la
+    /// orden sea válida (casilla existente y vecina).
     #[test]
     fn movimiento_sin_puntos_no_actua() {
         let mut app = app_base();
-        app.add_systems(Update, sistema_movimiento_tactico);
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico).chain(),
+        );
         let origen = HexCoord::new(2, -4);
+        let destino = origen.obtener_vecino(1);
+        con_casilla(&mut app, destino);
+        app.world_mut().insert_resource(OrdenPendiente(destino));
         let unidad = app
             .world_mut()
             .spawn((
                 Unidad,
                 PosicionHex(origen),
-                PuntosAccion { actuales: 0, maximos: 2 },
+                PuntosAccion {
+                    actuales: 0,
+                    maximos: 2,
+                },
             ))
             .id();
-        app.world_mut().resource_mut::<ColaIniciativa>().orden_unidades = vec![unidad];
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![unidad];
 
         app.update();
 
-        let pos = app.world().get::<PosicionHex>(unidad).expect("componente PosicionHex");
-        let pa = app.world().get::<PuntosAccion>(unidad).expect("componente PuntosAccion");
+        let pos = app
+            .world()
+            .get::<PosicionHex>(unidad)
+            .expect("componente PosicionHex");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(unidad)
+            .expect("componente PuntosAccion");
         assert_eq!(pos.0, origen);
         assert_eq!(pa.actuales, 0);
     }
@@ -258,14 +387,273 @@ mod tests {
     #[test]
     fn movimiento_con_cola_vacia_no_panica() {
         let mut app = app_base();
-        app.add_systems(Update, sistema_movimiento_tactico);
-        app.world_mut().spawn((
-            Unidad,
-            PosicionHex(HexCoord::new(0, 0)),
-            PuntosAccion { actuales: 2, maximos: 2 },
-        ));
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico).chain(),
+        );
+        let destino = HexCoord::new(0, 0).obtener_vecino(1);
+        con_casilla(&mut app, destino);
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let unidad = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(HexCoord::new(0, 0)),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+            ))
+            .id();
 
-        app.update(); // no debe panicar
+        app.update(); // no debe panicar con la cola vacía
+
+        assert_eq!(
+            app.world().get::<PosicionHex>(unidad).unwrap().0,
+            HexCoord::new(0, 0)
+        );
+    }
+
+    /// El 007: el destino no está dado de alta en `TableroTactico`, así que la orden se
+    /// descarta por la rama del 🚫 (`tablero.casillas.contains_key`). No se mueve nadie
+    /// y no se gasta ni un punto de acción.
+    #[test]
+    fn destino_fuera_del_tablero_no_mueve_ni_gasta_pa() {
+        let mut app = app_base();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico).chain(),
+        );
+        let origen = HexCoord::new(0, 0);
+        let destino = origen.obtener_vecino(1); // vecina legitima, pero NO existe en el mapa
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let unidad = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![unidad];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(unidad)
+            .expect("componente PosicionHex");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(unidad)
+            .expect("componente PuntosAccion");
+        assert_eq!(pos.0, origen, "una casilla fuera del mapa no debe mover");
+        assert_eq!(pa.actuales, 2, "la orden descartada no gasta PA");
+    }
+
+    /// El 007: la casilla sí existe en el mapa pero no es vecina (distancia 2), así que
+    /// la orden cae por la rama del ⚠️. Mismo origen y mismos PA que después del update.
+    #[test]
+    fn destino_no_adyacente_se_descarta() {
+        let mut app = app_base();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico).chain(),
+        );
+        let origen = HexCoord::new(-1, 3);
+        let vecina = origen.obtener_vecino(0);
+        let destino = vecina.obtener_vecino(0); // dos pasos en la misma direccion: distancia 2
+        con_casilla(&mut app, vecina);
+        con_casilla(&mut app, destino); // el limite que falla es la vecindad, no la existencia
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let unidad = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![unidad];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(unidad)
+            .expect("componente PosicionHex");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(unidad)
+            .expect("componente PuntosAccion");
+        assert_eq!(pos.0, origen, "solo se puede mover a una casilla vecina");
+        assert_eq!(pa.actuales, 2, "y la orden rechazada no gasta PA");
+    }
+
+    /// La orden solo la ejecuta la unidad señalada por `indice_actual` de la cola: las
+    /// demas pasan por el mismo `Query` pero no se enteran. Es la base del turnado.
+    #[test]
+    fn solo_se_mueve_la_unidad_activa_de_la_cola() {
+        let mut app = app_base();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico).chain(),
+        );
+        let origen_inactiva = HexCoord::new(0, 0);
+        let origen_activa = HexCoord::new(5, -5);
+        let destino = origen_activa.obtener_vecino(2);
+        con_casilla(&mut app, destino);
+        let inactiva = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen_inactiva),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+            ))
+            .id();
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen_activa),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+            ))
+            .id();
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        {
+            let mut cola = app.world_mut().resource_mut::<ColaIniciativa>();
+            cola.orden_unidades = vec![inactiva, activa];
+            cola.indice_actual = 1; // el turno es de la segunda
+        }
+
+        app.update();
+
+        let pos_inactiva = app
+            .world()
+            .get::<PosicionHex>(inactiva)
+            .expect("PosicionHex de la inactiva");
+        let pa_inactiva = app
+            .world()
+            .get::<PuntosAccion>(inactiva)
+            .expect("PA de la inactiva");
+        let pos_activa = app
+            .world()
+            .get::<PosicionHex>(activa)
+            .expect("PosicionHex de la activa");
+        let pa_activa = app
+            .world()
+            .get::<PuntosAccion>(activa)
+            .expect("PA de la activa");
+        assert_eq!(pos_activa.0, destino, "la unidad activa si se mueve");
+        assert_eq!(pa_activa.actuales, 1, "y es la que gasta el punto");
+        assert_eq!(pos_inactiva.0, origen_inactiva, "la otra no se entera");
+        assert_eq!(pa_inactiva.actuales, 2, "ni gasta PA");
+    }
+
+    /// Dos clics en el mismo fotograma llegan como dos `EventoOrdenMovimiento` y el
+    /// sistema los procesa en orden dentro del mismo `update()`: la unidad encadena
+    /// los dos saltos y gasta dos puntos.
+    #[test]
+    fn dos_ordenes_en_el_mismo_frame_se_procesan_en_orden() {
+        let mut app = app_base();
+        app.add_systems(
+            Update,
+            (emisor_ordenes, sistema_movimiento_tactico).chain(),
+        );
+        let origen = HexCoord::new(0, 0);
+        let primero = origen.obtener_vecino(1);
+        let segundo = primero.obtener_vecino(1); // dos saltos en la misma direccion
+        con_casilla(&mut app, primero);
+        con_casilla(&mut app, segundo);
+        app.world_mut()
+            .insert_resource(OrdenesPendientes(vec![primero, segundo]));
+        let unidad = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 3,
+                    maximos: 3,
+                },
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![unidad];
+
+        app.update(); // un solo fotograma, dos ordenes
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(unidad)
+            .expect("componente PosicionHex");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(unidad)
+            .expect("componente PuntosAccion");
+        assert_eq!(pos.0, segundo, "las dos ordenes se encadenan en el mismo frame");
+        assert_eq!(pa.actuales, 1, "cada salto gasta un punto");
+    }
+
+    /// El `MessageReader` guarda el cursor entre fotogramas: una orden ya procesada no
+    /// se vuelve a ejecutar en el `update()` siguiente (no gasta un segundo punto).
+    /// Es la pareja del `el_cursor_del_reader_no_repite_el_dano` de la batería de combate.
+    #[test]
+    fn la_orden_no_se_repite_al_siguiente_frame() {
+        let mut app = app_base();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico).chain(),
+        );
+        let origen = HexCoord::new(0, 0);
+        let destino = origen.obtener_vecino(1);
+        con_casilla(&mut app, destino);
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let unidad = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 3,
+                    maximos: 3,
+                },
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![unidad];
+
+        app.update(); // la orden llega y se gasta
+        app.update(); // sin eventos nuevos: no debe volver a pasar nada
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(unidad)
+            .expect("componente PosicionHex");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(unidad)
+            .expect("componente PuntosAccion");
+        assert_eq!(pos.0, destino, "la unidad queda en el destino");
+        assert_eq!(pa.actuales, 2, "un solo salto, un solo punto gastado");
     }
 
     /// Economía de fin de ronda: los héroes no pagan mantenimiento, se cobra el
@@ -278,16 +666,28 @@ mod tests {
             .world_mut()
             .spawn((
                 Unidad,
-                EconomiaUnidad { costo_mantenimiento: 12, es_heroe: false },
-                PuntosAccion { actuales: 0, maximos: 3 },
+                EconomiaUnidad {
+                    costo_mantenimiento: 12,
+                    es_heroe: false,
+                },
+                PuntosAccion {
+                    actuales: 0,
+                    maximos: 3,
+                },
             ))
             .id();
         let heroe = app
             .world_mut()
             .spawn((
                 Unidad,
-                EconomiaUnidad { costo_mantenimiento: 20, es_heroe: true },
-                PuntosAccion { actuales: 1, maximos: 4 },
+                EconomiaUnidad {
+                    costo_mantenimiento: 20,
+                    es_heroe: true,
+                },
+                PuntosAccion {
+                    actuales: 1,
+                    maximos: 4,
+                },
             ))
             .id();
 
@@ -297,8 +697,14 @@ mod tests {
         assert_eq!(tesoreria.dinero, 30 - 12); // ingresos simulados (30) - mantenimiento del soldado
 
         // Cada unidad vuelve a sus puntos de acción máximos.
-        let pa_soldado = app.world().get::<PuntosAccion>(soldado).expect("PA del soldado");
-        let pa_heroe = app.world().get::<PuntosAccion>(heroe).expect("PA del héroe");
+        let pa_soldado = app
+            .world()
+            .get::<PuntosAccion>(soldado)
+            .expect("PA del soldado");
+        let pa_heroe = app
+            .world()
+            .get::<PuntosAccion>(heroe)
+            .expect("PA del héroe");
         assert_eq!(pa_soldado.actuales, pa_soldado.maximos);
         assert_eq!(pa_heroe.actuales, pa_heroe.maximos);
     }

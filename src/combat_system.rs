@@ -99,7 +99,9 @@ pub fn procesar_combate(
     for evento in eventos_ataque.read() {
         // El atacante o el defensor pueden haber sido despawneados este mismo frame
         // (contraataque previo, doc 012): si la entidad ya no existe, este ataque se descarta.
-        let Ok((pos_atk, perfil_atk, elev_atk)) = query_info.get(evento.atacante) else {
+        // La posicion del atacante no se usa todavia (el flanqueo ya la mira en el
+        // bucle de arriba); el guion bajo evita el aviso sin borrar el desestructurado.
+        let Ok((_pos_atk, perfil_atk, elev_atk)) = query_info.get(evento.atacante) else {
             continue;
         };
         let Ok((pos_def, perfil_def, elev_def)) = query_info.get(evento.defensor) else {

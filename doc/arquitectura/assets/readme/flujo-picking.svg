@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 560" width="100%" role="img" aria-label="Flujo del picking">
+<style>text{font-family:system-ui,Segoe UI,Arial,sans-serif}</style>
+<rect x="0" y="0" width="1180" height="560" rx="12" fill="#0f172a"/>
+<text x="30.0" y="50.0" font-size="16" fill="#e2e8f0" text-anchor="start">picking por pasos: un clic del jugador, en el orden real de un frame</text>
+<rect x="30.0" y="80.0" width="200.0" height="150.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="130.0" y="105.0" font-size="12" fill="#38bdf8" text-anchor="middle">ventana</text>
+<polygon points="103.0,152.5 103.0,137.5 90.0,130.0 77.0,137.5 77.0,152.5 90.0,160.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="133.0,152.5 133.0,137.5 120.0,130.0 107.0,137.5 107.0,152.5 120.0,160.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="163.0,152.5 163.0,137.5 150.0,130.0 137.0,137.5 137.0,152.5 150.0,160.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="103.0,178.5 103.0,163.5 90.0,156.0 77.0,163.5 77.0,178.5 90.0,186.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="133.0,178.5 133.0,163.5 120.0,156.0 107.0,163.5 107.0,178.5 120.0,186.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="163.0,178.5 163.0,163.5 150.0,156.0 137.0,163.5 137.0,178.5 150.0,186.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="103.0,204.5 103.0,189.5 90.0,182.0 77.0,189.5 77.0,204.5 90.0,212.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="133.0,204.5 133.0,189.5 120.0,182.0 107.0,189.5 107.0,204.5 120.0,212.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="163.0,204.5 163.0,189.5 150.0,182.0 137.0,189.5 137.0,204.5 150.0,212.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<path d="M0,-7 L6,0 L0,7 L-6,0 Z" transform="translate(130,155)" fill="#f59e0b"/>
+<rect x="360.0" y="80.0" width="200.0" height="150.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="460.0" y="105.0" font-size="12" fill="#38bdf8" text-anchor="middle">mundo de la camara</text>
+<polygon points="433.0,152.5 433.0,137.5 420.0,130.0 407.0,137.5 407.0,152.5 420.0,160.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="463.0,152.5 463.0,137.5 450.0,130.0 437.0,137.5 437.0,152.5 450.0,160.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="493.0,152.5 493.0,137.5 480.0,130.0 467.0,137.5 467.0,152.5 480.0,160.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="433.0,178.5 433.0,163.5 420.0,156.0 407.0,163.5 407.0,178.5 420.0,186.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="463.0,178.5 463.0,163.5 450.0,156.0 437.0,163.5 437.0,178.5 450.0,186.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="493.0,178.5 493.0,163.5 480.0,156.0 467.0,163.5 467.0,178.5 480.0,186.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="433.0,204.5 433.0,189.5 420.0,182.0 407.0,189.5 407.0,204.5 420.0,212.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="463.0,204.5 463.0,189.5 450.0,182.0 437.0,189.5 437.0,204.5 450.0,212.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="493.0,204.5 493.0,189.5 480.0,182.0 467.0,189.5 467.0,204.5 480.0,212.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<line x1="240.0" y1="155.0" x2="350.0" y2="155.0" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="350.0,155.0 341.8,158.7 341.8,151.3" fill="#4ade80"/>
+<text x="268.0" y="145.0" font-size="11" fill="#4ade80" text-anchor="start">a mundo</text>
+<rect x="690.0" y="80.0" width="200.0" height="150.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="790.0" y="105.0" font-size="12" fill="#38bdf8" text-anchor="middle">casilla</text>
+<polygon points="763.0,152.5 763.0,137.5 750.0,130.0 737.0,137.5 737.0,152.5 750.0,160.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="793.0,152.5 793.0,137.5 780.0,130.0 767.0,137.5 767.0,152.5 780.0,160.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="823.0,152.5 823.0,137.5 810.0,130.0 797.0,137.5 797.0,152.5 810.0,160.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="763.0,178.5 763.0,163.5 750.0,156.0 737.0,163.5 737.0,178.5 750.0,186.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="793.0,178.5 793.0,163.5 780.0,156.0 767.0,163.5 767.0,178.5 780.0,186.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="823.0,178.5 823.0,163.5 810.0,156.0 797.0,163.5 797.0,178.5 810.0,186.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="763.0,204.5 763.0,189.5 750.0,182.0 737.0,189.5 737.0,204.5 750.0,212.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="793.0,204.5 793.0,189.5 780.0,182.0 767.0,189.5 767.0,204.5 780.0,212.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="823.0,204.5 823.0,189.5 810.0,182.0 797.0,189.5 797.0,204.5 810.0,212.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="763.0,152.5 763.0,137.5 750.0,130.0 737.0,137.5 737.0,152.5 750.0,160.0" fill="#38bdf8" stroke="#334155" stroke-width="1.5"/>
+<line x1="570.0" y1="155.0" x2="680.0" y2="155.0" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="680.0,155.0 671.8,158.7 671.8,151.3" fill="#4ade80"/>
+<text x="590.0" y="145.0" font-size="11" fill="#4ade80" text-anchor="start">desde_pixel</text>
+<rect x="960.0" y="80.0" width="200.0" height="150.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<path d="M20,0 L144,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(975.0,127.0)" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
+<text x="1060.0" y="144.0" font-size="11" fill="#60a5fa" text-anchor="middle">EventoOrdenMovimiento</text>
+<text x="1060.0" y="190.0" font-size="12" fill="#94a3b8" text-anchor="middle">orden al motor de reglas</text>
+<line x1="895.0" y1="155.0" x2="955.0" y2="150.0" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="955.0,150.0 947.1,154.3 946.5,147.0" fill="#4ade80"/>
+<rect x="20.0" y="270.0" width="560.0" height="130.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+<text x="20.0" y="294.0" font-size="14" fill="#38bdf8" text-anchor="start">la orden de movimiento: emisor y lector ya estan en la app</text>
+<path d="M20,0 L164,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(30.0,327.0)" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
+<text x="125.0" y="344.0" font-size="13" fill="#60a5fa" text-anchor="middle">EventoOrdenMovimiento</text>
+<line x1="225.0" y1="340.0" x2="245.0" y2="340.0" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="245.0,340.0 236.8,343.7 236.8,336.3" fill="#4ade80"/>
+<text x="251.0" y="344.0" font-size="12" fill="#60a5fa" text-anchor="start">movimiento_tactico</text>
+<line x1="390.0" y1="340.0" x2="410.0" y2="340.0" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="410.0,340.0 401.8,343.7 401.8,336.3" fill="#4ade80"/>
+<text x="416.0" y="344.0" font-size="12" fill="#38bdf8" text-anchor="start">PosicionHex</text>
+<text x="30.0" y="385.0" font-family="Consolas,monospace" font-size="12" fill="#94a3b8">la emite detectar_clic_tablero, la lee movimiento_tactico</text>
+<rect x="620.0" y="270.0" width="540.0" height="130.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+<text x="620.0" y="294.0" font-size="14" fill="#38bdf8" text-anchor="start">el espejo al render</text>
+<path d="M20,0 L104,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(640.0,327.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="705.0" y="344.0" font-size="13" fill="#38bdf8" text-anchor="middle">PosicionHex</text>
+<line x1="775.0" y1="340.0" x2="795.0" y2="340.0" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="795.0,340.0 786.8,343.7 786.8,336.3" fill="#4ade80"/>
+<text x="801.0" y="344.0" font-size="12" fill="#60a5fa" text-anchor="start">sincronizar_visuales_unidades</text>
+<line x1="1000.0" y1="340.0" x2="1020.0" y2="340.0" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="1020.0,340.0 1011.8,343.7 1011.8,336.3" fill="#4ade80"/>
+<path d="M20,0 L64,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(1030.0,327.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="1075.0" y="344.0" font-size="13" fill="#38bdf8" text-anchor="middle">Transform</text>
+<text x="640.0" y="385.0" font-family="Consolas,monospace" font-size="12" fill="#94a3b8">Changed&lt;PosicionHex&gt; filtra: solo las fichas que se movieron</text>
+<rect x="20.0" y="430.0" width="1140.0" height="110.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+<text x="28.0" y="458.0" font-family="Consolas,monospace" font-size="12" fill="#4ade80">viewport_to_world_2d: (683.3, 435) de ventana -&gt; (43.30, -75.00) de mundo -&gt; casilla (0,1,-1)</text>
+<text x="28.0" y="480.0" font-family="Consolas,monospace" font-size="12" fill="#e2e8f0">el mismo punto a +/-20 px del centro sigue eligiendo la misma casilla: desde_pixel elige el centro mas proximo</text>
+<text x="28.0" y="502.0" font-family="Consolas,monospace" font-size="12" fill="#94a3b8">emisor, orden y lector registrados en main.rs; faltan la camara del mundo (024) y el spawn de dibujar_tablero</text>
+<text x="16.0" y="552.0" font-size="12" fill="#94a3b8" text-anchor="start">sin camara de la app no hay ventana que convertir (024), y sin dibujar_tablero en Startup el tablero logico queda vacio.</text>
+</svg>
