@@ -6,6 +6,7 @@
 use crate::game_systems::{PosicionHex, Unidad}; // la posición real vive ahí, no en este archivo
 use crate::hex_grid::HexCoord; // coordenadas cúbicas (q, r, s) y su conversión a píxel
 use bevy::{prelude::*, transform};
+use bevy::window::PrimaryWindow;
 
 /// Radio del hexágono en píxeles, medido de centro a vértice (**circunradio**).
 /// De él dependen las dos medidas que tienen que cuadrar:
@@ -20,6 +21,16 @@ pub const RADIO_HEXAGONO: f32 = 50.0;
 /// (`Query<&CasillaVisual>`, `With<CasillaVisual>`).
 #[derive(Component)]
 pub struct CasillaVisual;
+
+/// Recurso con la casilla que el ratón tiene **debajo en el último clic**.
+/// Lo escribe `detectar_clic_tablero` y lo leerán los sistemas que ejecutan
+/// órdenes (paso 007: `mover_unidad_con_raton`); mientras no se pulse nada
+/// vale `None`.
+///
+/// Se guarda aquí y no solo en el log porque un sistema que únicamente imprime
+/// no se puede comprobar en un test: el recurso es el contrato observable.
+#[derive(Resource, Default)]
+pub struct CasillaBajoCursor(pub Option<HexCoord>);
 
 //
 // 1. Sistema de arranque: pintar el suelo (Startup)
@@ -111,6 +122,49 @@ pub fn sincronizar_visuales_unidades(
         // profundidad manda sobre qué se dibuja encima, así el suelo no tapa a la
         // unidad sin tener que tocar el orden de los sistemas.
         transform.translation = Vec3::new(pixel.x, pixel.y, 10.0);
+    }
+}
+
+/// Sistema de `Update`: detecta sobre qué casilla hace clic el jugador.
+///
+/// Tres dependencias y tres salidas anticipadas, en este orden:
+///   * `botones_raton.just_pressed(Izquierda)`: solo el fotograma de la pulsación.
+///   * `q_ventana.single()`: la ventana primaria. Con **0 o 2** ventanas el
+///     `single()` falla y el sistema sale sin seleccionar nada.
+///   * `q_camara.single()`: igual con las cámaras — hoy hay una sola, pero el
+///     minimapa (doc 044) añadiría otra y esto dejaría de funcionar.
+///
+/// El cursor llega en **píxeles de ventana** (origen arriba-izquierda, `y` hacia
+/// abajo) y `viewport_to_world_2d` lo pasa a **coordenadas de mundo** (origen en
+/// el centro de la cámara, `y` hacia arriba), aplicando desplazamiento y zoom de
+/// la cámara. Por eso este sistema debe correr **después** de la propagación de
+/// transformaciones (`.after(TransformSystems::Propagate)` en `PostUpdate`, como
+/// recomienda la doc de Bevy); si no, usaría un `GlobalTransform` atrasado.
+///
+/// Escribe el resultado en [`CasillaBajoCursor`] y lo registra en consola (🖱️),
+/// que es como se valida en ventana el paso 006.
+pub fn detectar_clic_tablero(
+    botones_raton: Res<ButtonInput<MouseButton>>,
+    q_ventana: Query<&Window, With<PrimaryWindow>>,
+    q_camara: Query<(&Camera, &GlobalTransform)>,
+    mut casilla_bajo: ResMut<CasillaBajoCursor>,
+) {
+    // Solo ejecutamos la lógica en el fotograma exacto en que se pulsa el boton izquierdo
+    if botones_raton.just_pressed(MouseButton::Left) {
+        let Ok(ventana) = q_ventana.single() else { return; };
+        let Ok((camara, camara_transform)) = q_camara.single() else { return; };
+        // 1. Obtenemos la posición del cursor dentro de la ventana
+        if let Some(pos_cursor) = ventana.cursor_position() {
+            // 2. Traducimos la posición de la ventana a coordenadas del mundo 2D de Bevy
+            if let Ok(pos_mundo) = camara.viewport_to_world_2d(camara_transform, pos_cursor) {
+                // 3. Aplicamos nuestra fórmula inversa
+                let hex_seleccionado = HexCoord::desde_pixel(pos_mundo, RADIO_HEXAGONO);
+                casilla_bajo.0 = Some(hex_seleccionado);
+                // Traza de depuración: permite comprobar en la consola que la fórmula
+                // inversa (`HexCoord::desde_pixel`) asigna el clic al hexágono esperado.
+                info!("🖱️ Clic en píxel {:?} ➔ Hexágono: {:?}", pos_mundo, hex_seleccionado);
+            }
+        }
     }
 }
 
@@ -245,7 +299,7 @@ mod tests {
         let mut app = tablero_listo();
         let mut query = app.world_mut().query::<(&CasillaVisual, &Mesh2d)>();
         let mut iter = query.iter(app.world());
-        let primera = iter.next().expect("el tablero tiene casillas").1 .0.id();
+        let primera = iter.next().expect("el tablero tiene casillas").1.0.id();
         assert_eq!(iter.count(), 8);
         let mut query = app.world_mut().query::<(&CasillaVisual, &Mesh2d)>();
         for (_, malla) in query.iter(app.world()) {
@@ -338,14 +392,14 @@ mod tests {
         app.world_mut()
             .get_mut::<Transform>(unidad)
             .expect("Transform")
-            .translation = Vec3::new(-123.0, -456.0, 7.0);
+            .translation = Vec3::new(-123.0, -456.0, 7.0); // Esta coordenada es fake
         app.update(); // segunda pasada: PosicionHex no cambio
 
         let t = app.world().get::<Transform>(unidad).unwrap();
         assert!(
             casi_iguales(t.translation.x, -123.0)
                 && casi_iguales(t.translation.y, -456.0)
-                && casi_iguales(t.translation.z, 7.0),
+                && casi_iguales(t.translation.z, 7.0), // Miramos que no se ha movido por que ha mantenido una coordenada mal
             "sin cambio de PosicionHex el sistema no debe tocar el Transform"
         );
     }
@@ -382,6 +436,258 @@ mod tests {
                 && casi_iguales(t.translation.y, 4.0)
                 && casi_iguales(t.translation.z, 5.0),
             "sin Unidad no se mueve nada"
+        );
+    }
+
+    // ---- Bloque 3: `detectar_clic_tablero` (input) ----------------------------
+    //
+    // Ventana de prueba de 1280x720 y camara ortografica 1:1 con sus pixeles.
+    // Con la camara en el origen, el mapeo que hace `viewport_to_world_2d` es
+    // `mundo = (cx - 640, 360 - cy)`: el origen de la VENTANA esta arriba a la
+    // izquierda y el del MUNDO en el centro, con la Y invertida.
+    //
+    // OJO: `Camera2d` solo es un marcador; el componente `Projection` lo aporta
+    // `bevy_core_pipeline`, que `MinimalPlugins` no trae, y `viewport_to_world_2d`
+    // necesita ademas `camera.computed.target_info` (lo rellena el render world,
+    // que aqui no existe). Por eso la camara de test se monta a mano: proyeccion
+    // ortografica + tamano de destino escritos a mano. Son detalles de Bevy, no
+    // del juego: si en un upgrade cambian, fallan estos 8 tests y solo estos.
+
+    use bevy::camera::{Camera2d, OrthographicProjection, Projection, RenderTargetInfo, ScalingMode};
+    use bevy::math::UVec2;
+    use bevy::window::WindowResolution;
+
+    const ANCHO_VENTANA: u32 = 1280;
+    const ALTO_VENTANA: u32 = 720;
+
+    /// App con el sistema de clic montado: recurso de raton, recurso de
+    /// seleccion y `detectar_clic_tablero` en `Update`.
+    fn app_clic() -> App {
+        let mut app = app_render();
+        app.init_resource::<ButtonInput<MouseButton>>()
+            .init_resource::<CasillaBajoCursor>()
+            .add_systems(Update, detectar_clic_tablero);
+        app
+    }
+
+    /// Ventana primaria de 1280x720, sin cursor (lo pone `cursor_en`).
+    fn con_ventana(app: &mut App) {
+        let mut ventana = Window::default();
+        ventana.resolution = WindowResolution::new(ANCHO_VENTANA, ALTO_VENTANA);
+        app.world_mut().spawn((ventana, PrimaryWindow));
+    }
+
+    /// Mueve el cursor de la ventana primaria a una posicion en **pixeles de
+    /// ventana** (origen arriba-izquierda). `None` = fuera de la ventana.
+    fn cursor_en(app: &mut App, posicion: Option<Vec2>) {
+        let mut query = app.world_mut().query::<&mut Window>();
+        for mut ventana in query.iter_mut(app.world_mut()) {
+            ventana.set_cursor_position(posicion);
+        }
+    }
+
+    /// Camara 2D ortografica centrada en `centro` (coordenadas de mundo).
+    /// Se escribe `GlobalTransform` a la vez que `Transform` para no depender
+    /// del orden del `update()`: en la app real el sistema iria despues de
+    /// `TransformSystems::Propagate`.
+    fn con_camara(app: &mut App, centro: Vec3) {
+        let mut proyeccion = Projection::Orthographic(OrthographicProjection {
+            scaling_mode: ScalingMode::WindowSize,
+            ..OrthographicProjection::default_2d()
+        });
+        proyeccion.update(ANCHO_VENTANA as f32, ALTO_VENTANA as f32);
+
+        let mut camara = Camera::default();
+        camara.computed.clip_from_view = proyeccion.get_clip_from_view();
+        camara.computed.target_info = Some(RenderTargetInfo {
+            physical_size: UVec2::new(ANCHO_VENTANA, ALTO_VENTANA),
+            scale_factor: 1.0,
+        });
+
+        app.world_mut().spawn((
+            Camera2d,
+            camara,
+            proyeccion,
+            Transform::from_translation(centro),
+            GlobalTransform::from_translation(centro),
+        ));
+    }
+
+    /// Simula la pulsacion del boton izquierdo (no hay `InputPlugin`, asi que
+    /// nadie limpia el estado: los tests nunca pulsarian dos veces).
+    fn pulsar_izquierda(app: &mut App) {
+        app.world_mut()
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .press(MouseButton::Left);
+    }
+
+    fn seleccion(app: &App) -> Option<HexCoord> {
+        app.world().resource::<CasillaBajoCursor>().0
+    }
+
+    /// Sin pulsacion no hay seleccion, aunque ventana y camara esten listas.
+    #[test]
+    fn clic_sin_pulsacion_no_selecciona_nada() {
+        let mut app = app_clic();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::ZERO);
+        cursor_en(&mut app, Some(Vec2::new(640.0, 360.0)));
+
+        app.update();
+
+        assert_eq!(seleccion(&app), None, "sin clic no debe haber casilla");
+    }
+
+    /// El `q_ventana.single()` falla si no hay ventana primaria: salida limpia.
+    #[test]
+    fn clic_sin_ventana_no_selecciona() {
+        let mut app = app_clic();
+        con_camara(&mut app, Vec3::ZERO);
+        pulsar_izquierda(&mut app);
+
+        app.update();
+
+        assert_eq!(seleccion(&app), None, "sin ventana no hay cursor que leer");
+    }
+
+    /// Igualmente con la camara: sin `(&Camera, &GlobalTransform)` el clic se ignora.
+    #[test]
+    fn clic_sin_camara_no_selecciona() {
+        let mut app = app_clic();
+        con_ventana(&mut app);
+        cursor_en(&mut app, Some(Vec2::new(640.0, 360.0)));
+        pulsar_izquierda(&mut app);
+
+        app.update();
+
+        assert_eq!(seleccion(&app), None, "sin camara no hay ventana -> mundo");
+    }
+
+    /// `Window::cursor_position()` devuelve `None` con el cursor fuera: nada que convertir.
+    #[test]
+    fn cursor_fuera_de_la_ventana_no_selecciona() {
+        let mut app = app_clic();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::ZERO);
+        cursor_en(&mut app, None);
+        pulsar_izquierda(&mut app);
+
+        app.update();
+
+        assert_eq!(seleccion(&app), None, "sin cursor no hay casilla bajo el cursor");
+    }
+
+    /// El centro de la ventana es el centro del mundo, y el clic del paso 006
+    /// cae en `(0, 1, -1)`.
+    #[test]
+    fn clic_en_el_centro_de_un_hex_la_selecciona() {
+        let mut app = app_clic();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::ZERO);
+
+        // (640, 360) -> mundo (0, 0) -> el origen
+        cursor_en(&mut app, Some(Vec2::new(640.0, 360.0)));
+        pulsar_izquierda(&mut app);
+        app.update();
+        assert_eq!(seleccion(&app), Some(HexCoord::new(0, 0)));
+
+        // centro de (0, 1, -1): a_pixel = (43.30, -75) -> ventana (683.30, 435.00)
+        let mut app2 = app_clic();
+        con_ventana(&mut app2);
+        con_camara(&mut app2, Vec3::ZERO);
+        let pixel = HexCoord::new(0, 1).a_pixel(RADIO_HEXAGONO);
+        cursor_en(
+            &mut app2,
+            Some(Vec2::new(
+                ANCHO_VENTANA as f32 / 2.0 + pixel.x,
+                ALTO_VENTANA as f32 / 2.0 - pixel.y,
+            )),
+        );
+        pulsar_izquierda(&mut app2);
+        app2.update();
+        assert_eq!(seleccion(&app2), Some(HexCoord::new(0, 1)));
+    }
+
+    /// A +/-20 px del centro de una casilla sigue ganando esa casilla, y el
+    /// signo de `y` esta invertido entre ventana y mundo (arriba en la ventana
+    /// es `y` mayor en el mundo, o sea `r` negativo).
+    #[test]
+    fn clic_desplazado_selecciona_la_casilla_mas_cercana() {
+        let centro = HexCoord::new(1, 0).a_pixel(RADIO_HEXAGONO); // (86.60, 0)
+        let cx = ANCHO_VENTANA as f32 / 2.0 + centro.x;
+        let cy = ALTO_VENTANA as f32 / 2.0 - centro.y;
+
+        for delta in [-20.0, 20.0] {
+            let mut app = app_clic();
+            con_ventana(&mut app);
+            con_camara(&mut app, Vec3::ZERO);
+            cursor_en(&mut app, Some(Vec2::new(cx + delta, cy)));
+            pulsar_izquierda(&mut app);
+            app.update();
+            assert_eq!(
+                seleccion(&app),
+                Some(HexCoord::new(1, 0)),
+                "a {delta} px del centro de (1, 0, -1) sigue ganando esa casilla"
+            );
+        }
+
+        // centro de (1, -1, 0): a_pixel = (43.30, 75) -> ventana (683.30, 285.00)
+        // el cursor esta POR ENCIMA del centro de la ventana y aun asi gana una
+        // casilla con r = -1: es el espejo de Y entre ventana y mundo.
+        let arriba = HexCoord::new(1, -1).a_pixel(RADIO_HEXAGONO);
+        let mut app = app_clic();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::ZERO);
+        cursor_en(
+            &mut app,
+            Some(Vec2::new(
+                ANCHO_VENTANA as f32 / 2.0 + arriba.x,
+                ALTO_VENTANA as f32 / 2.0 - arriba.y,
+            )),
+        );
+        pulsar_izquierda(&mut app);
+        app.update();
+        assert_eq!(seleccion(&app), Some(HexCoord::new(1, -1)));
+    }
+
+    /// Mismo punto de la ventana, camara desplazada +87 px en X: el mundo bajo
+    /// el cursor cambia y con el la casilla. Es lo que permitira arrastrar el
+    /// mapa (doc 024) sin que el picking se descuadre.
+    #[test]
+    fn camara_desplazada_cambia_la_casilla() {
+        let mut app = app_clic();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::new(87.0, 0.0, 0.0));
+        cursor_en(&mut app, Some(Vec2::new(640.0, 360.0)));
+        pulsar_izquierda(&mut app);
+
+        app.update();
+
+        assert_eq!(
+            seleccion(&app),
+            Some(HexCoord::new(1, 0)),
+            "con la camara en x = 87 el centro de la ventana apunta a (1, 0, -1)"
+        );
+    }
+
+    /// Con dos camaras el `.single()` de la consulta falla y el sistema sale sin
+    /// seleccionar: hoy es inofensivo, pero el minimapa (doc 044) traeria una
+    /// segunda camara y esto dejaria de funcionar tal cual esta.
+    #[test]
+    fn dos_camaras_no_selecciona_nada() {
+        let mut app = app_clic();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::ZERO);
+        con_camara(&mut app, Vec3::new(0.0, 0.0, 1.0));
+        cursor_en(&mut app, Some(Vec2::new(640.0, 360.0)));
+        pulsar_izquierda(&mut app);
+
+        app.update();
+
+        assert_eq!(
+            seleccion(&app),
+            None,
+            "con dos camaras `single()` falla: deuda que habra que resolver con el minimapa"
         );
     }
 }
