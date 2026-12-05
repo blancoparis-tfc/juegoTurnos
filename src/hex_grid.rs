@@ -82,7 +82,19 @@ impl HexCoord {
         HexCoord { q: 0, r: 1, s: -1 }, // Dirección 5: Noroeste
     ];
 
-    /// Traduce coordenas cúbicas (q, r) a pixelex 2D en pantalla (X,Y)
+    /// Traduce coordenadas cúbicas (q, r) a píxeles 2D en pantalla (X, Y).
+    ///
+    /// Es la proyección **directa** del par hex → mundo que usa el renderizado
+    /// (paso 005), los indicadores (008/013), las rutas (021) y el minimapa (044).
+    /// Hexágono *pointy-top*: `x = radio · √3 · (q + r/2)`, `y = -radio · 1,5 · r`.
+    ///
+    /// Propiedades fijadas por tests (bloque 6 de `doc/tests/bateria-tests-hex-grid.md`):
+    /// - **Lineal**: proyectar y sumar == sumar desplazamientos y proyectar.
+    /// - **Proporcional al radio**: cambiar `radio` solo hace zoom, no mueve nada.
+    /// - El signo `-` de `y` invierte el eje r: subir r **baja** la casilla en pantalla.
+    ///
+    /// Su inversa (píxel → hex, paso 006) es [`HexCoord::desde_pixel`]; la teoría está
+    /// en `doc/conceptos/hex_grid/redondeo-cubico-y-picking.md`.
     pub fn a_pixel(&self, radio: f32) -> Vec2 {
         // Calculamos la raiz cuadrada de 3 en punto flotante de 32 bits
         let sqrt_3 = 3.0_f32.sqrt();
@@ -90,8 +102,81 @@ impl HexCoord {
         let x = radio * sqrt_3 * (self.q as f32 + self.r as f32 / 2.0);
         let y = -radio * 1.5 * (self.r as f32);
 
-        // Devolvemos un vector bidimensional listo para usar en el motro grafico
+        // Devolvemos un vector bidimensional listo para usar en el motor gráfico
         Vec2::new(x, y)
+    }
+
+    /// Inversa de [`HexCoord::a_pixel`]: devuelve **la casilla a la que pertenece**
+    /// un punto del plano (mouse picking, paso 006). Coste `O(1)`, sin tablas.
+    ///
+    /// `pixel` está en **coordenadas de mundo de Bevy**, no de ventana: convertir el
+    /// clic del ratón en este punto es trabajo de `viewport_to_world_2d` (paso 006 +
+    /// cámara del 024, ver `doc/conceptos/ecs/camara-y-espacios-de-coordenadas.md`).
+    /// `radio` debe ser el mismo que usó el renderizado: es solo zoom, el resultado
+    /// es el mismo casillero para cualquier radio positivo.
+    ///
+    /// # Contrato
+    /// El resultado **siempre** cumple el invariante `q + r + s = 0`, incluso a un
+    /// píxel de la esquina común a tres casillas: las coordenadas fraccionarias se
+    /// corrigen con [`HexCoord::redondeo_cubico`], nunca redondeando cada eje suelto.
+    ///
+    /// # Empates
+    /// Sobre el vértice exacto compartido por 3 casillas las tres están a la misma
+    /// distancia: gana una de ellas de forma determinista, pero por el orden de los
+    /// `if` de `redondeo_cubico`, no por geometría.
+    pub fn desde_pixel(pixel: Vec2, radio: f32) -> Self {
+        let sqrt_3 = 3.0_f32.sqrt();
+
+        // 1. Calculamos las coordenadas fraccionarias (con decimales): la inversa
+        //    de la matriz de a_pixel. Despejamos r primero porque solo depende de y.
+
+        let r_frac = -pixel.y / (1.5 * radio);
+        let q_frac = (pixel.x / (radio * sqrt_3)) - (r_frac / 2.0);
+        // El píxel tiene 2 grados de libertad: s no se mide, sale del invariante.
+        let s_frac = -q_frac - r_frac;
+
+        // 2. Aplicamos el redondeo cúbico para mantener q + r + s = 0
+
+        Self::redondeo_cubico(q_frac, r_frac, s_frac)
+    }
+
+    /// Auxiliar privada: convierte tres coordenadas fraccionarias en la coordenada
+    /// cúbica **entera más cercana** sin romper nunca `q + r + s = 0`.
+    ///
+    /// Entrada esperada: tres fracciones cuya suma es 0 (las que produce
+    /// [`HexCoord::desde_pixel`]). Redondear los tres ejes por separado daría cerca
+    /// de un vértice una coordenada inexistente (p. ej. `(1, 1, -1)`, suma 1).
+    ///
+    /// Algoritmo: se descarta el eje con **mayor desviación** y se recalcula desde
+    /// los otros dos (`rq = -rr - rs` y sus dos permutaciones). Como los tres brazos
+    /// despejan una componente a partir de las otras dos, la suma del resultado es 0
+    /// sea cual sea el camino.
+    ///
+    /// Nota sobre empates: `f32::round` redondea el `.5` lejos de cero, y los `if`
+    /// comparan con `>` estricto, así que un doble empate cae siempre al mismo brazo.
+    fn redondeo_cubico(q_frac: f32, r_frac: f32, s_frac: f32) -> Self {
+        let mut rq = q_frac.round();
+        let mut rr = r_frac.round();
+        let mut rs = s_frac.round();
+
+        let error_q = (rq - q_frac).abs();
+        let error_r = (rr - r_frac).abs();
+        let error_s = (rs - s_frac).abs();
+
+        // Descartamos el eje con mayor desviación y lo recalculamos desde los otros dos.
+        if error_q > error_r && error_q > error_s {
+            rq = -rr - rs;
+        } else if error_r > error_s {
+            rr = -rq - rs;
+        } else {
+            rs = -rq - rr;
+        }
+
+        Self {
+            q: rq as i32,
+            r: rr as i32,
+            s: rs as i32,
+        }
     }
 }
 
@@ -433,5 +518,191 @@ mod tests {
         assert!(HexCoord::new(0, 1).a_pixel(radio).y < 0.0);
         assert!(HexCoord::new(0, -1).a_pixel(radio).y > 0.0);
         assert!(HexCoord::new(1, 0).a_pixel(radio).x > HexCoord::new(0, 0).a_pixel(radio).x);
+    }
+
+    /*
+     * Bloque 7 — Píxel → hex (desde_pixel / redondeo_cubico).
+     *
+     * Ojo con los radios: los tests usan 50.0 y 15.0 porque son los del código actual
+     * (RADIO_HEXAGONO = 50.0 en render_system.rs y el radio de las pruebas de a_pixel).
+     * El estándar de diseño del GDD son 40.0 px (doc/gdd/01-tablero-y-mundo.md, nota
+     * «Decisión de número»); como el radio solo hace zoom, la inversión funciona con
+     * cualquiera y por eso se comprueba con dos. Aquí no se importa RADIO_HEXAGONO para
+     * no acoplar hex_grid (matemática pura) a render_system (presentación).
+     *
+     * Región de muestreo para los barridos: el cuadrado [-150, 150] con paso 7. Con
+     * radio 50 ningún punto cae exactamente sobre una arista ni un vértice del mosaico,
+     * así que las comparaciones de distancia no quedan en el filo del f32.
+     */
+    const LIMITE_BARRIDO: f32 = 150.0;
+    const PASO_BARRIDO: f32 = 7.0;
+
+    /// Rejilla de puntos del plano para los barridos de picking.
+    fn puntos_barridos() -> Vec<Vec2> {
+        let mut puntos = Vec::new();
+        let mut x = -LIMITE_BARRIDO;
+        while x <= LIMITE_BARRIDO {
+            let mut y = -LIMITE_BARRIDO;
+            while y <= LIMITE_BARRIDO {
+                puntos.push(Vec2::new(x, y));
+                y += PASO_BARRIDO;
+            }
+            x += PASO_BARRIDO;
+        }
+        puntos
+    }
+
+    /// Las 37 casillas con `max(|q|, |r|, |s|) <= radio_disco`.
+    fn disco_cubico(radio_disco: i32) -> Vec<HexCoord> {
+        let mut casillas = Vec::new();
+        for q in -radio_disco..=radio_disco {
+            for r in -radio_disco..=radio_disco {
+                if (q + r).abs() <= radio_disco {
+                    casillas.push(HexCoord::new(q, r));
+                }
+            }
+        }
+        casillas
+    }
+
+    /// El ejemplo numérico del paso 006: el clic (75, -20) con radio 50 cae en
+    /// (1, 0, -1), a 23.1 px de su centro frente a los 63.4/77.7 de las candidatas.
+    /// Se fija también el centro exacto de otra casilla y el origen.
+    #[test]
+    fn desde_pixel_valores_del_paso_006() {
+        let radio = 50.0;
+        assert_eq!(
+            HexCoord::desde_pixel(Vec2::new(75.0, -20.0), radio),
+            HexCoord::new(1, 0)
+        );
+        assert_eq!(
+            HexCoord::desde_pixel(Vec2::new(43.3013, -75.0), radio),
+            HexCoord::new(0, 1)
+        );
+        assert_eq!(HexCoord::desde_pixel(Vec2::ZERO, radio), HexCoord::new(0, 0));
+    }
+
+    /// Ida y vuelta: desde_pixel(c.a_pixel(R), R) == c en las 37 casillas del disco de
+    /// radio 3, y con dos radios distintos porque el radio es solo zoom. Es la propiedad
+    /// que anunciaba la bateria (seccion 5 de redondeo-cubico-y-picking.md).
+    #[test]
+    fn desde_pixel_ida_y_vuelta_en_disco_radio_3() {
+        let casillas = disco_cubico(3);
+        assert_eq!(casillas.len(), 37, "el disco de radio 3 tiene 37 casillas");
+        for radio in [50.0, 15.0] {
+            for casilla in &casillas {
+                assert_eq!(
+                    HexCoord::desde_pixel(casilla.a_pixel(radio), radio),
+                    *casilla,
+                    "no vuelve la casilla {casilla:?} con radio {radio}"
+                );
+            }
+        }
+    }
+
+    /// El invariante q + r + s = 0 se mantiene para CUALQUIER punto del plano, incluidos
+    /// los que caen cerca de aristas y vertices: el redondeo cubico nunca deja una
+    /// coordenada inexistente. El acotado cazaria una formula mal despejada.
+    #[test]
+    fn desde_pixel_devuelve_siempre_coordenada_valida() {
+        let radio = 50.0;
+        for punto in puntos_barridos() {
+            let casilla = HexCoord::desde_pixel(punto, radio);
+            assert_eq!(
+                casilla.q + casilla.r + casilla.s,
+                0,
+                "punto {punto} devolvio {casilla:?}, que no cumple el invariante"
+            );
+            assert!(
+                casilla.q.abs() <= 3 && casilla.r.abs() <= 3 && casilla.s.abs() <= 3,
+                "punto {punto} devolvio {casilla:?}, fuera de la zona del barrido"
+            );
+        }
+    }
+
+    /// Definicion operativa de picking: la casilla devuelta es la cuyo centro esta mas
+    /// cerca. Se comprueba por fuerza bruta contra los 19 centros del disco de radio 2
+    /// de la casilla ganadora; la tolerancia deja pasar los empates en las aristas.
+    #[test]
+    fn desde_pixel_devuelve_la_casilla_mas_cercana() {
+        let radio = 50.0;
+        for punto in puntos_barridos() {
+            let ganadora = HexCoord::desde_pixel(punto, radio);
+            let distancia_ganadora = (punto - ganadora.a_pixel(radio)).length();
+            for desplazamiento in disco_cubico(2) {
+                let candidata = ganadora + desplazamiento;
+                let distancia = (punto - candidata.a_pixel(radio)).length();
+                assert!(
+                    distancia >= distancia_ganadora - TOLERANCIA,
+                    "{punto}: {candidata:?} esta mas cerca ({distancia}) que {ganadora:?} ({distancia_ganadora})"
+                );
+            }
+        }
+    }
+
+    /// Llamada directa a la privada (el modulo de tests vive en el archivo): el punto
+    /// (0.62, 0.55, -1.17) es justo donde redondear suelto romperia el invariante,
+    /// porque daria (1, 1, -1) — suma 1, una casilla que no existe.
+    #[test]
+    fn redondeo_cubico_corrige_el_eje_de_mayor_error() {
+        let corregida = HexCoord::redondeo_cubico(0.62, 0.55, -1.17);
+        assert_eq!(corregida, HexCoord::new(1, 0));
+        assert_eq!(corregida.q + corregida.r + corregida.s, 0);
+    }
+
+    /// Con dos ejes empatados a 0.5 no se afirma QUE casilla gana (eso lo decide el
+    /// orden del if, no la geometria): se afirma que la suma sigue siendo 0 y que la
+    /// misma entrada repite resultado, es decir que el desempate es determinista.
+    #[test]
+    fn redondeo_cubico_preserva_el_invariante_con_empates() {
+        let empates = [(0.5, 0.5, -1.0), (0.5, -1.0, 0.5)];
+        for (q, r, s) in empates {
+            let una = HexCoord::redondeo_cubico(q, r, s);
+            let otra = HexCoord::redondeo_cubico(q, r, s);
+            assert_eq!(una.q + una.r + una.s, 0, "empate ({q}, {r}, {s}) roto");
+            assert_eq!(una, otra, "el empate ({q}, {r}, {s}) no es determinista");
+        }
+    }
+
+    /// Espejo del test de a_pixel: el signo de y decide si r sube o baja. Copiar la
+    /// formula de Red Blob Games sin ajustar el eje invierte el picking vertical y solo
+    /// acierta en la fila y = 0 (sección 2.2 de la página de conceptos).
+    #[test]
+    fn desde_pixel_respeta_el_signo_de_y() {
+        let radio = 50.0;
+        assert_eq!(
+            HexCoord::desde_pixel(Vec2::new(0.0, 60.0), radio),
+            HexCoord::new(0, -1)
+        );
+        assert_eq!(
+            HexCoord::desde_pixel(Vec2::new(0.0, -60.0), radio),
+            HexCoord::new(0, 1)
+        );
+    }
+
+    /// El vertice comun de (0,0,0), (1,0,-1) y (1,-1,0) esta en (43.3013, 25.0) con
+    /// radio 50: alli las tres casillas empatan. Las sondas separadas reclaman cada una
+    /// la suya, y sobre el vertice exacto se comprueba pertenencia al trio + que dos
+    /// llamadas coinciden (no cual de las tres gana).
+    #[test]
+    fn desde_pixel_es_determinista_en_un_vertice() {
+        let radio = 50.0;
+        let trio = [
+            HexCoord::new(0, 0),
+            HexCoord::new(1, 0),
+            HexCoord::new(1, -1),
+        ];
+        assert!(trio.contains(&HexCoord::desde_pixel(Vec2::new(36.37, 21.0), radio)));
+        assert!(trio.contains(&HexCoord::desde_pixel(Vec2::new(50.23, 21.0), radio)));
+        assert!(trio.contains(&HexCoord::desde_pixel(Vec2::new(43.30, 33.0), radio)));
+
+        let vertice = Vec2::new(43.3013, 25.0);
+        let primera = HexCoord::desde_pixel(vertice, radio);
+        let segunda = HexCoord::desde_pixel(vertice, radio);
+        assert!(
+            trio.contains(&primera),
+            "el vertice devolvio {primera:?}, fuera del trio"
+        );
+        assert_eq!(primera, segunda, "el vertice no es determinista");
     }
 }
