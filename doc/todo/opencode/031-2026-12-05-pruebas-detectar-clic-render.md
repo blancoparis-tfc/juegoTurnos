@@ -1,6 +1,6 @@
 # Plan 031 — Tests de `detectar_clic_tablero` + batería de `render_system` con un SVG por test
 
-**Fecha:** 2026-12-05 · **Estado:** ejecutado (pendientes solo los commits de la Fase 6)
+**Fecha:** 2026-12-05 · **Estado:** cerrado — todas las fases ejecutadas y verificadas
 
 > Copiado a `doc/todo/opencode/031-2026-12-05-pruebas-detectar-clic-render.md` (regla de `AGENTES.md`: una sesión = un archivo, firmado con casillas `[x] … — AAAA-MM-DD`).
 
@@ -109,9 +109,9 @@ Hoja de estilo de `AGENTES.md` respetada (pointy-top radio 15, `x = 26(q + r/2)`
 ## Fase 6 — Cierre y commits
 
 - [x] 6.1 `cargo test` en verde (73 passed) + smoke `cargo run --features bevy/dynamic_linking`: la app arranca y crea la ventana `Proyecto Hex-tactis` (ningún sistema nuevo registrado, se ve igual). — 2026-12-05
-- [ ] 6.2 Commit 1 (código): `render_system: recurso CasillaBajoCursor + 8 tests de detectar_clic_tablero (006)` → `src/render_system.rs`.
-- [ ] 6.3 Commit 2 (docs): `docs tests: bloque 3 de la bateria de render_system (8 figuras) + sincronizar picking` → batería de render, batería de `hex_grid`, conceptos (3 archivos), `TODO.md`, GDD y plan de sesión.
-- [ ] 6.4 **Sin push** (lo decide el humano).
+- [x] 6.2 Commit 1 (código): `render_system: recurso CasillaBajoCursor + 8 tests de detectar_clic_tablero (006)` → `src/render_system.rs` (`c8f763a`). — 2026-12-05
+- [x] 6.3 Commit 2 (docs): `docs tests: bloque 3 de la bateria de render_system (8 figuras) + sincronizar picking` → batería de render, batería de `hex_grid`, conceptos (3 archivos), `TODO.md`, GDD y este plan (`86893de`). — 2026-12-05
+- [x] 6.4 **Sin push** (lo decide el humano). — 2026-12-05
 
 ## Verificación (obligatoria antes de firmar casillas)
 
