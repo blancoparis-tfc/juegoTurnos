@@ -42,7 +42,7 @@
   </g>
 
   <text x="20" y="28" fill="#f8fafc" font-size="13" font-weight="bold">Ida y vuelta: dirección d y dirección d+3</text>
-  <text x="20" y="46" fill="#94a3b8" font-size="11">obtener_vecino(d) y luego obtener_vecino(d+3) devuelven al origen (0↔3, 1↔4, 2↔5)</text>
+  <text x="20" y="46" fill="#94a3b8" font-size="11">obtener_vecino(d) y (d+3) vuelven al origen (0↔3, 1↔4, 2↔5)</text>
 
   <!-- 6 pasos en linea recta por la direccion 0 -->
   <g transform="translate(40, 330)">

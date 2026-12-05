@@ -52,5 +52,5 @@ Regla que conviene mantener cuando crezca: **un mensaje por hecho del juego** (u
 - **[readme del módulo](readme.md)**: los dos mensajes como código y el flujo de un fotograma (diagramas canónicos de esta carpeta).
 - **[triangulo-de-rasgos.md](triangulo-de-rasgos.md)** y **[altura.md](altura.md)** / **[reparto-de-xp.md](reparto-de-xp.md)**: lo que `procesar_combate` hace entre la orden y la muerte.
 - **[flanqueo-colectivo.md](flanqueo-colectivo.md)**: por qué los contraataques (012) nunca flanquean, otra regla colgada de la cadena.
-- **[Batería de tests](../../tests/bateria-tests/bateria-tests-combat-system.md)**: el gatillo como emisor de prueba, el espía de muertes y los tests de cursor y `despawn`.
+- **[Batería de tests](../../tests/bateria-tests-combat-system.md)**: el gatillo como emisor de prueba, el espía de muertes y los tests de cursor y `despawn`.
 - Pasos de origen: [004](../../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md) (mensajes y sistemas A/B), [011](../../Parte1-Esqueleto/011-limpieza-cola-iniciativa.md), [012](../../Parte1-Esqueleto/012-sistema-contrataques.md), [025](<../../Parte2-motor-ia/025-EFECTOS-VISUALES-DE-COMBATE.(NÚMEROS-FLOTANTES).md>).

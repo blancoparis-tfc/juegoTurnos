@@ -1,0 +1,24 @@
+<svg viewBox="0 0 460 286" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="286" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Atacar hacia arriba no da bono de altura</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">la comparacion de cotas es estricta: desde Llanura no se sube nada</text>
+<polygon transform="translate(120,150)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#4a3524" stroke="#f87171" stroke-width="1.5"/>
+<polygon transform="translate(146,150)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(94,150)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<circle cx="120" cy="150" r="6" fill="#f87171"/>
+<text x="120" y="176" font-size="8" fill="#f87171" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">def Dist</text>
+<text x="120" y="188" font-size="8" fill="#f59e0b" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Colina nivel 1</text>
+<circle cx="146" cy="150" r="6" fill="#38bdf8"/>
+<text x="146" y="126" font-size="8" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">atk Dist</text>
+<text x="146" y="114" font-size="8" fill="#f59e0b" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Llanura nivel 0</text>
+<line x1="134" y1="162" x2="134" y2="156" stroke="#38bdf8" stroke-width="2"/>
+<polygon points="134,156 137.5,163 130.5,163" fill="#38bdf8"/>
+<text x="290" y="92" font-size="10" fill="#f8fafc">cota atk &gt; cota def ?</text>
+<text x="290" y="112" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">0 &gt; 1 es FALSO -&gt; sin x1.15</text>
+<text x="290" y="140" font-size="10" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">25 - 5 = 20 de dano</text>
+<rect x="20" y="196" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="208" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="226" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vida(def) == 30 (la estricta manda)</text>
+<text x="16" y="260" font-size="9" fill="#94a3b8">test: atacar_hacia_arriba_no_da_bono</text>
+<text x="16" y="274" font-size="9" fill="#64748b">combat_system.rs · bloque 3 (extremo a extremo)</text>
+</svg>

@@ -1,0 +1,21 @@
+<svg viewBox="0 0 460 252" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="252" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Fuera del TableroTactico la orden se descarta</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">la casilla no esta dada de alta en el mapa logico (rama de inexistencia)</text>
+<polygon transform="translate(100,128)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(113,150.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#3f1d1d" stroke="#f87171" stroke-width="1.5"/>
+<circle cx="100" cy="128" r="6" fill="#38bdf8"/>
+<text x="100" y="106" font-size="8" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(0,0,0)</text>
+<text x="113" y="174.5" font-size="8" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(1,-1,0)</text>
+<line x1="103.9" y1="134.75" x2="109.36" y2="144.2" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+<polygon points="109.36,144.2 102.828,139.89 108.889,136.388" fill="#f87171"/>
+<text x="300" y="100" font-size="10" fill="#f87171" font-family="ui-monospace, Consolas, monospace">contains_key(destino)</text>
+<text x="300" y="118" font-size="10" fill="#f87171" font-family="ui-monospace, Consolas, monospace">== false</text>
+<text x="300" y="142" font-size="10" fill="#94a3b8">el mensaje se descarta con</text>
+<text x="300" y="158" font-size="10" fill="#94a3b8">continue: nadie se entera</text>
+<rect x="20" y="180" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="192" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="210" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">pos sigue (0,0,0)  ·  PA siguen en 2</text>
+<text x="16" y="226" font-size="9" fill="#94a3b8">test: destino_fuera_del_tablero_no_mueve_ni_gasta_pa</text>
+<text x="16" y="240" font-size="9" fill="#64748b">game_systems.rs · movimiento (validacion 007)</text>
+</svg>

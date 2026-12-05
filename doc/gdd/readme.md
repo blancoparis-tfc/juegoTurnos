@@ -146,3 +146,5 @@ Los documentos de paso citan literalmente «Sección 2/4/6 del GDD» — ese GDD
 5. **Los diagramas del GDD viven solo en `doc/gdd/assets/<seccion>/`** y siguen la hoja de estilo de `doc/conceptos/hex_grid/` (ver «📐 Diagramas»); si un número de diseño cambia, actualizar también el SVG que lo muestra.
 
 Última revisión: 2026-11-29 (generación inicial a partir de `doc/Parte1`–`Parte5`; ese mismo día se aplicaron los 5 huecos de la auditoría de `doc/informes/` según el plan 009, y se añadieron los 19 diagramas SVG del plan 010).
+
+Otro mapa que se mantiene vivo junto a este: [`doc/arquitectura/readme.md`](../arquitectura/readme.md), el inventario ECS con `archivo:línea` (regla en `AGENTES.md` → «Mapa de arquitectura ECS»). Las cifras de esa guía son las del código actual; si difieren de las de diseño, el GDD manda.

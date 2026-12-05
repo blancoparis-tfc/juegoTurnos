@@ -65,5 +65,5 @@ El umbral canónico es `100 × (nivel + 1)` **por nivel** — 100 para llegar a 
 - **[readme del módulo](readme.md)**: el pago dentro del pipeline de `procesar_combate`.
 - **[cadena-de-mensajes.md](cadena-de-mensajes.md)**: el mensaje de muerte que acompaña al +50.
 - **[triangulo-de-rasgos.md](triangulo-de-rasgos.md)**: qué desbloquea el nivel 2 (018).
-- **[Batería de tests](../../tests/bateria-tests/bateria-tests-combat-system.md)**: los asertos de XP en los bloques 3 y 4.
+- **[Batería de tests](../../tests/bateria-tests-combat-system.md)**: los asertos de XP en los bloques 3 y 4.
 - Pasos de origen: [004](../../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md) (XP base), [017](../../Parte1-Esqueleto/017-sistema-subida-nivel-level-up.md) y [018](../../Parte1-Esqueleto/018-desbloqueo-rasgos-por-nivel.md).

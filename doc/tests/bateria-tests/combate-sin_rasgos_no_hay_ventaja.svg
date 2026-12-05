@@ -1,0 +1,13 @@
+<svg viewBox="0 0 460 240" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="240" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Sin rasgos no hay ventaja</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">lista vacia a cualquiera de los dos lados del duelo</text>
+<text x="40" y="96" font-size="12" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">[]       vs  [Dist]  -&gt;  (x)</text>
+<text x="40" y="122" font-size="12" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">[Dist]   vs  []      -&gt;  (x)</text>
+<text x="40" y="148" font-size="12" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">[]       vs  []      -&gt;  (x)</text>
+<rect x="20" y="168" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="180" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="198" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">los tres predicados devuelven false</text>
+<text x="16" y="214" font-size="9" fill="#94a3b8">test: sin_rasgos_no_hay_ventaja</text>
+<text x="16" y="228" font-size="9" fill="#64748b">combat_system.rs · bloque 1 (rasgos puros)</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg viewBox="0 0 460 222" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="222" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El constructor calcula s y preserva q/r</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">HexCoord::new(q, r): la tercera componente nunca se pide</text>
+<rect x="24" y="75" width="134" height="21" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="31" y="88" font-size="10" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">HexCoord::new(2, -1)</text>
+<line x1="164" y1="82" x2="238" y2="82" stroke="#4ade80" stroke-width="2"/>
+<polygon points="238,82 231,85.5 231,78.5" fill="#4ade80"/>
+<rect x="244" y="75" width="80" height="21" rx="7" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+<text x="251" y="88" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">(2, -1, -1)</text>
+<text x="24" y="120" font-size="12" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">s = -(q + r) = -(2 + -1) = -1</text>
+<text x="24" y="138" font-size="10" fill="#94a3b8">asi el invariante q + r + s = 0 queda garantizado al construir</text>
+<rect x="20" y="150" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="162" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="180" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">c.q == 2  ·  c.r == -1  ·  c.s == -1</text>
+<text x="16" y="196" font-size="9" fill="#94a3b8">test: constructor_calcula_s_y_preserva_q_r</text>
+<text x="16" y="210" font-size="9" fill="#64748b">hex_grid.rs · bloque 1 (constructores)</text>
+</svg>

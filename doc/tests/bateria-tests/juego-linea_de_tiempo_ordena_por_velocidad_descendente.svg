@@ -1,0 +1,23 @@
+<svg viewBox="0 0 460 236" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="236" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La linea de tiempo se ordena por velocidad</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">calcular_linea_de_tiempo: la cola queda de mayor a menor velocidad</text>
+<rect x="40" y="66" width="104" height="54" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+<text x="92" y="88" font-size="11" fill="#4ade80" text-anchor="middle" font-weight="bold">rapida</text>
+<text x="92" y="106" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">vel 10</text>
+<rect x="170" y="66" width="104" height="54" rx="8" fill="#0f172a" stroke="#60a5fa" stroke-width="2"/>
+<text x="222" y="88" font-size="11" fill="#60a5fa" text-anchor="middle" font-weight="bold">media</text>
+<text x="222" y="106" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">vel 5</text>
+<rect x="300" y="66" width="104" height="54" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+<text x="352" y="88" font-size="11" fill="#f59e0b" text-anchor="middle" font-weight="bold">lenta</text>
+<text x="352" y="106" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">vel 3</text>
+<line x1="150" y1="136" x2="398" y2="136" stroke="#4ade80" stroke-width="2"/>
+<polygon points="398,136 391,139.5 391,132.5" fill="#4ade80"/>
+<text x="274" y="128" font-size="10" fill="#4ade80" text-anchor="middle">orden de la cola: rapida, media, lenta</text>
+<rect x="20" y="146" width="420" height="50" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="158" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="176" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">cola.orden_unidades == [rapida, media, lenta]</text>
+<text x="34" y="192" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">cola.indice_actual == 0 (empieza el mas rapido)</text>
+<text x="16" y="210" font-size="9" fill="#94a3b8">test: linea_de_tiempo_ordena_por_velocidad_descendente</text>
+<text x="16" y="224" font-size="9" fill="#64748b">game_systems.rs · turno (linea de tiempo)</text>
+</svg>

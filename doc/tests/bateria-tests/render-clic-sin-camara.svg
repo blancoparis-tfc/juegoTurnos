@@ -52,7 +52,7 @@
   <rect x="292" y="240" width="214" height="62" rx="10" fill="#1e293b" stroke="#334155"/>
   <text x="304" y="262" fill="#94a3b8" font-size="9.5">viewport_to_world_2d necesita la</text>
   <text x="304" y="278" fill="#94a3b8" font-size="9.5">camara: es el puente entre paneles</text>
-  <text x="14" y="316" fill="#94a3b8" font-size="8">test: clic_sin_camara_no_selecciona · resultado: CasillaBajoCursor == None</text>
+  <text x="14" y="316" fill="#94a3b8" font-size="8">test: clic_sin_camara_no_emite_orden · resultado: ninguna orden</text>
   <text x="14" y="332" fill="#64748b" font-size="8">en la app real tampoco hay camera: main.rs solo anade DefaultPlugins (paso 024)</text>
   <text x="14" y="348" fill="#64748b" font-size="8">los tests la montan a mano, con Projection y target_info escritos a mano</text>
 </svg>

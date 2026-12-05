@@ -1,0 +1,23 @@
+<svg viewBox="0 0 460 286" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="286" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Atacante ya muerto: la orden no produce nada</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">si el contraataque (012) borro al atacante, el evento se descarta</text>
+<polygon transform="translate(120,150)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<polygon transform="translate(146,150)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+<polygon transform="translate(94,150)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<circle cx="120" cy="150" r="6" fill="#f87171"/>
+<text x="120" y="176" font-size="8" fill="#f87171" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">def intacta (50 PV)</text>
+<line x1="140" y1="144" x2="152" y2="156" stroke="#f87171" stroke-width="2"/>
+<line x1="152" y1="144" x2="140" y2="156" stroke="#f87171" stroke-width="2"/>
+<text x="146" y="126" font-size="8" fill="#f87171" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">atk ya despawn</text>
+<line x1="134" y1="162" x2="134" y2="156" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4"/>
+<polygon points="134,156 137.5,163 130.5,163" fill="#64748b"/>
+<text x="290" y="100" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">query_info.get(atacante)</text>
+<text x="290" y="118" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">falla -&gt; continue</text>
+<text x="290" y="144" font-size="10" fill="#94a3b8">el defensor ni se entera</text>
+<rect x="20" y="196" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="208" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="226" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vida(def) == 50   ·   muertes detectadas: 0</text>
+<text x="16" y="260" font-size="9" fill="#94a3b8">test: atacante_ya_muerto_no_produce_nada</text>
+<text x="16" y="274" font-size="9" fill="#64748b">combat_system.rs · bloque 3 (guardia de baja)</text>
+</svg>

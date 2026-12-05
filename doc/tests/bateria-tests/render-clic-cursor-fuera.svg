@@ -49,7 +49,7 @@
   <rect x="292" y="240" width="214" height="62" rx="10" fill="#1e293b" stroke="#334155"/>
   <text x="304" y="262" fill="#94a3b8" font-size="9.5">no hay casilla que escribir:</text>
   <text x="304" y="278" fill="#94a3b8" font-size="9.5">el recurso conserva su valor</text>
-  <text x="14" y="316" fill="#94a3b8" font-size="8">test: cursor_fuera_de_la_ventana_no_selecciona · cursor_en(app, None)</text>
+  <text x="14" y="316" fill="#94a3b8" font-size="8">test: cursor_fuera_de_la_ventana_no_emite_orden · cursor_en(app, None)</text>
   <text x="14" y="332" fill="#64748b" font-size="8">la API lo documenta: cursor_position() es None si el cursor esta fuera de la ventana</text>
   <text x="14" y="348" fill="#64748b" font-size="8">aqui el cursor se dibuja fuera del rectangulo para que se vea, no porque sea un click real</text>
 </svg>

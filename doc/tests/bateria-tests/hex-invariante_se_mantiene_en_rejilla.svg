@@ -1,0 +1,43 @@
+<svg viewBox="0 0 460 282" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="282" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El invariante q + r + s = 0 en toda la rejilla</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">bucle determinista con negativos: q y r de -5 a 5 inclusive</text>
+<polygon transform="translate(18,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(44,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(70,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(96,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(122,185)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(31,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(57,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(83,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(109,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(135,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(44,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(70,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(96,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(122,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(148,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(57,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(83,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(109,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(135,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(161,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(70,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(96,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(122,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(148,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(174,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="96" y="144" font-size="8" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(0,0,0)</text>
+<text x="70" y="118" font-size="7" fill="#64748b" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(-2,2,0)</text>
+<text x="148" y="166" font-size="7" fill="#64748b" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(2,-2,0)</text>
+<text x="230" y="80" font-size="11" fill="#f8fafc">11 x 11 = 121 coordenadas</text>
+<text x="230" y="100" font-size="10" fill="#94a3b8">cada pareja (q, r) crea su s</text>
+<text x="230" y="118" font-size="10" fill="#94a3b8">y se suman las tres: si el</text>
+<text x="230" y="136" font-size="10" fill="#94a3b8">constructor fallase, el assert</text>
+<text x="230" y="154" font-size="10" fill="#94a3b8">avisa con la pareja culpable</text>
+<rect x="20" y="204" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="216" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="234" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">for q,r in -5..=5:  c.q + c.r + c.s == 0</text>
+<text x="16" y="256" font-size="9" fill="#94a3b8">test: invariante_se_mantiene_en_rejilla</text>
+<text x="16" y="270" font-size="9" fill="#64748b">hex_grid.rs · bloque 1 (constructores)</text>
+</svg>

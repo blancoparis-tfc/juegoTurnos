@@ -24,7 +24,7 @@ Aquí va la **teoría** del modelo mental que usan todos los `src/*.rs` del proy
 2. [el-sprite.md](el-sprite.md) para el vocabulario del `render_system.rs` que ya está escrito: ficha ligera en el `World`, imagen pesada en `Assets`, y por qué hoy son `Mesh2d`.
 3. [comandos-diferidos.md](comandos-diferidos.md) para el mecanismo que explica por qué el sistema de combate está partido en dos (`procesar_combate` escribe, `gestionar_bajas` borra) y por qué los tests necesitan `.chain()`.
 4. [world-mut.md](world-mut.md) es la otra cara de la moneda: si `Commands` es la puerta de dentro del schedule, `app.world_mut()` es la puerta de fuera — la que usan todos los tests para sembrar y comprobar.
-5. Luego la práctica: [cadena de mensajes del combate](../sistema_combate/cadena-de-mensajes.md) y la [batería de tests de combate](../../tests/bateria-tests/bateria-tests-combat-system.md).
+5. Luego la práctica: [cadena de mensajes del combate](../sistema_combate/cadena-de-mensajes.md) y la [batería de tests de combate](../../tests/bateria-tests-combat-system.md).
 6. [el-centinela-imposible.md](el-centinela-imposible.md) cuando aparezca el primer componente obligatorio al que aún no le toca un valor real: es la pareja del `Changed<T>` que ya viste en el punto 3.
 
 ## Estado del proyecto frente a esta teoría

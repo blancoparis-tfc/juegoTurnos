@@ -1,0 +1,24 @@
+<svg viewBox="0 0 460 276" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="276" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El filtro With&lt;Unidad&gt; deja fuera suelo y sueltos</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">solo la entidad con Unidad + PosicionHex se sincroniza</text>
+<rect x="26" y="64" width="128" height="70" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+<text x="36" y="84" font-size="9" fill="#64748b" font-family="ui-monospace, Consolas, monospace">CasillaVisual</text>
+<text x="36" y="100" font-size="9" fill="#64748b" font-family="ui-monospace, Consolas, monospace">sin Unidad</text>
+<text x="36" y="118" font-size="9" fill="#f87171" font-family="ui-monospace, Consolas, monospace">quieta (1,2,0)</text>
+<rect x="166" y="64" width="128" height="70" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+<text x="176" y="84" font-size="9" fill="#64748b" font-family="ui-monospace, Consolas, monospace">PosicionHex suelta</text>
+<text x="176" y="100" font-size="9" fill="#64748b" font-family="ui-monospace, Consolas, monospace">sin Unidad</text>
+<text x="176" y="118" font-size="9" fill="#f87171" font-family="ui-monospace, Consolas, monospace">quieta (3,4,5)</text>
+<rect x="306" y="64" width="128" height="70" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="316" y="84" font-size="9" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">Unidad + PosicionHex</text>
+<text x="316" y="100" font-size="9" fill="#64748b" font-family="ui-monospace, Consolas, monospace">con Transform</text>
+<text x="316" y="118" font-size="9" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">a su hex (v)</text>
+<text x="26" y="158" font-size="10" fill="#94a3b8">los dos primeros conservan el Transform de mentira</text>
+<text x="26" y="174" font-size="10" fill="#94a3b8">que el test les puso: nadie los pisa</text>
+<rect x="20" y="190" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="202" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="220" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">suelo y suelta fijas: solo Unidad se sincroniza</text>
+<text x="16" y="250" font-size="9" fill="#94a3b8">test: ignoradas_entidades_sin_unidad</text>
+<text x="16" y="264" font-size="9" fill="#64748b">render_system.rs · bloque 2 (sincronizar)</text>
+</svg>

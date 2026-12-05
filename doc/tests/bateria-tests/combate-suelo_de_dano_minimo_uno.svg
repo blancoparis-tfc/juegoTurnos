@@ -1,0 +1,23 @@
+<svg viewBox="0 0 460 286" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="286" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El dano tiene suelo de 1: atacar no cura</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">atk [Inf] 3 de dano base contra un defensor con Def 10</text>
+<polygon transform="translate(120,150)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<polygon transform="translate(146,150)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(94,150)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<circle cx="120" cy="150" r="6" fill="#f87171"/>
+<text x="120" y="176" font-size="8" fill="#f87171" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">def Dist Def 10</text>
+<circle cx="146" cy="150" r="6" fill="#38bdf8"/>
+<text x="146" y="126" font-size="8" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">atk Inf dano 3</text>
+<line x1="134" y1="162" x2="134" y2="156" stroke="#38bdf8" stroke-width="2"/>
+<polygon points="134,156 137.5,163 130.5,163" fill="#38bdf8"/>
+<text x="290" y="92" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">round(3 x 1.25) = 4</text>
+<text x="290" y="112" font-size="10" fill="#f87171" font-family="ui-monospace, Consolas, monospace">4 - 10 = -6 (!)</text>
+<text x="290" y="138" font-size="10" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">max(1, -6) = 1: un punto de</text>
+<text x="290" y="156" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">dano, nunca curacion</text>
+<rect x="20" y="196" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="208" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="226" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vida(def) == 49 (el suelo de dano vale)</text>
+<text x="16" y="260" font-size="9" fill="#94a3b8">test: suelo_de_dano_minimo_uno</text>
+<text x="16" y="274" font-size="9" fill="#64748b">combat_system.rs · bloque 3 (extremo a extremo)</text>
+</svg>

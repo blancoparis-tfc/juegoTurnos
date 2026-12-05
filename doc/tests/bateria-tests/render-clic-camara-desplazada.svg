@@ -55,7 +55,7 @@
     <text x="32" y="262">camara en (0, 0):  ventana (640, 360) -> mundo (0, 0)  -> (0, 0, 0)</text>
     <text x="32" y="278">camara en (87, 0): ventana (640, 360) -> mundo (87, 0) -> (1, 0, -1)  ok</text>
   </g>
-  <text x="14" y="322" fill="#94a3b8" font-size="8">test: camara_desplazada_cambia_la_casilla · la pantalla no se entero: solo se movio la camara</text>
+  <text x="14" y="322" fill="#94a3b8" font-size="8">test: camara_desplazada_cambia_la_orden_emitida · la pantalla no se entero: solo se movio la camara</text>
   <text x="14" y="338" fill="#64748b" font-size="8">es lo que pedira arrastrar el mapa (doc 024) sin que el picking se descuadre</text>
   <text x="14" y="354" fill="#64748b" font-size="8">viewport_to_world_2d aplica desplazamiento y zoom por si solo: por eso se usa, no se calcula a mano</text>
 </svg>

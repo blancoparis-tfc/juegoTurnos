@@ -1,0 +1,26 @@
+<svg viewBox="0 0 460 268" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="268" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Dos ordenes en el mismo frame se encadenan</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">el bucle del MessageReader procesa los eventos en orden de emision</text>
+<polygon transform="translate(60,100)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="60" y="78" font-size="8" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(0,0,0)</text>
+<polygon transform="translate(73,122.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(86,145)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="86" y="169" font-size="8" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(2,-2,0)</text>
+<line x1="70" y1="108" x2="63" y2="116.5" stroke="#4ade80" stroke-width="1.5"/>
+<polygon points="63,116.5 64.7482,108.872 70.1517,113.321" fill="#4ade80"/>
+<line x1="83" y1="130.5" x2="76" y2="139" stroke="#4ade80" stroke-width="1.5"/>
+<polygon points="76,139 77.7482,131.372 83.1517,135.821" fill="#4ade80"/>
+<text x="93" y="104.5" font-size="9" fill="#4ade80">orden 1</text>
+<text x="106" y="127" font-size="9" fill="#4ade80">orden 2</text>
+<text x="250" y="104" font-size="10" fill="#f8fafc">un solo update(): dos ordenes</text>
+<text x="250" y="124" font-size="10" fill="#94a3b8">el destino de la primera es</text>
+<text x="250" y="140" font-size="10" fill="#94a3b8">origen de la segunda</text>
+<text x="250" y="160" font-size="10" fill="#94a3b8">dos saltos, dos puntos</text>
+<rect x="20" y="184" width="420" height="50" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="196" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="214" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">pos == (2,-2,0)</text>
+<text x="34" y="230" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">PA: 3 -&gt; 1 (un punto por salto)</text>
+<text x="16" y="242" font-size="9" fill="#94a3b8">test: dos_ordenes_en_el_mismo_frame_se_procesan_en_orden</text>
+<text x="16" y="256" font-size="9" fill="#64748b">game_systems.rs · movimiento (bucle de eventos)</text>
+</svg>

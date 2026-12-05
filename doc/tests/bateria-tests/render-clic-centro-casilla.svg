@@ -62,7 +62,7 @@
     <text x="32" y="262">(640.00, 360.00) -> mundo (  0.00,   0.00) -> (0, 0, 0)  ok</text>
     <text x="32" y="278">(683.30, 435.00) -> mundo ( 43.30, -75.00) -> (0, 1, -1)  ok</text>
   </g>
-  <text x="14" y="322" fill="#94a3b8" font-size="8">test: clic_en_el_centro_de_un_hex_la_selecciona · el segundo clic es el centro exacto de (0, 1, -1)</text>
+  <text x="14" y="322" fill="#94a3b8" font-size="8">test: clic_en_el_centro_de_un_hex_emite_su_orden · el segundo clic es el centro exacto de (0, 1, -1)</text>
   <text x="14" y="338" fill="#64748b" font-size="8">el centro de la casilla se obtiene con la propia a_pixel(RADIO_HEXAGONO), no con una cifra fijada a mano</text>
   <text x="14" y="354" fill="#64748b" font-size="8">mapeo con la camara en el origen: mundo = (cx - 640, 360 - cy) · la formula inversa ya se testea en hex_grid, bloque 7</text>
 </svg>

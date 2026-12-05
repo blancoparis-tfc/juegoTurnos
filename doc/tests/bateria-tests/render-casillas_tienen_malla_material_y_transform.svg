@@ -1,0 +1,20 @@
+<svg viewBox="0 0 460 264" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="264" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Cada casilla nace con los cuatro componentes</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">el filtro con los tres With&lt;..&gt; cuenta las 9 al completo</text>
+<rect x="30" y="79" width="122" height="21" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="37" y="92" font-size="10" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">CasillaVisual  (v)</text>
+<rect x="230" y="79" width="80" height="21" rx="7" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+<text x="237" y="92" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">Mesh2d  (v)</text>
+<rect x="30" y="121" width="128" height="21" rx="7" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+<text x="37" y="134" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">MeshMaterial2d  (v)</text>
+<rect x="230" y="121" width="98" height="21" rx="7" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+<text x="237" y="134" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">Transform  (v)</text>
+<polygon transform="translate(370,160)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="370" y="188" font-size="10" fill="#f8fafc" text-anchor="middle">9 entidades con los 4</text>
+<rect x="20" y="196" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="208" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="226" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">query_filtered.len() == 9 (sin uno de los 4, no se pinta)</text>
+<text x="16" y="238" font-size="9" fill="#94a3b8">test: casillas_tienen_malla_material_y_transform</text>
+<text x="16" y="252" font-size="9" fill="#64748b">render_system.rs · bloque 1 (Startup)</text>
+</svg>

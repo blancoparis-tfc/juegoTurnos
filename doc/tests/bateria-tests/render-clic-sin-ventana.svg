@@ -38,9 +38,9 @@
   <rect x="20" y="240" width="256" height="62" rx="10" fill="#1e293b" stroke="#334155"/>
   <g fill="#4ade80">
   <text x="32" y="262" fill="#f8fafc" font-size="9.5">pulsacion SI · camara SI · ventana NO</text>
-  <text x="32" y="280" fill="#4ade80" font-size="9.5">resultado: CasillaBajoCursor == None</text>
+  <text x="32" y="280" fill="#4ade80" font-size="9.5">resultado: ninguna orden emitida</text>
   </g>
-  <text x="14" y="316" fill="#94a3b8" font-size="8">test: clic_sin_ventana_no_selecciona · sin ventana no hay cursor_position() que convertir</text>
+  <text x="14" y="316" fill="#94a3b8" font-size="8">test: clic_sin_ventana_no_emite_orden · sin ventana no hay cursor_position() que convertir</text>
   <text x="14" y="332" fill="#64748b" font-size="8">single() es exigente: falla con 0 O con 2 entidades que cumplan la consulta</text>
   <text x="14" y="348" fill="#64748b" font-size="8">por eso el andamiaje spawnea una unica ventana con PrimaryWindow</text>
 </svg>

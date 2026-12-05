@@ -1,0 +1,22 @@
+<svg viewBox="0 0 460 252" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="252" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El cursor del reader no repite la orden</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">dos fotogramas: la orden se consume una sola vez</text>
+<rect x="36" y="66" width="184" height="90" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+<text x="46" y="86" font-size="10" fill="#4ade80" font-weight="bold">update() #1</text>
+<text x="46" y="104" font-size="9" fill="#94a3b8">llega el evento y se gasta</text>
+<text x="46" y="122" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">pos = destino  PA 3 -&gt; 2</text>
+<text x="46" y="140" font-size="9" fill="#64748b">(un salto, un punto)</text>
+<rect x="240" y="66" width="184" height="90" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+<text x="250" y="86" font-size="10" fill="#94a3b8" font-weight="bold">update() #2</text>
+<text x="250" y="104" font-size="9" fill="#94a3b8">lector.read() ya consumio</text>
+<text x="250" y="122" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">pos igual  PA 2 -&gt; 2</text>
+<text x="250" y="140" font-size="9" fill="#64748b">(nadie repite el gasto)</text>
+<line x1="220" y1="110" x2="240" y2="110" stroke="#60a5fa" stroke-width="2"/>
+<polygon points="240,110 233,113.5 233,106.5" fill="#60a5fa"/>
+<rect x="20" y="168" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="180" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="198" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">pos == (1,-1,0) y pa.actuales == 2 tras dos frames</text>
+<text x="16" y="226" font-size="9" fill="#94a3b8">test: la_orden_no_se_repite_al_siguiente_frame</text>
+<text x="16" y="240" font-size="9" fill="#64748b">pareja del cursor de dano en combate</text>
+</svg>

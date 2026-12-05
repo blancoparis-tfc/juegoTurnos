@@ -52,7 +52,7 @@ let pos = app.world().get::<PosicionHex>(unidad).expect("componente PosicionHex"
 
 ### 1. Preparar el mundo antes del `update()` (tests)
 
-Es el uso dominante. Como fuera del schedule el mundo está exclusive, el `spawn` de `world_mut()` es **inmediato**: no hace falta `commands.spawn` + `flush`, la entidad ya existe cuando arranca `app.update()` (así lo cuenta también la [batería de tests del combate](../../tests/bateria-tests/bateria-tests-combat-system.md), fila «`world_mut().spawn(bundle)`»).
+Es el uso dominante. Como fuera del schedule el mundo está exclusive, el `spawn` de `world_mut()` es **inmediato**: no hace falta `commands.spawn` + `flush`, la entidad ya existe cuando arranca `app.update()` (así lo cuenta también la [batería de tests del combate](../../tests/bateria-tests-combat-system.md), fila «`world_mut().spawn(bundle)`»).
 
 | Sitio | Qué hace | Por qué por esta puerta |
 |---|---|---|
@@ -112,4 +112,4 @@ El precio: el scheduler trata a los exclusivos como **siempre en conflicto** con
 - [comandos-diferidos.md](comandos-diferidos.md): **la otra puerta** — por qué dentro de un sistema se encolan los cambios estructurales en vez de pedir `&mut World`.
 - [el-sprite.md](el-sprite.md): caso práctico del contraste — animar un sprite es mutar `atlas.index` con `Query<&mut TextureAtlas>` dentro del schedule; `world_mut()` ahí ni existe.
 - [fundamentos-ecs.md](fundamentos-ecs.md): el vocabulario (`World`, recursos, queries, schedules).
-- [Batería de tests del combate](../../tests/bateria-tests/bateria-tests-combat-system.md): el andamiaje `spawn_unidad` / `app_combate` donde vive todo este acceso directo.
+- [Batería de tests del combate](../../tests/bateria-tests-combat-system.md): el andamiaje `spawn_unidad` / `app_combate` donde vive todo este acceso directo.

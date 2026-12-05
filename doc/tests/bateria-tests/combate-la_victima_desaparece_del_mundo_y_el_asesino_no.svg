@@ -1,0 +1,27 @@
+<svg viewBox="0 0 460 300" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="300" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La victima desaparece del mundo y el asesino no</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">gestionar_bajas consume la muerte en el mismo update()</text>
+<polygon transform="translate(120,150)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<polygon transform="translate(146,150)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+<polygon transform="translate(94,150)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<line x1="114" y1="144" x2="126" y2="156" stroke="#f87171" stroke-width="2"/>
+<line x1="126" y1="144" x2="114" y2="156" stroke="#f87171" stroke-width="2"/>
+<text x="120" y="124" font-size="8" fill="#f87171" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">def 20-&gt;0 muere</text>
+<circle cx="146" cy="150" r="6" fill="#4ade80"/>
+<text x="146" y="178" font-size="8" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">atk 50 PV sigue</text>
+<line x1="134" y1="162" x2="134" y2="156" stroke="#4ade80" stroke-width="2" stroke-dasharray="5 4"/>
+<polygon points="134,156 137.5,163 130.5,163" fill="#4ade80"/>
+<text x="292" y="92" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">atk [Inf] &gt; def [Dist]</text>
+<text x="292" y="112" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">round(25 x 1.25) = 31</text>
+<text x="292" y="130" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">31 - 5 = 26 de dano</text>
+<text x="292" y="148" font-size="10" fill="#f87171" font-family="ui-monospace, Consolas, monospace">20 - 26 &lt;= 0  -&gt;  muerte</text>
+<text x="292" y="174" font-size="9" fill="#94a3b8">gestionar_bajas despawnea</text>
+<text x="292" y="190" font-size="9" fill="#94a3b8">en el mismo ApplyDeferred</text>
+<rect x="20" y="210" width="420" height="50" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="222" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="240" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">get::&lt;Estadisticas&gt;(def).is_none()</text>
+<text x="34" y="256" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">get::&lt;Estadisticas&gt;(atk).is_some()</text>
+<text x="16" y="274" font-size="9" fill="#94a3b8">test: la_victima_desaparece_del_mundo_y_el_asesino_no</text>
+<text x="16" y="288" font-size="9" fill="#64748b">combat_system.rs · bloque 4 (gestionar_bajas)</text>
+</svg>

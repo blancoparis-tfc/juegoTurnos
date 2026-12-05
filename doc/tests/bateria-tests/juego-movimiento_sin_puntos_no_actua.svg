@@ -1,0 +1,21 @@
+<svg viewBox="0 0 460 248" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="248" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Sin puntos de accion la orden no actua</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">la casilla existe y es vecina: el freno son los PA</text>
+<polygon transform="translate(92,104)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(105,126.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#3f1d1d" stroke="#f87171" stroke-width="1.5"/>
+<circle cx="92" cy="104" r="6" fill="#38bdf8"/>
+<text x="92" y="82" font-size="8" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(2,-4,2)</text>
+<text x="105" y="150.5" font-size="8" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(3,-5,2)</text>
+<line x1="95.9" y1="110.75" x2="101.36" y2="120.2" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+<polygon points="101.36,120.2 94.8275,115.89 100.889,112.388" fill="#f87171"/>
+<text x="250" y="96" font-size="10" fill="#f87171" font-family="ui-monospace, Consolas, monospace">PA actuales: 0 de 2</text>
+<text x="250" y="116" font-size="10" fill="#94a3b8">la orden es valida pero la</text>
+<text x="250" y="132" font-size="10" fill="#94a3b8">unidad esta agotada</text>
+<rect x="20" y="162" width="250" height="50" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="174" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="192" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">pos sigue (2,-4,2)</text>
+<text x="34" y="208" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">PA siguen en 0</text>
+<text x="16" y="222" font-size="9" fill="#94a3b8">test: movimiento_sin_puntos_no_actua</text>
+<text x="16" y="236" font-size="9" fill="#64748b">game_systems.rs · movimiento (guardia de PA)</text>
+</svg>

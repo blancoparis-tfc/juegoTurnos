@@ -121,5 +121,5 @@ Para mutar dentro de `Query::par_iter` existe `ParallelCommands`, la variante se
 - [readme de la carpeta `ecs`](readme.md) y [fundamentos del ECS](fundamentos-ecs.md).
 - [world-mut.md](world-mut.md): la otra puerta al `World` — la última trampa («en sistemas exclusivos no hace falta») está desarrollada ahí, con cuándo es legítima y qué cuesta.
 - [Cadena de mensajes del combate](../sistema_combate/cadena-de-mensajes.md): el `MessageWriter`/`MessageReader` con el que `Commands` forma pareja en `gestionar_bajas`.
-- [Batería de tests del combate](../../tests/bateria-tests/bateria-tests-combat-system.md): el `.chain()` y el test de la muerte que dependen de todo esto.
+- [Batería de tests del combate](../../tests/bateria-tests-combat-system.md): el `.chain()` y el test de la muerte que dependen de todo esto.
 - [Paso 004 — sistema de combate y eventos](../../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md): el paso que registró estos sistemas y mensajes.

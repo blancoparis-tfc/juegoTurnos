@@ -1,0 +1,24 @@
+<svg viewBox="0 0 460 288" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="288" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Solo actua la unidad senalada por indice_actual</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">dos unidades en la cola: la orden alcanza unicamente a la activa</text>
+<polygon transform="translate(84,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
+<circle cx="84" cy="140" r="6" fill="#60a5fa"/>
+<text x="84" y="166" font-size="9" fill="#94a3b8" text-anchor="middle">inactiva (0,0,0)</text>
+<text x="84" y="180" font-size="8" fill="#64748b" text-anchor="middle">PA 2 intactos</text>
+<polygon transform="translate(280,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(267,162.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<circle cx="280" cy="140" r="6" fill="#38bdf8"/>
+<text x="280" y="116" font-size="9" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">ACTIVA (5,-5,0)</text>
+<line x1="276.1" y1="146.75" x2="270.64" y2="156.2" stroke="#4ade80" stroke-width="2"/>
+<polygon points="270.64,156.2 271.111,148.388 277.172,151.89" fill="#4ade80"/>
+<text x="267" y="186.5" font-size="8" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(5,-6,1)</text>
+<rect x="36" y="64" width="260" height="30" rx="6" fill="#0f172a" stroke="#60a5fa" stroke-width="1.5"/>
+<text x="46" y="84" font-size="9" fill="#60a5fa" font-family="ui-monospace, Consolas, monospace">cola: [inactiva, ACTIVA]   indice_actual = 1</text>
+<rect x="20" y="196" width="420" height="50" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="208" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="226" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">ACTIVA en (5,-6,1) con PA 2 -&gt; 1</text>
+<text x="34" y="242" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">la inactiva ni se entera (pos y PA intactos)</text>
+<text x="16" y="262" font-size="9" fill="#94a3b8">test: solo_se_mueve_la_unidad_activa_de_la_cola</text>
+<text x="16" y="276" font-size="9" fill="#64748b">game_systems.rs · movimiento (regla de turno)</text>
+</svg>

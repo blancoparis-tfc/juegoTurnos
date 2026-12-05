@@ -1,10 +1,17 @@
-"""Medidor provisional de anchos de texto en los SVG de la batería de tests.
+"""Medidor de anchos de texto en los SVG del repo.
 
 Estima el ancho de cada <text> (tabla de avances aproximada, sans-serif) y avisa de
-desbordes de página/caja y solapes entre columnas. Uso: python _medir_svg.py
+desbordes de página/caja y solapes entre columnas.
+
+Uso:
+  python doc/tests/medir-svg.py                     # baterías de tests (por defecto)
+  python doc/tests/medir-svg.py a.svg b.svg         # ficheros concretos
+  python doc/tests/medir-svg.py doc/arquitectura    # un directorio completo (recursivo)
+  python doc/tests/medir-svg.py --todo              # todos los SVG de doc/
 """
 
 import glob
+import os
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -105,9 +112,25 @@ def revisar(ruta):
     return problemas
 
 
+def expandir(patron):
+    """Acepta ficheros, globs y directorios (estos últimos recursivos)."""
+    if os.path.isdir(patron):
+        return sorted(glob.glob(os.path.join(patron, "**", "*.svg"), recursive=True))
+    return sorted(glob.glob(patron))
+
+
 def main():
-    patrones = sys.argv[1:] or ["doc/tests/bateria-tests/*.svg"]
-    caminos = sorted(p for g in patrones for p in glob.glob(g))
+    argumentos = sys.argv[1:]
+    if argumentos == ["--todo"]:
+        patrones = ["doc"]
+    elif not argumentos:
+        patrones = ["doc/tests/bateria-tests/*.svg"]
+    else:
+        patrones = argumentos
+    caminos = sorted(c for p in patrones for c in expandir(p))
+    if not caminos:
+        print("NINGUN SVG ENCONTRADO para:", patrones)
+        return 1
     malo = False
     for ruta in caminos:
         try:

@@ -1,0 +1,23 @@
+<svg viewBox="0 0 460 250" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="250" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El triangulo al reves no da ventaja</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">las tres aristas invertidas del triangulo de rasgos fallan</text>
+<rect x="79" y="84" width="30.2" height="20" rx="7" fill="#0f172a" stroke="#60a5fa" stroke-width="1.5"/>
+<text x="86" y="96" font-size="9" fill="#60a5fa" font-family="ui-monospace, Consolas, monospace">Inf</text>
+<rect x="45" y="164" width="35.6" height="20" rx="7" fill="#0f172a" stroke="#60a5fa" stroke-width="1.5"/>
+<text x="52" y="176" font-size="9" fill="#60a5fa" font-family="ui-monospace, Consolas, monospace">Dist</text>
+<rect x="113" y="164" width="30.2" height="20" rx="7" fill="#0f172a" stroke="#60a5fa" stroke-width="1.5"/>
+<text x="120" y="176" font-size="9" fill="#60a5fa" font-family="ui-monospace, Consolas, monospace">Cab</text>
+<line x1="60" y1="158" x2="94" y2="102" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 4"/>
+<polygon points="94,102 93.3589,109.8 87.3754,106.167" fill="#f87171"/>
+<line x1="128" y1="158" x2="60" y2="182" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 4"/>
+<polygon points="60,182 65.4361,176.37 67.7658,182.971" fill="#f87171"/>
+<line x1="94" y1="78" x2="128" y2="182" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 4"/>
+<polygon points="128,182 122.498,176.434 129.152,174.259" fill="#f87171"/>
+<text x="176" y="132" font-size="10" fill="#f87171">las 3: sin ventaja (x)</text>
+<rect x="20" y="186" width="270" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="198" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="216" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">!ventaja(Dist, Inf)  ·  !ventaja(Cab, Dist)</text>
+<text x="16" y="224" font-size="9" fill="#94a3b8">test: triangulo_al_reves_no_da_ventaja</text>
+<text x="16" y="238" font-size="9" fill="#64748b">combat_system.rs · bloque 1 (rasgos puros)</text>
+</svg>

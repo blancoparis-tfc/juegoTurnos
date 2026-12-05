@@ -48,7 +48,7 @@
     </g>
     <g transform="translate(-13, 112.5)">
       <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5" />
-      <text x="22" y="4" fill="#f59e0b" font-size="11" font-weight="bold">(-3,5,2) = 5</text>
+      <text x="22" y="18" fill="#f59e0b" font-size="11" font-weight="bold">(-3,5,2) = 5</text>
     </g>
 
     <!-- origen -->
@@ -71,6 +71,6 @@
   <!-- calculo de cada caso -->
   <text x="14" y="248" fill="#38bdf8" font-size="11">→ (2,-1,-1):  max(|2|,|-1|,|-1|) = 2</text>
   <text x="14" y="270" fill="#4ade80" font-size="11">→ (5,-5,0):   max(|5|,|-5|,|0|) = 5, recto por el eje</text>
-  <text x="14" y="292" fill="#f59e0b" font-size="11">→ (-3,5,2):   max(|-3|,|5|,|2|) = 5, en zigzag 3+2</text>
+  <text x="14" y="292" fill="#f59e0b" font-size="11">→ (-3,5,2):   max = 5, zigzag 3+2</text>
   <text x="14" y="322" fill="#64748b" font-size="10">Cada tramo dibujado es un paso de hexágono: tramos = máximo.</text>
 </svg>

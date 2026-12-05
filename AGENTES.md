@@ -9,6 +9,7 @@ Hex Tactics: un juego táctico por turnos en Rust + Bevy, construido siguiendo u
 - `doc/tests/` — documentación de los tests: una batería por archivo (p. ej. `bateria-tests-hex-grid.md`) con sus diagramas en una subcarpeta homónima (`bateria-tests/*.svg`). `doc/conceptos/` queda solo para teoría (tablero hexagonal, coordenadas cúbicas, invariantes…).
 - `doc/conceptos/` — teoría agrupada por tema en carpetas con `readme.md` como guía (p. ej. `conceptos/hex_grid/`): los diagramas van en `assets/`, y los de un readme concreto en `assets/<nombre-del-md>/` (p. ej. `assets/readme/`).
 - `doc/todo/opencode/` — planes de sesión en formato `NNN-AAAA-MM-DD-<slug>.md` (ver "Planificación y todos").
+- `doc/arquitectura/` — **mapa vivo de la arquitectura ECS** (`readme.md` + SVG en `assets/readme/`): inventario de componentes, recursos, mensajes y sistemas con `archivo:línea`, escritores/lectores y deudas. Ver la regla de mantenimiento en «Mapa de arquitectura ECS (obligatorio mantener)».
 - `doc/gdd/` — **GDD (contrato de diseño)** destilado de los 48 pasos (001–048): reglas y números exactos del juego, con estado ✅/📝/💡 por mecánica y matriz de trazabilidad paso↔sección. Empieza por `doc/gdd/readme.md`. Regla de mantenimiento al final de ese readme: al completar un paso, pasar su mecánica de 📝 a ✅ allí; los números de diseño viven solo en el GDD (los pasos históricos no se reescriben).
 - `TODO.md` — lista actual de lo que está implementado frente a lo pendiente. Confía en ella (y en el código) para conocer el estado real; los documentos describen el estado *objetivo*, en el que el código va por detrás.
 
@@ -42,6 +43,34 @@ Al documentar cualquier cosa (pasos, conceptos, GDD, baterías de tests), las il
 - Evita glifos que salen como tofu (☾ ① ② ③ y emoji en texto pequeño); ✓ ✗ ▲ · «» son seguros.
 - Anti-duplicación: la geometría cúbica ya está dibujada en `doc/conceptos/hex_grid/assets/readme/` — enlázala, no la redibujes; los números de diseño canónicos viven solo en el GDD (los conceptos y tests enlazan y, si muestran cifras del código actual que difieren del GDD, lo dicen explícitamente).
 - Verificación obligatoria antes de firmar casillas de un plan: cada SVG nuevo parsea como XML y tiene `viewBox` (p. ej. `[xml](Get-Content …)` en PowerShell), todas las rutas `![]()` y enlaces del md resuelven a archivo existente, y los SVG se revisan **visualmente** en navegador (corregir recortes, desbordes, solapamientos y glifos tofu).
+
+## Mapa de arquitectura ECS (obligatorio mantener)
+
+`doc/arquitectura/readme.md` es el inventario de todo lo que Bevy registra o podría registrar
+(componentes, recursos, mensajes, sistemas y sus relaciones) más sus figuras en
+`doc/arquitectura/assets/readme/`. Es una fotografía del código con `archivo:línea`: **la fuente
+de verdad es `src/`**, el doc la describe.
+
+- **Al abrir la sesión, PREGUNTAR**: antes de ponerte a trabajar, ejecuta los greps del pie de
+  `doc/arquitectura/readme.md`, compáralos con las tablas del doc y **pregunta al humano si quiere
+  que se actualice el mapa de arquitectura** en esta sesión (usa la herramienta de preguntas, no lo
+  asumas). En el question incluye qué ha cambiado desde la última fotografía — `derive` nuevos o
+  borrados, registros ganados o perdidos en `main.rs`, firmas modificadas, líneas citadas
+  desfasadas — para que la respuesta sea informada. Si está al día, dilo en una línea y aun así
+  deja la pregunta abierta. Si acepta, sincroniza doc y figuras **antes** de tocar código; si la
+  rechaza, sigue con lo suyo y deja la desincronización detectada apuntada en el plan de sesión.
+- **Qué dispara la actualización** (además de la pregunta de arranque): crear, modificar o borrar
+  cualquier `#[derive(Component)]`, `#[derive(Resource)]`, `#[derive(Message)]` o sistema; cambiar
+  quién lee/escribe uno de esos tipos (firmas de `Query`/`Res`/`MessageReader`…); y cualquier
+  registro en `main.rs` (`add_systems`, `add_message`, `insert_resource`, `init_resource`).
+- **Qué hay que tocar**: la fila de la tabla correspondiente (con las líneas reales del código) y
+  la figura afectada; si cambia la estructura de módulos o el mapa de relaciones, también
+  `mapa-general.svg`. Las figuras se generan con geometría calculada y se verifican igual que el
+  resto de SVG (sección «Documentación visual»).
+- **Cuándo**: en el **mismo commit** del cambio de código, junto con el plan de sesión.
+- **Verificación mínima**: los greps del pie de `doc/arquitectura/readme.md` (recuento de
+  `derive(Component|Resource|Message)` y de registros en `main.rs`) deben coincidir con las filas
+  de las tablas.
 
 ## Planificación y todos
 

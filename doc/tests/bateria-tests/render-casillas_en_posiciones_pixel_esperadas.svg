@@ -1,0 +1,26 @@
+<svg viewBox="0 0 460 276" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="276" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Las 9 casillas caen sobre sus pixeles exactos</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">q en (0-r)..(3-r) con r = 0..3, y el suelo en Z = 0</text>
+<polygon transform="translate(100,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(126,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(152,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(87,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(113,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(139,117.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(74,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(100,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(126,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="100" y="74" font-size="9" fill="#94a3b8" text-anchor="middle">Transform = a_pixel(RADIO)</text>
+<text x="250" y="84" font-size="10" fill="#f8fafc" font-weight="bold">esperadas (9 claves):</text>
+<text x="250" y="102" font-size="9" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">r=0: q=0,1,2</text>
+<text x="250" y="118" font-size="9" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">r=1: q=-1,0,1</text>
+<text x="250" y="134" font-size="9" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">r=2: q=-2,-1,0</text>
+<text x="250" y="158" font-size="10" fill="#94a3b8">cada hex esta donde lo pone</text>
+<text x="250" y="174" font-size="10" fill="#94a3b8">la formula, sin duplicados</text>
+<rect x="20" y="208" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="220" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="238" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">casilla_en(q,r) para las 9  ·  z == 0.0 en todas</text>
+<text x="16" y="250" font-size="9" fill="#94a3b8">test: casillas_en_posiciones_pixel_esperadas</text>
+<text x="16" y="264" font-size="9" fill="#64748b">render_system.rs · bloque 1 (Startup)</text>
+</svg>

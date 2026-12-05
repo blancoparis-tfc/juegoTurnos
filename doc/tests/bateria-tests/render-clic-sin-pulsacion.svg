@@ -47,7 +47,7 @@
   <rect x="292" y="240" width="214" height="62" rx="10" fill="#1e293b" stroke="#334155"/>
   <text x="304" y="262" fill="#94a3b8" font-size="9.5">el early-return es el primer if:</text>
   <text x="304" y="278" fill="#94a3b8" font-size="9.5">ni siquiera se consulta la ventana</text>
-  <text x="14" y="316" fill="#94a3b8" font-size="8">test: clic_sin_pulsacion_no_selecciona_nada · asercion: seleccion(app) == None</text>
+  <text x="14" y="316" fill="#94a3b8" font-size="8">test: clic_sin_pulsacion_no_emite_orden · asercion: ordenes(app) es vector vacio</text>
   <text x="14" y="332" fill="#64748b" font-size="8">sin InputPlugin nadie limpia ButtonInput: el test simplemente nunca pulsa</text>
   <text x="14" y="348" fill="#64748b" font-size="8">izquierda en el andamiaje de esta pagina: panel izquierdo ventana (y hacia abajo), panel derecho mundo (y hacia arriba)</text>
 </svg>

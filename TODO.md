@@ -54,7 +54,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Configurar ventana principal (1280x720)
 - [x] Establecer título "Proyecto Hex-tactis"
 - [ ] Añadir sistema de cámaras ortográficas — `main.rs` no spawnea ninguna cámara; el paso 024 introduce `Camera2d` + zoom → 2026-11-30
-- [x] Configurar sistema de coordenadas para hexágonos → `a_pixel()` **y su inversa `desde_pixel()`** implementados y testados (bloques 6 y 7 de la batería); el puente ventana → mundo del paso 006 ya existe (`detectar_clic_tablero` + recurso `CasillaBajoCursor`, bloque 3 de la batería de `render_system`) — falta la cámara de la app (024) y enganchar los sistemas en `main.rs` — 2026-12-05
+- [x] Configurar sistema de coordenadas para hexágonos → `a_pixel()` **y su inversa `desde_pixel()`** implementados y testados (bloques 6 y 7 de la batería); el puente ventana → mundo del paso 006 ya existe (`detectar_clic_tablero`, que desde el 007 emite `EventoOrdenMovimiento` en vez de escribir `CasillaBajoCursor`) — falta la cámara de la app (024) y enganchar los sistemas en `main.rs` — 2026-12-05
 
 ### Integración con Bevy (conectar lo ya escrito)
 - [ ] Registrar recursos en `App`: `.init_resource::<ColaIniciativa>()` y `.init_resource::<TesoreriaJugador>()` — `main.rs` solo añade `DefaultPlugins` + `WindowPlugin` → 2026-11-30
@@ -113,11 +113,11 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Testear operadores matemáticos (+, -) → solo `+` tiene tests (la resta aún no está implementada)
 - [x] Batería completa de `hex_grid` → **23 tests** (distancia cúbica, vecinos y `VECINOS_DIRECCIONALES`, operador `+`, invariante, uso como clave de HashMap y proyección `a_pixel`), ver `doc/tests/bateria-tests-hex-grid.md` — 2026-11-30
 - [x] Tests de la inversa `desde_pixel` / `redondeo_cubico` → **8 tests nuevos (bloque 7, 31 en total)**: valores del paso 006, ida y vuelta en disco radio 3 con dos radios, invariante y casilla más cercana por fuerza bruta sobre 1936 puntos, eje de mayor error, empates, signo de `y` y vértice común — 2026-12-05
-- [x] Tests del picking `detectar_clic_tablero` → **8 tests nuevos en `render_system::tests` (bloque 3, 17 en total)** con ventana y cámara de mentira headless y el recurso observable `CasillaBajoCursor`: los 4 early-returns (sin pulsación/ventana/cámara, cursor fuera), centro de casilla, casilla más cercana ±20 px con espejo de `y`, cámara desplazada +87 px y dos cámaras, ver `doc/tests/bateria-tests-render-system.md` — 2026-12-05
+- [x] Tests del picking `detectar_clic_tablero` → **8 tests en `render_system::tests` (bloque 3, 18 en total)** reescritos el 2026-12-05 sobre el contrato del 007: ya no se observa `CasillaBajoCursor` sino el mensaje `EventoOrdenMovimiento` capturado por el espía `OrdenesCapturadas`, con ventana y cámara ortográfica de mentira headless; los 4 early-returns (sin pulsación/ventana/cámara, cursor fuera), centro de casilla, casilla más cercana ±20 px con espejo de `y`, cámara desplazada +87 px y dos cámaras — ver `doc/tests/bateria-tests-render-system.md`
 
 ### Tests de Integración
 - [ ] Crear tests para pathfinding básico
-- [x] Testear sistema de turnos simple → 5 tests en `game_systems::tests` (iniciativa, movimiento/PA, economía) con `App` + `MinimalPlugins` — 2026-11-29
+- [x] Testear sistema de turnos simple → **10 tests en `game_systems::tests`** (iniciativa, movimiento/PA con sus 3 validaciones del 007, cola vacía, unidad activa, dos órdenes por frame, cursor del reader y economía) con `App` + `MinimalPlugins`, documentados en `doc/tests/bateria-tests-game-systems.md` — 2026-12-05
 - [ ] Verificar renderizado de tablero pequeño
 - [ ] Testear carga/guardado de partidas
 
@@ -178,4 +178,4 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 
 ---
 
-Última actualización: 5 de diciembre de 2026 (revisión casilla a casilla contra `src/`: `hex_grid.rs` 31 tests (bloques 1–7, con la inversa `desde_pixel` ya implementada) + `game_systems.rs` 5 + `combat_system.rs` 20 + `render_system.rs` 17 (bloque 3: picking con `CasillaBajoCursor`); `cargo test` → **73 passed, 0 failed**. Añadida la sección «Combate»: existe e implementado, pero **sin registrar en `main.rs`**. Los docs de paso van por 048 y el código por ~003–013.)
+Última actualización: 6 de diciembre de 2026 (plan 033: revisión del WIP 007 y regla 1:1 «un SVG por test». Recuento contra `src/`: `hex_grid.rs` 31 tests (bloques 1–7, con la inversa `desde_pixel`) + `game_systems.rs` **10** + `combat_system.rs` 20 + `render_system.rs` **18** (bloque 3 de picking reescrito sobre `EventoOrdenMovimiento` con espía); `cargo test` → **79 passed, 0 failed**. La batería de `game_systems` se documenta por primera vez (`doc/tests/bateria-tests-game-systems.md`), la de combate se movió a `doc/tests/` y las cuatro baterías llevan columna «Figura» verificada por `doc/tests/verificar-1a1.py`. Los docs de paso van por 048 y el código por ~003–013.)

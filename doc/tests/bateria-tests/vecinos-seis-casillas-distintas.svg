@@ -63,6 +63,6 @@
   </g>
 
   <text x="14" y="278" fill="#94a3b8" font-size="11">El test compara los C(6,2) = 15 pares con assert_ne!: ninguna se repite</text>
-  <text x="14" y="300" fill="#64748b" font-size="10">Y ademas cada vecino cumple el invariante q + r + s = 0: un vector duplicado o mal</text>
-  <text x="14" y="312" fill="#64748b" font-size="10">signado en VECINOS_DIRECCIONALES saltaria aqui.</text>
+  <text x="14" y="300" fill="#64748b" font-size="10">Y ademas cada vecino cumple el invariante q + r + s = 0:</text>
+  <text x="14" y="312" fill="#64748b" font-size="10">un vector duplicado o mal signado en VECINOS_DIRECCIONALES saltaria aqui.</text>
 </svg>

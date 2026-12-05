@@ -75,6 +75,6 @@
     </g>
   </g>
 
-  <text x="14" y="348" fill="#94a3b8" font-size="10">funciona porque cada vector y su d+3 son opuestos exactos: VECINOS_DIRECCIONALES[d]</text>
-  <text x="14" y="362" fill="#64748b" font-size="10">+ VECINOS_DIRECCIONALES[d+3] = (0,0,0). for d in 0..3 cubre las parejas 0↔3, 1↔4, 2↔5.</text>
+  <text x="14" y="348" fill="#94a3b8" font-size="10">cada vector y su opuesto d+3 se cancelan:</text>
+  <text x="14" y="362" fill="#64748b" font-size="10">[d] + [d+3] = (0,0,0): el bucle 0..3 cubre 0↔3, 1↔4, 2↔5.</text>
 </svg>

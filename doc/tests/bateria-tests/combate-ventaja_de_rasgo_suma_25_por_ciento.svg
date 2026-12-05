@@ -1,0 +1,24 @@
+<svg viewBox="0 0 460 286" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="286" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Ventaja de rasgo: multiplicador x1.25</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">Comandante 25 [Inf] contra Orco Def 5 [Dist], ambos Llanura</text>
+<polygon transform="translate(120,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<polygon transform="translate(146,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(94,140)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<circle cx="120" cy="140" r="6" fill="#f87171"/>
+<text x="120" y="166" font-size="8" fill="#f87171" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">def Dist</text>
+<circle cx="146" cy="140" r="6" fill="#38bdf8"/>
+<text x="146" y="116" font-size="8" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">atk Inf</text>
+<line x1="134" y1="152" x2="134" y2="146" stroke="#38bdf8" stroke-width="2"/>
+<polygon points="134,146 137.5,153 130.5,153" fill="#38bdf8"/>
+<text x="290" y="92" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">atk [Inf] gana a def [Dist]</text>
+<text x="290" y="112" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">round(25 x 1.25) = 31</text>
+<text x="290" y="130" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">31 - 5 = 26 de dano</text>
+<text x="290" y="156" font-size="9" fill="#60a5fa">XP del impacto: +10 al atacante;</text>
+<text x="290" y="172" font-size="9" fill="#94a3b8">el defensor no gana XP por recibir</text>
+<rect x="20" y="196" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="208" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="226" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vida(def) == 24 · xp(atk) == 10 · xp(def) == 0</text>
+<text x="16" y="260" font-size="9" fill="#94a3b8">test: ventaja_de_rasgo_suma_25_por_ciento</text>
+<text x="16" y="274" font-size="9" fill="#64748b">combat_system.rs · bloque 3 (extremo a extremo)</text>
+</svg>

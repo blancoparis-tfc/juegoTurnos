@@ -1,0 +1,15 @@
+<svg viewBox="0 0 460 250" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="250" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La distancia de una casilla a si misma es 0</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">caso base de distancia_a: sin este 0 habria falsos 'hay algo al alcance'</text>
+<polygon transform="translate(120,120)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<circle cx="120" cy="120" r="6" fill="#38bdf8"/>
+<text x="120" y="146" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(3,-7,4)</text>
+<text x="166" y="112" font-size="11" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">d = max(0, 0, 0) = 0</text>
+<text x="166" y="130" font-size="9" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">dq = dr = ds = 0</text>
+<rect x="20" y="186" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="198" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="216" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">c.distancia_a(&amp;c) == 0</text>
+<text x="16" y="224" font-size="9" fill="#94a3b8">test: distancia_a_mismo_punto_es_cero</text>
+<text x="16" y="238" font-size="9" fill="#64748b">hex_grid.rs · bloque 2 (distancia)</text>
+</svg>

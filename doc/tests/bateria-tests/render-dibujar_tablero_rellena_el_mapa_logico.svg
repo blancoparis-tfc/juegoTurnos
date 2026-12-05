@@ -1,0 +1,27 @@
+<svg viewBox="0 0 460 276" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="276" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">dibujar_tablero_inicial rellena el mapa logico</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">TableroTactico.casillas: el HashMap que valida el movimiento (007)</text>
+<polygon transform="translate(90,148)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(116,148)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(142,148)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(77,125.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(103,125.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#4a3524" stroke="#f59e0b" stroke-width="1.5"/>
+<polygon transform="translate(129,125.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(64,103)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(90,103)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(116,103)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<line x1="174" y1="140" x2="212" y2="140" stroke="#4ade80" stroke-width="2"/>
+<polygon points="212,140 205,143.5 205,136.5" fill="#4ade80"/>
+<rect x="218" y="82" width="212" height="118" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<text x="228" y="102" font-size="10" fill="#38bdf8" font-weight="bold">TableroTactico</text>
+<text x="228" y="122" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">9 claves insertadas</text>
+<text x="228" y="140" font-size="9" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">(0,1) -&gt; Montana</text>
+<text x="228" y="158" font-size="9" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">las otras 8 -&gt; Llanura</text>
+<text x="228" y="182" font-size="9" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">las 9 coordenadas presentes</text>
+<rect x="20" y="210" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="222" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="240" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">len == 9 + contains_key x9 + los 9 tipos</text>
+<text x="16" y="250" font-size="9" fill="#94a3b8">test: dibujar_tablero_rellena_el_mapa_logico</text>
+<text x="16" y="264" font-size="9" fill="#64748b">cierra la deuda 1 del mapa de arquitectura</text>
+</svg>

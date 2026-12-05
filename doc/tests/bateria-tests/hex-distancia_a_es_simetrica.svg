@@ -1,0 +1,25 @@
+<svg viewBox="0 0 460 276" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="276" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La distancia es simetrica: a-&gt;b == b-&gt;a</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">tres pares lejanos, medidos en los dos sentidos</text>
+<polygon transform="translate(88,148)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="88" y="152" font-size="9" fill="#38bdf8" text-anchor="middle" font-weight="bold">a</text>
+<polygon transform="translate(101,170.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="101" y="174.5" font-size="9" fill="#38bdf8" text-anchor="middle" font-weight="bold">b</text>
+<line x1="104" y1="134" x2="91" y2="150.5" stroke="#4ade80" stroke-width="1.5"/>
+<polygon points="91,150.5 92.5829,142.836 98.0813,147.168" fill="#4ade80"/>
+<line x1="95" y1="186.5" x2="100" y2="166" stroke="#4ade80" stroke-width="1.5"/>
+<polygon points="100,166 101.742,173.63 94.941,171.971" fill="#4ade80"/>
+<text x="88" y="198" font-size="10" fill="#4ade80" text-anchor="middle">mismo numero al reves</text>
+<text x="230" y="82" font-size="10" fill="#f8fafc" font-weight="bold">pares assertionados:</text>
+<text x="230" y="102" font-size="10" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">(0,0) &lt;-&gt; (2,-1):   2 y 2</text>
+<text x="230" y="120" font-size="10" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">(-4,1) &lt;-&gt; (5,-3):  9 y 9</text>
+<text x="230" y="138" font-size="10" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">(0,7) &lt;-&gt; (7,0):    7 y 7</text>
+<text x="230" y="160" font-size="10" fill="#94a3b8">la resta cambiada de signo da</text>
+<text x="230" y="176" font-size="10" fill="#94a3b8">el mismo maximo absoluto</text>
+<rect x="20" y="204" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="216" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="234" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">a.distancia_a(&amp;b) == b.distancia_a(&amp;a)</text>
+<text x="16" y="250" font-size="9" fill="#94a3b8">test: distancia_a_es_simetrica</text>
+<text x="16" y="264" font-size="9" fill="#64748b">hex_grid.rs · bloque 2 (distancia)</text>
+</svg>

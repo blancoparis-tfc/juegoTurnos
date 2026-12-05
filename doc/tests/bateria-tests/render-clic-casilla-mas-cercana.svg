@@ -67,7 +67,7 @@
   <text x="304" y="276" fill="#94a3b8" font-size="9">cursor por ENCIMA del centro</text>
   <text x="304" y="290" fill="#94a3b8" font-size="9">de la ventana (cy = 285)</text>
   <text x="304" y="306" fill="#94a3b8" font-size="9">= mundo y = +75 = r negativo</text>
-  <text x="14" y="338" fill="#94a3b8" font-size="8">test: clic_desplazado_selecciona_la_casilla_mas_cercana · el radio del dibujo no cambia nada: el radio es solo zoom</text>
+  <text x="14" y="338" fill="#94a3b8" font-size="8">test: clic_desplazado_emite_la_casilla_mas_cercana · el radio del dibujo no cambia nada: el radio es solo zoom</text>
   <text x="14" y="354" fill="#64748b" font-size="8">la teoria de las celdas de Voronoi y el redondeo cubico ya estan en conceptos y en los SVG de hex_grid, bloque 7</text>
   <text x="14" y="370" fill="#64748b" font-size="8">el signo invertido de y es el mismo que fija a_pixel_signo_y_invertido en la bateria de hex_grid</text>
 </svg>

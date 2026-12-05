@@ -48,14 +48,14 @@
   <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
     <text x="32" y="262">q_camara.single() -> Err</text>
     <text x="32" y="278">   else { return; };</text>
-    <text x="32" y="294">CasillaBajoCursor == None</text>
+    <text x="32" y="294">orden emitida: ninguna</text>
   </g>
   <rect x="292" y="240" width="214" height="78" rx="10" fill="#1e293b" stroke="#334155"/>
   <text x="304" y="260" fill="#f59e0b" font-size="9.5">deuda anotada a proposito</text>
   <text x="304" y="276" fill="#94a3b8" font-size="9">hoy solo hay una camara (ni eso:</text>
   <text x="304" y="290" fill="#94a3b8" font-size="9">main.rs no tiene)</text>
   <text x="304" y="306" fill="#94a3b8" font-size="9">con el minimapa habra que elegir</text>
-  <text x="14" y="338" fill="#94a3b8" font-size="8">test: dos_camaras_no_selecciona_nada · fija el comportamiento actual, no lo desea</text>
-  <text x="14" y="354" fill="#64748b" font-size="8">single() es una decision del sistema: 0 o 2 entidades = no seleccionar</text>
+  <text x="14" y="338" fill="#94a3b8" font-size="8">test: dos_camaras_no_emite_orden · fija el comportamiento actual, no lo desea</text>
+  <text x="14" y="354" fill="#64748b" font-size="8">single() es una decision del sistema: 0 o 2 entidades = no emitir</text>
   <text x="14" y="370" fill="#64748b" font-size="8">cuando exista el minimapa este test habra que cambiarlo a proposito, como se hizo con obtener_vecino_envuelve_la_direccion</text>
 </svg>
