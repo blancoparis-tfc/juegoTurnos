@@ -4,7 +4,7 @@
 
 ## ⬡ Geometría del tablero (002, 005, 006)
 
-- Hexágonos **pointy-topped** (punta arriba) en **coordenadas cúbicas `(q, r, s)`** con invariante inviolable **`q + r + s = 0`**; el constructor calcula `s = −(q + r)`, así que ningún estado inválido es representable. ✅ implementado en `src/hex_grid.rs` con 15 tests.
+- Hexágonos **pointy-topped** (punta arriba) en **coordenadas cúbicas `(q, r, s)`** con invariante inviolable **`q + r + s = 0`**; el constructor calcula `s = −(q + r)`, así que ningún estado inválido es representable. ✅ implementado en `src/hex_grid.rs` con 31 tests.
 - **Distancia** = `max(|dq|, |dr|, |ds|)` — sin raíces cuadradas, métrica exacta de pasos hexagonales. ✅
 - **6 direcciones fijas** `VECINOS_DIRECCIONALES` (0 Noreste, 1 Este, 2 Sureste, 3 Suroeste, 4 Oeste, 5 Noroeste). ✅
 - Movimiento = suma vectorial de coordenadas (operador `+`). ✅
@@ -16,7 +16,7 @@
 La geometría completa (distancia, anillos, conversión hex↔píxel) ya está diagramada en [`doc/conceptos/hex_grid/`](../conceptos/hex_grid/readme.md) — el GDD no la redibuja, solo añade la capa de diseño.
 
 **Conversión a pantalla** (pointy-topped, radio `R`): `X = R·√3·(q + r/2)`, `Y = −R·1.5·r`. Altura del hexágono `2R`, anchura `√3·R`; las filas apilan con separación vertical `1.5R` (25 % menos que `2R`).
-**Conversión inversa** (mouse picking): coordenadas fraccionarias + **redondeo cúbico** (se descarta el eje con mayor error y se recalcula desde los otros dos: `rq = −rr − rs`): un clic nunca rompe el invariante, ni a un milímetro de la esquina común a 3 casillas.
+**Conversión inversa** (mouse picking): coordenadas fraccionarias + **redondeo cúbico** (se descarta el eje con mayor error y se recalcula desde los otros dos: `rq = −rr − rs`): un clic nunca rompe el invariante, ni a un milímetro de la esquina común a 3 casillas. 📝 la mitad matemática está implementada y testada (`desde_pixel` + `redondeo_cubico`, 8 tests del bloque 7 de la batería); falta el puente ventana → mundo (`viewport_to_world_2d`), que pide la cámara del paso 024.
 
 - Tamaño de malla dibujada: `RegularPolygon::new(RADIO_HEXAGONO × 0.94…0.95, 6)` (el 5–6 % restante es junta de separación entre casillas).
 - **Capas Z canónicas de todo el juego**: terreno **0.0** → velo de niebla **2.0** → barras de vida (1.0/2.0, hijas de la ficha) → indicadores de rango **5.0** → previsualización de ruta **6.0** → fichas **10.0** → textos flotantes **20.0**.

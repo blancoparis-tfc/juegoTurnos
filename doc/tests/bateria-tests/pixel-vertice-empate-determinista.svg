@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 344" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="344" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">El vertice comun a tres casillas, sondeado</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">(0,0,0), (1,0,-1) y (1,-1,0) comparten el vertice (43.30, 25.0) del mundo con radio 50</text>
+  <g fill="#1e293b" stroke="#334155">
+  <polygon transform="translate(330,152)" points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15"/>
+  <polygon transform="translate(382,152)" points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15"/>
+  <polygon transform="translate(356,197)" points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15"/>
+  </g>
+  <text x="330.0" y="110" text-anchor="middle" fill="#94a3b8" font-size="9">(0, 0, 0)</text>
+  <text x="382.0" y="110" text-anchor="middle" fill="#94a3b8" font-size="9">(1, 0, -1)</text>
+  <text x="356.0" y="220" text-anchor="middle" fill="#94a3b8" font-size="9">(1, -1, 0)</text>
+
+  <g stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3 3">
+    <line x1="356" y1="167" x2="336.94" y2="156.01"/>
+    <line x1="356" y1="167" x2="375.06" y2="156.01"/>
+    <line x1="356" y1="167" x2="356.0" y2="189.0"/>
+  </g>
+  <circle cx="356" cy="167" r="5.5" fill="none" stroke="#f59e0b" stroke-width="1.8"/>
+  <g fill="#38bdf8">
+    <circle cx="336.94" cy="156.01" r="3.6"/>
+    <circle cx="375.06" cy="156.01" r="3.6"/>
+    <circle cx="356.0" cy="189.0" r="3.6"/>
+  </g>
+  <circle cx="356" cy="167" r="3.6" fill="#f59e0b"/>
+  <text x="336.94" y="148.01" text-anchor="middle" fill="#38bdf8" font-size="9">1</text>
+  <text x="375.06" y="148.01" text-anchor="middle" fill="#38bdf8" font-size="9">2</text>
+  <text x="356.0" y="203.0" text-anchor="middle" fill="#38bdf8" font-size="9">3</text>
+  <text x="343" y="167" text-anchor="middle" fill="#f59e0b" font-size="9">4</text>
+
+  <rect x="14" y="120" width="176" height="96" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="26" y="140" fill="#4ade80" font-size="9.5" font-weight="bold">SI afirma</text>
+  <text x="26" y="158" fill="#94a3b8" font-size="9">· 1, 2 y 3 caen en su casilla</text>
+  <text x="26" y="174" fill="#94a3b8" font-size="9">· 4 devuelve una del trio</text>
+  <text x="26" y="190" fill="#94a3b8" font-size="9">· dos llamadas identicas,</text>
+  <text x="26" y="204" fill="#94a3b8" font-size="9">  mismo resultado</text>
+
+  <rect x="14" y="226" width="176" height="62" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="26" y="246" fill="#f87171" font-size="9.5" font-weight="bold">NO afirma</text>
+  <text x="26" y="264" fill="#94a3b8" font-size="9">· que casilla gana el triple</text>
+  <text x="26" y="278" fill="#94a3b8" font-size="9">  empate (hoy, (1, 0, -1))</text>
+
+  <text x="14" y="306" fill="#94a3b8" font-size="8">desde el vertice las tres casillas empatan a 50.0 px; desde cada sonda la suya gana con 42.0 px frente a 54.4 px</text>
+  <text x="14" y="322" fill="#64748b" font-size="8">las sondas se dibujan separadas para verlas: el test las situa a 8 px del vertice, con radio 50</text>
+  <text x="14" y="338" fill="#64748b" font-size="8">sentido del dibujo: y = -45*r (aqui radio 30), asi que r crece hacia arriba; en pantalla crece hacia abajo</text>
+
+</svg>

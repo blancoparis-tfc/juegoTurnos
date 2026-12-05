@@ -30,7 +30,7 @@ s_frac = −q_frac − r_frac             // relleno: la suma sigue siendo 0... 
 
 Con el radio real del juego (`RADIO_HEXAGONO = 50.0`, `src/render_system.rs:16`), el clic del paso 006 en `(75.0, −20.0)` da `r_frac = 0.267`, `q_frac = 0.733`, `s_frac = −1.000`. Son números **reales**, no enteros: una coordenada cúbica "fantasma" que vive entre casillas.
 
-Situado sobre el tablero, ese clic no deja duda: cae dentro de `(1, 0, −1)`, a `23.1` px de su centro frente a `63.4` px de `(0, 1, −1)` y `77.7` px de `(0, 0, 0)` y de `(1, 1, −2)`. La fórmula inversa no adivina ninguna casilla —devuelve un punto del plano, y la sección 1 ya dijo qué casilla reclama cada punto.
+Situado sobre el tablero, ese clic no deja duda: cae dentro de `(1, 0, −1)`, a `23.1` px de su centro frente a `63.5` px de `(0, 1, −1)`, `77.6` px de `(0, 0, 0)` y `77.7` px de `(1, 1, −2)` — cifras comprobadas el 2026-12-05 replicando el algoritmo, y ahora fijadas también por test (bloque 7 de la batería). La fórmula inversa no adivina ninguna casilla —devuelve un punto del plano, y la sección 1 ya dijo qué casilla reclama cada punto.
 
 ![el clic (75, -20) sobre el tablero, con sus distancias a los centros cercanos](assets/redondeo-cubico-y-picking/ejemplo-006-en-tablero.svg)
 
@@ -93,17 +93,17 @@ El ejemplo del paso 006 — clic `(75.0, −20.0)` → `(1, 0, −1)` — es un 
 
 ![los 19 centros vuelven a su casilla; cerca de un vértice deciden los empates](assets/redondeo-cubico-y-picking/ida-y-vuelta-a-pixel.svg)
 
-Proyectar y aplicar la inversa devuelve la misma casilla: `desde_pixel(c.a_pixel(R), R) == c` para las 19 del disco de radio 2 (y para cualquier `c`). La figura usa radio 2 por legibilidad; la batería debería barrer el disco de radio 3, como se apunta abajo. No es una comprobación trivial: entre dos centros hay zonas donde los tres redondeos se desvían a la vez, y es el brazo de corrección el que devuelve el entero correcto — la sección 3 ya mostró un punto donde el redondeo suelto se sale del plano.
+Proyectar y aplicar la inversa devuelve la misma casilla: `desde_pixel(c.a_pixel(R), R) == c` para las 19 del disco de radio 2 (y para cualquier `c`). La figura usa radio 2 por legibilidad; la batería barre el disco de radio 3 —37 casillas— y además repite el barrido con radio 50 y con radio 15, como se ve en [pixel-ida-y-vuelta-disco-radio-3.svg](../../tests/bateria-tests/pixel-ida-y-vuelta-disco-radio-3.svg). No es una comprobación trivial: entre dos centros hay zonas donde los tres redondeos se desvían a la vez, y es el brazo de corrección el que devuelve el entero correcto — la sección 3 ya mostró un punto donde el redondeo suelto se sale del plano.
 
 Lo interesante no son los centros sino **las esquinas**. En el vértice común a `(0, 0, −0)`, `(1, 0, −1)` y `(1, −1, 0)` las tres casillas empatan: un vértice está a exactamente un circunradio del centro de cada una. A solo 1 px de ese vértice, en la dirección de cualquier centro, esa casilla ya gana por goleada y `cube_round` cae de su lado. Justo encima del vértice, en cambio, el resultado lo decide el orden del `if`, no la geometría: es determinista pero **no canónico**, así que los tests no deben afirmar sobre vértices exactos (ver «Precisión flotante»).
 
-Esta es la propiedad que la batería pedirá al implementar el paso 006 — ver [bateria-tests-hex-grid.md](../../tests/bateria-tests-hex-grid.md), bloque 6 y su nota sobre `desde_pixel`.
+Y es justo la propiedad que ya está fijada por test: ver el **bloque 7** de [bateria-tests-hex-grid.md](../../tests/bateria-tests-hex-grid.md), con una figura por test.
 
 ## 6. Estado en el repo (2026-12-05)
 
-- `desde_pixel` y `redondeo_cubico` están **escritos en el paso 006 pero aún no implementados** en `src/hex_grid.rs` (el readme de la carpeta lo advierte: «Su inversa —píxel → hex con redondeo cúbico, paso 006— todavía no está implementada»). Comprobado de nuevo el 2026-12-05: en `src/` solo existe la directa `a_pixel`.
-- Al implementarlos, la batería de `hex_grid` debería fijar: ida y vuelta `desde_pixel(c.a_pixel(R), R) == c` para todo el disco de radio 3, la coordenada devuelta cumple siempre el invariante, y los valores del paso 006 como casos conocidos.
-- Las siete figuras de esta página (`assets/redondeo-cubico-y-picking/`) ya dejan escritos los casos que conviene fijar como tests: el clic `(75, −20)`, el punto `(77.5, −41.3)` que el redondeo suelto convierte en la coordenada inexistente `(1, 1, −1)`, y las sondas cerca de un vértice.
+- `desde_pixel` y `redondeo_cubico` **están implementadas** en `src/hex_grid.rs` (escritas en el paso 006, con doc comment desde la sesión 030). `redondeo_cubico` es privada del módulo; se prueba desde el propio módulo de tests del archivo, que ve los detalles internos.
+- La batería fija ocho casos: los valores del paso 006, la ida y vuelta en el disco de radio 3 con dos radios, el invariante `q + r + s = 0` en un barrido de 1936 puntos (más el acotado de componentes), la casilla más cercana por fuerza bruta, el eje de mayor error del redondeo cúbico, dos empates de redondeo, el signo de `y` y el vértice común a tres casillas.
+- Lo que **no** cubre la matemática: el puente ventana → mundo (`viewport_to_world_2d` en `detectar_clic_tablero`), que pide la cámara ortográfica del paso 024. Ahí el picking seguirá sin poder probarse headless.
 
 ## Precisión flotante
 
@@ -117,4 +117,4 @@ Esta es la propiedad que la batería pedirá al implementar el paso 006 — ver 
 - Referencia externa de la inversa y de `cube_round`: [Red Blob Games — *Pixel to Hex* y *Rounding to nearest hex*](https://www.redblobgames.com/grids/hexagons/#pixel-to-hex); el paso 006 sigue ese algoritmo, con el signo de `y` adaptado a Bevy (sección 2.2).
 - [cámara y espacios de coordenadas](../ecs/camara-y-espacios-de-coordenadas.md): la otra mitad del picking (ventana → mundo).
 - [discos y anillos de rango](discos-y-anillos-de-rango.md): el lado de las reglas que usa la distancia sobre la que este redondeo nunca debe mentir.
-- Batería: [bateria-tests-hex-grid.md](../../tests/bateria-tests-hex-grid.md) (bloque 6 para `a_pixel`; bloque pendiente para `desde_pixel`).
+- Batería: [bateria-tests-hex-grid.md](../../tests/bateria-tests-hex-grid.md) (bloque 6 para `a_pixel`, bloque 7 para `desde_pixel` y `redondeo_cubico`, con una figura por test).

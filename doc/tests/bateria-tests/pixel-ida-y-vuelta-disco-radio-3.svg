@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="320" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Ida y vuelta: desde_pixel(c.a_pixel(R), R) == c</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">el disco cubico de radio 3 tiene 37 casillas y el test lo recorre dos veces, con dos radios</text>
+  <g fill="#1e293b" stroke="#334155">
+  <polygon transform="translate(72,158)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(85,135.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(98,113)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(111,90.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(85,180.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(98,158)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(111,135.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(124,113)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(137,90.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(98,203)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(111,180.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(124,158)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(137,135.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(150,113)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(163,90.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(111,225.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(124,203)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(137,180.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(150,158)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(163,135.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(176,113)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(189,90.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(137,225.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(150,203)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(163,180.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(176,158)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(189,135.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(202,113)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(163,225.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(176,203)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(189,180.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(202,158)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(215,135.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(189,225.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(202,203)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(215,180.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  <polygon transform="translate(228,158)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  </g>
+  <g fill="#4ade80">
+    <circle cx="72" cy="158" r="1.8"/>
+    <circle cx="85" cy="135.5" r="1.8"/>
+    <circle cx="98" cy="113" r="1.8"/>
+    <circle cx="111" cy="90.5" r="1.8"/>
+    <circle cx="85" cy="180.5" r="1.8"/>
+    <circle cx="98" cy="158" r="1.8"/>
+    <circle cx="111" cy="135.5" r="1.8"/>
+    <circle cx="124" cy="113" r="1.8"/>
+    <circle cx="137" cy="90.5" r="1.8"/>
+    <circle cx="98" cy="203" r="1.8"/>
+    <circle cx="111" cy="180.5" r="1.8"/>
+    <circle cx="124" cy="158" r="1.8"/>
+    <circle cx="137" cy="135.5" r="1.8"/>
+    <circle cx="150" cy="113" r="1.8"/>
+    <circle cx="163" cy="90.5" r="1.8"/>
+    <circle cx="111" cy="225.5" r="1.8"/>
+    <circle cx="124" cy="203" r="1.8"/>
+    <circle cx="137" cy="180.5" r="1.8"/>
+    <circle cx="150" cy="158" r="1.8"/>
+    <circle cx="163" cy="135.5" r="1.8"/>
+    <circle cx="176" cy="113" r="1.8"/>
+    <circle cx="189" cy="90.5" r="1.8"/>
+    <circle cx="137" cy="225.5" r="1.8"/>
+    <circle cx="150" cy="203" r="1.8"/>
+    <circle cx="163" cy="180.5" r="1.8"/>
+    <circle cx="176" cy="158" r="1.8"/>
+    <circle cx="189" cy="135.5" r="1.8"/>
+    <circle cx="202" cy="113" r="1.8"/>
+    <circle cx="163" cy="225.5" r="1.8"/>
+    <circle cx="176" cy="203" r="1.8"/>
+    <circle cx="189" cy="180.5" r="1.8"/>
+    <circle cx="202" cy="158" r="1.8"/>
+    <circle cx="215" cy="135.5" r="1.8"/>
+    <circle cx="189" cy="225.5" r="1.8"/>
+    <circle cx="202" cy="203" r="1.8"/>
+    <circle cx="215" cy="180.5" r="1.8"/>
+    <circle cx="228" cy="158" r="1.8"/>
+  </g>
+  <text x="124" y="250" fill="#4ade80" font-size="10" font-weight="bold">37 de 37 ✓</text>
+
+  <rect x="300" y="62" width="206" height="176" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="312" y="82" fill="#94a3b8" font-size="9.5">el recorrido del test</text>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="312" y="104">for q in -3..=3</text>
+    <text x="312" y="120">  for r in -3..=3</text>
+    <text x="312" y="136">    if |q + r| &lt;= 3</text>
+    <text x="312" y="158">c -> a_pixel(R) -> desde_pixel</text>
+    <text x="312" y="174">R en [50.0, 15.0]</text>
+  </g>
+  <text x="312" y="200" fill="#4ade80" font-size="9.5">37 OK con radio 50.0</text>
+  <text x="312" y="216" fill="#4ade80" font-size="9.5">37 OK con radio 15.0</text>
+
+  <text x="14" y="272" fill="#94a3b8" font-size="8">el punto verde es el centro recuperado: cae encima del centro proyectado de la casilla</text>
+  <text x="14" y="288" fill="#64748b" font-size="8">si el radio alterara el resultado, la pasada con 15.0 fallaria: en a_pixel el radio es solo zoom</text>
+  <text x="14" y="304" fill="#64748b" font-size="8">sentido del dibujo: y = -22.5*r, asi que r crece hacia arriba; en pantalla crece hacia abajo</text>
+
+</svg>

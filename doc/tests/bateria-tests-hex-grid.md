@@ -1,6 +1,6 @@
 # Batería de tests de `hex_grid.rs`
 
-Explicación de los 23 tests unitarios del módulo `hex_grid::tests` (en `src/hex_grid.rs`). Cubren la aritmética de coordenadas cúbicas —la base matemática sobre la que se apoyan movimiento, distancias de ataque y el tablero— y la proyección hex → píxel `a_pixel`, que coloca cada casilla en pantalla.
+Explicación de los 31 tests unitarios del módulo `hex_grid::tests` (en `src/hex_grid.rs`). Cubren la aritmética de coordenadas cúbicas —la base matemática sobre la que se apoyan movimiento, distancias de ataque y el tablero—, la proyección hex → píxel `a_pixel`, que coloca cada casilla en pantalla, y **su inversa píxel → hex** (`desde_pixel` + `redondeo_cubico`), que devuelve la casilla pulsada.
 
 ## Cómo ejecutarlos
 
@@ -8,15 +8,16 @@ Explicación de los 23 tests unitarios del módulo `hex_grid::tests` (en `src/he
 # desde la raíz del repo
 cargo test hex_grid::tests              # toda la batería
 cargo test hex_grid::tests::nombre      # un test concreto
+cargo test hex_grid::tests::desde_pixel # el filtro acepta prefijo: son 5 de los 8 del bloque 7
 ```
 
 ## Decisiones de diseño
 
-- **Tests inline (`#[cfg(test)] mod tests` dentro del archivo)**: `hex_tactics` es un crate binario y Rust no permite tests de integración (`tests/`) contra un binario. Además, así los tests ven la constante privada `VECINOS_DIRECCIONALES`.
-- **Sin dependencias de test** (ni `proptest` ni dev-deps): las propiedades se verifican con rejillas deterministas (`-5..=5`), que son reproducibles y suficientes para enteros pequeños.
+- **Tests inline (`#[cfg(test)] mod tests` dentro del archivo)**: `hex_tactics` es un crate binario y Rust no permite tests de integración (`tests/`) contra un binario. Además, así los tests ven la constante privada `VECINOS_DIRECCIONALES` **y la función privada `redondeo_cubico`**, que también se testea en directo (bloque 7): hay entradas de empate que no son alcanzables de forma determinista llamando solo a `desde_pixel`.
+- **Sin dependencias de test** (ni `proptest` ni dev-deps): las propiedades se verifican con rejillas deterministas (`-5..=5`, o el barrido de píxeles con paso 7), que son reproducibles y suficientes para enteros pequeños.
 - **Se fijan comportamientos por contrato de test**: por ejemplo, la normalización `% 6` de `obtener_vecino` queda escrita como test, no como comentario. Si alguien la cambia, el test lo grita.
 - Los campos `q, r, s` son `pub` (los docs de los pasos los usan), así que el invariante `q + r + s = 0` se defiende **por convención + tests**, no por visibilidad.
-- **Los `f32` de `a_pixel` se comparan con tolerancia `1e-3`** (helper `casi_iguales`): la fórmula y los literales `15.0 * raiz3` comparten el mismo redondeo de `3.0f32.sqrt()`, pero el margen evita tests frágiles ante refactorings.
+- **Los `f32` de `a_pixel` se comparan con tolerancia `1e-3`** (helper `casi_iguales`): la fórmula y los literales `15.0 * raiz3` comparten el mismo redondeo de `3.0f32.sqrt()`, pero el margen evita tests frágiles ante refactorings. En el test de vecino más cercano la tolerancia va además de propósito: un punto caído exactamente sobre una arista tiene dos centros a la misma distancia, y ahí «más cerca» deja de estar definido.
 
 ## Bloque 1 — Invariante cúbico (`q + r + s = 0`)
 
@@ -127,11 +128,65 @@ cargo test hex_grid::tests::nombre      # un test concreto
 
 > De dónde salen los factores `√3` y `1.5` lo ilustra la geometría del hexágono en [a-pixel.svg](../conceptos/hex_grid/assets/readme/a-pixel.svg) (readme de conceptos) y la fórmula general está en [tablero-hexagonal.md](../conceptos/hex_grid/tablero-hexagonal.md) — aquí solo se fija por test lo que hace el código.
 
+## Bloque 7 — Píxel → hex (`desde_pixel` / `redondeo_cubico`)
+
+`desde_pixel(pixel, radio)` es la **inversa** de `a_pixel`: recibe un punto del plano y devuelve la casilla cuyo centro está más cerca, corrigiendo el redondeo para no romper nunca `q + r + s = 0` (paso 006). Es la mitad matemática del *mouse picking*; la otra mitad —convertir el clic de la ventana a coordenadas de mundo con `viewport_to_world_2d`— sigue pendiente (ver más abajo).
+
+| Test | Qué comprueba | Por qué importa |
+|---|---|---|
+| `desde_pixel_valores_del_paso_006` | El clic `(75, −20)` con radio 50 devuelve `(1, 0, −1)`; el centro exacto de `(0,1,-1)` vuelve a sí mismo; el origen al origen | Fija el ejemplo numérico de la doc 006. Es el «caso de la pizarra»: si alguien toca el despeje, aquí se cae antes de discutir geometría. |
+| `desde_pixel_ida_y_vuelta_en_disco_radio_3` | `desde_pixel(c.a_pixel(R), R) == c` en las 37 casillas con `max(|q|,|r|,|s|) ≤ 3`, con radio **50 y 15** | Es la propiedad que anunciaba la batería al hablar de la inversa. Que funcione con dos radios demuestra que el radio es solo zoom y que ninguna fórmula depende de él. |
+| `desde_pixel_devuelve_siempre_coordenada_valida` | En 1936 puntos del cuadrado `[-150, 150]` (paso 7), la suma de las tres componentes vale 0 y ninguna componente pasa de 3 | El invariante no puede romperse ni cerca de aristas y vértices. El acotado de las componentes caza un despeje mal escrito, que daría casillas disparatadas. |
+| `desde_pixel_devuelve_la_casilla_mas_cercana` | En los mismos puntos, ningún centro del disco de radio 2 alrededor de la ganadora está más cerca (con tolerancia) | Es la **definición** de picking, comprobada por fuerza bruta contra la fórmula: convierte la teoría de celdas de Voronoi en una aserción ejecutable. |
+| `redondeo_cubico_corrige_el_eje_de_mayor_error` | Llamando a la privada con `(0.62, 0.55, −1.17)` sale `(1, 0, −1)` y suma 0 | Ese punto es justo donde redondear los ejes por separado produciría `(1, 1, −1)` — suma 1, una casilla **inexistente**. Testea el motivo de existir de la función. |
+| `redondeo_cubico_preserva_el_invariante_con_empates` | Con dos entradas de doble empate: la suma sigue siendo 0 y la misma entrada repetida da el mismo resultado | Sobre un vértice las tres casillas empatan. El test **no** afirma cuál gana (eso lo decide el orden del `if`, no la geometría), solo que el desempate es determinista y legal. |
+| `desde_pixel_respeta_el_signo_de_y` | `(0, 60)` → `(0, −1, 1)` y `(0, −60)` → `(0, 1, −1)`: espejo exacto | Copiar la fórmula de Red Blob Games sin ajustar el signo de `y` invierte el picking vertical y solo acierta en la fila `y = 0`. Es el bug de espejo documentado en [conceptos §2.2](../conceptos/hex_grid/redondeo-cubico-y-picking.md). |
+| `desde_pixel_es_determinista_en_un_vertice` | Tres sondas a 8 px del vértice `(43.30, 25.0)` caen cada una en su casilla; sobre el vértice exacto el resultado está en el trío y se repite igual | La esquina común a 3 casillas es el caso límite del ratón. Aquí se verifica que el picking no «salta» de casilla entre dos clics casi idénticos. |
+
+Una figura por test, en el orden de la tabla. Cada una dibuja **la aserción** (los valores que se comparan y su ✓); la teoría detrás queda en [fórmula inversa y redondeo cúbico](../conceptos/hex_grid/redondeo-cubico-y-picking.md).
+
+![Los tres puntos que afirma el test del paso 006](bateria-tests/pixel-valor-clic-006.svg)
+
+*`desde_pixel_valores_del_paso_006`: el clic `(75, −20)` (punto ámbar, escalado a 0.30 del mundo) cae en `(1, 0, −1)`, resaltada en cian; el centro exacto de `(0,1,-1)` —círculo verde— vuelve a sí mismo, y el origen al origen.*
+
+![Ida y vuelta en el disco de radio 3](bateria-tests/pixel-ida-y-vuelta-disco-radio-3.svg)
+
+*`desde_pixel_ida_y_vuelta_en_disco_radio_3` recorre las 37 casillas del disco (los puntos verdes marcan que `desde_pixel` devolvió la misma casilla de salida) y repite el barrido con radio 50 y radio 15: la rejilla se escala, la respuesta no se mueve.*
+
+![El barrido de puntos y el invariante en cada uno](bateria-tests/pixel-barrido-invariante-siempre-valido.svg)
+
+*`desde_pixel_devuelve_siempre_coordenada_valida`: cada punto sondeado (azul) se pinta dentro de la casilla que devuelve la fórmula. La aserción es doble: `q + r + s == 0` y ninguna componente pasa de 3 — el acotado es lo que caza un despeje mal escrito, que daría casillas disparatadas.*
+
+![Los cuatro centros que compiten por el punto del paso 006](bateria-tests/pixel-barrido-la-casilla-mas-cercana.svg)
+
+*`desde_pixel_devuelve_la_casilla_mas_cercana`: la fuerza bruta mide la distancia euclídea del punto a los 19 centros del disco de radio 2 de la ganadora y exige que ninguna sea menor (con tolerancia para los puntos caídos sobre una arista). A la derecha, las cuatro distancias reales del ejemplo: 23.1 / 63.5 / 77.6 / 77.7 px.*
+
+![Redondear suelto frente a redondeo cúbico, sobre el mismo punto](bateria-tests/pixel-redondeo-cubico-eje-mayor-error.svg)
+
+*`redondeo_cubico_corrige_el_eje_de_mayor_error`, llamada directa a la privada: con `(0.62, 0.55, −1.17)` el redondeo eje a eje daría `(1, 1, −1)` — suma 1, una casilla **inexistente** (tachada en rojo). El brazo del `if` que descarta el eje con mayor error (`er = 0.45`) recalcula `r` y deja `(1, 0, −1)`. Ese es el motivo de existir de la función.*
+
+![Los dos empates de la privada y qué se afirma de ellos](bateria-tests/pixel-redondeo-cubico-empates.svg)
+
+*`redondeo_cubico_preserva_el_invariante_con_empates`: dos entradas con dos ejes empatados a `0.5`. Los `.5` se redondean lejos de cero y los `if` comparan con `>` estricto, así que el brazo que cae es fijo. El test afirma suma 0 y que dos llamadas idénticas coinciden; **no** afirma qué casilla gana.*
+
+![Los dos puntos especulares y el eje y = 0](bateria-tests/pixel-signo-y-espejo.svg)
+
+*`desde_pixel_respeta_el_signo_de_y`: `(0, 60)` y `(0, −60)` devuelven casillas especulares exactas, `(0, −1, 1)` y `(0, 1, −1)`. Sin el signo `−` de `a_pixel` copiado al revés, el picking solo acertaría en la fila `y = 0`.*
+
+![El vértice común a tres casillas y las sondas del test](bateria-tests/pixel-vertice-empate-determinista.svg)
+
+*En `desde_pixel_es_determinista_en_un_vertice`, las sondas separadas (1, 2, 3) caen en su casilla —42.0 px frente a 54.4 px—; la sonda 4, sobre el vértice, las tiene a las tres a 50.0 px. El test afirma pertenencia al trío e igualdad entre dos llamadas, nunca cuál de las tres gana.*
+
+> **Números de este bloque.** Los tests usan radios `50.0` y `15.0` porque son los del código actual (`RADIO_HEXAGONO = 50.0` en `src/render_system.rs:16` y el radio de las pruebas de `a_pixel`). El estándar de diseño del GDD son **40.0 px** ([01-tablero-y-mundo.md](../gdd/01-tablero-y-mundo.md), nota «⚠️ Decisión de número»): la divergencia es a sabiendas, el radio solo hace zoom y la inversa es invariante a él (el test de ida y vuelta lo cubre con dos radios). No se importa `RADIO_HEXAGONO` a `hex_grid` para no acoplar la matemática a la presentación.
+
+> La teoría detrás (celdas de Voronoi, el despeje como matriz, el redondeo cúbico y por qué redondear suelto rompe el invariante) está en [fórmula inversa y redondeo cúbico](../conceptos/hex_grid/redondeo-cubico-y-picking.md); sus figuras del clic `(75, −20)` ([despeje-paso-a-paso-006.svg](../conceptos/hex_grid/assets/redondeo-cubico-y-picking/despeje-paso-a-paso-006.svg)) y de la inversa como matriz ([inversa-como-matriz.svg](../conceptos/hex_grid/assets/redondeo-cubico-y-picking/inversa-como-matriz.svg)) no se redibujan aquí.
+
 ## Qué NO cubre todavía
 
 - `TipoTerreno` y `TableroTactico` no tienen tests propios: `TipoTerreno` no deriva `PartialEq`/`Debug` y a `TableroTactico` le falta el método `obtener_terreno` (pendiente en `TODO.md`). Cuando se implementen, 2–3 tests de casilla existente/inexistente cerrarán el hueco.
 - Desbordes `i32` en los extremos (`i32::MIN`, restas límite): se descartaron a propósito — los mapas reales no se acercan a esos valores y el coste en tests no compensa.
-- La **inversa** de `a_pixel` (píxel → hex, redondeo cúbico del paso 006) no existe aún en el código: cuando se implemente (`desde_pixel`), heredará este bloque con tests de ida y vuelta `desde_pixel(c.a_pixel(R)) == c`. La teoría y los casos concretos que fijar están en [fórmula inversa y redondeo cúbico](../conceptos/hex_grid/redondeo-cubico-y-picking.md) (su sección 5 y las figuras del vértice y del clic `(75, −20)`).
+- La mitad **ventana → mundo** del picking sigue sin código ni tests: `detectar_clic_tablero` (paso 006) necesita `viewport_to_world_2d` y una cámara ortográfica que todavía no existe en el proyecto (paso 024, ver [cámara y espacios de coordenadas](../conceptos/ecs/camara-y-espacios-de-coordenadas.md)). `desde_pixel` recibe coordenadas de mundo, así que ese tramo no es testeable headless hoy.
+- El **orden de desempate** del `if` de `redondeo_cubico` (qué casilla gana exactamente sobre un vértice) no está fijado por test a propósito: no es una decisión de diseño, y fijarlo ataría los tests a un detalle de implementación. Lo que sí está fijado es que el resultado es legal (suma 0) y determinista.
 
 ## Relación con el resto del proyecto
 
@@ -140,4 +195,5 @@ Cada bloque sostiene una feature futura de las docs:
 - Invariante + distancia → rangos de ataque (008), mouse picking por redondeo cúbico (006), anillos de rango (013).
 - Vecinos + operador → movimiento táctico (007), flanqueo (004) vía `obtener_todos_los_vecinos`, IA enemiga (023), empujones/retrocesos.
 - HashMap → validación de casilla "existe" en la validación triple de movimiento (007) y el tablero con niebla de guerra (043).
-- Proyección `a_pixel` → renderizado del tablero (005), indicadores de rango (008/013), animación de desplazamiento (042), previsualización de rutas (021) y minimapa (044); su inversa sostendrá el mouse picking (006).
+- Proyección `a_pixel` → renderizado del tablero (005), indicadores de rango (008/013), animación de desplazamiento (042), previsualización de rutas (021) y minimapa (044).
+- Su inversa `desde_pixel` → el *mouse picking* del paso 006 y, con él, mover unidades con el ratón (007) y previsualizar la ruta bajo el cursor (021). Solo falta el puente ventana → mundo (`viewport_to_world_2d`, que pide la cámara del 024).

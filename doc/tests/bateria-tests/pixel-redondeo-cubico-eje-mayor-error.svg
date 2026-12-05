@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="320" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">El eje con mayor error se descarta y se recalcula</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">mismo punto de entrada, dos maneras de redondear: solo una deja una casilla valida</text>
+  <rect x="14" y="56" width="238" height="128" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="26" y="76" fill="#f87171" font-size="10" font-weight="bold">redondear cada eje suelto</text>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="26" y="98">q  0.62 -> 1</text>
+    <text x="26" y="114">r  0.55 -> 1</text>
+    <text x="26" y="130">s -1.17 -> -1</text>
+  </g>
+  <line x1="26" y1="150" x2="150" y2="150" stroke="#f87171" stroke-width="1.4"/>
+  <text x="26" y="146" fill="#f87171" font-size="10" font-weight="bold">(1, 1, -1)  suma 1 ✗</text>
+  <text x="26" y="172" fill="#94a3b8" font-size="9">esa casilla no existe en la rejilla</text>
+
+  <rect x="268" y="56" width="238" height="128" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="280" y="76" fill="#4ade80" font-size="10" font-weight="bold">redondeo cubico</text>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="280" y="98">eq = 0.38   er = 0.45   es = 0.17</text>
+    <text x="280" y="114">er es el mayor -> se descarta r</text>
+    <text x="280" y="130">rr = -rq - rs = -1 + 1 = 0</text>
+  </g>
+  <text x="280" y="152" fill="#4ade80" font-size="10" font-weight="bold">(1, 0, -1)  suma 0 ✓</text>
+  <text x="280" y="172" fill="#94a3b8" font-size="9">la privada, llamada directa</text>
+
+  <rect x="14" y="196" width="492" height="72" rx="10" fill="#16202e" stroke="#334155"/>
+  <text x="26" y="216" fill="#94a3b8" font-size="9.5">por que se llama a una funcion privada</text>
+  <text x="26" y="234" fill="#94a3b8" font-size="9">el modulo de tests vive dentro del archivo, asi que ve `redondeo_cubico`</text>
+  <text x="26" y="250" fill="#94a3b8" font-size="9">y hay entradas de las que desde_pixel nunca produce de forma determinista</text>
+
+  <text x="14" y="292" fill="#94a3b8" font-size="8">el punto (0.62, 0.55, -1.17) sale de (77.5, -41.3) en el mundo: cerca de un vertice del mosaico</text>
+  <text x="14" y="308" fill="#64748b" font-size="8">los tres brazos del if recalculan una componente desde las otras dos, por eso la suma nunca se rompe</text>
+
+</svg>

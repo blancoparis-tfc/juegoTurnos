@@ -54,7 +54,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Configurar ventana principal (1280x720)
 - [x] Establecer título "Proyecto Hex-tactis"
 - [ ] Añadir sistema de cámaras ortográficas — `main.rs` no spawnea ninguna cámara; el paso 024 introduce `Camera2d` + zoom → 2026-11-30
-- [ ] Configurar sistema de coordenadas para hexágonos → `a_pixel()` ya está implementado **y testado** (bloque 6 de la batería, 2026-11-30); falta montarlo con el renderizado del paso 005 → 2026-11-30
+- [x] Configurar sistema de coordenadas para hexágonos → `a_pixel()` **y su inversa `desde_pixel()`** implementados y testados (bloques 6 y 7 de la batería); falta el puente ventana → mundo del paso 006/024 y montarlo con el renderizado del paso 005 — 2026-12-05
 
 ### Integración con Bevy (conectar lo ya escrito)
 - [ ] Registrar recursos en `App`: `.init_resource::<ColaIniciativa>()` y `.init_resource::<TesoreriaJugador>()` — `main.rs` solo añade `DefaultPlugins` + `WindowPlugin` → 2026-11-30
@@ -111,7 +111,8 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Testear método `distancia_a()` con casos conocidos → 5 tests en `hex_grid::tests`
 - [x] Verificar invariante q + r + s = 0 → `invariante_se_mantiene_en_rejilla` (rejilla -5..=5)
 - [x] Testear operadores matemáticos (+, -) → solo `+` tiene tests (la resta aún no está implementada)
-- [x] Batería completa de `hex_grid` → **17 tests** (distancia cúbica, vecinos y `VECINOS_DIRECCIONALES`, operador `+`, invariante y uso como clave de HashMap), ver `doc/tests/bateria-tests-hex-grid.md` — 2026-11-30
+- [x] Batería completa de `hex_grid` → **23 tests** (distancia cúbica, vecinos y `VECINOS_DIRECCIONALES`, operador `+`, invariante, uso como clave de HashMap y proyección `a_pixel`), ver `doc/tests/bateria-tests-hex-grid.md` — 2026-11-30
+- [x] Tests de la inversa `desde_pixel` / `redondeo_cubico` → **8 tests nuevos (bloque 7, 31 en total)**: valores del paso 006, ida y vuelta en disco radio 3 con dos radios, invariante y casilla más cercana por fuerza bruta sobre 1936 puntos, eje de mayor error, empates, signo de `y` y vértice común — 2026-12-05
 
 ### Tests de Integración
 - [ ] Crear tests para pathfinding básico
@@ -176,4 +177,4 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 
 ---
 
-Última actualización: 30 de noviembre de 2026 (revisión casilla a casilla contra `src/`: `hex_grid.rs` 17 tests + `game_systems.rs` 5 + `combat_system.rs` 20; `cargo test` → **42 passed, 0 failed**. Añadida la sección «Combate»: existe e implementado, pero **sin registrar en `main.rs`**. Los docs de paso van por 048 y el código por ~003–013.)
+Última actualización: 5 de diciembre de 2026 (revisión casilla a casilla contra `src/`: `hex_grid.rs` 31 tests (bloques 1–7, con la inversa `desde_pixel` ya implementada) + `game_systems.rs` 5 + `combat_system.rs` 20 + `render_system.rs` 9; `cargo test` → **65 passed, 0 failed**. Añadida la sección «Combate»: existe e implementado, pero **sin registrar en `main.rs`**. Los docs de paso van por 048 y el código por ~003–013.)
