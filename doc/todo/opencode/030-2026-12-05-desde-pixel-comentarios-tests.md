@@ -1,6 +1,6 @@
 # Plan 030 — `desde_pixel` en `hex_grid.rs`: doc comments, tests (bloque 7) y documentación de la batería
 
-**Fecha:** 2026-12-05 · **Estado:** en ejecución
+**Fecha:** 2026-12-05 · **Estado:** cerrado (commits `9134f05` y `4b43360`, sin push)
 
 ## Contexto verificado en el árbol de trabajo
 
@@ -58,53 +58,53 @@ Descartado a propósito (para no reabrirlo): `proptest`/rejillas enormes, `radio
 
 ## Fase 3 — ampliar la documentación de los tests (`doc/tests/bateria-tests-hex-grid.md`)
 
-- [ ] 3.1 Cabecera: «23 tests» → la cifra real y la frase de alcance añade «y su inversa píxel → hex (`desde_pixel`)».
-- [ ] 3.2 **Bloque 7 — Píxel → hex (`desde_pixel` / `redondeo_cubico`)** con las tres columnas canónicas (`Test | Qué comprueba | Por qué importa`), en el mismo orden que en el código, y un párrafo + figura por debajo como hacen los bloques 2 y 6.
-- [ ] 3.3 Nota de números dentro del bloque: los tests usan `50.0` y `15.0` porque son los del código; el estándar de diseño es **40.0 px** según el GDD — divergencia declarada.
-- [ ] 3.4 `Decisiones de diseño`: bullet sobre por qué se testa en directo una función **privada** y sobre la tolerancia en el test de vecino más cercano.
-- [ ] 3.5 `Cómo ejecutarlos`: añadir `cargo test hex_grid::tests::desde_pixel` (filtro por prefijo).
-- [ ] 3.6 `Qué NO cubre todavía`: sustituir el bullet «la inversa no existe aún» por el hueco real — falta la mitad ventana → mundo (`detectar_clic_tablero`, 006) y para eso hace falta la cámara del 024; enlazar `../conceptos/ecs/camara-y-espacios-de-coordenadas.md`.
-- [ ] 3.7 `Relación con el resto del proyecto`: la línea de `a_pixel` cita también la inversa → picking (006), mover con ratón (007) y previsualización de ruta (021).
+- [x] 3.1 Cabecera: «23 tests» → la cifra real y la frase de alcance añade «y su inversa píxel → hex (`desde_pixel`)». — 2026-12-05
+- [x] 3.2 **Bloque 7 — Píxel → hex (`desde_pixel` / `redondeo_cubico`)** con las tres columnas canónicas (`Test | Qué comprueba | Por qué importa`), en el mismo orden que en el código, y un párrafo + figura por debajo como hacen los bloques 2 y 6. — 2026-12-05
+- [x] 3.3 Nota de números dentro del bloque: los tests usan `50.0` y `15.0` porque son los del código; el estándar de diseño es **40.0 px** según el GDD — divergencia declarada. — 2026-12-05
+- [x] 3.4 `Decisiones de diseño`: bullet sobre por qué se testa en directo una función **privada** y sobre la tolerancia en el test de vecino más cercano. — 2026-12-05
+- [x] 3.5 `Cómo ejecutarlos`: añadir `cargo test hex_grid::tests::desde_pixel` (filtro por prefijo). — 2026-12-05
+- [x] 3.6 `Qué NO cubre todavía`: sustituir el bullet «la inversa no existe aún» por el hueco real — falta la mitad ventana → mundo (`detectar_clic_tablero`, 006) y para eso hace falta la cámara del 024; enlazar `../conceptos/ecs/camara-y-espacios-de-coordenadas.md`. — 2026-12-05
+- [x] 3.7 `Relación con el resto del proyecto`: la línea de `a_pixel` cita también la inversa → picking (006), mover con ratón (007) y previsualización de ruta (021). — 2026-12-05
 
 ## Fase 4 — 8 SVG nuevos de la batería (uno por test del bloque 7)
 
 Ampliación pedida por el humano el 2026-12-05: en lugar de 3 figuras, **una por cada test** del bloque 7. En `doc/tests/bateria-tests/`, prefijo `pixel-` y hoja de estilo de `AGENTES.md` (pointy-top radio 15, `x = 26(q + r/2)`, `y = −22.5·r`, fondo `#0f172a`, `viewBox` + `width="100%"`, sin glifos tofu). Cada figura muestra **la aserción** (valores, ✓/✗, qué se compara) y enlaza la teoría a conceptos sin redibujarla:
 
-- [ ] 4.1 `pixel-valor-clic-006.svg` (`desde_pixel_valores_del_paso_006`) — los tres puntos afirmados, `(75, −20)`, el centro de `(0,1,-1)` `(43.30, −75)` y el origen, con su casilla y el ✓ al lado.
-- [ ] 4.2 `pixel-ida-y-vuelta-disco-radio-3.svg` (`desde_pixel_ida_y_vuelta_en_disco_radio_3`) — las 37 casillas del disco con el centro recuperado encima del proyectado, «37 de 37 ✓» con ambos radios.
-- [ ] 4.3 `pixel-barrido-invariante-siempre-valido.svg` (`desde_pixel_devuelve_siempre_coordenada_valida`) — la malla de puntos sondeados coloreados por la casilla ganadora, con `q + r + s = 0` en verde y el acotado `|componente| ≤ 3`.
-- [ ] 4.4 `pixel-barrido-la-casilla-mas-cercana.svg` (`desde_pixel_devuelve_la_casilla_mas_cercana`) — el clic `(75, −20)` con las cuatro candidatas y sus distancias (23.1 / 63.5 / 77.6 / 77.7 px) y el disco de radio 2 que recorre la fuerza bruta.
-- [ ] 4.5 `pixel-redondeo-cubico-eje-mayor-error.svg` (`redondeo_cubico_corrige_el_eje_de_mayor_error`) — `(0.62, 0.55, −1.17)`: a la izquierda el redondeo suelto dando `(1, 1, −1)` tachado (suma 1), a la derecha el brazo corrector dando `(1, 0, −1)`.
-- [ ] 4.6 `pixel-redondeo-cubico-empates.svg` (`redondeo_cubico_preserva_el_invariante_con_empates`) — los dos triples de empate con sus errores `0.5 / 0.5 / 0` y el recuadro «se afirma suma 0 + determinismo, no qué casilla gana».
-- [ ] 4.7 `pixel-signo-y-espejo.svg` (`desde_pixel_respeta_el_signo_de_y`) — `(0, 60) → (0, −1, 1)` y `(0, −60) → (0, 1, −1)` como pareja especular respecto a `y = 0`, con la nota del bug de espejo al copiar la fórmula de Red Blob.
-- [ ] 4.8 `pixel-vertice-empate-determinista.svg` (`desde_pixel_es_determinista_en_un_vertice`) — el vértice `(43.30, 25.0)` con las 3 sondas (42.0 px frente a 54.4 px) y la sonda exacta (empate a 50.0 px), con los recuadros «sí afirma / no afirma».
-- [ ] 4.9 Anti-duplicación: la batería sigue enlazando, sin redibujar, `despeje-paso-a-paso-006.svg` e `inversa-como-matriz.svg` de `conceptos/hex_grid/assets/redondeo-cubico-y-picking/`.
+- [x] 4.1 `pixel-valor-clic-006.svg` (`desde_pixel_valores_del_paso_006`) — los tres puntos afirmados, `(75, −20)`, el centro de `(0,1,-1)` `(43.30, −75)` y el origen, con su casilla y el ✓ al lado. — 2026-12-05
+- [x] 4.2 `pixel-ida-y-vuelta-disco-radio-3.svg` (`desde_pixel_ida_y_vuelta_en_disco_radio_3`) — las 37 casillas del disco con el centro recuperado encima del proyectado, «37 de 37 ✓» con ambos radios. — 2026-12-05
+- [x] 4.3 `pixel-barrido-invariante-siempre-valido.svg` (`desde_pixel_devuelve_siempre_coordenada_valida`) — la malla de puntos sondeados coloreados por la casilla ganadora, con `q + r + s = 0` en verde y el acotado `|componente| ≤ 3`. — 2026-12-05
+- [x] 4.4 `pixel-barrido-la-casilla-mas-cercana.svg` (`desde_pixel_devuelve_la_casilla_mas_cercana`) — el clic `(75, −20)` con las cuatro candidatas y sus distancias (23.1 / 63.5 / 77.6 / 77.7 px) y el disco de radio 2 que recorre la fuerza bruta. — 2026-12-05
+- [x] 4.5 `pixel-redondeo-cubico-eje-mayor-error.svg` (`redondeo_cubico_corrige_el_eje_de_mayor_error`) — `(0.62, 0.55, −1.17)`: a la izquierda el redondeo suelto dando `(1, 1, −1)` tachado (suma 1), a la derecha el brazo corrector dando `(1, 0, −1)`. — 2026-12-05
+- [x] 4.6 `pixel-redondeo-cubico-empates.svg` (`redondeo_cubico_preserva_el_invariante_con_empates`) — los dos triples de empate con sus errores `0.5 / 0.5 / 0` y el recuadro «se afirma suma 0 + determinismo, no qué casilla gana». — 2026-12-05
+- [x] 4.7 `pixel-signo-y-espejo.svg` (`desde_pixel_respeta_el_signo_de_y`) — `(0, 60) → (0, −1, 1)` y `(0, −60) → (0, 1, −1)` como pareja especular respecto a `y = 0`, con la nota del bug de espejo al copiar la fórmula de Red Blob. — 2026-12-05
+- [x] 4.8 `pixel-vertice-empate-determinista.svg` (`desde_pixel_es_determinista_en_un_vertice`) — el vértice `(43.30, 25.0)` con las 3 sondas (42.0 px frente a 54.4 px) y la sonda exacta (empate a 50.0 px), con los recuadros «sí afirma / no afirma». — 2026-12-05
+- [x] 4.9 Anti-duplicación: la batería sigue enlazando, sin redibujar, `despeje-paso-a-paso-006.svg` e `inversa-como-matriz.svg` de `conceptos/hex_grid/assets/redondeo-cubico-y-picking/`. — 2026-12-05
 
 ## Fase 5 — sincronizar los docs que quedan falsos + roadmap
 
-- [ ] 5.1 `doc/conceptos/hex_grid/readme.md:48`: «todavía no está implementada (`desde_pixel` pendiente)» → implementada en `src/hex_grid.rs` y testada (bloque 7); matizar que sigue pendiente el sistema de entrada.
-- [ ] 5.2 `doc/conceptos/hex_grid/redondeo-cubico-y-picking.md` §6 «Estado en el repo»: pasar a «`desde_pixel` + `redondeo_cubico` existen y están testeadas», con la fecha real; en §5 cambiar «heredará este bloque» por el nombre del test que ya lo fija.
-- [ ] 5.3 Grep `desde_pixel` en `doc/` para no dejar ninguna mención «pendiente» suelta.
-- [ ] 5.4 `TODO.md`: casilla nueva en «Coordenadas Hexagonales» y nota junto a la línea del movimiento por ratón de que la matemática ya está y falta el sistema de entrada + cámara (024).
-- [ ] 5.5 `TODO.md` pie: recuento real por módulo y total de `cargo test`, con la fecha.
-- [ ] 5.6 GDD: la fila `006` de `doc/gdd/readme.md:82` **se queda 📝** (la mecánica de picking no está completa). No se toca la matriz de trazabilidad; solo una línea en `doc/gdd/01-tablero-y-mundo.md` confirmando que el código ya aplica el redondeo cúbico descrito ahí.
+- [x] 5.1 `doc/conceptos/hex_grid/readme.md:48`: «todavía no está implementada (`desde_pixel` pendiente)» → implementada en `src/hex_grid.rs` y testada (bloque 7); matizar que sigue pendiente el sistema de entrada. — 2026-12-05
+- [x] 5.2 `doc/conceptos/hex_grid/redondeo-cubico-y-picking.md` §6 «Estado en el repo»: pasar a «`desde_pixel` + `redondeo_cubico` existen y están testeadas», con la fecha real; en §5 cambiar «heredará este bloque» por el nombre del test que ya lo fija. — 2026-12-05
+- [x] 5.3 Grep `desde_pixel` en `doc/` para no dejar ninguna mención «pendiente» suelta. — 2026-12-05
+- [x] 5.4 `TODO.md`: casilla nueva en «Coordenadas Hexagonales» y nota junto a la línea del movimiento por ratón de que la matemática ya está y falta el sistema de entrada + cámara (024). — 2026-12-05
+- [x] 5.5 `TODO.md` pie: recuento real por módulo y total de `cargo test`, con la fecha. — 2026-12-05
+- [x] 5.6 GDD: la fila `006` de `doc/gdd/readme.md:82` **se queda 📝** (la mecánica de picking no está completa). No se toca la matriz de trazabilidad; solo una línea en `doc/gdd/01-tablero-y-mundo.md` confirmando que el código ya aplica el redondeo cúbico descrito ahí. — 2026-12-05
 
 ## Fase 6 — cierre y commits
 
-- [ ] 6.1 `cargo test` en verde + `cargo run --features bevy/dynamic_linking` como smoke (no hay sistemas nuevos registrados: la ventana se ve igual que antes).
-- [ ] 6.2 Commit 1 (código): `hex_grid: comentarios y 8 tests de desde_pixel / redondeo cubico (006)` → `src/hex_grid.rs`.
-- [ ] 6.3 Commit 2 (docs): `docs tests: bloque 7 de la bateria de hex_grid + 3 SVG; sincroniza el estado de desde_pixel` → batería, readme de conceptos, página de fórmula inversa, `TODO.md`, plan de sesión.
-- [ ] 6.4 **Sin push** (lo decide el humano) y `src/render_system.rs` queda fuera de ambos commits.
+- [x] 6.1 `cargo test` en verde + `cargo run --features bevy/dynamic_linking` como smoke (no hay sistemas nuevos registrados: la ventana se ve igual que antes). — 2026-12-05
+- [x] 6.2 Commit 1 (código): `hex_grid: comentarios y 8 tests de desde_pixel / redondeo cubico (006)` → `src/hex_grid.rs`. — 2026-12-05
+- [x] 6.3 Commit 2 (docs): `docs tests: bloque 7 de la bateria de hex_grid + 3 SVG; sincroniza el estado de desde_pixel` → batería, readme de conceptos, página de fórmula inversa, `TODO.md`, plan de sesión. — 2026-12-05
+- [x] 6.4 **Sin push** (lo decide el humano) y `src/render_system.rs` queda fuera de ambos commits. — 2026-12-05
 
 ## Verificación (obligatoria antes de firmar casillas, regla de `AGENTES.md`)
 
-- [ ] V1 `cargo test` sin fallos; la cifra de tests que se cita en los docs es la de esa salida.
-- [ ] V2 Cada uno de los 8 SVG nuevos parsea como XML con `viewBox` + `width="100%"` (`[xml](Get-Content …)`).
-- [ ] V3 `python doc/tests/medir-svg.py` sobre los 8 SVG nuevos: sin desbordes de lienzo/caja ni solapes.
-- [ ] V4 Todas las rutas `![]()` y `[]()` de los md tocados resuelven (`Test-Path`).
-- [ ] V5 Revisión **visual** de los 8 SVG en navegador (Playwright sobre `python -m http.server`, a 1x y 2x): sin recortes, solapes ni glifos tofu.
-- [ ] V6 Números: todo lo citado viene del código (`RADIO_HEXAGONO = 50.0`) o de cálculo propio declarado; la divergencia con el GDD (40.0) queda escrita.
-- [ ] V7 Casillas de este plan firmadas `— 2026-12-05` conforme se verifican.
+- [x] V1 `cargo test` sin fallos; la cifra de tests que se cita en los docs es la de esa salida. — 2026-12-05
+- [x] V2 Cada uno de los 8 SVG nuevos parsea como XML con `viewBox` + `width="100%"` (`[xml](Get-Content …)`). — 2026-12-05
+- [x] V3 `python doc/tests/medir-svg.py` sobre los 8 SVG nuevos: sin desbordes de lienzo/caja ni solapes. — 2026-12-05
+- [x] V4 Todas las rutas `![]()` y `[]()` de los md tocados resuelven (`Test-Path`). — 2026-12-05
+- [x] V5 Revisión **visual** de los 8 SVG en navegador (Playwright sobre `python -m http.server`, a 1x y 2x): sin recortes, solapes ni glifos tofu. — 2026-12-05
+- [x] V6 Números: todo lo citado viene del código (`RADIO_HEXAGONO = 50.0`) o de cálculo propio declarado; la divergencia con el GDD (40.0) queda escrita. — 2026-12-05
+- [x] V7 Casillas de este plan firmadas `— 2026-12-05` conforme se verifican. — 2026-12-05
 
 ## Riesgos y puntos de parada
 
@@ -120,4 +120,10 @@ Ampliación pedida por el humano el 2026-12-05: en lugar de 3 figuras, **una por
 
 ## Resultados de la ejecución (2026-12-05)
 
-- (se rellena al cerrar)
+- **Código:** `src/hex_grid.rs` compila (arregladas las dos líneas del WIP), los tres métodos tienen rustdoc en español y `hex_grid::tests` pasa de 23 a **31 tests**. `cargo test` → **65 passed, 0 failed** (hex_grid 31 + combat 20 + render 9 + game_systems 5). `cargo doc --no-deps` sin enlaces rotos.
+- **Ampliación pedida a mitad de sesión:** la Fase 4 se redefinió de 3 a **8 SVG**, uno por test del bloque 7, y así quedó ejecutada. Los 8 parsean como XML con `viewBox` + `width="100%"`, `medir-svg.py` no detecta desbordes ni solapes, y los ocho se revisaron en Chromium (a 1x y a escala device) sin recortes ni glifos tofu.
+- **Docs sincronizados:** batería (`doc/tests/bateria-tests-hex-grid.md`, bloque 7 con tabla de 8 filas y una figura por test), `conceptos/hex_grid/readme.md`, `conceptos/hex_grid/redondeo-cubico-y-picking.md` (§5, §6 y referencias), `TODO.md` (casilla nueva, casilla de coordenadas y pie con recuentos) y una línea en `doc/gdd/01-tablero-y-mundo.md`. La fila `006` del GDD **sigue 📝**: falta la mitad ventana → mundo.
+- **Cifras corregidas de paso:** las distancias del clic `(75, −20)` son `23.1` / `63.5` / `77.6` / `77.7` px. La página de conceptos y `ejemplo-006-en-tablero.svg` decían `63.4` y `77.7` para `(0,1,-1)` y `(0,0,0)`; ambas actualizadas tras replicar el algoritmo en Python.
+- **Compras del smoke:** `cargo build --features bevy/dynamic_linking` compila y `cargo run --features bevy/dynamic_linking` arranca y crea la ventana `Proyecto Hex-tactis` sin errores (detenido a los 25 s; no hay sistemas nuevos registrados, la ventana se ve igual que antes).
+- **Commits:** `9134f05` (solo `src/hex_grid.rs`) y `4b43360` (docs, los 8 SVG y el plan). **Sin push.** `src/render_system.rs` sigue modificado en el árbol de trabajo y fuera de ambos commits, como se acordó.
+- **Hueco confirmado (no bloquea):** sin `viewport_to_world_2d` ni cámara (paso 024), el tramo ventana → mundo del picking sigue sin poder probarse headless. Queda escrito en la batería, en conceptos §6 y en el GDD.
