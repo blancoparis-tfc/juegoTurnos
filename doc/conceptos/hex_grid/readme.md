@@ -45,7 +45,7 @@ y = -radio * 1.5 * r
 
 Los factores no son magia: en un hexágono **pointy-top** de circunradio `R` (centro a vértice, el mismo radio que se pasa a `RegularPolygon`), el ancho mide `√3·R` —de ahí el `√3`— y cada fila baja `1.5·R` y se desfaza media columna —de ahí el `1.5` y el término `r/2`. El signo `−` de `y` existe porque el eje Y de Bevy apunta hacia arriba, así que crecer `r` baja la casilla. La fórmula general y su deduccion están en [tablero-hexagonal.md](tablero-hexagonal.md).
 
-La proyección es **lineal** (`a.a_pixel(R) + b.a_pixel(R) == (a + b).a_pixel(R)`) y **proporcional al radio**: se puede sumar desplazamientos cúbicos y proyectar al final (rutas 021, minimapa 044), y cambiar el radio solo hace zoom (losetas Kenney de circunradio 70 px, doc 048). Su inversa —píxel → hex con redondeo cúbico, paso 006— se explica en [redondeo-cubico-y-picking.md](redondeo-cubico-y-picking.md); en el código todavía no está implementada (`desde_pixel` pendiente).
+La proyección es **lineal** (`a.a_pixel(R) + b.a_pixel(R) == (a + b).a_pixel(R)`) y **proporcional al radio**: se puede sumar desplazamientos cúbicos y proyectar al final (rutas 021, minimapa 044), y cambiar el radio solo hace zoom (losetas Kenney de circunradio 70 px, doc 048). Su **fórmula inversa** —píxel → hex con redondeo cúbico, paso 006— se explica en [redondeo-cubico-y-picking.md](redondeo-cubico-y-picking.md); en el código todavía no está implementada (`desde_pixel` pendiente).
 
 De la propia fórmula sale una restricción útil: cada `y` es un múltiplo exacto de `1.5·radio`, así que hay valores que **nunca** corresponden al centro de un hex —es el motivo de que el `Transform` centinela de los tests use `999.0` (ver [el centinela imposible](../ecs/el-centinela-imposible.md)).
 
@@ -72,7 +72,7 @@ La jerarquía canónica completa (añade velo de niebla 2.0, barras de vida 1.0/
 | Documento | De qué trata |
 |---|---|
 | [geometria-del-hexagono.md](geometria-del-hexagono.md) | La pieza suelta: anatomía del hexágono pointy-top (ángulos, lado = R, apotema) y pointy vs flat |
-| [redondeo-cubico-y-picking.md](redondeo-cubico-y-picking.md) | La inversa de `a_pixel`: coordenadas fraccionarias, `cube_round` y por qué redondear suelto rompe el invariante (paso 006) |
+| [redondeo-cubico-y-picking.md](redondeo-cubico-y-picking.md) | La **fórmula inversa** de `a_pixel` (píxel → hex): coordenadas fraccionarias, la inversa como matriz, `cube_round` y por qué redondear suelto rompe el invariante; ida y vuelta y empates en los vértices (paso 006) |
 | [discos-y-anillos-de-rango.md](discos-y-anillos-de-rango.md) | Disco (distancia ≤ N) vs anillo (= N): conteos, generación con bounding box cúbico y recorte por mapa (pasos 008/013) |
 | [tablero-hexagonal.md](tablero-hexagonal.md) | Guía general: hexágonos pointy-top, ejes, coordenadas axiales y conversión a pantalla |
 | [explicacion_tablero_hexagonal.md](explicacion_tablero_hexagonal.md) | El tablero y el invariante cúbico en detalle |

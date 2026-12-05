@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 370" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="370" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">El clic (75, -20) paso a paso, con su empate oculto</text>
+
+  <rect x="14" y="40" width="492" height="286" rx="10" fill="#1e293b" stroke="#334155"/>
+
+  <text x="28" y="66" fill="#38bdf8" font-size="10.5" font-weight="bold">1) despejar r (solo y), luego q, luego rellenar s</text>
+  <g font-family="ui-monospace, monospace" font-size="10" fill="#f8fafc">
+    <text x="28" y="86">r_frac = -(-20.0) / (1.5 · 50.0) = 20.0 / 75.0 = 0.267</text>
+    <text x="28" y="104">q_frac = 75.0 / (50.0 · 1.732) - 0.267/2 = 0.866 - 0.133 = 0.733</text>
+    <text x="28" y="122">s_frac = -0.733 - 0.267 = -1.000</text>
+  </g>
+
+  <text x="28" y="148" fill="#60a5fa" font-size="10.5" font-weight="bold">2) redondear los tres ejes por separado</text>
+  <text x="28" y="168" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="10">rq = round(0.733) = 1    rr = round(0.267) = 0    rs = round(-1.000) = -1</text>
+
+  <text x="28" y="194" fill="#f59e0b" font-size="10.5" font-weight="bold">3) medir la desviacion de cada eje</text>
+  <text x="28" y="214" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="10">eq = 0.267    er = 0.267    es = 0.000     ojo: eq y er empatan</text>
+
+  <text x="28" y="240" fill="#60a5fa" font-size="10.5" font-weight="bold">4) como cae el if del paso 006</text>
+  <g font-family="ui-monospace, monospace" font-size="10">
+    <text x="28" y="260" fill="#f87171">if eq &gt; er y eq &gt; es  ->  falso  (0.267 no supera a 0.267)</text>
+    <text x="28" y="278" fill="#4ade80">else if er &gt; es       ->  VERDADERO: rr = -rq - rs = -1 + 1 = 0</text>
+    <text x="28" y="300" fill="#f8fafc">resultado: (1, 0, -1)  ·  suma = 0  ✓</text>
+  </g>
+  <text x="28" y="318" fill="#94a3b8" font-size="9.5">los tres brazos recalculan una componente desde las otras dos, asi que la suma no se rompe</text>
+
+  <text x="14" y="346" fill="#94a3b8" font-size="8">el otro brazo (eq mayor) daria el mismo hex: rq ya valia 1 · con empates el resultado es</text>
+  <text x="14" y="360" fill="#64748b" font-size="8">determinista pero no canónico: por eso ningun test afirma sobre puntos exactamente simetricos</text>
+</svg>

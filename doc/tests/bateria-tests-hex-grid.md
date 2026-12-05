@@ -131,7 +131,7 @@ cargo test hex_grid::tests::nombre      # un test concreto
 
 - `TipoTerreno` y `TableroTactico` no tienen tests propios: `TipoTerreno` no deriva `PartialEq`/`Debug` y a `TableroTactico` le falta el método `obtener_terreno` (pendiente en `TODO.md`). Cuando se implementen, 2–3 tests de casilla existente/inexistente cerrarán el hueco.
 - Desbordes `i32` en los extremos (`i32::MIN`, restas límite): se descartaron a propósito — los mapas reales no se acercan a esos valores y el coste en tests no compensa.
-- La **inversa** de `a_pixel` (píxel → hex, redondeo cúbico del paso 006) no existe aún en el código: cuando se implemente (`desde_pixel`), heredará este bloque con tests de ida y vuelta `desde_pixel(c.a_pixel(R)) == c`.
+- La **inversa** de `a_pixel` (píxel → hex, redondeo cúbico del paso 006) no existe aún en el código: cuando se implemente (`desde_pixel`), heredará este bloque con tests de ida y vuelta `desde_pixel(c.a_pixel(R)) == c`. La teoría y los casos concretos que fijar están en [fórmula inversa y redondeo cúbico](../conceptos/hex_grid/redondeo-cubico-y-picking.md) (su sección 5 y las figuras del vértice y del clic `(75, −20)`).
 
 ## Relación con el resto del proyecto
 

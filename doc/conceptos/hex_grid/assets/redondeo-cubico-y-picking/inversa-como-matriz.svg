@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="330" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">La inversa como matriz: dos grados de libertad, y s sale del invariante</text>
+
+  <defs>
+    <marker id="punta-q" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#38bdf8"/>
+    </marker>
+    <marker id="punta-r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#60a5fa"/>
+    </marker>
+  </defs>
+
+  <!-- caja 1: a_pixel como matriz -->
+  <rect x="14" y="40" width="246" height="118" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="26" y="62" fill="#38bdf8" font-size="10.5" font-weight="bold">a_pixel como aplicacion lineal</text>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="26" y="84">[ x ]     [ √3·R    √3·R/2 ] [ q ]</text>
+    <text x="26" y="102">[ y ]  =  [  0     -3·R/2  ] [ r ]</text>
+  </g>
+  <text x="26" y="126" fill="#f59e0b" font-family="ui-monospace, monospace" font-size="9.5">det = √3·R · (-3·R/2) = -(3√3/2)·R²</text>
+  <text x="26" y="146" fill="#94a3b8" font-size="9.5">det distinto de 0: si se puede invertir</text>
+
+  <!-- caja 2: la inversa -->
+  <rect x="274" y="40" width="232" height="118" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="286" y="62" fill="#4ade80" font-size="10.5" font-weight="bold">la inversa, despejada</text>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="286" y="84">[ q ]    [ √3/3    1/3 ] [ x ]</text>
+    <text x="286" y="102">[ r ] =  [  0     -2/3 ] [ y ] / R</text>
+    <text x="286" y="126">q = (√3/3·x + 1/3·y) / R</text>
+    <text x="286" y="144">r = (-2/3·y) / R</text>
+  </g>
+
+  <!-- caja 3: por que s no se mide -->
+  <rect x="14" y="174" width="246" height="104" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="26" y="196" fill="#f59e0b" font-size="10.5" font-weight="bold">por que s no sale del pixel</text>
+  <g font-size="9.5" fill="#94a3b8">
+    <text x="26" y="216">la pantalla tiene 2 grados de libertad</text>
+    <text x="26" y="234">las cubicas validas viven en el plano</text>
+    <text x="26" y="252">q + r + s = 0, tambien bidimensional</text>
+    <text x="26" y="270">el pixel fija q y r: s se deduce</text>
+  </g>
+
+  <!-- caja 4: la base proyectada sobre el tablero -->
+  <rect x="274" y="174" width="232" height="104" rx="10" fill="#16202e" stroke="#334155"/>
+  <g fill="#1e293b" stroke="#334155">
+    <polygon transform="translate(330,225)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(356,225)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(343,202.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  </g>
+  <line x1="330" y1="225" x2="353" y2="225" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#punta-q)"/>
+  <line x1="330" y1="225" x2="341.6" y2="205.6" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#punta-r)"/>
+  <circle cx="330" cy="225" r="2.5" fill="#4ade80"/>
+  <text x="364" y="229" fill="#38bdf8" font-size="8">(1, 0, -1)</text>
+  <text x="352" y="196" fill="#60a5fa" font-size="8">(0, 1, -1)</text>
+  <text x="330" y="252" text-anchor="middle" fill="#94a3b8" font-size="8">(0, 0, 0)</text>
+  <text x="286" y="270" fill="#94a3b8" font-size="8">no paralelas: baldosan toda la pantalla</text>
+
+  <text x="14" y="300" fill="#94a3b8" font-size="8">Red Blob escribe q = (√3/3·x - 1/3·y)/size: es la misma inversa con y creciendo hacia abajo</text>
+  <text x="14" y="316" fill="#64748b" font-size="8">clic 006 (75, -20) con R = 50: q = (43.30 - 6.67)/50 = 0.733 · r = 13.33/50 = 0.267 · s = -1.000</text>
+</svg>

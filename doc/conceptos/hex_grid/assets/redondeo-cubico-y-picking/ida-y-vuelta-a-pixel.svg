@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 310" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="310" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Ida y vuelta: a_pixel y su inversa devuelven la misma casilla</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">desde_pixel(c.a_pixel(50.0), 50.0) == c en las 19 casillas del disco de radio 2</text>
+
+  <!-- izquierda: los 19 centros recuperados -->
+  <g fill="#1e293b" stroke="#334155">
+    <polygon transform="translate(84,210)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(110,210)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(136,210)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(71,187.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(97,187.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(123,187.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(149,187.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(58,165)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(84,165)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(110,165)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(136,165)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(162,165)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(71,142.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(97,142.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(123,142.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(149,142.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(84,120)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(110,120)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(136,120)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  </g>
+  <g fill="#4ade80">
+    <circle cx="84" cy="210" r="1.8"/>
+    <circle cx="110" cy="210" r="1.8"/>
+    <circle cx="136" cy="210" r="1.8"/>
+    <circle cx="71" cy="187.5" r="1.8"/>
+    <circle cx="97" cy="187.5" r="1.8"/>
+    <circle cx="123" cy="187.5" r="1.8"/>
+    <circle cx="149" cy="187.5" r="1.8"/>
+    <circle cx="58" cy="165" r="1.8"/>
+    <circle cx="84" cy="165" r="1.8"/>
+    <circle cx="110" cy="165" r="1.8"/>
+    <circle cx="136" cy="165" r="1.8"/>
+    <circle cx="162" cy="165" r="1.8"/>
+    <circle cx="71" cy="142.5" r="1.8"/>
+    <circle cx="97" cy="142.5" r="1.8"/>
+    <circle cx="123" cy="142.5" r="1.8"/>
+    <circle cx="149" cy="142.5" r="1.8"/>
+    <circle cx="84" cy="120" r="1.8"/>
+    <circle cx="110" cy="120" r="1.8"/>
+    <circle cx="136" cy="120" r="1.8"/>
+  </g>
+  <text x="45" y="246" fill="#4ade80" font-size="9">19 de 19 ✓</text>
+
+  <!-- derecha: el vertice comun de 3 casillas, ampliado a radio 30 -->
+  <rect x="200" y="74" width="210" height="168" rx="10" fill="#16202e" stroke="#334155"/>
+  <g fill="#1e293b" stroke="#334155">
+    <polygon transform="translate(266,140)" points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15"/>
+    <polygon transform="translate(318,140)" points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15"/>
+    <polygon transform="translate(292,185)" points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15"/>
+  </g>
+  <text x="266" y="120" text-anchor="middle" fill="#94a3b8" font-size="9">(0, 0, 0)</text>
+  <text x="318" y="120" text-anchor="middle" fill="#94a3b8" font-size="9">(1, 0, -1)</text>
+  <text x="292" y="208" text-anchor="middle" fill="#94a3b8" font-size="9">(1, -1, 0)</text>
+
+  <!-- el vertice comun y las 4 sondas -->
+  <g stroke="#f59e0b" stroke-width="1.4">
+    <line x1="292" y1="155" x2="285.1" y2="151"/>
+    <line x1="292" y1="155" x2="298.9" y2="151"/>
+    <line x1="292" y1="155" x2="292" y2="163"/>
+  </g>
+  <g fill="#38bdf8">
+    <circle cx="285.1" cy="151" r="3"/>
+    <circle cx="298.9" cy="151" r="3"/>
+    <circle cx="292" cy="163" r="3"/>
+  </g>
+  <circle cx="292" cy="155" r="4.5" fill="none" stroke="#f59e0b" stroke-width="1.6"/>
+  <text x="270" y="152" fill="#38bdf8" font-size="8.5">1</text>
+  <text x="306" y="152" fill="#38bdf8" font-size="8.5">2</text>
+  <text x="296" y="172" fill="#38bdf8" font-size="8.5">3</text>
+  <text x="300" y="141" fill="#f59e0b" font-size="8.5">4</text>
+  <text x="210" y="94" fill="#94a3b8" font-size="9">un vertice, tres duenas</text>
+
+  <text x="14" y="262" fill="#94a3b8" font-size="9">1, 2, 3 · sondas a 1 px del vertice (separadas para verlas): cada una cae en su casilla</text>
+  <text x="14" y="278" fill="#f59e0b" font-size="9">4 · justo sobre el vertice: las tres casillas empatan y decide el orden del if, siempre el mismo</text>
+  <text x="14" y="294" fill="#64748b" font-size="8">los centros son el caso facil; lo delicado ocurre cerca de las esquinas, y ahi cube_round acierta</text>
+</svg>
