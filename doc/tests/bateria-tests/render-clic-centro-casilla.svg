@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 366" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="366" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Clic en el centro de una casilla: esa casilla</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">dos clics afirmados por el test, con su mundo y su hexagono calculados</text>
+  <rect x="20" y="74" width="256" height="144" fill="#1e293b" stroke="#334155"/>
+  <text x="20" y="66" fill="#94a3b8" font-size="9">ventana 1280x720 (pixeles de ventana)</text>
+  <g stroke="#64748b" stroke-width="1" stroke-dasharray="3 3">
+    <line x1="20" y1="146" x2="276" y2="146"/>
+    <line x1="148" y1="74" x2="148" y2="218"/>
+  </g>
+  <circle cx="20" cy="74" r="1.8" fill="#f59e0b"/>
+  <text x="24" y="85" fill="#f59e0b" font-size="8">(0, 0)</text>
+  <text x="180" y="230" fill="#64748b" font-size="8">y crece hacia abajo</text>
+  <g stroke="#f59e0b" stroke-width="1.4">
+    <line x1="142" y1="146" x2="154" y2="146"/>
+    <line x1="148" y1="140" x2="148" y2="152"/>
+  </g>
+  <circle cx="148" cy="146" r="2.6" fill="#f59e0b"/>
+  <text x="157" y="149" fill="#f59e0b" font-size="8">(640.00, 360.00)</text>
+  <g stroke="#f59e0b" stroke-width="1.4">
+    <line x1="150.66" y1="161" x2="162.66" y2="161"/>
+    <line x1="156.66" y1="155" x2="156.66" y2="167"/>
+  </g>
+  <circle cx="156.66" cy="161" r="2.6" fill="#f59e0b"/>
+  <text x="165.66" y="164" fill="#f59e0b" font-size="8">(683.30, 435.00)</text>
+  <g fill="#1e293b" stroke="#334155">
+    <polygon transform="translate(344,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(357,129.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(370,107)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(357,174.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(370,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(383,129.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(396,107)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(370,197)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(383,174.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(396,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(409,129.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(422,107)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(396,197)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(409,174.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(422,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(435,129.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(422,197)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(435,174.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(448,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  </g>
+  <polygon transform="translate(396,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1.5"/>
+  <polygon transform="translate(409,129.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1.5"/>
+  <circle cx="396" cy="152" r="2.2" fill="#f8fafc"/>
+  <circle cx="409" cy="129.5" r="2.2" fill="#f8fafc"/>
+  <text x="396" y="130" text-anchor="middle" fill="#38bdf8" font-size="8">(0, 0, 0)</text>
+  <text x="409" y="159.5" text-anchor="middle" fill="#38bdf8" font-size="8">(0, 1, -1)</text>
+  <g stroke="#4ade80" stroke-width="1.2" stroke-dasharray="3 3">
+    <line x1="156" y1="146" x2="382" y2="152"/>
+  </g>
+  <g stroke="#4ade80" stroke-width="1.2" stroke-dasharray="3 3">
+    <line x1="164.66" y1="161" x2="395" y2="129.5"/>
+  </g>
+  <text x="286" y="66" fill="#4ade80" font-size="8">viewport_to_world_2d -</text>
+  <rect x="20" y="240" width="486" height="66" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="262">(640.00, 360.00) -> mundo (  0.00,   0.00) -> (0, 0, 0)  ok</text>
+    <text x="32" y="278">(683.30, 435.00) -> mundo ( 43.30, -75.00) -> (0, 1, -1)  ok</text>
+  </g>
+  <text x="14" y="322" fill="#94a3b8" font-size="8">test: clic_en_el_centro_de_un_hex_la_selecciona · el segundo clic es el centro exacto de (0, 1, -1)</text>
+  <text x="14" y="338" fill="#64748b" font-size="8">el centro de la casilla se obtiene con la propia a_pixel(RADIO_HEXAGONO), no con una cifra fijada a mano</text>
+  <text x="14" y="354" fill="#64748b" font-size="8">mapeo con la camara en el origen: mundo = (cx - 640, 360 - cy) · la formula inversa ya se testea en hex_grid, bloque 7</text>
+</svg>

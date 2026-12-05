@@ -1,6 +1,6 @@
 # Batería de tests de `render_system.rs`
 
-Explicación de los 9 tests unitarios del módulo `render_system::tests` (en `src/render_system.rs`). Cubren las dos mitades del renderizado del tablero: el nacimiento del mapa de prueba (`dibujar_tablero_inicial`, sistema Startup que genera los 9 hexágonos de la rejilla 3×3 del paso 005) y la sincronización de fichas (`sincronizar_visuales_unidades`, que traduce `PosicionHex` al `Transform` del sprite solo cuando la posición cambia; qué es exactamente ese «sprite» está en [`el-sprite.md`](../conceptos/ecs/el-sprite.md)).
+Explicación de los 17 tests unitarios del módulo `render_system::tests` (en `src/render_system.rs`). Cubren las tres mitades del renderizado del tablero: el nacimiento del mapa de prueba (`dibujar_tablero_inicial`, sistema Startup que genera los 9 hexágonos de la rejilla 3×3 del paso 005), la sincronización de fichas (`sincronizar_visuales_unidades`, que traduce `PosicionHex` al `Transform` del sprite solo cuando la posición cambia; qué es exactamente ese «sprite» está en [`el-sprite.md`](../conceptos/ecs/el-sprite.md)) y la entrada del jugador (`detectar_clic_tablero`, que convierte un clic de ratón en una coordenada cúbica; el puente ventana → mundo está teórico en [camara-y-espacios-de-coordenadas.md](../conceptos/ecs/camara-y-espacios-de-coordenadas.md) y su mitad matemática, ya testea en la batería de `hex_grid`, bloque 7).
 
 ## Cómo ejecutarlos
 
@@ -8,6 +8,7 @@ Explicación de los 9 tests unitarios del módulo `render_system::tests` (en `sr
 # desde la raíz del repo
 cargo test render_system::tests              # toda la batería
 cargo test render_system::tests::nombre      # un test concreto
+cargo test clic                              # solo el bloque 3 (los 8 tests de clic comparten prefijo)
 ```
 
 ## Decisiones de diseño
@@ -18,6 +19,9 @@ cargo test render_system::tests::nombre      # un test concreto
 - **Colores comparados exactos, posiciones con tolerancia `1e-3`** (helper `casi_iguales`, el mismo de `hex_grid::tests`): el color del `ColorMaterial` es el literal `Color::srgb` almacenado sin operaciones flotantes intermedias, así que admite `==`; los píxeles salen de `a_pixel` (flotantes) y se comparan con margen.
 - **El filtro `Changed<PosicionHex>` se fija observando el efecto**: en vez de meter las manos en los change-ticks de Bevy, el test mueve el `Transform` a mano entre dos `update()` y assertion que el sistema NO lo pisa en la segunda pasada. Es exactamente el contrato que necesitará la animación suave del doc 042.
 - **La rejilla esperada se recalcula con el propio contrato del sistema**: el helper `casilla_en` re-aplica `a_pixel(RADIO_HEXAGONO)` por coordenada; si alguien cambia la fórmula de proyección (doc 005), los tests de aquí fallan al unísono con los de `hex_grid::tests` (bloque 6).
+- **Se prueba el estado, no el log**: `detectar_clic_tablero` escribió primero solo un `info!` (🖱️), y un sistema que únicamente imprime no se puede assertar. Por eso existe el recurso `CasillaBajoCursor(pub Option<HexCoord>)`: es el contrato observable del clic y lo que leerá el paso 007. Se descartó capturar las trazas con un `Subscriber` de `tracing` en los tests — habrían quedado atados al texto literal del mensaje. El `info!` se conserva: sigue siendo la verificación en ventana del paso 006.
+- **Andamiaje cámara + ventana headless**: `Camera2d` es solo un marcador y quien aporta el componente `Projection` es `bevy_core_pipeline`, que `MinimalPlugins` no trae; además `viewport_to_world_2d` lee `camera.computed.target_info`, que normalmente rellena el render world (inexistente en tests). El helper `con_camara` escribe a mano `Projection::Orthographic` (con `update()` + `clip_from_view`) y un `RenderTargetInfo` de 1280×720 a escala 1.0. Son detalles internos de Bevy 0.20.1 asumidos por el test: si un upgrade los cambia, fallan estos 8 tests y solo estos. Con ese andamiaje queda fijado el mapeo `mundo = (cx − 640, 360 − cy)`.
+- **`ButtonInput` sin `InputPlugin`**: los tests hacen `init_resource::<ButtonInput<MouseButton>>` a mano y `press()` no se limpia nunca (nadie llama a `clear_pressed`), así que `just_pressed` seguiría siendo `true` en fotogramas siguientes. Ningún test pulsa dos veces ni depende de la limpieza; si algún día se añade `InputPlugin`, los tests siguen valiendo.
 
 ## Bloque 1 — `dibujar_tablero_inicial` (Startup)
 
@@ -54,18 +58,73 @@ cargo test render_system::tests::nombre      # un test concreto
 
 *Panel a: la unidad salta del hex `(-1,0)` al `(1,2)` al mutar `PosicionHex` — el transform final es `a_pixel(1,2) = (173.2, -150.0, 10)`. Panel b: tras colocar la unidad, el test pinta el `Transform` a mano `(-123, -456, 7)` y un segundo `update()` no lo toca: `Changed<PosicionHex>` era falso.*
 
-> La fórmula `a_pixel` proyectada está diagramada y testada en la batería de `hex_grid` ([bateria-tests-hex-grid.md](bateria-tests-hex-grid.md), bloque 6) — aquí solo se prueba que los sistemas la *usan* correctamente.
+> La fórmula `a_pixel` proyectada está diagramada y testada en la batería de `hex_grid` ([bateria-tests-hex-grid.md](bateria-tests-hex-grid.md), bloque 6) y su inversa `desde_pixel` en el bloque 7 de esa misma batería — aquí solo se prueba que los sistemas las *usan* correctamente.
+
+## Bloque 3 — `detectar_clic_tablero` (input)
+
+El sistema recibe tres cosas y sale sin tocar nada si falta alguna: una pulsación `just_pressed` del botón izquierdo, una única ventana primaria y una única cámara `(&Camera, &GlobalTransform)`. Si las tres están, toma el cursor en **píxeles de ventana**, lo pasa a **coordenadas de mundo** con `viewport_to_world_2d` y cierra el ciclo con `HexCoord::desde_pixel`. El andamiaje de test (`app_clic`, `con_ventana`, `con_camara`, `pulsar_izquierda`) fija una ventana de 1280×720 a escala 1.0 y una cámara ortográfica 1:1 con sus píxeles: con la cámara en el origen, el mapeo queda `mundo = (cx − 640, 360 − cy)`.
+
+| Test | Qué comprueba | Por qué importa |
+|---|---|---|
+| `clic_sin_pulsacion_no_selecciona_nada` | Con ventana y cámara listas pero sin `press()`, `CasillaBajoCursor` sigue en `None` tras `update()` | El primer `if` es el filtro de `just_pressed`: sin él el picking se reevaluaría cada fotograma y el simple hecho de mover el ratón cambiaría la selección. |
+| `clic_sin_ventana_no_selecciona` | Pulsación y cámara presentes, pero sin entidad `Window + PrimaryWindow`: salida limpia, `None` | `q_ventana.single()` falla con 0 entidades; en headless (tests, servidor dedicado) no hay ventana y el sistema no debe panicar. |
+| `clic_sin_camara_no_selecciona` | Ventana y pulsación presentes, sin cámara: `None` | Sin `(&Camera, &GlobalTransform)` no existe el puente ventana → mundo. Hoy `main.rs` no tiene cámara: este test documenta que el sistema está listo para cuando el doc 024 la añada. |
+| `cursor_fuera_de_la_ventana_no_selecciona` | `set_cursor_position(None)` + pulsación: `None` | La API garantiza `cursor_position() == None` con el cursor fuera del área de la ventana (arrastre desde otra pantalla, alt-tab): no hay posición que convertir. |
+| `clic_en_el_centro_de_un_hex_la_selecciona` | `(640, 360)` → mundo `(0, 0)` → `(0, 0, 0)`; y el centro exacto de `(0, 1, -1)` calculado con `a_pixel` → ventana `(683.30, 435.00)` → gana `(0, 1, -1)` | Es el caso feliz del paso 006: clic en el centro de una casilla = esa casilla. El segundo cursor no está fijado a mano, se deriva de `a_pixel(RADIO_HEXAGONO)`: si proyección e inversa se contradicen, este test lo pilla. |
+| `clic_desplazado_selecciona_la_casilla_mas_cercana` | ±20 px del centro de `(1, 0, -1)` siguen eligiendo `(1, 0, -1)`; clic en `(683.30, 285.00)` (por encima del centro de la ventana) elige `(1, -1, 0)` | Fija las celdas de Voronoi alrededor del centro: un clic imperfecto no cambia de casilla. Y prueba el espejo de `y`: `cy` menor (más arriba en la ventana) es `y` mayor en el mundo, o sea `r` negativo. |
+| `camara_desplazada_cambia_la_casilla` | Mismo cursor `(640, 360)` con la cámara en `(87, 0)`: el mundo bajo el cursor es `(87, 0)` y gana `(1, 0, -1)` | Es lo que necesitará arrastrar el mapa (doc 024): el picking debe seguir apuntando a la casilla correcta aunque la cámara se mueva, sin calcular el desplazamiento a mano. |
+| `dos_camaras_no_selecciona_nada` | Dos entidades con cámara: `single()` falla y el clic se ignora | Fija el comportamiento actual, no lo desea: cuando el minimapa (doc 044) añada una segunda cámara, este test habrá que cambiarlo a propósito (igual que `obtener_vecino_envuelve_la_direccion` en la batería de `hex_grid`). |
+
+![Sin pulsación, el sistema ni mira](bateria-tests/render-clic-sin-pulsacion.svg)
+
+*Panel izquierdo: la ventana 1280×720 en sus propios píxeles (origen arriba-izquierda, `y` hacia abajo) con el cursor en el centro; panel derecho: el mundo con las casillas (origen en la cámara, `y` hacia arriba). Sin `press()` el primer `if` corta antes de consultar la ventana: `casilla_bajo.0` sigue en `None`.*
+
+![Sin ventana primaria, single() falla y se sale](bateria-tests/render-clic-sin-ventana.svg)
+
+*La ventana no existe (rectángulo tachado) aunque hay pulsación y cámara: `q_ventana.single()` devuelve `Err` con 0 entidades que cumplan la consulta y el sistema sale sin escribir en `CasillaBajoCursor`.*
+
+![Sin camara no existe el puente ventana -> mundo](bateria-tests/render-clic-sin-camara.svg)
+
+*Ventana y cursor perfectos, botón pulsado: sin `(&Camera, &GlobalTransform)` no hay conversión posible (la flecha verde entre paneles es justo lo que falta). En la app real tampoco hay cámara todavía — `main.rs` solo añade `DefaultPlugins` (doc 024).*
+
+![Cursor fuera del area de la ventana: None](bateria-tests/render-clic-cursor-fuera.svg)
+
+*El botón está pulsado pero `cursor_position()` no devuelve posición (cursor rojo, fuera del rectángulo válido): el bloque interior nunca entra y el recurso conserva su valor.*
+
+![Clic en el centro de una casilla: esa casilla](bateria-tests/render-clic-centro-casilla.svg)
+
+*Los dos clics afirmados por el test, con sus flechas `viewport_to_world_2d`: `(640.00, 360.00)` → mundo `(0, 0)` → `(0, 0, 0)`, y `(683.30, 435.00)` → mundo `(43.30, -75.00)` → `(0, 1, -1)`. El segundo cursor se calcula con la propia `a_pixel(RADIO_HEXAGONO)`, no con una cifra fijada a mano.*
+
+![Gana la casilla mas cercana, con la Y invertida](bateria-tests/render-clic-casilla-mas-cercana.svg)
+
+*Sondas a ±20 px del centro de `(1, 0, -1)` (mundo `86.60 ± 20, 0`): ambas ganan esa casilla. Y el clic «arriba» — `(683.30, 285.00)`, por encima del centro de la ventana — cae en mundo `(43.30, 75.00)` y gana `(1, -1, 0)`: es el mismo espejo de `y` que fija `a_pixel_signo_y_invertido` en la batería de `hex_grid`.*
+
+![Mismo clic, camara movida: otra casilla](bateria-tests/render-clic-camara-desplazada.svg)
+
+*La ventana y el cursor no se enteran: solo la cámara se desplaza +87 px en X. El centro de la ventana pasa a apuntar a mundo `(87, 0)` y la casilla seleccionada cambia de `(0, 0, 0)` a `(1, 0, -1)`. `viewport_to_world_2d` aplica el desplazamiento por sí solo — por eso se usa, no se calcula a mano (doc 024).*
+
+![Con dos camaras el picking se apaga](bateria-tests/render-clic-dos-camaras.svg)
+
+*`q_camara.single()` exige exactamente una cámara: con dos devuelve `Err` y el sistema sale sin seleccionar. Hoy es inofensivo (la app ni siquiera tiene una), pero el minimapa del doc 044 convertirá esto en bug: cuando llegue, este test se reescribe a propósito.*
 
 ## Qué NO cubre todavía
 
 - **El factor `0.94` de `RegularPolygon`** (el hueco entre hexágonos de 005): es detalle visual de la malla; se valida en ventana, no por handle equality. El doc 048 lo eliminará al pasar a losetas Kenney texturizadas.
 - **`Without<RutaMovimientoVisual>`** (doc 042): la consulta del sistema tendrá que excluir fichas en animación cuando ese componente exista; hoy no existe y no hay nada que assertion.
 - **Materiales con textura** (doc 048), **niebla de guerra** (doc 043), **minimapa** (docs 044-047) y **indicadores de rango** (docs 008/013): ninguno existe en `render_system.rs` todavía; cuando se implementen, heredará bloque propio en esta batería.
-- **El registro de los sistemas en `main.rs`**: `dibujar_tablero_inicial` y `sincronizar_visuales_unidades` aún no están enganchados a `Startup`/`Update` en la app real (pendiente en `TODO.md`). Los tests ejercitan los sistemas directamente, igual que hacen las baterías de `game_systems` y `combat_system`.
+- **El registro de los sistemas en `main.rs`**: `dibujar_tablero_inicial`, `sincronizar_visuales_unidades` y `detectar_clic_tablero` aún no están enganchados a `Startup`/`Update` en la app real (pendiente en `TODO.md`). Y falta lo primero: **la app no tiene cámara**, así que el picking en ventana no puede funcionar hasta el doc 024. Los tests ejercitan los sistemas directamente, igual que hacen las baterías de `game_systems` y `combat_system`.
+- **Zoom de la cámara en el picking**: `viewport_to_world_2d` lo aplica solo, pero forzar un zoom headless depende de cómo `Projection` rellena `clip_from_view` sin render world; el andamiaje de aquí fija escala 1:1 y no vale la pena simular el resto antes de tener cámara real (doc 024).
+- **Ratón derecho, arrastrar selección o clic mantenido**: `detectar_clic_tablero` solo escucha el flanco de `MouseButton::Left`; la UI contextual llegará con documentos propios.
+- **El consumo del clic**: seleccionar se prueba aquí; *hacer algo* con la selección (mover la unidad, doc 007 `mover_unidad_con_raton`) aún no existe y tendrá su propia batería cuando exista.
 
 ## Relación con el resto del proyecto
 
 - **Paso 005 (renderizado hexagonal)**: esta batería ES la verificación automatizada del paso — rejilla, materiales y colocación.
+- **Paso 006 (fórmula inversa y mouse picking)**: su mitad matemática (`desde_pixel`) se testea en la batería de `hex_grid` (bloque 7); el bloque 3 de aquí cierra el paso por el lado de la entrada — ventana → mundo → casilla, y el recurso `CasillaBajoCursor` es el primer estado observable del juego generado por el ratón. Lo que falta para cerrar el paso (cámara en la app y registro en `main.rs`) está anotado arriba y en el GDD.
+- **Doc 007 (movimiento con ratón)**: `mover_unidad_con_raton` leerá `CasillaBajoCursor` y escribirá `PosicionHex`; el camino entrada → selección → coordenada ya está probado de la mitad del select forward, y `cambio_de_posicion_mueve_el_sprite` de la mitad del sprite de vuelta.
+- **Doc 024 (cámara)**: `camara_desplazada_cambia_la_casilla` es la promesa de que el picking sobrevivirá a desplazar el mapa; cuando la cámara exista de verdad, este bloque podrá compararse con ella en ventana.
 - **Doc 042 (animación de desplazamiento)**: `sin_cambio_no_vuelve_a_mover` deja probado el contrato `Changed<>` sobre el que se apoyará `animar_desplazamiento_unidades`.
-- **Docs 044-047 (minimapa)**: consumen `RADIO_HEXAGONO` y `a_pixel` exportados desde este módulo; los asserts de posiciones garantizan que la escala del minimapa no puede divergir del tablero.
+- **Docs 044-047 (minimapa)**: consumen `RADIO_HEXAGONO` y `a_pixel` exportados desde este módulo; los asserts de posiciones garantizan que la escala del minimapa no puede divergir del tablero. Y `dos_camaras_no_selecciona_nada` avisa: la segunda cámara obligará a decidir qué cámara contesta al clic.
 - **Doc 048 (Kenney hex pack)**: cambiará los `ColorMaterial` por texturas; los tests de handles compartidos y componentes seguirán valiendo, los de color exacto se actualizarán a propósito (como se documentó con `obtener_vecino_envuelve_la_direccion` en la batería de `hex_grid`).
+
+> Nota de números: el picking usa `RADIO_HEXAGONO = 50.0`, igual que toda la batería — el estándar de diseño del GDD son 40.0 px por casilla en HD. La divergencia está declarada también en la batería de `hex_grid` (bloque 7); cambiar la constante arrastra a los dos bloques sin reescribirlos.

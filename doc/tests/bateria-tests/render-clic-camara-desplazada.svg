@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 366" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="366" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Mismo clic, camara movida: otra casilla</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">la camara se desplaza +87 px en X: el centro de la ventana apunta a otro punto del mundo</text>
+  <rect x="20" y="74" width="256" height="144" fill="#1e293b" stroke="#334155"/>
+  <text x="20" y="66" fill="#94a3b8" font-size="9">ventana fija: el cursor NO se mueve</text>
+  <g stroke="#64748b" stroke-width="1" stroke-dasharray="3 3">
+    <line x1="20" y1="146" x2="276" y2="146"/>
+    <line x1="148" y1="74" x2="148" y2="218"/>
+  </g>
+  <circle cx="20" cy="74" r="1.8" fill="#f59e0b"/>
+  <text x="24" y="85" fill="#f59e0b" font-size="8">(0, 0)</text>
+  <text x="180" y="230" fill="#64748b" font-size="8">y crece hacia abajo</text>
+  <g stroke="#f59e0b" stroke-width="1.4">
+    <line x1="142" y1="146" x2="154" y2="146"/>
+    <line x1="148" y1="140" x2="148" y2="152"/>
+  </g>
+  <circle cx="148" cy="146" r="2.6" fill="#f59e0b"/>
+  <text x="157" y="149" fill="#f59e0b" font-size="8">(640, 360)</text>
+  <g fill="#1e293b" stroke="#334155">
+    <polygon transform="translate(344,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(357,129.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(370,107)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(357,174.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(370,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(383,129.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(396,107)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(370,197)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(383,174.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(396,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(409,129.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(422,107)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(396,197)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(409,174.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(422,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(435,129.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(422,197)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(435,174.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(448,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  </g>
+  <polygon transform="translate(396,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#64748b" fill-opacity="0.18" stroke="#64748b" stroke-width="1.5"/>
+  <polygon transform="translate(422,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#38bdf8" fill-opacity="0.35" stroke="#38bdf8" stroke-width="1.5"/>
+  <circle cx="422" cy="152" r="2.2" fill="#f8fafc"/>
+  <text x="422" y="130" text-anchor="middle" fill="#38bdf8" font-size="8">(1, 0, -1)</text>
+  <g stroke="#4ade80" stroke-width="1.2" stroke-dasharray="3 3">
+    <line x1="156" y1="146" x2="408" y2="152"/>
+  </g>
+  <text x="288" y="140" fill="#4ade80" font-size="7.5">mundo (87, 0)</text>
+  <g stroke="#f59e0b" stroke-width="1.2">
+    <line x1="396" y1="172" x2="422" y2="172"/>
+  </g>
+  <text x="382" y="186" fill="#f59e0b" font-size="8">camara +87 px</text>
+  <rect x="20" y="240" width="486" height="66" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="262">camara en (0, 0):  ventana (640, 360) -> mundo (0, 0)  -> (0, 0, 0)</text>
+    <text x="32" y="278">camara en (87, 0): ventana (640, 360) -> mundo (87, 0) -> (1, 0, -1)  ok</text>
+  </g>
+  <text x="14" y="322" fill="#94a3b8" font-size="8">test: camara_desplazada_cambia_la_casilla · la pantalla no se entero: solo se movio la camara</text>
+  <text x="14" y="338" fill="#64748b" font-size="8">es lo que pedira arrastrar el mapa (doc 024) sin que el picking se descuadre</text>
+  <text x="14" y="354" fill="#64748b" font-size="8">viewport_to_world_2d aplica desplazamiento y zoom por si solo: por eso se usa, no se calcula a mano</text>
+</svg>

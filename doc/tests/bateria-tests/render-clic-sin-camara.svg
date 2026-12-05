@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 360" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="360" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Sin camara no existe el puente ventana -> mundo</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">ventana y cursor perfectos, boton pulsado: sin (&amp;Camera, &amp;GlobalTransform) no hay conversion</text>
+  <rect x="20" y="74" width="256" height="144" fill="#1e293b" stroke="#334155"/>
+  <text x="20" y="66" fill="#94a3b8" font-size="9">ventana 1280x720 (pixeles de ventana)</text>
+  <g stroke="#64748b" stroke-width="1" stroke-dasharray="3 3">
+    <line x1="20" y1="146" x2="276" y2="146"/>
+    <line x1="148" y1="74" x2="148" y2="218"/>
+  </g>
+  <circle cx="20" cy="74" r="1.8" fill="#f59e0b"/>
+  <text x="24" y="85" fill="#f59e0b" font-size="8">(0, 0)</text>
+  <text x="180" y="230" fill="#64748b" font-size="8">y crece hacia abajo</text>
+  <g stroke="#f59e0b" stroke-width="1.4">
+    <line x1="142" y1="146" x2="154" y2="146"/>
+    <line x1="148" y1="140" x2="148" y2="152"/>
+  </g>
+  <circle cx="148" cy="146" r="2.6" fill="#f59e0b"/>
+  <text x="157" y="149" fill="#f59e0b" font-size="8">(640, 360)</text>
+  <g stroke="#f87171" stroke-width="1.4" stroke-dasharray="4 3">
+    <line x1="300" y1="152" x2="330" y2="152"/>
+  </g>
+  <text x="300" y="140" fill="#f87171" font-size="9">camara ausente</text>
+  <line x1="296" y1="128" x2="340" y2="176" stroke="#f87171" stroke-width="1.6"/>
+  <g fill="#1e293b" stroke="#334155">
+    <polygon transform="translate(344,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(357,129.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(370,107)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(357,174.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(370,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(383,129.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(396,107)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(370,197)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(383,174.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(396,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(409,129.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(422,107)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(396,197)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(409,174.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(422,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(435,129.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(422,197)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(435,174.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+    <polygon transform="translate(448,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
+  </g>
+  <text x="396" y="132" text-anchor="middle" fill="#64748b" font-size="8">sin referencia</text>
+  <rect x="20" y="240" width="256" height="62" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="262">let Ok((c, gt)) = q_camara.single()</text>
+    <text x="32" y="278">   else { return; };</text>
+  </g>
+  <rect x="292" y="240" width="214" height="62" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="304" y="262" fill="#94a3b8" font-size="9.5">viewport_to_world_2d necesita la</text>
+  <text x="304" y="278" fill="#94a3b8" font-size="9.5">camara: es el puente entre paneles</text>
+  <text x="14" y="316" fill="#94a3b8" font-size="8">test: clic_sin_camara_no_selecciona · resultado: CasillaBajoCursor == None</text>
+  <text x="14" y="332" fill="#64748b" font-size="8">en la app real tampoco hay camera: main.rs solo anade DefaultPlugins (paso 024)</text>
+  <text x="14" y="348" fill="#64748b" font-size="8">los tests la montan a mano, con Projection y target_info escritos a mano</text>
+</svg>

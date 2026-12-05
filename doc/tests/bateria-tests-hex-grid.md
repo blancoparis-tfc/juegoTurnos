@@ -130,7 +130,7 @@ cargo test hex_grid::tests::desde_pixel # el filtro acepta prefijo: son 5 de los
 
 ## Bloque 7 — Píxel → hex (`desde_pixel` / `redondeo_cubico`)
 
-`desde_pixel(pixel, radio)` es la **inversa** de `a_pixel`: recibe un punto del plano y devuelve la casilla cuyo centro está más cerca, corrigiendo el redondeo para no romper nunca `q + r + s = 0` (paso 006). Es la mitad matemática del *mouse picking*; la otra mitad —convertir el clic de la ventana a coordenadas de mundo con `viewport_to_world_2d`— sigue pendiente (ver más abajo).
+`desde_pixel(pixel, radio)` es la **inversa** de `a_pixel`: recibe un punto del plano y devuelve la casilla cuyo centro está más cerca, corrigiendo el redondeo para no romper nunca `q + r + s = 0` (paso 006). Es la mitad matemática del *mouse picking*; la otra mitad —convertir el clic de la ventana a coordenadas de mundo con `viewport_to_world_2d`— ya existe en `render_system::detectar_clic_tablero` y se testea en la [batería de `render_system`](bateria-tests-render-system.md) (bloque 3).
 
 | Test | Qué comprueba | Por qué importa |
 |---|---|---|
@@ -185,7 +185,7 @@ Una figura por test, en el orden de la tabla. Cada una dibuja **la aserción** (
 
 - `TipoTerreno` y `TableroTactico` no tienen tests propios: `TipoTerreno` no deriva `PartialEq`/`Debug` y a `TableroTactico` le falta el método `obtener_terreno` (pendiente en `TODO.md`). Cuando se implementen, 2–3 tests de casilla existente/inexistente cerrarán el hueco.
 - Desbordes `i32` en los extremos (`i32::MIN`, restas límite): se descartaron a propósito — los mapas reales no se acercan a esos valores y el coste en tests no compensa.
-- La mitad **ventana → mundo** del picking sigue sin código ni tests: `detectar_clic_tablero` (paso 006) necesita `viewport_to_world_2d` y una cámara ortográfica que todavía no existe en el proyecto (paso 024, ver [cámara y espacios de coordenadas](../conceptos/ecs/camara-y-espacios-de-coordenadas.md)). `desde_pixel` recibe coordenadas de mundo, así que ese tramo no es testeable headless hoy.
+- La mitad **ventana → mundo** del picking ya tiene código y tests, pero **no en este módulo**: `render_system::detectar_clic_tablero` la ejercita con cámara y ventana de mentira headless (bloque 3 de la [batería de `render_system`](bateria-tests-render-system.md)). Lo que sigue sin existir es la cámara ortográfica de la app real (paso 024, ver [cámara y espacios de coordenadas](../conceptos/ecs/camara-y-espacios-de-coordenadas.md)): sin ella el picking no corre en la ventana del juego.
 - El **orden de desempate** del `if` de `redondeo_cubico` (qué casilla gana exactamente sobre un vértice) no está fijado por test a propósito: no es una decisión de diseño, y fijarlo ataría los tests a un detalle de implementación. Lo que sí está fijado es que el resultado es legal (suma 0) y determinista.
 
 ## Relación con el resto del proyecto
@@ -196,4 +196,4 @@ Cada bloque sostiene una feature futura de las docs:
 - Vecinos + operador → movimiento táctico (007), flanqueo (004) vía `obtener_todos_los_vecinos`, IA enemiga (023), empujones/retrocesos.
 - HashMap → validación de casilla "existe" en la validación triple de movimiento (007) y el tablero con niebla de guerra (043).
 - Proyección `a_pixel` → renderizado del tablero (005), indicadores de rango (008/013), animación de desplazamiento (042), previsualización de rutas (021) y minimapa (044).
-- Su inversa `desde_pixel` → el *mouse picking* del paso 006 y, con él, mover unidades con el ratón (007) y previsualizar la ruta bajo el cursor (021). Solo falta el puente ventana → mundo (`viewport_to_world_2d`, que pide la cámara del 024).
+- Su inversa `desde_pixel` → el *mouse picking* del paso 006, implementado de cabo a rabo: la matemática aquí (bloque 7) y el puente ventana → mundo en `render_system::detectar_clic_tablero` (bloque 3 de la [batería de `render_system`](bateria-tests-render-system.md)). Con él llegan mover unidades con el ratón (007) y previsualizar la ruta bajo el cursor (021); a la app real todavía le falta la cámara (024) y enganchar los sistemas en `main.rs`.
