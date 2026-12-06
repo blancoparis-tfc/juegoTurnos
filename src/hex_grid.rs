@@ -233,7 +233,8 @@ mod tests {
     }
 
     /// El invariante q + r + s = 0 se cumple en una rejilla determinista con negativos.
-    /// Hace una matriz de -5 a 5 y en la otra cordenada -5 a 5 de cada caso, cubre todos los casos posibles
+    /// Recorre la matriz q, r ∈ [−5, 5] (121 combinaciones, con ceros y negativos);
+    /// no agota el espacio infinito, pero sí todas las signs del invariante.
     #[test]
     fn invariante_se_mantiene_en_rejilla() {
         for q in -5..=5 {
@@ -287,23 +288,22 @@ mod tests {
     }
 
     /// La distancia cumple la desigualdad triangular (es una métrica).
+    /// Se agota sobre TODOS los tríos (a, b, c) del disco de radio 2 (19³ = 6859),
+    /// no sobre pares sueltos: la métrica debe valer para cualquier combinación.
     #[test]
     fn distancia_a_cumple_la_desigualdad_triangular() {
-        let tríos = [
-            (
-                HexCoord::new(0, 0),
-                HexCoord::new(2, -1),
-                HexCoord::new(4, -4),
-            ),
-            (
-                HexCoord::new(-3, 2),
-                HexCoord::new(1, 1),
-                HexCoord::new(6, -9),
-            ),
-        ];
-        for (a, b, c) in tríos {
-            //a-> c es menor a->b->c
-            assert!(a.distancia_a(&c) <= a.distancia_a(&b) + b.distancia_a(&c));
+        let casillas = disco_cubico(2);
+        assert_eq!(casillas.len(), 19, "el disco de radio 2 tiene 19 casillas");
+        for a in &casillas {
+            for b in &casillas {
+                for c in &casillas {
+                    //a-> c es menor a->b->c
+                    assert!(
+                        a.distancia_a(c) <= a.distancia_a(b) + b.distancia_a(c),
+                        "desigualdad rota: {a:?} → {b:?} → {c:?}"
+                    );
+                }
+            }
         }
     }
 
@@ -386,16 +386,20 @@ mod tests {
         assert_eq!(c + HexCoord::new(0, 0), c);
     }
 
-    /// Coherencia de la tabla VECINOS_DIRECCIONALES: cada vector suma 0 por componente
-    /// y cada desplazamiento es distancia 1 desde el origen.
+    /// Coherencia de la tabla VECINOS_DIRECCIONALES: los 6 vectores **suman (0,0,0)**
+    /// (la propiedad que promete el nombre), cada vector cumple el invariante por
+    /// componente y cada desplazamiento es distancia 1 desde el origen.
     #[test]
     fn vecinos_direccionales_suman_cero() {
         let origen = HexCoord::new(0, 0);
+        let mut suma = HexCoord::new(0, 0);
         for direccion in 0..6 {
             let v = HexCoord::new(0, 0).obtener_vecino(direccion); // origen + vector
             assert_eq!(v.q + v.r + v.s, 0);
             assert_eq!(origen.distancia_a(&v), 1);
+            suma = suma + v;
         }
+        assert_eq!(suma, HexCoord::new(0, 0), "los 6 vectores no suman cero");
     }
 
     /// Sumar un vector de dirección a una coordenada válida mantiene el invariante.

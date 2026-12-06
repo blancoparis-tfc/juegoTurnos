@@ -36,7 +36,7 @@ cargo test hex_grid::tests::desde_pixel # el filtro acepta prefijo: son 5 de los
 | `distancia_a_es_simetrica` | `a→b == b→a` en varios pares | Si la métrica no fuese simétrica, el rango de ataque de una unidad no coincidiría con el del objetivo. | | [hex-distancia_a_es_simetrica.svg](bateria-tests/hex-distancia_a_es_simetrica.svg) |
 | `distancia_a_valores_conocidos` | `(0,0)→(2,-1)` = 2, `(0,0)→(5,-5)` = 5, `(0,0)→(-3,5)` = 5 | Valores esperados calculados a mano: detecta errores de fórmula (p. ej. sumar en vez de tomar el máximo). | | [distancia-valores-conocidos.svg](bateria-tests/distancia-valores-conocidos.svg) |
 | `distancia_a_los_seis_vecinos_es_uno` | Cada vecino inmediato está a distancia 1 | Une el concepto "vecino" con el de "distancia": si la tabla de direcciones y la fórmula se contradicen, salta aquí. | | [distancia-seis-vecinos-es-uno.svg](bateria-tests/distancia-seis-vecinos-es-uno.svg) |
-| `distancia_a_cumple_la_desigualdad_triangular` | `d(a,c) ≤ d(a,b) + d(b,c)` | Garantiza que es una métrica real; el futuro pathfinding A* y los anillos de rango asumen esta propiedad. | | [desigualdad-triangular.svg](bateria-tests/desigualdad-triangular.svg) |
+| `distancia_a_cumple_la_desigualdad_triangular` | `d(a,c) ≤ d(a,b) + d(b,c)` agotado sobre **todos** los tríos del disco de radio 2 (19³ = 6859 combinaciones, helper `disco_cubico`) | Garantiza que es una métrica real; el futuro pathfinding A* y los anillos de rango asumen esta propiedad. Desde la revisión del plan 034 el barrido es exhaustivo, no dos tríos sueltos. | | [desigualdad-triangular.svg](bateria-tests/desigualdad-triangular.svg) |
 
 ![Distancia cúbica = máximo de las diferencias: (0,0,0) → (2,-1,-1) en 2 pasos](bateria-tests/distancia-por-maximo.svg)
 
@@ -52,7 +52,7 @@ cargo test hex_grid::tests::desde_pixel # el filtro acepta prefijo: son 5 de los
 
 ![Desigualdad triangular: ruta directa A→C (4 pasos) vs parada en B (2+3)](bateria-tests/desigualdad-triangular.svg)
 
-*Con el trío real del test `distancia_a_cumple_la_desigualdad_triangular`: la ruta directa cúbica A(0,0,0)→C(4,-4,0) cuesta 4 pasos, y el rodeo por B(2,-1,-1) cuesta 2+3 = 5. Parar nunca acorta — por eso `distancia_a` es una métrica y servirá como heurística del A* (doc 020).*
+*Ilustración genérica de la desigualdad: la ruta directa cúbica A(0,0,0)→C(4,-4,0) cuesta 4 pasos, y el rodeo por B(2,-1,-1) cuesta 2+3 = 5. Parar nunca acorta — por eso `distancia_a` es una métrica y servirá como heurística del A* (doc 020). Desde el plan 034 el test `distancia_a_cumple_la_desigualdad_triangular` no usa un trío fijo: agota los 6859 tríos del disco de radio 2; la figura queda como ejemplo visual.*
 
 ## Bloque 3 — Vecinos (`obtener_vecino` / `obtener_todos_los_vecinos`)
 
@@ -88,14 +88,14 @@ cargo test hex_grid::tests::desde_pixel # el filtro acepta prefijo: son 5 de los
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
 | `suma_elemento_neutro` | `c + (0,0,0) == c` | El operador delega en aritmética por componente; el neutro es su caso trivial. | | [hex-suma_elemento_neutro.svg](bateria-tests/hex-suma_elemento_neutro.svg) |
-| `vecinos_direccionales_suman_cero` | Cada vector de `VECINOS_DIRECCIONALES` cumple él mismo `q+r+s = 0` y es distancia 1 desde el origen | La tabla de direcciones es dato, no código: un error tipográfico en un signo pasa desapercibido sin este test. | | [vecinos-direccionales-suman-cero.svg](bateria-tests/vecinos-direccionales-suman-cero.svg) |
+| `vecinos_direccionales_suman_cero` | **Los 6 vectores suman `(0,0,0)`** entre sí, y cada uno cumple él mismo `q+r+s = 0` y es distancia 1 desde el origen | La tabla de direcciones es dato, no código: un error tipográfico en un signo pasa desapercibido sin este test. La suma total a cero es la propiedad que promete el nombre (reforzada en la revisión del plan 034). | | [vecinos-direccionales-suman-cero.svg](bateria-tests/vecinos-direccionales-suman-cero.svg) |
 | `suma_de_vector_direccion_mantiene_invariante` | Coord válida + vector de dirección = coord válida (rejilla `-3..=3` × 6 direcciones) | `obtener_vecino` delega en `+`; esta propiedad es la que hace segura la composición de movimientos. | | [hex-suma_de_vector_direccion_mantiene_invariante.svg](bateria-tests/hex-suma_de_vector_direccion_mantiene_invariante.svg) |
 
 > Lo ilustra visualmente [coordenadas-cubicas.svg](../conceptos/hex_grid/assets/coordenadas-cubicas.svg) (los 6 vectores de dirección como desplazamientos desde el origen).
 
 ![Los 6 vectores de VECINOS_DIRECCIONALES, cada uno con q+r+s = 0 y a distancia 1](bateria-tests/vecinos-direccionales-suman-cero.svg)
 
-*El test `vecinos_direccionales_suman_cero` arranca en `(0,0,0)`, así que `obtener_vecino(d)` devuelve el propio vector de la tabla: los componentes van en los colores de los ejes (q rojo, r verde, s azul) y el `= 0 ✓` verde es el invariante; cada trazo cyan de un paso es la comprobación de distancia 1.*
+*El test `vecinos_direccionales_suman_cero` arranca en `(0,0,0)`, así que `obtener_vecino(d)` devuelve el propio vector de la tabla: los componentes van en los colores de los ejes (q rojo, r verde, s azul) y el `= 0 ✓` verde es el invariante; cada trazo cyan de un paso es la comprobación de distancia 1. Además el test acumula los 6 vectores y afirma que la suma total es `(0,0,0)` (plan 034).*
 
 ## Bloque 5 — Integración con `HashMap`
 

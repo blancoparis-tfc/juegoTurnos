@@ -595,7 +595,7 @@ mod tests {
         );
         atacar(&mut app, atk, def);
         app.update();
-        assert_eq!(vida(&app, def), 24); // round(25×1.25)=31 − 5 = 26
+        assert_eq!(vida(&app, def), 24); // daño round(25×1.25)−5 = 26 → vida 50−26 = 24
         assert_eq!(xp(&app, atk), 10); // impacto sin muerte
         assert_eq!(xp(&app, def), 0); // el defensor no gana XP por recibir golpes
     }
@@ -627,7 +627,7 @@ mod tests {
         );
         atacar(&mut app, atk, def);
         app.update();
-        assert_eq!(vida(&app, def), 26); // round(25×1.15)=29 − 5 = 24
+        assert_eq!(vida(&app, def), 26); // daño round(25×1.15)−5 = 24 → vida 50−24 = 26
     }
 
     #[test]
@@ -657,7 +657,7 @@ mod tests {
         );
         atacar(&mut app, atk, def);
         app.update();
-        assert_eq!(vida(&app, def), 30); // 25 − 5 = 20: la comparación es estricta
+        assert_eq!(vida(&app, def), 30); // daño 25−5 = 20 → vida 50−20 = 30: la comparación es estricta
     }
 
     #[test]
@@ -687,7 +687,7 @@ mod tests {
         );
         atacar(&mut app, atk, def);
         app.update();
-        assert_eq!(vida(&app, def), 20); // round(25×1.40)=35 − 5 = 30
+        assert_eq!(vida(&app, def), 20); // daño round(25×1.40)−5 = 30 → vida 50−30 = 20
     }
 
     #[test]
@@ -717,7 +717,7 @@ mod tests {
         );
         atacar(&mut app, atk, def);
         app.update();
-        assert_eq!(vida(&app, def), 49); // max(1, round(3×1.25) − 10) = 1: no se cura
+        assert_eq!(vida(&app, def), 49); // daño max(1, round(3×1.25)−10) = 1 → vida 50−1 = 49: no se cura
     }
 
     #[test]

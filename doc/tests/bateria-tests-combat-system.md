@@ -188,6 +188,10 @@ assert!(app.world().get::<Estadisticas>(atk).is_some());  // y el asesino sí
 - Arista `Anticaballeria → Caballería`: el [GDD 03](../gdd/03-combate.md) la da por buena pero `tiene_ventaja_rasgo` aún no la implementa (inconsistencia registrada allí mismo).
 - El despawn de la víctima **no** limpia la `ColaIniciativa`: eso es del doc 011 y su test pertenecerá a la batería de `game_systems`.
 - Reparto de XP por contribución: el GDD fija last-hit +50 / impacto +10 y el andamiaje lo prueba tal cual, sin reparto entre los que participaron.
+- Apuntados en la revisión del plan 034 (2026-12-06), sin test todavía:
+  - la rama «**defensor** ya despawneado» de `procesar_combate` (`query_info.get(defensor)` falla → `continue`): hoy solo se testea la del atacante (`atacante_ya_muerto_no_produce_nada`);
+  - la **deduplicación `HashSet`** de rasgos cuando hay varios aliados adyacentes con el mismo rasgo (el comentario del código lo afirma, nadie lo verifica — el resultado observable es el mismo, por eso es de baja prioridad);
+  - `OrdenPrueba.veces` siempre vale 1 porque `atacar()` lo fija: la facultad de emitir el **mismo ataque varias veces en un frame** no se ejercita (podría usarse para fijar la acumulación de daño en un fotograma).
 
 ## Relación con el resto del proyecto
 
