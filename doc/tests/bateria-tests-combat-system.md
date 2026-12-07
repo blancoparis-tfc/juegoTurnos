@@ -104,11 +104,11 @@ Ojo con los 6: `query_info` pide `(&PosicionHex, &PerfilCombate, &Elevacion)` y 
 
 | Test | Qué comprueba | Figura |
 |---|---|---|
-| `triangulo_cada_arista_da_ventaja` | Las 3 aristas del ciclo: Infantería>Distancia, Distancia>Caballería, Caballería>Infantería | [combate-triangulo-seis-pares.svg](bateria-tests/combate-triangulo-seis-pares.svg) |
-| `triangulo_al_reves_no_da_ventaja` | Las 3 aristas invertidas no dan nada (la relación no es simétrica) | [combate-triangulo_al_reves_no_da_ventaja.svg](bateria-tests/combate-triangulo_al_reves_no_da_ventaja.svg) |
-| `mismo_rasgo_enfrentados_no_da_ventaja` | Espejos (X⚔X): las 3 parejas iguales | [combate-mismo_rasgo_enfrentados_no_da_ventaja.svg](bateria-tests/combate-mismo_rasgo_enfrentados_no_da_ventaja.svg) |
-| `hibrido_gana_por_cualquiera_de_sus_aristas` | Atacante híbrido gana si ALGÚN rasgo pega; y defensor híbrido no se protege si algún par del atacante cumple | [combate-hibridos-y-vacios.svg](bateria-tests/combate-hibridos-y-vacios.svg) |
-| `sin_rasgos_no_hay_ventaja` | Listas vacías: `[]⚔[X]`, `[X]⚔[]`, `[]⚔[]` | [combate-sin_rasgos_no_hay_ventaja.svg](bateria-tests/combate-sin_rasgos_no_hay_ventaja.svg) |
+| `triangulo_cada_arista_da_ventaja` | Las 3 aristas del ciclo: Infantería>Distancia, Distancia>Caballería, Caballería>Infantería | ![combate-triangulo-seis-pares.svg](bateria-tests/combate-triangulo-seis-pares.svg) |
+| `triangulo_al_reves_no_da_ventaja` | Las 3 aristas invertidas no dan nada (la relación no es simétrica) | ![combate-triangulo_al_reves_no_da_ventaja.svg](bateria-tests/combate-triangulo_al_reves_no_da_ventaja.svg) |
+| `mismo_rasgo_enfrentados_no_da_ventaja` | Espejos (X⚔X): las 3 parejas iguales | ![combate-mismo_rasgo_enfrentados_no_da_ventaja.svg](bateria-tests/combate-mismo_rasgo_enfrentados_no_da_ventaja.svg) |
+| `hibrido_gana_por_cualquiera_de_sus_aristas` | Atacante híbrido gana si ALGÚN rasgo pega; y defensor híbrido no se protege si algún par del atacante cumple | ![combate-hibridos-y-vacios.svg](bateria-tests/combate-hibridos-y-vacios.svg) |
+| `sin_rasgos_no_hay_ventaja` | Listas vacías: `[]⚔[X]`, `[X]⚔[]`, `[]⚔[]` | ![combate-sin_rasgos_no_hay_ventaja.svg](bateria-tests/combate-sin_rasgos_no_hay_ventaja.svg) |
 
 ![Los 6 pares que recorre el match: 3 aristas ✓, 3 inversas ✗ (los espejos se prueban aparte)](bateria-tests/combate-triangulo-seis-pares.svg)
 
@@ -120,12 +120,12 @@ Ojo con los 6: `query_info` pide `(&PosicionHex, &PerfilCombate, &Elevacion)` y 
 
 | Test | Escenario del aliado | Vida esperada | Figura |
 |---|---|---|---|
-| `atacante_solo_no_flanquea` | ningún aliado | 30 | [combate-atacante_solo_no_flanquea.svg](bateria-tests/combate-atacante_solo_no_flanquea.svg) |
-| `aliado_adyacente_con_rasgo_distinto_anula_defensa` | vecino (−1,0) con `Cabelleria` | 25 ← defensa anulada | [combate-aliado_adyacente_con_rasgo_distinto_anula_defensa.svg](bateria-tests/combate-aliado_adyacente_con_rasgo_distinto_anula_defensa.svg) |
-| `aliado_adyacente_mismo_rasgo_no_flanquea` | vecino con el MISMO rasgo que el atacante | 30 | [combate-aliado_adyacente_mismo_rasgo_no_flanquea.svg](bateria-tests/combate-aliado_adyacente_mismo_rasgo_no_flanquea.svg) |
-| `aliado_a_distancia_2_no_flanquea` | aliado en (2,0), fuera del anillo de radio 1 | 30 | [combate-anillo-mundo.svg](bateria-tests/combate-anillo-mundo.svg) |
-| `enemigo_adyacente_no_aporta_flanqueo` | vecino del bando del defensor | 30 | [combate-enemigo_adyacente_no_aporta_flanqueo.svg](bateria-tests/combate-enemigo_adyacente_no_aporta_flanqueo.svg) |
-| `aliado_hibrido_aporta_el_rasgo_nuevo` | aliado `[Distancia, Cabelleria]`: basta el rasgo extra | 25 | [combate-aliado_hibrido_aporta_el_rasgo_nuevo.svg](bateria-tests/combate-aliado_hibrido_aporta_el_rasgo_nuevo.svg) |
+| `atacante_solo_no_flanquea` | ningún aliado | 30 | ![combate-atacante_solo_no_flanquea.svg](bateria-tests/combate-atacante_solo_no_flanquea.svg) |
+| `aliado_adyacente_con_rasgo_distinto_anula_defensa` | vecino (−1,0) con `Cabelleria` | 25 ← defensa anulada | ![combate-aliado_adyacente_con_rasgo_distinto_anula_defensa.svg](bateria-tests/combate-aliado_adyacente_con_rasgo_distinto_anula_defensa.svg) |
+| `aliado_adyacente_mismo_rasgo_no_flanquea` | vecino con el MISMO rasgo que el atacante | 30 | ![combate-aliado_adyacente_mismo_rasgo_no_flanquea.svg](bateria-tests/combate-aliado_adyacente_mismo_rasgo_no_flanquea.svg) |
+| `aliado_a_distancia_2_no_flanquea` | aliado en (2,0), fuera del anillo de radio 1 | 30 | ![combate-anillo-mundo.svg](bateria-tests/combate-anillo-mundo.svg) |
+| `enemigo_adyacente_no_aporta_flanqueo` | vecino del bando del defensor | 30 | ![combate-enemigo_adyacente_no_aporta_flanqueo.svg](bateria-tests/combate-enemigo_adyacente_no_aporta_flanqueo.svg) |
+| `aliado_hibrido_aporta_el_rasgo_nuevo` | aliado `[Distancia, Cabelleria]`: basta el rasgo extra | 25 | ![combate-aliado_hibrido_aporta_el_rasgo_nuevo.svg](bateria-tests/combate-aliado_hibrido_aporta_el_rasgo_nuevo.svg) |
 
 ![El tablero compartido de la escena y las 6 variantes de aliado con su veredicto de daño](bateria-tests/combate-anillo-mundo.svg)
 
@@ -133,14 +133,14 @@ Ojo con los 6: `query_info` pide `(&PosicionHex, &PerfilCombate, &Elevacion)` y 
 
 | Test | Qué comprueba | Números | Figura |
 |---|---|---|---|
-| `ventaja_de_rasgo_suma_25_por_ciento` | +25% del triángulo | round(25·1.25)=31; −5 → vida 24; XP +10; el defensor no gana XP | [combate-ventaja_de_rasgo_suma_25_por_ciento.svg](bateria-tests/combate-ventaja_de_rasgo_suma_25_por_ciento.svg) |
-| `bono_de_altura_suma_15_por_ciento` | +15% Colina→Llanura | round(25·1.15)=29; −5 → vida 26 | [combate-cuatro-golpes.svg](bateria-tests/combate-cuatro-golpes.svg) |
-| `atacar_hacia_arriba_no_da_bono` | la comparación es estricta (`>`, no `≥`) | 25−5 → vida 30 | [combate-atacar_hacia_arriba_no_da_bono.svg](bateria-tests/combate-atacar_hacia_arriba_no_da_bono.svg) |
-| `bonos_apilados_multiplicador_140` | rasgo Y altura se suman (1.25+0.15) | round(25·1.40)=35; −5 → vida 20 | [combate-bonos_apilados_multiplicador_140.svg](bateria-tests/combate-bonos_apilados_multiplicador_140.svg) |
-| `suelo_de_dano_minimo_uno` | `max(1,…)` con defensor tanque | max(1, 4−10)=1 → vida 49 (no se cura) | [combate-suelo_de_dano_minimo_uno.svg](bateria-tests/combate-suelo_de_dano_minimo_uno.svg) |
-| `golpe_de_gracia_da_50_xp_y_emite_mensaje` | last-hit: +50 XP (no +10) **y** el espía cuenta 1 muerte | vida 20 − 26 ≤ 0 | [combate-muerte-xp-despawn.svg](bateria-tests/combate-muerte-xp-despawn.svg) |
-| `atacante_ya_muerto_no_produce_nada` | guardas `let Ok(..) else continue`: atacante despawneado antes (contraataque, doc 012) → ataque descartado, 0 muertes | vida 50 intacta; espía = 0 | [combate-atacante_ya_muerto_no_produce_nada.svg](bateria-tests/combate-atacante_ya_muerto_no_produce_nada.svg) |
-| `el_cursor_del_reader_no_repite_el_dano` | dos `update()`: el mensaje ya fue consumido por el cursor del `MessageReader` — un solo golpe | vida 24 tras ambos frames; XP +10 | [combate-guardas-y-cursor.svg](bateria-tests/combate-guardas-y-cursor.svg) |
+| `ventaja_de_rasgo_suma_25_por_ciento` | +25% del triángulo | round(25·1.25)=31; −5 → vida 24; XP +10; el defensor no gana XP | ![combate-ventaja_de_rasgo_suma_25_por_ciento.svg](bateria-tests/combate-ventaja_de_rasgo_suma_25_por_ciento.svg) |
+| `bono_de_altura_suma_15_por_ciento` | +15% Colina→Llanura | round(25·1.15)=29; −5 → vida 26 | ![combate-cuatro-golpes.svg](bateria-tests/combate-cuatro-golpes.svg) |
+| `atacar_hacia_arriba_no_da_bono` | la comparación es estricta (`>`, no `≥`) | 25−5 → vida 30 | ![combate-atacar_hacia_arriba_no_da_bono.svg](bateria-tests/combate-atacar_hacia_arriba_no_da_bono.svg) |
+| `bonos_apilados_multiplicador_140` | rasgo Y altura se suman (1.25+0.15) | round(25·1.40)=35; −5 → vida 20 | ![combate-bonos_apilados_multiplicador_140.svg](bateria-tests/combate-bonos_apilados_multiplicador_140.svg) |
+| `suelo_de_dano_minimo_uno` | `max(1,…)` con defensor tanque | max(1, 4−10)=1 → vida 49 (no se cura) | ![combate-suelo_de_dano_minimo_uno.svg](bateria-tests/combate-suelo_de_dano_minimo_uno.svg) |
+| `golpe_de_gracia_da_50_xp_y_emite_mensaje` | last-hit: +50 XP (no +10) **y** el espía cuenta 1 muerte | vida 20 − 26 ≤ 0 | ![combate-muerte-xp-despawn.svg](bateria-tests/combate-muerte-xp-despawn.svg) |
+| `atacante_ya_muerto_no_produce_nada` | guardas `let Ok(..) else continue`: atacante despawneado antes (contraataque, doc 012) → ataque descartado, 0 muertes | vida 50 intacta; espía = 0 | ![combate-atacante_ya_muerto_no_produce_nada.svg](bateria-tests/combate-atacante_ya_muerto_no_produce_nada.svg) |
+| `el_cursor_del_reader_no_repite_el_dano` | dos `update()`: el mensaje ya fue consumido por el cursor del `MessageReader` — un solo golpe | vida 24 tras ambos frames; XP +10 | ![combate-guardas-y-cursor.svg](bateria-tests/combate-guardas-y-cursor.svg) |
 
 ![Cuatro golpes con bono y la cuenta que fija cada test: rasgo, altura, ×1.40 y defensa anulada](bateria-tests/combate-cuatro-golpes.svg)
 
@@ -152,7 +152,7 @@ Ojo con los 6: `query_info` pide `(&PosicionHex, &PerfilCombate, &Elevacion)` y 
 
 | Test | Qué comprueba | Figura |
 |---|---|---|
-| `la_victima_desaparece_del_mundo_y_el_asesino_no` | el `despawn` llega en el mismo `update()` (vía `ApplyDeferred`): `get::<Estadisticas>(victima).is_none()` y el atacante sigue vivo | [combate-la_victima_desaparece_del_mundo_y_el_asesino_no.svg](bateria-tests/combate-la_victima_desaparece_del_mundo_y_el_asesino_no.svg) |
+| `la_victima_desaparece_del_mundo_y_el_asesino_no` | el `despawn` llega en el mismo `update()` (vía `ApplyDeferred`): `get::<Estadisticas>(victima).is_none()` y el atacante sigue vivo | ![combate-la_victima_desaparece_del_mundo_y_el_asesino_no.svg](bateria-tests/combate-la_victima_desaparece_del_mundo_y_el_asesino_no.svg) |
 
 ## La muerte: dos sistemas, un frame (el caso delicado)
 
