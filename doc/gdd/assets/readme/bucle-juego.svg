@@ -1,4 +1,4 @@
-<svg viewBox="0 0 560 270" width="100%" style="max-width: 560px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 560 282" width="100%" style="max-width: 560px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
   <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">Bucle de juego: una vuelta completa, de despliegue a despliegue</text>
 
   <defs>
@@ -8,7 +8,8 @@
   <!-- fila superior (izq → der) -->
   <rect x="30" y="44" width="150" height="46" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
   <text x="105" y="64" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">Despliegue</text>
-  <text x="105" y="80" text-anchor="middle" fill="#94a3b8" font-size="9">veteranos del .ron o escuadra inicial</text>
+  <text x="105" y="76" text-anchor="middle" fill="#94a3b8" font-size="9">veteranos del .ron</text>
+  <text x="105" y="86" text-anchor="middle" fill="#94a3b8" font-size="9">o escuadra inicial</text>
 
   <rect x="205" y="44" width="150" height="46" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="2.5"/>
   <text x="280" y="64" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">Ronda: iniciativa</text>
@@ -16,7 +17,7 @@
 
   <rect x="380" y="44" width="150" height="46" rx="10" fill="#0f172a" stroke="#60a5fa" stroke-width="2.5"/>
   <text x="455" y="64" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">Turno: 2 PA</text>
-  <text x="455" y="80" text-anchor="middle" fill="#94a3b8" font-size="9">mover / atacar / H · Espacio acaba</text>
+  <text x="455" y="80" text-anchor="middle" fill="#94a3b8" font-size="7.5">mover / atacar / H · Espacio acaba</text>
 
   <line x1="180" y1="67" x2="201" y2="67" stroke="#475569" stroke-width="2" marker-end="url(#fb)"/>
   <line x1="355" y1="67" x2="376" y2="67" stroke="#475569" stroke-width="2" marker-end="url(#fb)"/>
@@ -27,11 +28,11 @@
   <!-- fila inferior (der → izq) -->
   <rect x="380" y="162" width="150" height="46" rx="10" fill="#0f172a" stroke="#4ade80" stroke-width="2.5"/>
   <text x="455" y="182" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">Fin de ronda global</text>
-  <text x="455" y="198" text-anchor="middle" fill="#94a3b8" font-size="9">economía · recarga PA · entorno</text>
+  <text x="455" y="198" text-anchor="middle" fill="#94a3b8" font-size="8">economía · recarga PA · entorno</text>
 
   <rect x="205" y="162" width="150" height="46" rx="10" fill="#0f172a" stroke="#a78bfa" stroke-width="2.5"/>
   <text x="280" y="182" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">Progreso</text>
-  <text x="280" y="198" text-anchor="middle" fill="#94a3b8" font-size="9">XP +50/+10 · niveles · rasgos</text>
+  <text x="280" y="198" text-anchor="middle" fill="#94a3b8" font-size="8.5">XP +50/+10 · niveles · rasgos</text>
 
   <rect x="30" y="162" width="150" height="46" rx="10" fill="#0f172a" stroke="#f87171" stroke-width="2.5"/>
   <text x="105" y="182" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">Victoria / botín</text>
@@ -46,5 +47,6 @@
 
   <text x="14" y="240" fill="#94a3b8" font-size="10" font-weight="bold">Flujo de eventos que lo sostiene (📝 hasta registrar en main.rs):</text>
   <text x="14" y="256" fill="#64748b" font-size="8">OrdenMovimiento → Ataque → UnidadEliminada → FinTurno → FinRondaGlobal → SubidaNivel → Guardar/Cargar</text>
-  <text x="14" y="268" fill="#64748b" font-size="9">Los tres pilares: reglas simples (números a la vista), consecuencia permanente (veteranos viajan), tablero vivo (clima cada 3 rondas).</text>
+  <text x="14" y="268" fill="#64748b" font-size="9">Los tres pilares: reglas simples (números a la vista), consecuencia</text>
+  <text x="14" y="280" fill="#64748b" font-size="9">permanente (veteranos viajan), tablero vivo (clima cada 3 rondas).</text>
 </svg>

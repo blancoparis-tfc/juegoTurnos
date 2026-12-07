@@ -11,7 +11,7 @@
   <rect x="30" y="100" width="150" height="70" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
   <text x="105" y="128" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">EnCombate</text>
   <text x="105" y="146" text-anchor="middle" fill="#94a3b8" font-size="9">estado por defecto</text>
-  <text x="105" y="160" text-anchor="middle" fill="#64748b" font-size="8">clics · turnos · IA · combate activos</text>
+  <text x="105" y="160" text-anchor="middle" fill="#64748b" font-size="7">clics · turnos · IA · combate activos</text>
 
   <!-- Victoria -->
   <rect x="390" y="44" width="140" height="70" rx="12" fill="#0f172a" stroke="#4ade80" stroke-width="3"/>
@@ -37,7 +37,8 @@
 
   <!-- tienda dentro de Victoria -->
   <rect x="390" y="120" width="140" height="30" rx="7" fill="#1e293b" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>
-  <text x="460" y="139" text-anchor="middle" fill="#f59e0b" font-size="9">tienda de campaña 1 / 2 / 3 (05)</text>
+  <text x="460" y="133" text-anchor="middle" fill="#f59e0b" font-size="8.5">tienda de campaña</text>
+  <text x="460" y="145" text-anchor="middle" fill="#f59e0b" font-size="8.5">1 / 2 / 3 (05)</text>
 
   <!-- F9 en derrota -->
   <path d="M 390,206 C 250,240 150,210 118,174" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#fr2)"/>

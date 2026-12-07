@@ -36,8 +36,8 @@
     <text x="0" y="46" text-anchor="middle" fill="#94a3b8" font-size="8">al revés (O → S): ¿0 &gt; 1? no → +0</text>
   </g>
 
-  <text x="24" y="242" fill="#38bdf8" font-size="9">S = Soldado [Inf. Ligera] ataca desde su casilla Colina (nivel 1)</text>
-  <text x="24" y="256" fill="#f87171" font-size="9">O = Guerrero Orco defiende en Llanura (nivel 0)</text>
+  <text x="24" y="242" fill="#38bdf8" font-size="8">S = Soldado [Inf. Ligera] ataca desde su casilla Colina (nivel 1)</text>
+  <text x="24" y="256" fill="#f87171" font-size="8">O = Guerrero Orco defiende en Llanura (nivel 0)</text>
 
   <g transform="translate(290, 44)">
     <rect width="256" height="212" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />

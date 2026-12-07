@@ -54,7 +54,8 @@
     <text x="12" y="190" fill="#94a3b8" font-size="8.5">Da igual tu cota absoluta: un atacante en c2</text>
     <text x="12" y="204" fill="#94a3b8" font-size="8.5">contra otro en c2 no gana nada. La unidad lleva la</text>
     <text x="12" y="218" fill="#94a3b8" font-size="8.5">cota encima (componente Elevacion), no hay mapa.</text>
-    <text x="12" y="234" fill="#64748b" font-size="7.5">tests: bono_de_altura · atacar_hacia_arriba · mismo nivel implícito (&gt; estricta)</text>
+    <text x="12" y="234" fill="#64748b" font-size="7.5">tests: bono_de_altura · atacar_hacia_arriba</text>
+    <text x="12" y="246" fill="#64748b" font-size="7.5">· mismo nivel implícito (&gt; estricta)</text>
   </g>
 
   <text x="14" y="306" fill="#f59e0b" font-size="9">Ojo con el doble sentido de "altura": esta regla es de ATAQUE y está viva.</text>

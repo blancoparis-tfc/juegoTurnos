@@ -30,8 +30,8 @@
   <!-- flecha mapa -> hashmap -->
   <line x1="125" y1="150" x2="245" y2="150" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" />
   <polygon points="250,150 243,146 243,154" fill="#38bdf8" />
-  <text x="187" y="142" text-anchor="middle" fill="#94a3b8" font-size="9">se consulta con la coordenada</text>
-  <text x="187" y="166" text-anchor="middle" fill="#64748b" font-size="8">clave = HexCoord (derive Hash + Eq)</text>
+  <text x="176" y="142" text-anchor="middle" fill="#94a3b8" font-size="9">se consulta con la coordenada</text>
+  <text x="176" y="166" text-anchor="middle" fill="#64748b" font-size="8">clave = HexCoord (derive Hash + Eq)</text>
 
   <!-- hashmap -->
   <rect x="250" y="60" width="190" height="130" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />

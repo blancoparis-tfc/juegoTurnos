@@ -1,6 +1,7 @@
 <svg viewBox="0 0 560 340" width="100%" style="max-width: 560px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
   <rect width="560" height="340" rx="12" fill="#0f172a" />
-  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">Un golpe resuelto por el código actual: Comandante (25 · Inf) ataca al Orco (50 PV · Def 5 · Dist)</text>
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">Un golpe resuelto por el código actual: Comandante (25 · Inf) ataca al</text>
+  <text x="14" y="34" fill="#f8fafc" font-size="12" font-weight="bold">Orco (50 PV · Def 5 · Dist)</text>
 
   <defs>
     <marker id="ta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8" /></marker>
@@ -38,10 +39,10 @@
     </g>
   </g>
 
-  <text x="24" y="236" fill="#f87171" font-size="9">O = Guerrero Orco (0,0) · Llanura · vida 50 · Def 5 · [Distancia]</text>
-  <text x="24" y="250" fill="#38bdf8" font-size="9">C = Comandante (1,0) · Llanura · daño 25 · [Infantería Ligera]</text>
-  <text x="24" y="264" fill="#60a5fa" font-size="9">A = Soldado Arquero (0,2) · a distancia 2: no toca al Orco</text>
-  <text x="24" y="278" fill="#64748b" font-size="9">los dos en Llanura: el código aún no mira el terreno (014)</text>
+  <text x="24" y="236" fill="#f87171" font-size="8">O = Guerrero Orco (0,0) · Llanura · vida 50 · Def 5 · [Distancia]</text>
+  <text x="24" y="250" fill="#38bdf8" font-size="8">C = Comandante (1,0) · Llanura · daño 25 · [Infantería Ligera]</text>
+  <text x="24" y="264" fill="#60a5fa" font-size="8">A = Soldado Arquero (0,2) · a distancia 2: no toca al Orco</text>
+  <text x="24" y="278" fill="#64748b" font-size="8">los dos en Llanura: el código aún no mira el terreno (014)</text>
 
   <g transform="translate(290, 44)">
     <rect width="256" height="250" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />

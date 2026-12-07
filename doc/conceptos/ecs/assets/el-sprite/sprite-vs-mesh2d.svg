@@ -16,7 +16,7 @@
   <text x="104" y="129" fill="#f59e0b" font-size="8" text-anchor="middle" font-weight="bold">index</text>
   <text x="230" y="122" fill="#64748b" font-size="8">hoja 4 x 64 px</text>
   <text x="230" y="136" fill="#64748b" font-size="8">TextureAtlasLayout</text>
-  <text x="230" y="148" fill="#64748b" font-size="8">from_grid(64, 64, 4, 1)</text>
+  <text x="230" y="148" fill="#64748b" font-size="6.5">from_grid(64, 64, 4, 1)</text>
   <text x="38" y="176" fill="#94a3b8" font-size="9">Sprite::from_atlas_image(imagen, atlas)</text>
   <text x="38" y="192" fill="#94a3b8" font-size="9">animar: atlas.index += 1 (Timer 0.18 s)</text>
   <text x="38" y="208" fill="#60a5fa" font-size="9">en 0.20.1 los tipos viven en bevy_image</text>
@@ -30,9 +30,9 @@
     <polygon points="0,-36 31,-18 31,18 0,36 -31,18 -31,-18" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
     <text x="0" y="4" fill="#94a3b8" font-size="8" text-anchor="middle">hex</text>
   </g>
-  <text x="432" y="112" fill="#94a3b8" font-size="8.5">RegularPolygon(6) · RADIO_HEXAGONO = 50</text>
+  <text x="432" y="112" fill="#94a3b8" font-size="7.5">RegularPolygon(6) · RADIO_HEXAGONO = 50</text>
   <text x="432" y="126" fill="#94a3b8" font-size="8.5">forma exacta: sin esquinas de rect</text>
-  <text x="432" y="140" fill="#60a5fa" font-size="8.5">048: textura + uv_transform (RADIO_PNG = 70)</text>
+  <text x="432" y="140" fill="#60a5fa" font-size="7.5">048: textura + uv_transform (RADIO_PNG = 70)</text>
   <text x="338" y="176" fill="#94a3b8" font-size="9">Mesh2d(malla hexagonal) · render_system.rs:83</text>
   <text x="338" y="192" fill="#94a3b8" font-size="9">MeshMaterial2d&lt;ColorMaterial { color, texture }&gt;</text>
   <text x="338" y="208" fill="#94a3b8" font-size="9">hoy color plano; 048 pinta Kenney encima</text>

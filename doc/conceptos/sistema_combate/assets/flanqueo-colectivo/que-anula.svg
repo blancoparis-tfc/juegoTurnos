@@ -49,7 +49,8 @@
       <text x="42" y="12" text-anchor="middle" fill="#f87171" font-size="8.5">+5 Bosque</text>
       <line x1="4" y1="9" x2="80" y2="9" stroke="#f87171" stroke-width="1.5" />
     </g>
-    <text x="10" y="58" fill="#94a3b8" font-size="8">rodeado por varios lados: la cobertura pierde su sentido</text>
+    <text x="10" y="50" fill="#94a3b8" font-size="8">rodeado por varios lados:</text>
+    <text x="10" y="60" fill="#94a3b8" font-size="8">la cobertura pierde su sentido</text>
   </g>
   <text x="476" y="234" fill="#64748b" font-size="18">=</text>
   <g transform="translate(496, 196)">

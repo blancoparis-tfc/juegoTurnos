@@ -12,12 +12,12 @@
   <text x="74" y="78" text-anchor="middle" fill="#94a3b8" font-size="9">activa · 2 PA</text>
 
   <line x1="134" y1="66" x2="162" y2="66" stroke="#475569" stroke-width="2" marker-end="url(#flecha)"/>
-  <text x="148" y="58" text-anchor="middle" fill="#60a5fa" font-size="9">Espacio /</text>
-  <text x="148" y="46" text-anchor="middle" fill="#60a5fa" font-size="9">PA agotadas</text>
+  <text x="148" y="40" text-anchor="middle" fill="#60a5fa" font-size="9">Espacio /</text>
+  <text x="148" y="30" text-anchor="middle" fill="#60a5fa" font-size="9">PA agotadas</text>
 
   <rect x="162" y="44" width="120" height="44" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
   <text x="222" y="62" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">EventoFinTurno</text>
-  <text x="222" y="78" text-anchor="middle" fill="#94a3b8" font-size="9">gestionar_avance_turno</text>
+  <text x="222" y="78" text-anchor="middle" fill="#94a3b8" font-size="8.5">gestionar_avance_turno</text>
 
   <line x1="282" y1="66" x2="310" y2="66" stroke="#475569" stroke-width="2" marker-end="url(#flecha)"/>
 

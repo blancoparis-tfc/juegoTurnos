@@ -1,0 +1,56 @@
+<svg viewBox="0 0 560 260" width="100%" style="max-width: 560px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">Ciclo de ronda (009): del turno individual al cierre global</text>
+
+  <defs>
+    <marker id="flecha" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect x="14" y="44" width="120" height="44" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+  <text x="74" y="62" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">Turno de la unidad</text>
+  <text x="74" y="78" text-anchor="middle" fill="#94a3b8" font-size="9">activa · 2 PA</text>
+
+  <line x1="134" y1="66" x2="162" y2="66" stroke="#475569" stroke-width="2" marker-end="url(#flecha)"/>
+  <text x="148" y="58" text-anchor="middle" fill="#60a5fa" font-size="9">Espacio /</text>
+  <text x="148" y="46" text-anchor="middle" fill="#60a5fa" font-size="9">PA agotadas</text>
+
+  <rect x="162" y="44" width="120" height="44" rx="8" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+  <text x="222" y="62" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">EventoFinTurno</text>
+  <text x="222" y="78" text-anchor="middle" fill="#94a3b8" font-size="9">gestionar_avance_turno</text>
+
+  <line x1="282" y1="66" x2="310" y2="66" stroke="#475569" stroke-width="2" marker-end="url(#flecha)"/>
+
+  <polygon points="360,40 410,66 360,92 310,66" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+  <text x="360" y="62" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="bold">¿índice ≥</text>
+  <text x="360" y="74" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="bold">len(cola)?</text>
+
+  <!-- no: siguiente unidad -->
+  <path d="M 360,92 L 360,120 L 74,120 L 74,88" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#flecha)"/>
+  <text x="217" y="114" text-anchor="middle" fill="#94a3b8" font-size="9">no → siguiente unidad de la cola</text>
+
+  <!-- sí: cierre global -->
+  <line x1="410" y1="66" x2="438" y2="66" stroke="#4ade80" stroke-width="2" marker-end="url(#flecha)"/>
+  <text x="424" y="58" text-anchor="middle" fill="#4ade80" font-size="9">sí</text>
+  <rect x="438" y="44" width="110" height="44" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="2.5"/>
+  <text x="493" y="62" text-anchor="middle" fill="#4ade80" font-size="10" font-weight="bold">FinRondaGlobal</text>
+  <text x="493" y="78" text-anchor="middle" fill="#94a3b8" font-size="9">índice = 0</text>
+
+  <!-- la cadena del cierre -->
+  <line x1="493" y1="88" x2="493" y2="150" stroke="#4ade80" stroke-width="2"/>
+  <line x1="140" y1="150" x2="493" y2="150" stroke="#4ade80" stroke-width="2"/>
+
+  <rect x="20" y="164" width="150" height="46" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+  <text x="95" y="182" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold">Economía de ronda</text>
+  <text x="95" y="198" text-anchor="middle" fill="#94a3b8" font-size="9">casas − mantenimiento (05)</text>
+
+  <rect x="195" y="164" width="150" height="46" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="270" y="182" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="bold">Recarga de PA</text>
+  <text x="270" y="198" text-anchor="middle" fill="#94a3b8" font-size="9">todas al máximo (2)</text>
+
+  <rect x="370" y="164" width="178" height="46" rx="8" fill="#1e293b" stroke="#60a5fa" stroke-width="2"/>
+  <text x="459" y="182" text-anchor="middle" fill="#60a5fa" font-size="10" font-weight="bold">Avance del entorno</text>
+  <text x="459" y="198" text-anchor="middle" fill="#94a3b8" font-size="9">ronda +1 · día/noche · clima (06)</text>
+
+  <text x="14" y="240" fill="#94a3b8" font-size="10">En turnos de la IA, Espacio y clics quedan inertes: la IA emite su propio EventoFinTurno al agotar PA (023).</text>
+</svg>

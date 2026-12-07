@@ -6,22 +6,22 @@
   <g transform="translate(14, 60)">
     <rect x="0" y="0" width="56" height="30" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/><text x="28" y="19" text-anchor="middle" fill="#f8fafc" font-size="10">Héroe</text>
     <rect x="62" y="0" width="56" height="30" rx="5" fill="#0f172a" stroke="#f87171" stroke-width="2"/><text x="90" y="19" text-anchor="middle" fill="#f8fafc" font-size="10">Orco</text>
-    <rect x="124" y="0" width="64" height="30" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/><text x="156" y="19" text-anchor="middle" fill="#f59e0b" font-size="10">Soldado▸</text>
+    <rect x="121" y="0" width="70" height="30" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/><text x="156" y="19" text-anchor="middle" fill="#f59e0b" font-size="10">Soldado▸</text>
     <text x="200" y="19" fill="#64748b" font-size="12">índice 2</text>
     <line x1="250" y1="15" x2="288" y2="15" stroke="#475569" stroke-width="2"/><polygon points="288,15 281,11 281,19" fill="#475569"/>
-    <text x="248" y="8" fill="#f87171" font-size="9">muere Héroe (pos 0)</text>
+    <text x="200" y="8" fill="#f87171" font-size="9">muere Héroe (pos 0)</text>
     <rect x="300" y="0" width="56" height="30" rx="5" fill="#0f172a" stroke="#f87171" stroke-width="2"/><text x="328" y="19" text-anchor="middle" fill="#f8fafc" font-size="10">Orco</text>
-    <rect x="362" y="0" width="64" height="30" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/><text x="394" y="19" text-anchor="middle" fill="#f59e0b" font-size="10">Soldado▸</text>
+    <rect x="359" y="0" width="70" height="30" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/><text x="394" y="19" text-anchor="middle" fill="#f59e0b" font-size="10">Soldado▸</text>
     <text x="436" y="19" fill="#f59e0b" font-size="12" font-weight="bold">índice 1</text>
   </g>
 
   <!-- regla 2 -->
   <text x="14" y="128" fill="#f59e0b" font-size="10" font-weight="bold">Regla 2 · la cola queda vacía → indice_actual = 0 y nada más</text>
   <g transform="translate(14, 136)">
-    <rect x="0" y="0" width="64" height="30" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/><text x="32" y="19" text-anchor="middle" fill="#f59e0b" font-size="10">Soldado▸</text>
+    <rect x="-3" y="0" width="70" height="30" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/><text x="32" y="19" text-anchor="middle" fill="#f59e0b" font-size="10">Soldado▸</text>
     <text x="80" y="19" fill="#64748b" font-size="12">cola [Soldado], índice 0</text>
     <line x1="218" y1="15" x2="256" y2="15" stroke="#475569" stroke-width="2"/><polygon points="256,15 249,11 249,19" fill="#475569"/>
-    <text x="212" y="8" fill="#f87171" font-size="9">muere el último</text>
+    <text x="190" y="8" fill="#f87171" font-size="9">muere el último</text>
     <rect x="268" y="0" width="88" height="30" rx="5" fill="#0f172a" stroke="#475569" stroke-width="2" stroke-dasharray="4 3"/><text x="312" y="19" text-anchor="middle" fill="#64748b" font-size="10">cola vacía</text>
     <text x="372" y="19" fill="#f59e0b" font-size="12" font-weight="bold">índice 0 · sin más turnos</text>
   </g>
@@ -31,11 +31,11 @@
   <g transform="translate(14, 212)">
     <rect x="0" y="0" width="56" height="30" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/><text x="28" y="19" text-anchor="middle" fill="#f8fafc" font-size="10">Héroe</text>
     <rect x="62" y="0" width="56" height="30" rx="5" fill="#0f172a" stroke="#f87171" stroke-width="2"/><text x="90" y="19" text-anchor="middle" fill="#f8fafc" font-size="10">Orco</text>
-    <rect x="124" y="0" width="64" height="30" rx="5" fill="#1e293b" stroke="#f87171" stroke-width="2.5" stroke-dasharray="4 3"/><text x="156" y="19" text-anchor="middle" fill="#f87171" font-size="10">Soldado▸</text>
+    <rect x="121" y="0" width="70" height="30" rx="5" fill="#1e293b" stroke="#f87171" stroke-width="2.5" stroke-dasharray="4 3"/><text x="156" y="19" text-anchor="middle" fill="#f87171" font-size="10">Soldado▸</text>
     <text x="200" y="19" fill="#64748b" font-size="12">muere en su propio turno</text>
     <line x1="356" y1="15" x2="394" y2="15" stroke="#475569" stroke-width="2"/><polygon points="394,15 387,11 387,19" fill="#475569"/>
-    <text x="358" y="8" fill="#64748b" font-size="9">índice 2 ≥ len 2</text>
-    <rect x="406" y="0" width="140" height="30" rx="5" fill="#1e293b" stroke="#4ade80" stroke-width="2"/><text x="476" y="19" text-anchor="middle" fill="#4ade80" font-size="10" font-weight="bold">índice 0 + FinRondaGlobal</text>
+    <text x="320" y="8" fill="#64748b" font-size="9">índice 2 ≥ len 2</text>
+    <rect x="404" y="0" width="140" height="30" rx="5" fill="#1e293b" stroke="#4ade80" stroke-width="2"/><text x="474" y="19" text-anchor="middle" fill="#4ade80" font-size="9" font-weight="bold">índice 0 + FinRondaGlobal</text>
   </g>
 
   <text x="14" y="278" fill="#94a3b8" font-size="10">El ejemplo del diseño: Héroe (0) mata Orco (1) → el índice sigue en 0; Soldado (2) mata</text>
