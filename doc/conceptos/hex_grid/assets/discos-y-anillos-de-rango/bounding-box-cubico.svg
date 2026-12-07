@@ -56,6 +56,6 @@
   <text x="240" y="222" fill="#94a3b8" font-size="9.5">Cota exacta: si |ds| &gt; N, la distancia ya supera N.</text>
   <text x="240" y="236" fill="#94a3b8" font-size="9.5">25 intentadas - 6 esquinas = 19 = 3N(N+1)+1</text>
 
-  <text x="14" y="242" fill="#64748b" font-size="8">Código del paso 013 (obtener_casillas_en_rango) · centro cian: la propia casilla</text>
-  <text x="14" y="254" fill="#64748b" font-size="8">variante equivalente: recorrer el cuadrado completo y filtrar distancia_a &lt;= N</text>
+  <text x="14" y="246" fill="#64748b" font-size="8">Código del paso 013 (obtener_casillas_en_rango) · centro cian: la propia casilla</text>
+  <text x="14" y="258" fill="#64748b" font-size="8">variante equivalente: recorrer el cuadrado completo y filtrar distancia_a &lt;= N</text>
 </svg>

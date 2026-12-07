@@ -17,12 +17,12 @@
     <g transform="translate(39, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/></g>
 
     <!-- costes por casilla -->
-    <text x="-78" y="4" text-anchor="middle" fill="#0b1220" font-size="8" font-weight="bold">1</text>
+
     <text x="-52" y="4" text-anchor="middle" fill="#0b1220" font-size="8" font-weight="bold">1</text>
     <text x="-26" y="4" text-anchor="middle" fill="#dbeafe" font-size="8" font-weight="bold">∞</text>
     <text x="0" y="4" text-anchor="middle" fill="#dbeafe" font-size="8" font-weight="bold">∞</text>
     <text x="26" y="4" text-anchor="middle" fill="#dbeafe" font-size="8" font-weight="bold">∞</text>
-    <text x="52" y="4" text-anchor="middle" fill="#0b1220" font-size="8" font-weight="bold">1</text>
+
     <text x="-65" y="26.5" text-anchor="middle" fill="#0b1220" font-size="8" font-weight="bold">1</text>
     <text x="-39" y="26.5" text-anchor="middle" fill="#e2e8f0" font-size="8" font-weight="bold">2</text>
     <text x="-13" y="26.5" text-anchor="middle" fill="#0b1220" font-size="8" font-weight="bold">1</text>

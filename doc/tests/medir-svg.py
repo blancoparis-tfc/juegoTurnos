@@ -113,10 +113,18 @@ def revisar(ruta):
 
 
 def expandir(patron):
-    """Acepta ficheros, globs y directorios (estos últimos recursivos)."""
+    """Acepta ficheros, globs y directorios (estos últimos recursivos).
+
+    Los `*_old.svg` (archivo de la versión anterior de una figura mejorada,
+    ver plan 035) se ignoran: guardan los defectos a propósito y no deben avisar.
+    """
+    def vivo(p):
+        return not p.endswith("_old.svg")
+
     if os.path.isdir(patron):
-        return sorted(glob.glob(os.path.join(patron, "**", "*.svg"), recursive=True))
-    return sorted(glob.glob(patron))
+        return sorted(c for c in glob.glob(
+            os.path.join(patron, "**", "*.svg"), recursive=True) if vivo(c))
+    return sorted(c for c in glob.glob(patron) if vivo(c))
 
 
 def main():

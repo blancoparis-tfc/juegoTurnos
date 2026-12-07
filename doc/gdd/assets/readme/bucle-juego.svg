@@ -44,7 +44,7 @@
   <line x1="105" y1="162" x2="105" y2="94" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#fb)"/>
   <text x="105" y="130" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="bold">ENTER → mapa (nivel+1)×1042</text>
 
-  <text x="205" y="240" fill="#94a3b8" font-size="10" font-weight="bold">Flujo de eventos que lo sostiene (📝 hasta registrar en main.rs):</text>
-  <text x="205" y="256" fill="#64748b" font-size="9">OrdenMovimiento → Ataque → UnidadEliminada → FinTurno → FinRondaGlobal → SubidaNivel → Guardar/Cargar</text>
+  <text x="14" y="240" fill="#94a3b8" font-size="10" font-weight="bold">Flujo de eventos que lo sostiene (📝 hasta registrar en main.rs):</text>
+  <text x="14" y="256" fill="#64748b" font-size="8">OrdenMovimiento → Ataque → UnidadEliminada → FinTurno → FinRondaGlobal → SubidaNivel → Guardar/Cargar</text>
   <text x="14" y="268" fill="#64748b" font-size="9">Los tres pilares: reglas simples (números a la vista), consecuencia permanente (veteranos viajan), tablero vivo (clima cada 3 rondas).</text>
 </svg>

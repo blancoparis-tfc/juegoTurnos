@@ -28,7 +28,7 @@
     <line x1="156.66" y1="125" x2="156.66" y2="137"/>
   </g>
   <circle cx="156.66" cy="131" r="2.6" fill="#4ade80"/>
-  <text x="165.66" y="145" fill="#4ade80" font-size="8">arriba</text>
+  <text x="144" y="134" text-anchor="end" fill="#4ade80" font-size="8">arriba</text>
   <g fill="#1e293b" stroke="#334155">
     <polygon transform="translate(344,152)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>
     <polygon transform="translate(357,129.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5"/>

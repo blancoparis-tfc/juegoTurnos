@@ -51,8 +51,11 @@ def tests_reales(modulo):
 
 def main():
     problemas = []
+    # Los *_old.svg son copias de comparación visual (plan 035): nadie las cita en
+    # una batería, así que no cuentan como figuras ni como huérfanas.
     figuras_reales = {
         os.path.basename(p) for p in glob.glob(os.path.join(CARPETA_FIGURAS, "*.svg"))
+        if not os.path.basename(p).endswith("_old.svg")
     }
     citas_totales = []
     for md, modulo in BATERIAS.items():

@@ -15,10 +15,10 @@
     <text x="60" y="64" text-anchor="middle" fill="#f59e0b" font-size="9">nivel sube: +15 vida máx</text>
   </g>
 
-  <line x1="150" y1="83" x2="178" y2="83" stroke="#475569" stroke-width="2" marker-end="url(#fv)"/>
-  <text x="164" y="74" text-anchor="middle" fill="#94a3b8" font-size="9">guardar F5</text>
+  <line x1="150" y1="83" x2="192" y2="83" stroke="#475569" stroke-width="2" marker-end="url(#fv)"/>
+  <text x="171" y="40" text-anchor="middle" fill="#94a3b8" font-size="9">guardar F5</text>
 
-  <g transform="translate(178, 48)">
+  <g transform="translate(192, 48)">
     <rect x="0" y="0" width="120" height="70" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
     <text x="60" y="20" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold">campana_guardada.ron</text>
     <text x="60" y="38" text-anchor="middle" fill="#f8fafc" font-size="9">fatiga +1 por batalla</text>
@@ -26,10 +26,10 @@
     <text x="60" y="64" text-anchor="middle" fill="#94a3b8" font-size="9">«Veterano #N»</text>
   </g>
 
-  <line x1="298" y1="83" x2="326" y2="83" stroke="#475569" stroke-width="2" marker-end="url(#fv)"/>
-  <text x="312" y="74" text-anchor="middle" fill="#94a3b8" font-size="9">desplegar</text>
+  <line x1="312" y1="83" x2="340" y2="83" stroke="#475569" stroke-width="2" marker-end="url(#fv)"/>
+  <text x="326" y="40" text-anchor="middle" fill="#94a3b8" font-size="9">desplegar</text>
 
-  <g transform="translate(326, 48)">
+  <g transform="translate(340, 48)">
     <rect x="0" y="0" width="120" height="70" rx="8" fill="#0f172a" stroke="#60a5fa" stroke-width="2"/>
     <text x="60" y="20" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">Curación +30 PV</text>
     <rect x="10" y="30" width="100" height="8" rx="2" fill="#1e293b" stroke="#475569" stroke-width="1"/>
@@ -38,10 +38,10 @@
     <text x="60" y="64" text-anchor="middle" fill="#f87171" font-size="9">velocidad −2 por fatiga</text>
   </g>
 
-  <line x1="446" y1="83" x2="474" y2="83" stroke="#475569" stroke-width="2" marker-end="url(#fv)"/>
-  <text x="460" y="74" text-anchor="middle" fill="#94a3b8" font-size="9">mapa 2</text>
+  <line x1="460" y1="83" x2="488" y2="83" stroke="#475569" stroke-width="2" marker-end="url(#fv)"/>
+  <text x="474" y="40" text-anchor="middle" fill="#94a3b8" font-size="9">mapa 2</text>
 
-  <g transform="translate(474, 48)">
+  <g transform="translate(488, 48)">
     <rect x="0" y="0" width="70" height="70" rx="8" fill="#0f172a" stroke="#f87171" stroke-width="2"/>
     <text x="35" y="18" text-anchor="middle" fill="#f87171" font-size="10" font-weight="bold">mapa 2</text>
     <rect x="8" y="30" width="54" height="8" rx="2" fill="#1e293b" stroke="#475569" stroke-width="1"/>

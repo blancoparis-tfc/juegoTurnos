@@ -4,7 +4,7 @@
   <text x="14" y="42" fill="#94a3b8" font-size="10">Clic (77.5, -41.3) con RADIO_HEXAGONO = 50 -> fracciones: q = 0.62 · r = 0.55 · s = -1.17</text>
 
   <!-- panel izquierdo: redondeo independiente -->
-  <rect x="14" y="56" width="240" height="196" rx="10" fill="#1e293b" stroke="#334155"/>
+  <rect x="14" y="56" width="240" height="202" rx="10" fill="#1e293b" stroke="#334155"/>
   <text x="28" y="78" fill="#f87171" font-size="11" font-weight="bold">Redondeo independiente</text>
   <text x="28" y="102" fill="#f8fafc" font-size="10">rq = round(0.62)  =  1</text>
   <text x="28" y="120" fill="#f8fafc" font-size="10">rr = round(0.55)  =  1</text>
@@ -17,7 +17,7 @@
   <text x="28" y="244" fill="#64748b" font-size="9">falla tarde: nada lo detecta al crearlo</text>
 
   <!-- panel derecho: cube_round -->
-  <rect x="266" y="56" width="240" height="196" rx="10" fill="#1e293b" stroke="#334155"/>
+  <rect x="266" y="56" width="240" height="202" rx="10" fill="#1e293b" stroke="#334155"/>
   <text x="280" y="78" fill="#4ade80" font-size="11" font-weight="bold">cube_round (doc 006)</text>
   <text x="280" y="102" fill="#f8fafc" font-size="10">mismos rq, rr, rs que a la izquierda</text>
   <text x="280" y="124" fill="#f59e0b" font-size="10">errores: eq 0.38 · er 0.45 · es 0.17</text>
@@ -27,7 +27,7 @@
   <text x="280" y="200" fill="#f8fafc" font-size="10">(1, 0, -1) -> suma = <tspan fill="#4ade80" font-weight="bold">0 ✓</tspan></text>
   <text x="280" y="224" fill="#94a3b8" font-size="9.5">la casilla mas cercana: a 42.3 px del clic,</text>
   <text x="280" y="238" fill="#94a3b8" font-size="9.5">frente a 48.1 px de su candidata (0, 1, -1)</text>
-  <text x="280" y="244" fill="#64748b" font-size="9">los dos ejes que menos mintieron deciden</text>
+  <text x="280" y="252" fill="#64748b" font-size="9">los dos ejes que menos mintieron deciden</text>
 
   <text x="14" y="284" fill="#64748b" font-size="8">Cifras del despeje de a_pixel con R = 50 · el orden del if desempata vertices de forma determinista</text>
 </svg>
