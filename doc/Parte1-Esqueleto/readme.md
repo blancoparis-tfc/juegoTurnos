@@ -155,7 +155,7 @@ Después del paso 019, el juego debe:
 ## 📊 Estado de implementación (recuento 2026-12-07)
 
 Cruce de los 19 pasos de esta guía contra el código real: módulos de `src/`, registros de
-`src/main.rs`, baterías de `doc/tests/` (79 tests en verde) y `TODO.md`.
+`src/main.rs`, baterías de `doc/tests/` (85 tests en verde) y `TODO.md`.
 **Implementados: 7 (001–007). Pendientes: 12 (008–019).**
 
 | Paso | Tema | Estado | Dónde está / dónde hay que hacerlo |

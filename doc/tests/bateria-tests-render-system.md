@@ -1,6 +1,6 @@
 # Batería de tests de `render_system.rs`
 
-> **Estado: ✅ implementada — 18 tests** en `render_system::tests` (de 79 totales del crate), en 3 bloques: el nacimiento del mapa de prueba (`dibujar_tablero_inicial`, Startup, 6 tests), la sincronización de fichas (`sincronizar_visuales_unidades`, Update, 4 tests) y el *mouse picking* (`detectar_clic_tablero`, 8 tests reescritos el 2026-12-05 sobre el contrato del 007). Qué es exactamente el «sprite» que se sincroniza está en [`el-sprite.md`](../conceptos/ecs/el-sprite.md).
+> **Estado: ✅ implementada — 24 tests** en `render_system::tests` (de 85 totales del crate), en 4 bloques: el nacimiento del mapa de prueba (`dibujar_tablero_inicial`, Startup, 6 tests), la sincronización de fichas (`sincronizar_visuales_unidades`, Update, 4 tests), el *mouse picking* (`detectar_clic_tablero`, 8 tests reescritos el 2026-12-05 sobre el contrato del 007) y los indicadores de rango (`actualizar_indicadores_rango`, Update, 6 tests añadidos el 2026-12-07 con el plan 037). Qué es exactamente el «sprite» que se sincroniza está en [`el-sprite.md`](../conceptos/ecs/el-sprite.md).
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)).
 >
@@ -80,11 +80,58 @@ El sistema convierte un clic en una orden: lee el cursor de la ventana primaria,
 
 > **Números de este bloque.** Los tests usan `RADIO_HEXAGONO = 50.0` (el radio de `a_pixel`), ventana 1280×720 y cámara ortográfica con `ScalingMode::WindowSize` (1 pixel de mundo = 1 pixel de ventana). El zoom real de la app (doc 024) no se simula: forzarlo headless depende de cómo `Projection` rellena `clip_from_view` sin render world.
 
+## Bloque 4 — `actualizar_indicadores_rango` (Update, añadido el 2026-12-07 · plan 037)
+
+El sistema pinta (docs 008/013) los anillos de movimiento de la unidad **activa** de
+`ColaIniciativa`: limpia los `IndicadorRango` del paso anterior y, solo si hubo trabajo
+(`Changed<PosicionHex>` / `Changed<PuntosAccion>` o `cola.is_changed()`), genera un
+`Annulus` cian (`srgba(0.1, 0.85, 0.95, 0.55)`, Z = 5.0 entre el suelo y la ficha) en cada
+vecino que exista en `TableroTactico.casillas`. El andamiaje (`app_indicadores`) reutiliza
+`tablero_listo()` (mapa lógico 3×3 relleno por el Startup) y suma una `ColaIniciativa`;
+`unidad_en()` spawncea la unidad con sus PA y la pone como `indice_actual = 0`.
+
+| Test | Qué comprueba | Por qué importa | Figura |
+|---|---|---|---|
+| `sin_cambios_no_redibuja_anillos` | Sin `Changed<PosicionHex>`/`Changed<PuntosAccion>` ni cola modificada, el sistema sale por la ruta rápida: un `IndicadorRango` ajeno sobrevive intacto | Es el contrato de rendimiento: redibujar anillos cada fotograma sin trabajo nuevo sería basura; la traza «sin cambios… nada que redibujar» existe justo para depurar esto | [render-indicadores-sin-cambios.svg](bateria-tests/render-indicadores-sin-cambios.svg) |
+| `cambio_de_posicion_reconstruye_anillos_alrededor` | Unidad en (0,1) → 6 anillos con Z = 5.0; mutar `PosicionHex` a (1,1) → los 6 viejos se despawnean y nacen solo los 4 vecinos que existen | Es el camino del movimiento táctico: `game_systems` escribe la coordenada y este sistema la espeja en anillos. Si la limpieza fallara, quedarían 10 anillos fantasma | [render-indicadores-reconstruccion.svg](bateria-tests/render-indicadores-reconstruccion.svg) |
+| `cola_vacia_solo_limpia_sin_dibujar` | Cola de iniciativa vacía → se borran los anillos viejos y no nace ninguno | Fija el estado «nadie en turno»: el sistema limpia ANTES de mirar la cola, así el tablero queda coherente sin unidad activa | [render-indicadores-cola-vacia.svg](bateria-tests/render-indicadores-cola-vacia.svg) |
+| `unidad_activa_sin_pa_solo_limpia` | La unidad de `indice_actual` con `PuntosAccion.actuales = 0` → solo limpieza | Gastar el último PA señala `Changed<PuntosAccion>` y el sistema retira el rango: el tablero no debe sugerir movimientos imposibles | [render-indicadores-sin-pa.svg](bateria-tests/render-indicadores-sin-pa.svg) |
+| `vecinos_fuera_del_mapa_se_filtran` | Unidad en (0,0) → 3 anillos (no 6), y cada uno reconstruye con `desde_pixel` una casilla de `tablero.casillas` | `obtener_todos_los_vecinos` siempre devuelve 6; el mapa lógico decide cuántas se dibujan. Cierra el círculo `a_pixel`/`desde_pixel` | [render-indicadores-vecinos-fuera.svg](bateria-tests/render-indicadores-vecinos-fuera.svg) |
+| `anillos_comparten_malla_y_material` | Los 6 anillos apuntan a un único `Handle<Mesh>` y `Handle<ColorMaterial`, con el color exacto `srgba(0.1, 0.85, 0.95, 0.55)` | El mismo contrato que `las_nueve_casillas_comparten_malla`: una malla por anillo multiplicaría la subida a GPU en mapas reales | [render-indicadores-malla-compartida.svg](bateria-tests/render-indicadores-malla-compartida.svg) |
+
+![Ruta rápida: sin cambios, el sistema no toca nada](bateria-tests/render-indicadores-sin-cambios.svg)
+
+*Panel a: los tres fotogramas del test — el nº1 consume el «cambio» de la cola recién creada, el nº2 y el nº3 salen por la ruta rápida (`q_cambios` vacío y cola intacta). Panel b: un `IndicadorRango` pintado a mano sobrevive al update nº3: el sistema no borra ni pisa anillos ajenos (`posiciones_anillos().len() == 1`).*
+
+![Antes y después de mutar PosicionHex: 6 anillos en (0,1) se convierten en 4 alrededor de (1,1)](bateria-tests/render-indicadores-reconstruccion.svg)
+
+*Panel a: la unidad activa en el centro del 3×3 con sus 6 vecinas anilladas (Z = 5.0). Panel b: tras `get_mut::<PosicionHex>().0 = (1,1)`, los 6 anillos viejos se despawnean (punteados grises) y solo nacen los 4 vecinos de (1,1) que existen en el mapa — (2,1) y (1,2) quedan fuera.*
+
+![Cola de iniciativa vacía: solo limpieza, sin dibujar](bateria-tests/render-indicadores-cola-vacia.svg)
+
+*Panel a: una unidad con PA existe pero **no** está en la cola (`orden_unidades = []`), y hay anillos «viejos» punteados de un paso anterior. Panel b: tras el `update()`, las entidades con `IndicadorRango` son 0 — el sistema limpia antes de mirar la cola, así el estado «nadie en turno» queda coherente.*
+
+![Unidad activa sin PA: tampoco hay rango que resaltar](bateria-tests/render-indicadores-sin-pa.svg)
+
+*La unidad de `indice_actual = 0` agotó sus puntos de acción (`PA 0/3`), lo que señala `Changed<PuntosAccion>`: el sistema reacciona, retira los anillos del paso anterior y no dibuja ninguno — el tablero no debe sugerir movimientos imposibles.*
+
+![Filtrado de vecinos: la unidad en (0,0) genera 3 anillos, no 6](bateria-tests/render-indicadores-vecinos-fuera.svg)
+
+*Los 6 vecinos de (0,0) son (1,0), (1,-1), (0,-1), (-1,0), (-1,1) y (0,1); el tablero de prueba (r = 0..2, q en (0-r)..(3-r)) solo contiene tres de ellos. El assert cruzado `desde_pixel(anillo) → tablero.casillas` garantiza que ningún anillo cae sobre una casilla inexistente.*
+
+![Un solo Handle de malla y de material para todos los anillos](bateria-tests/render-indicadores-malla-compartida.svg)
+
+*Panel a: los 6 anillos idénticos alrededor de (0,1). Panel b: todos apuntan al mismo `Handle<Mesh>` (un `Annulus(32.5, 41.0)` creado una vez) y al mismo `Handle<ColorMaterial>` cian con alpha 0.55 — el mismo contrato que `las_nueve_casillas_comparten_malla`: una malla por anillo multiplicaría la subida a GPU en mapas reales.*
+
+> **Nota del medidor**: el mapa de prueba es triangular (no rectangular), así que «6 anillos»
+> solo se cumple en el hex central (0,1); los tests que usan (0,0) y (1,1) assertion sus
+> conteos exactos (3 y 4) a propósito: fijan el filtro del mapa.
+
 ## Qué NO cubre todavía
 
 - **El factor `0.94` de `RegularPolygon`** (el hueco entre hexágonos de 005): es detalle visual de la malla; se valida en ventana, no por handle equality. El doc 048 lo eliminará al pasar a losetas Kenney texturizadas.
 - **`Without<RutaMovimientoVisual>`** (doc 042): la consulta del sistema tendrá que excluir fichas en animación cuando ese componente exista; hoy no existe y no hay nada que assertion.
-- **Materiales con textura** (doc 048), **niebla de guerra** (doc 043), **minimapa** (docs 044-047) y **indicadores de rango** (docs 008/013): ninguno existe en `render_system.rs` todavía; cuando se implementen, heredará bloque propio en esta batería.
+- **Materiales con textura** (doc 048), **niebla de guerra** (doc 043) y **minimapa** (docs 044-047) no existen todavía en `render_system.rs`; cuando se implementen, heredará bloque propio en esta batería. Los **indicadores de rango** (docs 008/013) ya tienen su bloque 4, pero el sistema aún no está registrado en `main.rs` (decisión pendiente del humano).
 - **Zoom de la cámara en el picking**: `viewport_to_world_2d` lo aplica solo, pero forzar un zoom headless depende de cómo `Projection` rellena `clip_from_view` sin render world; no vale la pena simular el resto antes de tener cámara real (doc 024).
 - **Ratón derecho, arrastrar selección o clic mantenido**: `detectar_clic_tablero` solo escucha el flanco de `MouseButton::Left`; la UI contextual llegará con documentos propios.
 - **Lo que hace el consumidor de la orden**: los 8 tests del bloque 3 afirman la *emisión* del mensaje; que `sistema_movimiento_tactico` lo valide (existe, es vecino, hay PA) se testea en la [batería de `game_systems`](bateria-tests-game-systems.md).
@@ -95,7 +142,8 @@ El sistema convierte un clic en una orden: lee el cursor de la ventana primaria,
 - **Paso 006 (fórmula inversa y mouse picking)**: su mitad matemática (`desde_pixel`) se testea en la batería de `hex_grid` (bloque 7); su mitad de entrada (ventana → mundo + emisión) vuelve a estar cubierta por el bloque 3 de aquí, con cámara y ventana de mentira.
 - **Doc 007 (movimiento con ratón)**: `detectar_clic_tablero` emite `EventoOrdenMovimiento { destino }` y `sistema_movimiento_tactico` lo consume (bloque 3 de aquí ↔ [batería de `game_systems`](bateria-tests-game-systems.md)); `cambio_de_posicion_mueve_el_sprite` prueba la mitad del sprite de vuelta; `dibujar_tablero_rellena_el_mapa_logico` fija el mapa que valida el movimiento.
 - **Doc 024 (cámara)**: `camara_desplazada_cambia_la_orden_emitida` prueba que el picking sigue a la cámara; cuando exista la cámara real de la app, estos tests siguen valiendo porque montan la suya propia.
-- **Doc 042 (animación de desplazamiento)**: `sin_cambio_no_vuelve_a_mover` deja probado el contrato `Changed<>` sobre el que se apoyará `animar_desplazamiento_unidades`.
+- **Doc 042 (animación de desplazamiento)**: `sin_cambio_no_vuelve_a_mover` deja probado el contrato `Changed<>` sobre el que se apoyará `animar_desplazamiento_unidades`; el bloque 4 depende del mismo disparador para redibujar los anillos tras un movimiento.
+- **Docs 008/013 (anillos de rango)**: el bloque 4 fija el contrato completo de `actualizar_indicadores_rango` — ruta rápida, cola vacía, sin PA y filtrado por el mapa lógico. Pendiente: registrarlo en la cadena `Update` de `main.rs` (tras `sincronizar_visuales_unidades`) cuando se decida activarlo en la app.
 - **Docs 044-047 (minimapa)**: consumen `RADIO_HEXAGONO` y `a_pixel` exportados desde este módulo; los asserts de posiciones garantizan que la escala del minimapa no puede divergir del tablero. La segunda cámara ya tiene test: `dos_camaras_no_emite_orden` documenta hoy el `.single()` que habrá que resolver cuando el minimapa exista.
 - **Doc 048 (Kenney hex pack)**: cambiará los `ColorMaterial` por texturas; los tests de handles compartidos y componentes seguirán valiendo, los de color exacto se actualizarán a propósito (como se documentó con `obtener_vecino_envuelve_la_direccion` en la batería de `hex_grid`).
 

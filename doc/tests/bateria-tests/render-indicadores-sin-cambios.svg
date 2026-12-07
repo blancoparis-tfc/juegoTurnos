@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 384" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="384" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Ruta rápida: sin cambios, el sistema no toca nada</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">tres fotogramas de app_indicadores(): solo el nº1 tiene trabajo señalado como changed</text>
+
+  <rect x="20" y="74" width="256" height="144" fill="#1e293b" stroke="#334155"/>
+  <text x="20" y="66" fill="#94a3b8" font-size="9">la app: tres update() seguidos</text>
+  <g font-family="ui-monospace, monospace" font-size="8.5" fill="#f8fafc">
+    <text x="32" y="96">update #1: cola nueva -&gt; is_changed()</text>
+    <text x="32" y="110">             limpia (sin anillos) y sale</text>
+    <text x="32" y="130">update #2: nada senalado como changed</text>
+    <text x="32" y="144">             -&gt; return (traza "sin cambios")</text>
+    <text x="32" y="164">spawn((IndicadorRango, Transform))</text>
+    <text x="32" y="178">update #3: rapida otra vez -&gt; intacto</text>
+  </g>
+
+  <rect x="296" y="74" width="204" height="144" fill="#1e293b" stroke="#334155"/>
+  <text x="296" y="66" fill="#94a3b8" font-size="9">el mundo despues del update #3</text>
+  <g fill="#1e293b" stroke="#334155">
+    <polygon transform="translate(380,110)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(402,110)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(424,110)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(369,129)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(391,129)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(413,129)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(358,148)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(380,148)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(402,148)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+  </g>
+  <polygon transform="translate(402,148)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5" fill="#22d3ee" fill-opacity="0.18" stroke="#22d3ee" stroke-width="1.6" stroke-dasharray="3 2"/>
+  <text x="402" y="176" text-anchor="middle" fill="#22d3ee" font-size="8">IndicadorRango pintado</text>
+  <text x="402" y="186" text-anchor="middle" fill="#22d3ee" font-size="8">a mano: sobrevive</text>
+
+  <rect x="20" y="240" width="486" height="66" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="262">update #2/#3 sin PosicionHex/PA changed y cola intacta -&gt; return</text>
+    <text x="32" y="278">el IndicadorRango "ajeno" no lo borra ni lo pisa el sistema</text>
+    <text x="32" y="294">assert_eq!(posiciones_anillos(&amp;mut app).len(), 1);   // ok</text>
+  </g>
+
+  <text x="14" y="326" fill="#94a3b8" font-size="8">test: sin_cambios_no_redibuja_anillos · el contrato de rendimiento del sistema</text>
+  <text x="14" y="342" fill="#64748b" font-size="8">si nadie movio unidades ni gasto PA, redibujar anillos cada fotograma seria basura</text>
+  <text x="14" y="358" fill="#64748b" font-size="8">la traza "sin cambios... nada que redibujar" del log existe justo para depurar esto</text>
+</svg>

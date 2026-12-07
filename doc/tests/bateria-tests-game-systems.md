@@ -1,6 +1,6 @@
 # Batería de tests de `game_systems.rs`
 
-> **Estado: ✅ implementada — 10 tests** en `game_systems::tests` (de 79 totales del crate). Cubren la línea de tiempo por velocidad, el movimiento táctico con sus tres validaciones (casilla existe, es vecina, hay PA), el consumo del mensaje `EventoOrdenMovimiento` y la economía de fin de ronda. Números canónicos: [GDD 02 — Turnos](../gdd/02-turnos.md) y [GDD 05 — Economía](../gdd/05-economia.md).
+> **Estado: ✅ implementada — 10 tests** en `game_systems::tests` (de 85 totales del crate). Cubren la línea de tiempo por velocidad, el movimiento táctico con sus tres validaciones (casilla existe, es vecina, hay PA), el consumo del mensaje `EventoOrdenMovimiento` y la economía de fin de ronda. Números canónicos: [GDD 02 — Turnos](../gdd/02-turnos.md) y [GDD 05 — Economía](../gdd/05-economia.md).
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)).
 

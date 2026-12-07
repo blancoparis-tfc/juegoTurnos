@@ -3,10 +3,12 @@
 // de dónde está cada cosa; este módulo solo la espeja en pantalla.
 //   * `dibujar_tablero_inicial` (Startup) pinta el suelo una sola vez.
 //   * `sincronizar_visuales_unidades` (Update) recoloca las unidades cuando se mueven.
-use crate::game_systems::{EventoOrdenMovimiento, PosicionHex, TableroTactico, Unidad}; // la posición real vive ahí, no en este archivo
+use crate::game_systems::{
+    ColaIniciativa, EventoOrdenMovimiento, PosicionHex, PuntosAccion, TableroTactico, Unidad,
+}; // la posición real vive ahí, no en este archivo
 use crate::hex_grid::{HexCoord, TipoTerreno}; // coordenadas cúbicas (q, r, s) y su conversión a píxel
-use bevy::window::PrimaryWindow;
-use bevy::prelude::*; // `Transform` y cia. ya vienen en el prelude
+use bevy::prelude::*;
+use bevy::window::PrimaryWindow; // `Transform` y cia. ya vienen en el prelude
 
 /// Radio del hexágono en píxeles, medido de centro a vértice (**circunradio**).
 /// De él dependen las dos medidas que tienen que cuadrar:
@@ -21,6 +23,9 @@ pub const RADIO_HEXAGONO: f32 = 50.0;
 /// (`Query<&CasillaVisual>`, `With<CasillaVisual>`).
 #[derive(Component)]
 pub struct CasillaVisual;
+// Component marcador para identificar y borrar los anillos de movimiento
+#[derive(Component)]
+pub struct IndicadorRango;
 
 /// Recurso con la casilla que el ratón tiene **debajo en el último clic**.
 /// Lo escribe `detectar_clic_tablero` y lo leerán los sistemas que ejecutan
@@ -179,6 +184,91 @@ pub fn detectar_clic_tablero(
     }
 }
 
+pub fn actualizar_indicadores_rango(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materiales: ResMut<Assets<ColorMaterial>>,
+    // 1. Consultamos los indicadores antiguos para borrarlos
+    q_indicadores_viejos: Query<Entity, With<IndicadorRango>>,
+    // 2. Consultamos las unidades y detectamos si alguna cambió su posición o sus PA
+    q_unidades: Query<(&PosicionHex, &PuntosAccion), With<Unidad>>,
+    q_cambios: Query<
+        Entity,
+        (
+            With<Unidad>,
+            Or<(Changed<PosicionHex>, Changed<PuntosAccion>)>,
+        ),
+    >,
+    cola: Res<ColaIniciativa>,
+    tablero: Res<TableroTactico>,
+) {
+    // Optimización: si ninguna unidad se movió ni gastó PA, y la cola no cambió, no hacemos nada
+    if q_cambios.is_empty() && !cola.is_changed() {
+        // Traz: deja rastro en el log cada vez que el sistema se salta el trabajo.
+        // Útil al depurar por qué los anillos de movimiento no se refrescan:
+        // si esta línea aparece constantemente, es que nadie movió unidades,
+        // no gastó PA ni cambió la cola de iniciativa.
+        bevy::log::trace!(
+            "indicadores de rango: sin cambios (posición/PA ni cola de iniciativa); nada que redibujar"
+        );
+        return;
+    }
+    // Limpiamos todos los indicadores del paso anterior
+    for entidad_vieja in q_indicadores_viejos.iter() {
+        commands.entity(entidad_vieja).despawn();
+    }
+
+    if cola.orden_unidades.is_empty() {
+        // Traz: la cola de iniciativa está vacía, así que no hay ninguna unidad
+        // cuyo rango highlighted se pueda dibujar. El sistema ya borró los anillos
+        // del paso anterior, de modo que el tablero queda sin indicadores (estado
+        // correcto: nadie está "en turno"). Aparece en el log cada vez que el
+        // sistema se salta el dibujado, igual que la traza de arriba.
+        bevy::log::trace!(
+            "indicadores de rango: cola de iniciativa vacía; sin unidad activa que resaltar"
+        );
+        return;
+    }
+    // Obtenemos la unidad que tiene el turno actualmente
+    let entidad_activa = cola.orden_unidades[cola.indice_actual];
+
+    if let Ok((pos_actual, pa)) = q_unidades.get(entidad_activa) {
+        // Si no le quedan Puntos de Acción, no dibujamos ningún indicador
+        if pa.actuales == 0 {
+            // Traz: la unidad activa se quedó sin Puntos de Acción, así que no hay
+            // rango que resaltar. El sistema ya borró los anillos del paso anterior,
+            // de modo que el tablero queda sin indicadores (estado correcto: nadie
+            // puede mover hasta que el turno pase a otra unidad). Igual que las
+            // otras dos trazas, aparece en el log cada vez que el sistema se salta
+            // el dibujado y sirve para depurar por qué no se refrescan los anillos.
+            bevy::log::trace!(
+                "indicadores de rango: la unidad activa ya no tiene PA; sin anillos que dibujar"
+            );
+            return;
+        }
+        // Creamos la geometría de un anillo hexagonal (radio interior, radio exterior)
+        let anillo_hex = meshes.add(Annulus::new(RADIO_HEXAGONO * 0.65, RADIO_HEXAGONO * 0.82));
+        // Color cian brillante con transparencia (Alpha = 0.55)
+        let color_valido = materiales.add(Color::srgba(0.1, 0.85, 0.95, 0.55));
+
+        // Evaluamos los 6 vecinos directos usando tu lógica hexagonal.
+        for vecino in pos_actual.0.obtener_todos_los_vecinos() {
+            // Solo dibujamos el indicador si la casilla existe dentro del mapa
+            if tablero.casillas.contains_key(&vecino) {
+                let pixel = vecino.a_pixel(RADIO_HEXAGONO);
+
+                commands.spawn((
+                    IndicadorRango,
+                    Mesh2d(anillo_hex.clone()),
+                    MeshMaterial2d(color_valido.clone()),
+                    // Z = 5.0: Por encima del suelo (0.0) y por debajo de la ficha (10.0)
+                    Transform::from_xyz(pixel.x, pixel.y, 5.0),
+                ));
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -329,7 +419,11 @@ mod tests {
     fn dibujar_tablero_rellena_el_mapa_logico() {
         let app = tablero_listo();
         let tablero = app.world().resource::<TableroTactico>();
-        assert_eq!(tablero.casillas.len(), 9, "el mapa logico debe tener 9 casillas");
+        assert_eq!(
+            tablero.casillas.len(),
+            9,
+            "el mapa logico debe tener 9 casillas"
+        );
         for r in 0..3 {
             for q in (0 - r)..(3 - r) {
                 let coord = HexCoord::new(q, r);
@@ -504,7 +598,9 @@ mod tests {
     // ortografica + tamano de destino escritos a mano. Son detalles de Bevy, no
     // del juego: si en un upgrade cambian, fallan estos 8 tests y solo estos.
 
-    use bevy::camera::{Camera2d, OrthographicProjection, Projection, RenderTargetInfo, ScalingMode};
+    use bevy::camera::{
+        Camera2d, OrthographicProjection, Projection, RenderTargetInfo, ScalingMode,
+    };
     use bevy::math::UVec2;
     use bevy::window::WindowResolution;
 
@@ -532,10 +628,7 @@ mod tests {
         app.init_resource::<ButtonInput<MouseButton>>()
             .init_resource::<OrdenesCapturadas>()
             .add_message::<EventoOrdenMovimiento>()
-            .add_systems(
-                Update,
-                (detectar_clic_tablero, espia_ordenes).chain(),
-            );
+            .add_systems(Update, (detectar_clic_tablero, espia_ordenes).chain());
         app
     }
 
@@ -617,7 +710,10 @@ mod tests {
 
         app.update();
 
-        assert!(ordenes(&app).is_empty(), "sin ventana no hay cursor que leer");
+        assert!(
+            ordenes(&app).is_empty(),
+            "sin ventana no hay cursor que leer"
+        );
     }
 
     /// Igualmente con la camara: sin `(&Camera, &GlobalTransform)` la orden se ignora.
@@ -630,7 +726,10 @@ mod tests {
 
         app.update();
 
-        assert!(ordenes(&app).is_empty(), "sin camara no hay ventana -> mundo");
+        assert!(
+            ordenes(&app).is_empty(),
+            "sin camara no hay ventana -> mundo"
+        );
     }
 
     /// `Window::cursor_position()` devuelve `None` con el cursor fuera: nada que convertir.
@@ -644,7 +743,10 @@ mod tests {
 
         app.update();
 
-        assert!(ordenes(&app).is_empty(), "sin cursor no hay destino que emitir");
+        assert!(
+            ordenes(&app).is_empty(),
+            "sin cursor no hay destino que emitir"
+        );
     }
 
     /// El centro de la ventana es el centro del mundo, y alli vive el hex (0, 0).
@@ -758,6 +860,231 @@ mod tests {
         assert!(
             ordenes(&app).is_empty(),
             "con dos camaras `single()` falla: deuda que habra que resolver con el minimapa"
+        );
+    }
+
+    // ---- Bloque 4: `actualizar_indicadores_rango` (Update) -------------------
+    //
+    // Docs 008/013: anillos de movimiento de la unidad activa. El sistema limpia
+    // los `IndicadorRango` del paso anterior y, si hubo trabajo que hacer
+    // (`Changed<PosicionHex>`/`Changed<PuntosAccion>` o la cola cambio), dibuja un
+    // `Annulus` cian en cada vecino de la unidad con el turno que exista en el
+    // mapa logico. Las cuatro salidas limpias (ruta rapida, cola vacia, sin PA y
+    // vecinos fuera del mapa) son el contrato que fija este bloque.
+
+    /// App con el sistema de indicadores montado: el Startup de `tablero_listo`
+    /// rellena el mapa logico 3x3, y aqui se suma la cola de iniciativa vacia.
+    fn app_indicadores() -> App {
+        let mut app = tablero_listo();
+        app.init_resource::<ColaIniciativa>()
+            .add_systems(Update, actualizar_indicadores_rango);
+        app
+    }
+
+    /// Spawnea una unidad con sus PA y la deja como unidad **con el turno** en la
+    /// cola de iniciativa (`indice_actual = 0`).
+    fn unidad_en(app: &mut App, coord: HexCoord, pa: u32) -> Entity {
+        let entidad = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(coord),
+                PuntosAccion {
+                    actuales: pa,
+                    maximos: 3,
+                },
+            ))
+            .id();
+        let mut cola = app.world_mut().resource_mut::<ColaIniciativa>();
+        cola.orden_unidades = vec![entidad];
+        cola.indice_actual = 0;
+        entidad
+    }
+
+    /// Los `Transform` de todas las entidades con `IndicadorRango`.
+    fn posiciones_anillos(app: &mut App) -> Vec<Vec3> {
+        let mut query = app.world_mut().query::<(&IndicadorRango, &Transform)>();
+        query
+            .iter(app.world())
+            .map(|(_, t)| t.translation)
+            .collect()
+    }
+
+    /// Ruta rapida: si nada cambio (posiciones, PA ni cola), el sistema sale sin
+    /// tocar nada — un `IndicadorRango` preexistente sobrevive intacto.
+    #[test]
+    fn sin_cambios_no_redibuja_anillos() {
+        let mut app = app_indicadores();
+        app.update(); // fotograma 1: consume el "cambio" de la cola recien creada
+        app.update(); // fotograma 2: ya no hay nada senalado como changed
+
+        // Un anillo "superviviente" pintado a mano, como dejarian los sistemas
+        // animados que convivan (doc 042): la ruta rapida no lo puede pisar.
+        app.world_mut()
+            .spawn((IndicadorRango, Transform::from_xyz(1.0, 2.0, 5.0)));
+        app.update();
+
+        assert_eq!(
+            posiciones_anillos(&mut app).len(),
+            1,
+            "sin cambios el sistema no crea ni borra nada"
+        );
+    }
+
+    /// Mutar `PosicionHex` (lo que hace el movimiento tactico) reconstruye los
+    /// anillos alrededor de la nueva posicion: los 6 viejos se despawnean y nacen
+    /// los 3 nuevos (si no se limpiaran, quedarian los 9).
+    #[test]
+    fn cambio_de_posicion_reconstruye_anillos_alrededor() {
+        let mut app = app_indicadores();
+        let unidad = unidad_en(&mut app, HexCoord::new(0, 1), 2);
+        app.update();
+
+        // (0,1) es el centro del 3x3 de prueba: sus 6 vecinas existen todas
+        let antes = posiciones_anillos(&mut app);
+        assert_eq!(antes.len(), 6, "la unidad activa rodea sus 6 vecinos");
+        for t in &antes {
+            assert!(
+                casi_iguales(t.z, 5.0),
+                "los anillos van entre el suelo (0) y la ficha (10)"
+            );
+        }
+
+        app.world_mut().get_mut::<PosicionHex>(unidad).unwrap().0 = HexCoord::new(1, 1);
+        app.update();
+
+        // Los 6 vecinos de (1,1) son (2,1) (2,0) (1,0) (0,1) (0,2) (1,2); dentro
+        // del 3x3 de prueba solo existen (2,0), (1,0), (0,1) y (0,2). Si los 6
+        // viejos no se hubieran despawneado, quedarian 10.
+        let despues = posiciones_anillos(&mut app);
+        assert_eq!(
+            despues.len(),
+            4,
+            "los anillos viejos se despawnean y solo nacen los 4 vecinos que existen"
+        );
+        for vecino in [
+            HexCoord::new(2, 0),
+            HexCoord::new(1, 0),
+            HexCoord::new(0, 1),
+            HexCoord::new(0, 2),
+        ] {
+            let pixel = vecino.a_pixel(RADIO_HEXAGONO);
+            assert!(
+                despues.iter().any(|t| casi_iguales(t.x, pixel.x) && casi_iguales(t.y, pixel.y)),
+                "falta el anillo sobre el vecino ({}, {})",
+                vecino.q,
+                vecino.r
+            );
+        }
+    }
+
+    /// Cola de iniciativa vacia: nadie tiene el turno, asi que el sistema borra
+    /// los anillos del paso anterior y no dibuja ninguno.
+    #[test]
+    fn cola_vacia_solo_limpia_sin_dibujar() {
+        let mut app = app_indicadores();
+        // La unidad existe y tiene PA, pero no esta en la cola: no hay turno.
+        app.world_mut().spawn((
+            Unidad,
+            PosicionHex(HexCoord::new(1, 1)),
+            PuntosAccion {
+                actuales: 2,
+                maximos: 3,
+            },
+        ));
+        // Anillos "viejos" de un paso anterior, que deben desaparecer.
+        app.world_mut()
+            .spawn((IndicadorRango, Transform::from_xyz(0.0, 0.0, 5.0)));
+
+        app.update();
+
+        assert!(
+            posiciones_anillos(&mut app).is_empty(),
+            "cola vacia: se limpia todo y no se dibuja nada"
+        );
+    }
+
+    /// La unidad activa se quedo sin PA: tampoco hay rango que resaltar — solo
+    /// limpieza, sin anillos nuevos.
+    #[test]
+    fn unidad_activa_sin_pa_solo_limpia() {
+        let mut app = app_indicadores();
+        unidad_en(&mut app, HexCoord::new(1, 1), 0);
+        app.world_mut()
+            .spawn((IndicadorRango, Transform::from_xyz(0.0, 0.0, 5.0)));
+
+        app.update();
+
+        assert!(
+            posiciones_anillos(&mut app).is_empty(),
+            "sin PA no hay rango que highlight"
+        );
+    }
+
+    /// Solo se dibujan los vecinos que existen en el mapa logico: una unidad en
+    /// (0,0) genera 3 anillos, no 6, y cada uno cae sobre una casilla real.
+    #[test]
+    fn vecinos_fuera_del_mapa_se_filtran() {
+        let mut app = app_indicadores();
+        unidad_en(&mut app, HexCoord::new(0, 0), 2);
+
+        app.update();
+
+        let posiciones = posiciones_anillos(&mut app);
+        assert_eq!(
+            posiciones.len(),
+            3,
+            "de los 6 vecinos de (0,0), solo (1,0), (-1,1) y (0,1) existen en el 3x3"
+        );
+        let tablero = app.world().resource::<TableroTactico>();
+        for t in &posiciones {
+            let casilla = HexCoord::desde_pixel(Vec2::new(t.x, t.y), RADIO_HEXAGONO);
+            assert!(
+                tablero.casillas.contains_key(&casilla),
+                "el anillo ({}, {}) cae fuera del mapa",
+                t.x,
+                t.y
+            );
+        }
+    }
+
+    /// Todos los anillos comparten un unico `Handle<Mesh>` y un unico
+    /// `Handle<ColorMaterial>` (la geometria y el material se suben una vez, no
+    /// una por anillo), con el cian semitransparente del indicador.
+    #[test]
+    fn anillos_comparten_malla_y_material() {
+        let mut app = app_indicadores();
+        unidad_en(&mut app, HexCoord::new(0, 1), 2);
+
+        app.update();
+
+        let mut query = app.world_mut().query::<(
+            &IndicadorRango,
+            &Mesh2d,
+            &MeshMaterial2d<ColorMaterial>,
+        )>();
+        let mut iter = query.iter(app.world());
+        let primera = iter.next().expect("la unidad activa genera anillos");
+        let malla = primera.1 .0.id();
+        let material = primera.2 .0.id();
+        let mut n = 1;
+        for (_, m, mat) in iter {
+            assert_eq!(m.0.id(), malla, "todos los anillos usan la misma malla");
+            assert_eq!(mat.0.id(), material, "todos los anillos usan el mismo material");
+            n += 1;
+        }
+        assert_eq!(n, 6, "(1,1) tiene sus 6 vecinas dentro del mapa");
+
+        let color = app
+            .world()
+            .resource::<Assets<ColorMaterial>>()
+            .get(material)
+            .expect("material registrado")
+            .color;
+        assert_eq!(
+            color,
+            Color::srgba(0.1, 0.85, 0.95, 0.55),
+            "cian semitransparente del indicador de rango"
         );
     }
 }

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 384" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="384" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Unidad activa sin PA: tampoco hay rango que resaltar</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">la unidad con el turno gasto sus puntos de accion: se limpia y se sale</text>
+
+  <rect x="20" y="74" width="236" height="150" fill="#1e293b" stroke="#334155"/>
+  <text x="20" y="66" fill="#94a3b8" font-size="9">antes del update: unidad activa agotada + anillo viejo</text>
+  <g fill="#1e293b" stroke="#334155">
+    <polygon transform="translate(120,120)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(142,120)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(164,120)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(109,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(131,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(153,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(98,158)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(120,158)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(142,158)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+  </g>
+  <polygon transform="translate(120,120)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5" fill="none" stroke="#22d3ee" stroke-opacity="0.4" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <polygon transform="translate(131,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5" fill="#38bdf8" fill-opacity="0.5" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="131" y="112" text-anchor="middle" fill="#f87171" font-size="8">PA 0/3 — sin acciones</text>
+  <text x="131" y="188" text-anchor="middle" fill="#64748b" font-size="8">es la unidad de indice_actual = 0</text>
+
+  <g stroke="#4ade80" stroke-width="1.4">
+    <line x1="262" y1="149" x2="292" y2="149"/>
+    <polygon points="292,145 300,149 292,153" fill="#4ade80"/>
+  </g>
+  <text x="281" y="140" text-anchor="middle" fill="#4ade80" font-size="8">update()</text>
+
+  <rect x="304" y="74" width="196" height="150" fill="#1e293b" stroke="#334155"/>
+  <text x="304" y="66" fill="#94a3b8" font-size="9">despues: sin indicadores</text>
+  <g fill="#1e293b" stroke="#334155">
+    <polygon transform="translate(364,120)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(386,120)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(408,120)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(353,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(375,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(397,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(342,158)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(364,158)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(386,158)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+  </g>
+  <polygon transform="translate(375,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5" fill="#38bdf8" fill-opacity="0.5" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="375" y="112" text-anchor="middle" fill="#f87171" font-size="8">PA 0/3</text>
+  <text x="375" y="188" text-anchor="middle" fill="#4ade80" font-size="8">0 entidades con IndicadorRango</text>
+
+  <rect x="20" y="240" width="486" height="66" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="262">unidad_en(&amp;mut app, (0,1), 0)   // PuntosAccion { actuales: 0 }</text>
+    <text x="32" y="278">update -&gt; limpia anillos; pa.actuales == 0 -&gt; return</text>
+    <text x="32" y="294">assert!(posiciones_anillos(&amp;mut app).is_empty());   // ok</text>
+  </g>
+
+  <text x="14" y="326" fill="#94a3b8" font-size="8">test: unidad_activa_sin_pa_solo_limpia · la segunda de las salidas limpias</text>
+  <text x="14" y="342" fill="#64748b" font-size="8">gastar el ultimo PA senala Changed&lt;PuntosAccion&gt;: el sistema reacciona y retira el rango</text>
+  <text x="14" y="358" fill="#64748b" font-size="8">hasta que el turno pase a otra unidad, el tablero no debe sugerir movimientos posibles</text>
+</svg>
