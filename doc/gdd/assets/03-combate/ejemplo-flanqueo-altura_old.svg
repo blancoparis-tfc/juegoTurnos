@@ -1,0 +1,61 @@
+<svg viewBox="0 0 560 270" width="100%" style="max-width: 560px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">Ejemplo jugado (004/012/014): altura +25 % y flanqueo sobre el tablero 3×3</text>
+
+  <defs>
+    <marker id="fg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#38bdf8"/></marker>
+    <marker id="fv" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#a78bfa"/></marker>
+  </defs>
+
+  <g transform="translate(110, 140)">
+    <!-- terreno: centro Bosque, atacante en Montaña (elev 2), flanker en Llanura -->
+    <g transform="translate(26, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(-26, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(13, -22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(-13, -22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(13, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(-13, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/></g>
+
+    <!-- Orco objetivo en el bosque -->
+    <circle cx="0" cy="0" r="8" fill="#f87171"/>
+    <text x="0" y="3.5" text-anchor="middle" fill="#0b1220" font-size="9" font-weight="bold">O</text>
+    <text x="0" y="32" text-anchor="middle" fill="#94a3b8" font-size="9">Orco (0,0) · Bosque</text>
+
+    <!-- Comandante atacante en montaña -->
+    <g transform="translate(13, -22.5)">
+      <circle cx="0" cy="0" r="8" fill="#38bdf8"/>
+      <text x="0" y="3.5" text-anchor="middle" fill="#0b1220" font-size="9" font-weight="bold">C</text>
+    </g>
+    <text x="44" y="-50" text-anchor="middle" fill="#94a3b8" font-size="9">Comandante (0,1) · Montaña elev 2</text>
+
+    <!-- Arquero flanqueador -->
+    <g transform="translate(-13, -22.5)">
+      <circle cx="0" cy="0" r="8" fill="#60a5fa"/>
+      <text x="0" y="3.5" text-anchor="middle" fill="#0b1220" font-size="9" font-weight="bold">A</text>
+    </g>
+    <text x="-56" y="-40" text-anchor="middle" fill="#94a3b8" font-size="9">Arquero (−1,1)</text>
+
+    <!-- flecha de ataque y de flanqueo -->
+    <line x1="8" y1="-16" x2="2" y2="-4" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#fg)"/>
+    <line x1="-9" y1="-16" x2="-3" y2="-4" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#fv)"/>
+
+    <text x="0" y="-72" text-anchor="middle" fill="#a78bfa" font-size="10" font-weight="bold">¡FLANQUEO! aliado con rasgo distinto</text>
+  </g>
+
+  <!-- cuenta paso a paso -->
+  <g transform="translate(300, 44)">
+    <rect x="0" y="0" width="246" height="196" rx="10" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+    <text x="123" y="24" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="bold">La fórmula, paso a paso</text>
+    <text x="14" y="48" fill="#94a3b8" font-size="10">dano_base            = 25</text>
+    <text x="14" y="66" fill="#4ade80" font-size="10">×1.25  Inf. Ligera vence a Distancia</text>
+    <text x="14" y="84" fill="#f59e0b" font-size="10">×1.15  Montaña (2) &gt; Bosque (0)</text>
+    <text x="14" y="102" fill="#f8fafc" font-size="10" font-weight="bold">round(25×1.4375)     = 36 daño bruto</text>
+    <line x1="14" y1="112" x2="232" y2="112" stroke="#334155" stroke-width="1"/>
+    <text x="14" y="132" fill="#a78bfa" font-size="10">flanqueado → defensa_efectiva = 0</text>
+    <text x="14" y="150" fill="#64748b" font-size="9">(el +5 del bosque queda anulado)</text>
+    <text x="14" y="172" fill="#f87171" font-size="11" font-weight="bold">dano_final = max(1, 36 − 0) = 36</text>
+    <text x="14" y="188" fill="#94a3b8" font-size="9">Orco 50 PV → 14 PV · «¡FLANQUEO!» vuela en Z=20</text>
+  </g>
+
+  <text x="14" y="258" fill="#64748b" font-size="10">Sin el Arquero al lado, el Orco opondría max(0, 5 def + 5 bosque) = 10 y recibiría solo 26.</text>
+</svg>

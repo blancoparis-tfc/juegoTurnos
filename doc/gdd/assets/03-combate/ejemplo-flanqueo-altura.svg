@@ -54,7 +54,7 @@
     <text x="14" y="132" fill="#a78bfa" font-size="10">flanqueado → defensa_efectiva = 0</text>
     <text x="14" y="150" fill="#64748b" font-size="9">(el +5 del bosque queda anulado)</text>
     <text x="14" y="172" fill="#f87171" font-size="11" font-weight="bold">dano_final = max(1, 36 − 0) = 36</text>
-    <text x="14" y="188" fill="#94a3b8" font-size="9">Orco 50 PV → 14 PV · «¡FLANQUEO!» vuela en Z=20</text>
+    <text x="14" y="188" fill="#94a3b8" font-size="8.5">Orco 50 PV → 14 PV · «¡FLANQUEO!» vuela en Z=20</text>
   </g>
 
   <text x="14" y="258" fill="#64748b" font-size="10">Sin el Arquero al lado, el Orco opondría max(0, 5 def + 5 bosque) = 10 y recibiría solo 26.</text>

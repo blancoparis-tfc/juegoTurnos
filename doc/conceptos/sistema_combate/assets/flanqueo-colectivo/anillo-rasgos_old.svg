@@ -1,0 +1,61 @@
+<svg viewBox="0 0 560 320" width="100%" style="max-width: 560px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <rect width="560" height="320" rx="12" fill="#0f172a" />
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">Flanqueo colectivo: el anillo de radio 1 y el conjunto de rasgos</text>
+
+  <defs>
+    <marker id="fcha-cian" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#38bdf8" />
+    </marker>
+  </defs>
+
+  <g transform="translate(140, 168)">
+    <!-- anillo vacío (las 4 vecinas sin aliados) -->
+    <g stroke="#334155" stroke-width="1.2" fill="#1e293b">
+      <g transform="translate(13, -22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" /></g>
+      <g transform="translate(-13, -22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" /></g>
+      <g transform="translate(-13, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" /></g>
+      <g transform="translate(13, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" /></g>
+    </g>
+
+    <!-- flecha de ataque Comandante → Orco -->
+    <line x1="17" y1="0" x2="6" y2="0" stroke="#38bdf8" stroke-width="2" marker-end="url(#fcha-cian)" />
+
+    <!-- aliados en el anillo -->
+    <g transform="translate(26, 0)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5" />
+      <text y="4" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">C</text>
+    </g>
+    <g transform="translate(-26, 0)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#60a5fa" stroke-width="2.5" />
+      <text y="4" text-anchor="middle" fill="#60a5fa" font-size="11" font-weight="bold">A</text>
+    </g>
+
+    <!-- objetivo al centro -->
+    <g transform="translate(0, 0)">
+      <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="2.5" />
+      <text y="4" text-anchor="middle" fill="#f87171" font-size="9" font-weight="bold">Orco</text>
+    </g>
+  </g>
+
+  <text x="24" y="228" fill="#38bdf8" font-size="9">C = Comandante [Inf. Ligera] · ataca desde el vecino Este</text>
+  <text x="24" y="242" fill="#60a5fa" font-size="9">A = Arquero [Distancia] · aliado parado en el anillo</text>
+  <text x="24" y="256" fill="#f87171" font-size="9">objetivo (0,0) = Orco [Distancia] · Def 5 · pisa Bosque</text>
+  <text x="24" y="270" fill="#64748b" font-size="9">las 4 vecinas vacías completan el anillo: obtener_todos_los_vecinos</text>
+
+  <g transform="translate(290, 52)">
+    <rect width="256" height="204" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    <text x="12" y="22" fill="#f8fafc" font-size="10" font-weight="bold">Evaluación del predicado (004)</text>
+    <text x="12" y="46" fill="#94a3b8" font-size="9">1 · vecinos(objetivo) → las 6 casillas del anillo</text>
+    <text x="12" y="66" fill="#94a3b8" font-size="9">2 · aliados del bando atacante en él: C (E), A (O)</text>
+    <text x="12" y="86" fill="#94a3b8" font-size="9">3 · HashSet del anillo: { Inf. Ligera, Distancia }</text>
+    <text x="12" y="106" fill="#94a3b8" font-size="9">4 · rasgos del atacante: { Inf. Ligera }</text>
+    <text x="12" y="126" fill="#4ade80" font-size="9" font-weight="bold">5 · hay r en el set con r no-en-atacante?</text>
+    <text x="26" y="142" fill="#4ade80" font-size="9" font-weight="bold">sí: «Distancia» es nueva → el predicado se cumple</text>
+    <line x1="12" y1="156" x2="244" y2="156" stroke="#334155" stroke-width="1" />
+    <text x="12" y="176" fill="#4ade80" font-size="11" font-weight="bold">defensa_efectiva = 0</text>
+    <text x="12" y="194" fill="#f59e0b" font-size="11" font-weight="bold">«¡FLANQUEO!» en pantalla (025)</text>
+  </g>
+
+  <text x="14" y="300" fill="#64748b" font-size="9">El atacante vuelca sus propios rasgos en el set, pero el predicado pide uno que NO tenga:</text>
+  <text x="14" y="312" fill="#64748b" font-size="9">solo en el anillo no puede auto-flanquearse — la regla es colectiva por construcción.</text>
+</svg>
