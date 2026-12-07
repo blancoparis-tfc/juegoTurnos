@@ -1,49 +1,52 @@
-<svg viewBox="0 0 560 316" width="100%" style="max-width: 560px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 560 352" width="100%" style="max-width: 560px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <rect width="560" height="352" rx="12" fill="#0f172a" />
   <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">Máquina de estados (027/028): victoria, derrota y ciclo de mapas</text>
 
   <defs>
-    <marker id="fm" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#475569"/></marker>
     <marker id="fg2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#4ade80"/></marker>
     <marker id="fr2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#f87171"/></marker>
+    <marker id="fca" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#f59e0b"/></marker>
   </defs>
 
-  <!-- EnCombate -->
-  <rect x="30" y="100" width="150" height="70" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
-  <text x="105" y="128" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">EnCombate</text>
-  <text x="105" y="146" text-anchor="middle" fill="#94a3b8" font-size="9">estado por defecto</text>
-  <text x="105" y="160" text-anchor="middle" fill="#64748b" font-size="7">clics · turnos · IA · combate activos</text>
+  <!-- leyenda del ciclo -->
+  <text x="14" y="52" fill="#f59e0b" font-size="7.5" font-weight="bold">ciclo ENTER · OnExit(Victoria).chain():</text>
+  <text x="14" y="64" fill="#94a3b8" font-size="8">1 limpiar · 2 supervivientes a reserva</text>
+  <text x="14" y="76" fill="#94a3b8" font-size="8">+30 PV · 3 semilla (nivel+1)×1042</text>
+  <text x="14" y="88" fill="#94a3b8" font-size="8">4 desplegar · 5 iniciativa</text>
 
-  <!-- Victoria -->
-  <rect x="390" y="44" width="140" height="70" rx="12" fill="#0f172a" stroke="#4ade80" stroke-width="3"/>
-  <text x="460" y="70" text-anchor="middle" fill="#4ade80" font-size="13" font-weight="bold">Victoria</text>
-  <text x="460" y="88" text-anchor="middle" fill="#94a3b8" font-size="9">+100 Oro · nivel_mapa +1</text>
-  <text x="460" y="102" text-anchor="middle" fill="#94a3b8" font-size="9">guardado automático (.ron)</text>
+  <!-- Victoria + tienda -->
+  <rect x="190" y="40" width="180" height="84" rx="12" fill="#0f172a" stroke="#4ade80" stroke-width="3"/>
+  <text x="280" y="62" text-anchor="middle" fill="#4ade80" font-size="13" font-weight="bold">Victoria</text>
+  <text x="280" y="76" text-anchor="middle" fill="#94a3b8" font-size="9">+100 Oro · nivel_mapa +1</text>
+  <text x="280" y="88" text-anchor="middle" fill="#94a3b8" font-size="9">guardado automático (.ron)</text>
+  <rect x="202" y="96" width="156" height="22" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <text x="280" y="110" text-anchor="middle" fill="#f59e0b" font-size="7.5">tienda de campaña 1 / 2 / 3 (05)</text>
+
+  <!-- EnCombate -->
+  <rect x="190" y="150" width="180" height="76" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+  <text x="280" y="176" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">EnCombate</text>
+  <text x="280" y="192" text-anchor="middle" fill="#94a3b8" font-size="9">estado por defecto</text>
+  <text x="280" y="206" text-anchor="middle" fill="#64748b" font-size="7.5">clics · turnos · IA · combate activos</text>
 
   <!-- Derrota -->
-  <rect x="390" y="176" width="140" height="60" rx="12" fill="#0f172a" stroke="#f87171" stroke-width="3"/>
-  <text x="460" y="200" text-anchor="middle" fill="#f87171" font-size="13" font-weight="bold">Derrota</text>
-  <text x="460" y="218" text-anchor="middle" fill="#94a3b8" font-size="9">aliados_vivos == 0</text>
+  <rect x="190" y="260" width="180" height="56" rx="12" fill="#0f172a" stroke="#f87171" stroke-width="3"/>
+  <text x="280" y="284" text-anchor="middle" fill="#f87171" font-size="13" font-weight="bold">Derrota</text>
+  <text x="280" y="300" text-anchor="middle" fill="#94a3b8" font-size="9">aliados_vivos == 0</text>
 
-  <!-- transiciones -->
-  <path d="M 180,116 C 290,80 320,74 386,74" fill="none" stroke="#4ade80" stroke-width="2.5" marker-end="url(#fg2)"/>
-  <text x="284" y="76" text-anchor="middle" fill="#4ade80" font-size="10" font-weight="bold">enemigos_vivos == 0</text>
-  <path d="M 180,156 C 290,196 320,202 386,204" fill="none" stroke="#f87171" stroke-width="2.5" marker-end="url(#fr2)"/>
-  <text x="284" y="196" text-anchor="middle" fill="#f87171" font-size="10" font-weight="bold">aliados_vivos == 0</text>
+  <!-- salidas de EnCombate -->
+  <path d="M 280,150 V 128" fill="none" stroke="#4ade80" stroke-width="2.5" marker-end="url(#fg2)"/>
+  <text x="292" y="140" fill="#4ade80" font-size="9" font-weight="bold">enemigos_vivos == 0</text>
+  <path d="M 280,226 V 260" fill="none" stroke="#f87171" stroke-width="2.5" marker-end="url(#fr2)"/>
+  <text x="292" y="247" fill="#f87171" font-size="9" font-weight="bold">aliados_vivos == 0</text>
 
-  <!-- ciclo ENTER -->
-  <path d="M 460,114 C 460,250 260,258 118,174" fill="none" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#fm)"/>
-  <text x="300" y="252" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold">ENTER → OnExit(Victoria).chain()</text>
-  <text x="300" y="268" text-anchor="middle" fill="#94a3b8" font-size="9">limpiar · supervivientes a reserva +30 PV · semilla (nivel+1)×1042 · desplegar · iniciativa</text>
+  <!-- ciclo ENTER por la derecha -->
+  <path d="M 370,78 H 470 V 188 H 374" fill="none" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#fca)"/>
+  <text x="470" y="70" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="bold">ENTER → OnExit(Victoria).chain()</text>
 
-  <!-- tienda dentro de Victoria -->
-  <rect x="390" y="120" width="140" height="30" rx="7" fill="#1e293b" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>
-  <text x="460" y="133" text-anchor="middle" fill="#f59e0b" font-size="8.5">tienda de campaña</text>
-  <text x="460" y="145" text-anchor="middle" fill="#f59e0b" font-size="8.5">1 / 2 / 3 (05)</text>
+  <!-- F9 por la izquierda -->
+  <path d="M 190,288 H 90 V 188 H 186" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#fr2)"/>
+  <text x="96" y="240" text-anchor="middle" fill="#f87171" font-size="8" font-weight="bold">F9 carga última partida</text>
 
-  <!-- F9 en derrota -->
-  <path d="M 390,206 C 250,240 150,210 118,174" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#fr2)"/>
-  <text x="210" y="230" text-anchor="middle" fill="#f87171" font-size="10" font-weight="bold">F9 carga última partida</text>
-
-  <text x="14" y="284" fill="#64748b" font-size="10">Detección reactiva: verificar_fin_batalla corre solo con RemovedComponents&lt;Unidad&gt;.</text>
-  <text x="14" y="300" fill="#64748b" font-size="10">Fuera de EnCombate, todos los sistemas se pausan con run_if(in_state(EnCombate)).</text>
+  <text x="14" y="332" fill="#64748b" font-size="9">Detección reactiva: verificar_fin_batalla corre solo con RemovedComponents&lt;Unidad&gt;.</text>
+  <text x="14" y="344" fill="#64748b" font-size="9">Fuera de EnCombate, todos los sistemas se pausan con run_if(in_state(EnCombate)).</text>
 </svg>
