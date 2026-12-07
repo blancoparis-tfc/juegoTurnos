@@ -41,9 +41,9 @@
   </g>
 
   <text x="330" y="60" fill="#94a3b8" font-size="10">Estados por casilla:</text>
-  <rect x="330" y="70" width="14" height="14" rx="3" fill="#59b859"/><text x="352" y="81" fill="#f8fafc" font-size="10">Visible · sin velo</text>
-  <rect x="330" y="90" width="14" height="14" rx="3" fill="#16233d" stroke="#64748b" stroke-dasharray="3 2"/><text x="352" y="101" fill="#f8fafc" font-size="10">Explorado · penumbra</text>
-  <rect x="330" y="110" width="14" height="14" rx="3" fill="#020305" stroke="#1e293b"/><text x="352" y="121" fill="#f8fafc" font-size="10">Inexplorado · casi negro</text>
+  <rect x="330" y="70" width="14" height="14" rx="3" fill="#59b859"/><text x="352" y="81" fill="#f8fafc" font-size="9">Visible · sin velo</text>
+  <rect x="330" y="90" width="14" height="14" rx="3" fill="#16233d" stroke="#64748b" stroke-dasharray="3 2"/><text x="352" y="101" fill="#f8fafc" font-size="9">Explorado · penumbra</text>
+  <rect x="330" y="110" width="14" height="14" rx="3" fill="#020305" stroke="#1e293b"/><text x="352" y="121" fill="#f8fafc" font-size="9">Inexplorado · casi negro</text>
 
   <text x="330" y="156" fill="#38bdf8" font-size="10">Radio de visión:</text>
   <text x="330" y="172" fill="#f8fafc" font-size="10">día 3 · noche 2</text>

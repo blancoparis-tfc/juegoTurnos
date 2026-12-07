@@ -14,7 +14,7 @@
     <text x="39" y="17" text-anchor="middle" fill="#4ade80" font-size="9">0 → 1</text>
     <text x="156" y="17" text-anchor="middle" fill="#4ade80" font-size="9">1 → 2</text>
     <text x="352" y="17" text-anchor="middle" fill="#4ade80" font-size="9">2 → 3</text>
-    <text x="485" y="17" text-anchor="middle" fill="#4ade80" font-size="8">3 → 4</text>
+    <text x="478" y="17" text-anchor="middle" fill="#4ade80" font-size="8">3 → 4</text>
     <!-- marca actual: 325 XP acumuladas -->
     <line x1="254" y1="-4" x2="254" y2="30" stroke="#38bdf8" stroke-width="3"/>
     <circle cx="254" cy="13" r="5" fill="#38bdf8"/>
@@ -41,8 +41,8 @@
     <text x="0" y="14" fill="#f8fafc" font-size="10" font-weight="bold">Mejoras permanentes (vida, daño, def):</text>
     <text x="252" y="14" fill="#38bdf8" font-size="10" font-weight="bold">héroe +15 / +4 / +2</text>
     <text x="410" y="14" fill="#4ade80" font-size="10" font-weight="bold">regular +10 / +3 / +1</text>
-    <text x="0" y="36" fill="#94a3b8" font-size="10">Subida: curación táctica inmediata vida += bono_vida + 10 («adrenalina en combate»), tope en vida máxima.</text>
+    <text x="0" y="36" fill="#94a3b8" font-size="9">Subida: curación táctica inmediata vida += bono_vida + 10 («adrenalina en combate»), tope en vida máxima.</text>
   </g>
 
-  <text x="14" y="246" fill="#64748b" font-size="10">Todo reactivo por Changed&lt;Experiencia&gt; en el mismo fotograma; EventoSubidaNivel lanza el texto dorado (025).</text>
+  <text x="14" y="246" fill="#64748b" font-size="9">Todo reactivo por Changed&lt;Experiencia&gt; en el mismo fotograma; EventoSubidaNivel lanza el texto dorado (025).</text>
 </svg>

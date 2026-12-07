@@ -48,9 +48,9 @@
     <text x="30" y="60" fill="#38bdf8" font-size="9">aliado a socorrer</text>
   </g>
 
-  <text x="14" y="216" fill="#4ade80" font-size="10">El primer paso (1 PA) aparece verde; del bosque en adelante la ruta no se puede pagar con 2 PA → naranja.</text>
-  <text x="14" y="234" fill="#94a3b8" font-size="10">Ruta óptima mostrada: 1+2+1+1+1+1 = 7 PA · «🚫 Ruta válida (7 PA necesarios), pero solo tienes 2 PA»</text>
-  <text x="14" y="252" fill="#94a3b8" font-size="10">Sin camino: «⛔ No existe ningún camino posible». Heurística: distancia hexagonal (coste mínimo por paso = 1).</text>
-  <text x="14" y="270" fill="#64748b" font-size="10">Bosque 2 PA (3 con lluvia), Montaña 2, Llanura 1 · otras unidades ocupadas se rodean (HashSet).</text>
-  <text x="14" y="288" fill="#64748b" font-size="10">Puntos a radio 0.18/0.28 × RADIO_HEXAGONO en Z = 6.0; solo recalcula al cambiar de hexágono (021).</text>
+  <text x="14" y="216" fill="#4ade80" font-size="9">El primer paso (1 PA) aparece verde; del bosque en adelante la ruta no se puede pagar con 2 PA → naranja.</text>
+  <text x="14" y="234" fill="#94a3b8" font-size="9">Ruta óptima mostrada: 1+2+1+1+1+1 = 7 PA · «🚫 Ruta válida (7 PA necesarios), pero solo tienes 2 PA»</text>
+  <text x="14" y="252" fill="#94a3b8" font-size="9">Sin camino: «⛔ No existe ningún camino posible». Heurística: distancia hexagonal (coste mínimo por paso = 1).</text>
+  <text x="14" y="270" fill="#64748b" font-size="9">Bosque 2 PA (3 con lluvia), Montaña 2, Llanura 1 · otras unidades ocupadas se rodean (HashSet).</text>
+  <text x="14" y="288" fill="#64748b" font-size="9">Puntos a radio 0.18/0.28 × RADIO_HEXAGONO en Z = 6.0; solo recalcula al cambiar de hexágono (021).</text>
 </svg>

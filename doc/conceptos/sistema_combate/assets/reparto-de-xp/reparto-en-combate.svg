@@ -70,6 +70,6 @@
   </g>
 
   <text x="14" y="296" fill="#94a3b8" font-size="9">Números del código actual (sin terreno): el remate sustituye el +10, nunca paga 60.</text>
-  <text x="14" y="310" fill="#64748b" font-size="8.5">Tests que lo fijan: ventaja_de_rasgo_suma_25_por_ciento (+10, xp(def)==0) · golpe_de_gracia_da_50_xp_y_emite_mensaje (+50 y 1 mensaje).</text>
+  <text x="14" y="310" fill="#64748b" font-size="8">Tests que lo fijan: ventaja_de_rasgo_suma_25_por_ciento (+10, xp(def)==0) · golpe_de_gracia_da_50_xp_y_emite_mensaje (+50 y 1 mensaje).</text>
   <text x="14" y="338" fill="#f59e0b" font-size="9">La XP se acumula en xp_actual; nadie la convierte todavía en niveles: eso es el paso 017 (ver xp-hoy-vs-017.svg).</text>
 </svg>

@@ -17,6 +17,6 @@
   </g>
 
   <text x="190" y="150" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">3 + (-2) + (-1) = 0 ✓ sigue en la rejilla</text>
-  <text x="14" y="182" fill="#64748b" font-size="10">La suma es componente a componente: se pueden encadenar movimientos sin temer</text>
-  <text x="14" y="196" fill="#64748b" font-size="10">por el invariante, porque sumar un vector (con sus componentes sumando 0) lo conserva.</text>
+  <text x="14" y="182" fill="#64748b" font-size="9">La suma es componente a componente: se pueden encadenar movimientos sin temer</text>
+  <text x="14" y="196" fill="#64748b" font-size="9">por el invariante, porque sumar un vector (con sus componentes sumando 0) lo conserva.</text>
 </svg>

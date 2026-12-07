@@ -1,0 +1,56 @@
+<svg viewBox="0 0 560 300" width="100%" style="max-width: 560px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">A* con costes por casilla (020/021): rodear el lago, verde paga · naranja no alcanza</text>
+
+  <g transform="translate(180, 120)">
+    <!-- fila r=0 -->
+    <g transform="translate(-78, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(-52, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(-26, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(0, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(26, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(52, 0)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <!-- fila r=-1 -->
+    <g transform="translate(-65, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(-39, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(-13, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(13, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/></g>
+    <g transform="translate(39, 22.5)"><polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/></g>
+
+    <!-- costes por casilla -->
+
+    <text x="-52" y="4" text-anchor="middle" fill="#0b1220" font-size="8" font-weight="bold">1</text>
+    <text x="-26" y="4" text-anchor="middle" fill="#dbeafe" font-size="8" font-weight="bold">∞</text>
+    <text x="0" y="4" text-anchor="middle" fill="#dbeafe" font-size="8" font-weight="bold">∞</text>
+    <text x="26" y="4" text-anchor="middle" fill="#dbeafe" font-size="8" font-weight="bold">∞</text>
+
+    <text x="-65" y="26.5" text-anchor="middle" fill="#0b1220" font-size="8" font-weight="bold">1</text>
+    <text x="-39" y="26.5" text-anchor="middle" fill="#e2e8f0" font-size="8" font-weight="bold">2</text>
+    <text x="-13" y="26.5" text-anchor="middle" fill="#0b1220" font-size="8" font-weight="bold">1</text>
+    <text x="13" y="26.5" text-anchor="middle" fill="#0b1220" font-size="8" font-weight="bold">1</text>
+    <text x="39" y="26.5" text-anchor="middle" fill="#0b1220" font-size="8" font-weight="bold">2</text>
+
+    <!-- línea de la ruta A* -->
+    <polyline points="-78,0 -52,0 -39,22.5 -13,22.5 13,22.5 39,22.5 52,0" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+
+    <!-- puntos de previsualización: verde = pagable con 2 PA, naranja = existe pero no alcanza -->
+    <circle cx="-52" cy="0" r="5" fill="#4ade80"/>
+    <circle cx="-39" cy="22.5" r="5" fill="#f97316"/>
+    <circle cx="-13" cy="22.5" r="5" fill="#f97316"/>
+    <circle cx="13" cy="22.5" r="5" fill="#f97316"/>
+    <circle cx="39" cy="22.5" r="5" fill="#f97316"/>
+
+    <!-- orco y aliado destino -->
+    <circle cx="-78" cy="0" r="8" fill="#f87171"/><text x="-78" y="3.5" text-anchor="middle" fill="#0b1220" font-size="9" font-weight="bold">O</text>
+    <circle cx="52" cy="0" r="8" fill="#38bdf8"/><text x="52" y="3.5" text-anchor="middle" fill="#0b1220" font-size="9" font-weight="bold">A</text>
+
+    <text x="0" y="-36" text-anchor="middle" fill="#2e7ad9" font-size="9">lago: Agua = None (infranqueable)</text>
+    <text x="-78" y="60" fill="#f87171" font-size="9">Orco · 2 PA</text>
+    <text x="30" y="60" fill="#38bdf8" font-size="9">aliado a socorrer</text>
+  </g>
+
+  <text x="14" y="216" fill="#4ade80" font-size="10">El primer paso (1 PA) aparece verde; del bosque en adelante la ruta no se puede pagar con 2 PA → naranja.</text>
+  <text x="14" y="234" fill="#94a3b8" font-size="10">Ruta óptima mostrada: 1+2+1+1+1+1 = 7 PA · «🚫 Ruta válida (7 PA necesarios), pero solo tienes 2 PA»</text>
+  <text x="14" y="252" fill="#94a3b8" font-size="10">Sin camino: «⛔ No existe ningún camino posible». Heurística: distancia hexagonal (coste mínimo por paso = 1).</text>
+  <text x="14" y="270" fill="#64748b" font-size="10">Bosque 2 PA (3 con lluvia), Montaña 2, Llanura 1 · otras unidades ocupadas se rodean (HashSet).</text>
+  <text x="14" y="288" fill="#64748b" font-size="10">Puntos a radio 0.18/0.28 × RADIO_HEXAGONO en Z = 6.0; solo recalcula al cambiar de hexágono (021).</text>
+</svg>
