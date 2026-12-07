@@ -149,3 +149,44 @@ Después del paso 019, el juego debe:
 * La dependencia `pathfinding` ya está incluida en el `Cargo.toml` del paso 001, aunque el movimiento actual es paso a paso (distancia 1); servirá para rutas largas en partes futuras.
 * Los mensajes de la consola (🏃, ⚔️, 💰, 🌙, 💾…) son la traza de depuración de cada sistema: úsalos para verificar que cada paso quedó bien integrado.
 * Si vas a retomar el proyecto más adelante, empieza por este README, revisa el estado de `main.rs` (donde están registrados todos los sistemas) y sigue los pasos que falten.
+
+---
+
+## 📊 Estado de implementación (recuento 2026-12-07)
+
+Cruce de los 19 pasos de esta guía contra el código real: módulos de `src/`, registros de
+`src/main.rs`, baterías de `doc/tests/` (79 tests en verde) y `TODO.md`.
+**Implementados: 7 (001–007). Pendientes: 12 (008–019).**
+
+| Paso | Tema | Estado | Dónde está / dónde hay que hacerlo |
+|:----:|------|:------:|------------------------------------|
+| 001 | Configuración | ✅ | `Cargo.toml` + `src/main.rs` (ventana, registros básicos) |
+| 002 | Lógica hexagonal | ✅ | `src/hex_grid.rs` — 31 tests |
+| 003 | Arquitectura ECS | ✅ | `src/game_systems.rs` — 10 tests. ⚠️ `calcular_linea_de_tiempo` y `sistema_economia_ronda` siguen fuera del `Update` de `main.rs` |
+| 004 | Combate y eventos | ✅ | `src/combat_system.rs` — 20 tests, ya montado en `main.rs` |
+| 005 | Render hexagonal | ✅ | `src/render_system.rs` |
+| 006 | Fórmula inversa + picking | ✅ | `src/hex_grid.rs` + `src/render_system.rs` |
+| 007 | Movimiento con ratón | ✅ | `src/render_system.rs` + `src/game_systems.rs` + `main.rs` |
+| 008 | Anillos cian de rango | ❌ | `src/render_system.rs` (no existe ningún `Annulus`) |
+| 009 | Fin de turno y ciclo de rondas | ❌ | `src/game_systems.rs` + registro en `main.rs` |
+| 010 | Colisiones, bloqueo y combate contextual | ❌ | `src/render_system.rs` + `src/game_systems.rs` |
+| 011 | Limpieza de cola de iniciativa | ❌ | `src/game_systems.rs` |
+| 012 | Contraataques | ❌ | `src/combat_system.rs` |
+| 013 | Combate a distancia | ❌ | `src/combat_system.rs` + anillos en `render_system.rs` |
+| 014 | Terreno, día/noche y clima | ❌ | `src/environment_system.rs` (módulo por crear) |
+| 015 | Persistencia de campaña (RON) | ❌ | `src/save_system.rs` (módulo por crear) |
+| 016 | Despliegue desde la reserva | ❌ | `src/save_system.rs` |
+| 017 | Subida de nivel | ❌ | `src/combat_system.rs` |
+| 018 | Desbloqueo de rasgos por nivel | ❌ | `src/combat_system.rs` |
+| 019 | Interfaz visual (HUD) | ❌ | `src/ui_system.rs` (módulo por crear) |
+
+Notas del recuento:
+
+* Faltan tres módulos frente al mapa de módulos de «Resultado final»:
+  `environment_system.rs`, `save_system.rs` y `ui_system.rs`; los demás pasos pendientes
+  entran en los cinco módulos existentes.
+* Items obsoletos en `TODO.md` que conviene marcar como hechos: «Hacer el movimiento por
+  entrada del ratón» (ya emitido y consumido desde 2026-12-05), «Registrar los sistemas y
+  mensajes de combate en `main.rs`» (ya están) y «Registrar recursos en `App`» (ya están).
+* Al completar un paso, actualizar esta tabla y la matriz de trazabilidad de
+  [`doc/gdd/readme.md`](../gdd/readme.md) (regla 1 de su mantenimiento).
