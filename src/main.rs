@@ -18,6 +18,7 @@ use crate::game_systems::TesoreriaJugador;
 use crate::game_systems::calcular_linea_de_tiempo;
 use crate::game_systems::detectar_input_fin_turno;
 use crate::game_systems::gestionar_avance_turno;
+use crate::game_systems::limpiar_cola_iniciativa;
 use crate::game_systems::sistema_economia_ronda;
 use crate::game_systems::sistema_movimiento_tactico;
 use crate::game_systems::{EconomiaUnidad, Estadisticas, PuntosAccion, Unidad};
@@ -77,6 +78,7 @@ fn main() {
                 sistema_movimiento_tactico,
                 sistema_economia_ronda,
                 procesar_combate,
+                limpiar_cola_iniciativa,
                 gestionar_bajas,
                 sincronizar_visuales_unidades,
                 actualizar_indicadores_rango,
@@ -268,16 +270,24 @@ mod tests {
     }
 
     /// App de la **escena real** + la cadena de combate registrada en `main.rs`:
-    /// las unidades de `configurar_escena` pueden recibir daño y morir de verdad.
+    /// las unidades de `configurar_escena` pueden recibir daño, morir de verdad y
+    /// **salir de la cola de iniciativa** (`limpiar_cola_iniciativa`, doc 011).
     /// Los mensajes escritos por un sistema anterior de la misma corrida son
     /// legibles por los posteriores (cursor por sistema de `MessageReader`).
     fn app_escena_con_combate() -> App {
         let mut app = app_escena();
         app.add_message::<EventoAtaque>()
             .add_message::<EventoUnidadEliminada>()
+            .add_message::<EventoFinRondaGlobal>()
             .add_systems(
                 Update,
-                (gatillo_golpe, procesar_combate, gestionar_bajas).chain(),
+                (
+                    gatillo_golpe,
+                    procesar_combate,
+                    limpiar_cola_iniciativa,
+                    gestionar_bajas,
+                )
+                    .chain(),
             );
         app
     }
@@ -366,7 +376,11 @@ mod tests {
         let meshes = app.world().resource::<Assets<Mesh>>();
         let materials = app.world().resource::<Assets<ColorMaterial>>();
         assert_eq!(meshes.len(), 1, "una sola malla de ficha, compartida");
-        assert_eq!(materials.len(), 3, "azul héroe, verde soldado y rojo enemigo");
+        assert_eq!(
+            materials.len(),
+            3,
+            "azul héroe, verde soldado y rojo enemigo"
+        );
 
         for coord in [
             hex_grid::HexCoord::new(0, 1),
@@ -474,12 +488,16 @@ mod tests {
     /// (25 × 1.40 — +25 % rasgo Infantería>Ligera vs Distancia y +15 % altura
     /// Colina>Llanura — − 5 de defensa = 30) deja al enemigo (50 HP) en 20 con el
     /// primer golpe, y el segundo lo mata: `EventoUnidadEliminada` →
+    /// `limpiar_cola_iniciativa` lo retira de la cola (doc 011) →
     /// `gestionar_bajas` despawnea la ficha roja y quedan 60 XP (+10 por combatir,
     /// +50 por el last-hit).
     #[test]
     fn el_enemigo_de_la_escena_muere_en_dos_golpes() {
         let mut app = app_escena_con_combate();
-        app.add_systems(Startup, configurar_escena);
+        // La línea de tiempo se calcula en Startup detrás del spawn de la escena
+        // (igual que en `main.rs`): sin esto la cola quedaría vacía y la purga no
+        // tendría nada que limpiar.
+        app.add_systems(Startup, (configurar_escena, calcular_linea_de_tiempo).chain());
         app.update();
 
         let heroe = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 1));
@@ -515,8 +533,21 @@ mod tests {
             app.world().get::<Estadisticas>(enemigo).is_none(),
             "gestionar_bajas borra la ficha roja del tablero (doc 010 §4)"
         );
+        let cola = app.world().resource::<ColaIniciativa>();
+        assert_eq!(
+            cola.orden_unidades.len(),
+            2,
+            "la purga de la cola (doc 011) retira al enemigo muerto"
+        );
+        assert!(
+            !cola.orden_unidades.contains(&enemigo),
+            "nadie tendrá el turno fantasma de una entidad muerta"
+        );
         let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
-        assert_eq!(xp.xp_actual, 60, "+50 XP del last-hit sobre los +10 del primer golpe");
+        assert_eq!(
+            xp.xp_actual, 60,
+            "+50 XP del last-hit sobre los +10 del primer golpe"
+        );
     }
 
     /// El enemigo del doc 010 conserva sus números de diseño: vida 50/50, velocidad
@@ -540,7 +571,10 @@ mod tests {
             (50, 50),
             "el enemigo nace con 50 HP (muere en 2 golpes del héroe)"
         );
-        assert_eq!(stats.velocidad, 12, "actúa entre el héroe (15) y el soldado (10)");
+        assert_eq!(
+            stats.velocidad, 12,
+            "actúa entre el héroe (15) y el soldado (10)"
+        );
 
         let pa = app
             .world()
@@ -555,7 +589,10 @@ mod tests {
         assert_eq!(perfil.dano_base, 18);
         assert_eq!(perfil.defensa_base, 5);
         assert_eq!(perfil.rasgos, vec![RasgoCombate::Distancia]);
-        assert!(!perfil.bando_jugador, "el enemigo no es del bando del jugador");
+        assert!(
+            !perfil.bando_jugador,
+            "el enemigo no es del bando del jugador"
+        );
 
         let elevacion = app
             .world()

@@ -37,7 +37,7 @@
 
 ![ciclo de ronda: del turno individual al cierre global](assets/02-turnos/ciclo-ronda.svg)
 
-## 🧹 Limpieza de cola por muertes (011) 📝
+## 🧹 Limpieza de cola por muertes (011) ✅
 
 `limpiar_cola_iniciativa` escucha `EventoUnidadEliminada`, retira a la víctima de `orden_unidades` y reajusta `indice_actual` con tres reglas exactas (evita *index out of bounds* y «turnos fantasma»):
 

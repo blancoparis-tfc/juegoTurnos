@@ -155,22 +155,22 @@ Después del paso 019, el juego debe:
 ## 📊 Estado de implementación (recuento 2026-12-08)
 
 Cruce de los 19 pasos de esta guía contra el código real: módulos de `src/`, registros de
-`src/main.rs`, baterías de `doc/tests/` (95 tests en verde) y `TODO.md`.
-**Implementados: 9 (001–009). Pendientes: 10 (010–019).**
+`src/main.rs`, baterías de `doc/tests/` (117 tests en verde) y `TODO.md`.
+**Implementados: 11 (001–011). Pendientes: 8 (012–019).**
 
 | Paso | Tema | Estado | Dónde está / dónde hay que hacerlo |
 |:----:|------|:------:|------------------------------------|
 | 001 | Configuración | ✅ | `Cargo.toml` + `src/main.rs` (ventana, `LogPlugin` explícito desde el plan 039, registros básicos) |
 | 002 | Lógica hexagonal | ✅ | `src/hex_grid.rs` — 31 tests |
-| 003 | Arquitectura ECS | ✅ | `src/game_systems.rs` — 20 tests. Los 12 sistemas ya están registrados en `main.rs`: `Startup` encadenado (plan 041) + 9 en `Update` |
+| 003 | Arquitectura ECS | ✅ | `src/game_systems.rs` — 30 tests. Los 13 sistemas ya están registrados en `main.rs`: `Startup` encadenado (plan 041) + 10 en `Update` |
 | 004 | Combate y eventos | ✅ | `src/combat_system.rs` — 20 tests, ya montado en `main.rs` |
-| 005 | Render hexagonal | ✅ | `src/render_system.rs` (dentro de sus 24 tests) |
+| 005 | Render hexagonal | ✅ | `src/render_system.rs` (dentro de sus 28 tests) |
 | 006 | Fórmula inversa + picking | ✅ | `src/hex_grid.rs` + `src/render_system.rs` |
 | 007 | Movimiento con ratón | ✅ | `src/render_system.rs` + `src/game_systems.rs` + `main.rs` |
 | 008 | Anillos cian de rango | ✅ | `src/render_system.rs` — `actualizar_indicadores_rango` + `IndicadorRango` (plan 037), batería de render bloque 4 |
 | 009 | Fin de turno y ciclo de rondas | ✅ | `src/game_systems.rs` — `detectar_input_fin_turno` / `gestionar_avance_turno` (plan 038, baterías bloques 4-5); la economía consume `EventoFinRondaGlobal` (plan 040) |
-| 010 | Colisiones, bloqueo y combate contextual | ❌ | `src/render_system.rs` + `src/game_systems.rs` |
-| 011 | Limpieza de cola de iniciativa | ❌ | `src/game_systems.rs` |
+| 010 | Colisiones, bloqueo y combate contextual | ✅ | `src/game_systems.rs` (CASO B aliado bloquea / CASO C `EventoAtaque`, plan 044) + `src/render_system.rs` (anillos rojos, plan 045); el enemigo de la escena muere end-to-end en 2 clics (planes 046/047). Matiz pendiente: sin registro de ocupación *por casilla* (se deduce de `PosicionHex`) |
+| 011 | Limpieza de cola de iniciativa | ✅ | `src/game_systems.rs` — `limpiar_cola_iniciativa` (`:354`, plan 049), batería de game-systems bloque 7 + integración en la batería de main |
 | 012 | Contraataques | ❌ | `src/combat_system.rs` |
 | 013 | Combate a distancia | ❌ | `src/combat_system.rs` + anillos en `render_system.rs` |
 | 014 | Terreno, día/noche y clima | ❌ | `src/environment_system.rs` (módulo por crear) |

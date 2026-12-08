@@ -7,7 +7,7 @@
 <line x1="230" y1="86" x2="230" y2="96" stroke="#4ade80" stroke-width="1.6"/>
 <polygon points="230,100 226.5,92 233.5,92" fill="#4ade80"/>
 <rect x="30" y="102" width="400" height="30" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
-<text x="230" y="121" font-size="10" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Update: gatillo_golpe → procesar_combate → gestionar_bajas</text>
+<text x="230" y="121" font-size="9" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Update: gatillo_golpe → procesar_combate → limpiar_cola → gestionar_bajas</text>
 <line x1="230" y1="132" x2="230" y2="142" stroke="#4ade80" stroke-width="1.6"/>
 <polygon points="230,146 226.5,138 233.5,138" fill="#4ade80"/>
 <rect x="20" y="148" width="205" height="96" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
@@ -20,15 +20,16 @@
 <text x="245" y="168" font-size="10" fill="#f87171" font-weight="bold">Golpe 2 (update 3)</text>
 <text x="245" y="186" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">enemigo: 20 → 0 · murio = true</text>
 <text x="245" y="202" font-size="9" fill="#94a3b8">EventoUnidadEliminada emitido</text>
-<text x="245" y="220" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">gestionar_bajas: despawn</text>
-<text x="245" y="236" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">heroe XP: 10 → 60 (+50)</text>
-<rect x="20" y="258" width="420" height="94" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="245" y="220" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">limpiar_cola: sale de la cola (doc 011)</text>
+<text x="245" y="236" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">gestionar_bajas: despawn · XP 10 → 60</text>
+<rect x="20" y="258" width="420" height="110" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
 <text x="26" y="270" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
 <text x="34" y="288" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vida_actual(enemigo) == 20  · tras el golpe 1</text>
 <text x="34" y="304" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">get::&lt;Estadisticas&gt;(enemigo).is_none()  · tras el golpe 2</text>
-<text x="34" y="320" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">xp_actual(heroe) == 10 y luego == 60</text>
-<text x="34" y="338" font-size="9" fill="#94a3b8">sobre las UNIDADES REALES de la escena, no de un andamiaje propio</text>
+<text x="34" y="320" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">cola.orden_unidades.len() == 2 y sin el enemigo</text>
+<text x="34" y="336" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">xp_actual(heroe) == 10 y luego == 60</text>
+<text x="34" y="354" font-size="9" fill="#94a3b8">sobre las UNIDADES REALES de la escena, no de un andamiaje propio</text>
 <text x="16" y="372" font-size="9" fill="#94a3b8">test: el_enemigo_de_la_escena_muere_en_dos_golpes</text>
-<text x="16" y="386" font-size="9" fill="#64748b">main.rs · regresion de raiz del bug del doc 010 (Experiencia ausente)</text>
+<text x="16" y="386" font-size="9" fill="#64748b">main.rs · regresion de raiz del bug del doc 010 + purga de cola del doc 011</text>
 <text x="16" y="400" font-size="9" fill="#64748b">la guarda comprueba que el componente EXISTE; este, que el dano FLUZA</text>
 </svg>

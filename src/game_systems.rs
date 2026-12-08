@@ -1,6 +1,7 @@
-use crate::combat_system::{EventoAtaque, PerfilCombate};
+use crate::combat_system::{EventoAtaque, EventoUnidadEliminada, PerfilCombate};
 use crate::hex_grid::{HexCoord, TipoTerreno}; // crate:: empieza desde la raíz del proyecto; hex_grid es el módulo donde definimos HexCoord y TipoTerreno
 use bevy::{platform::collections::HashMap, prelude::*};
+
 /*
  * 1. COMPONENTES (Estructuras de Datos)
  */
@@ -335,6 +336,63 @@ pub fn gestionar_avance_turno(
     }
 }
 
+/// Sistema Update (doc 011): retira de la `ColaIniciativa` a las unidades
+/// eliminadas y reajusta `indice_actual` para evitar el *index out of bounds* y
+/// los turnos fantasma de una unidad muerta. Cierra la deuda 12 del mapa ECS:
+/// antes `gestionar_bajas` despawneaba pero la cola se quedaba con la entidad.
+///
+/// Los tres casos de reajuste vienen del doc 011 §3:
+/// 1. la víctima iba **antes** que la activa → la lista se corre a la izquierda
+///    y el índice resta 1 (la activa conserva su turno);
+/// 2. la víctima era la **última** (o el índice quedó fuera de la lista) → el
+///    índice vuelve a 0 y se emite `EventoFinRondaGlobal` (cierre de ronda);
+/// 3. la cola queda **vacía** → índice a 0 y salida temprana, sin cierre de
+///    ronda (nadie a quien recargar).
+///
+/// Una víctima que no está en la cola (borrada dos veces, o ajena a la línea
+/// de tiempo) no toca nada: el `position` devuelve `None` y el bucle sigue.
+pub fn limpiar_cola_iniciativa(
+    mut eventos_muerte: MessageReader<EventoUnidadEliminada>,
+    mut eventos_fin_ronda: MessageWriter<EventoFinRondaGlobal>,
+    mut cola: ResMut<ColaIniciativa>,
+) {
+    for evento in eventos_muerte.read() {
+        // 1. Buscamos en qué posición de la fila estaba la unidad derrotada
+        if let Some(posicion_victima) = cola
+            .orden_unidades
+            .iter()
+            .position(|&e| e == evento.victima)
+        {
+            // 2. La expulsamos de la lista de iniciativa
+            cola.orden_unidades.remove(posicion_victima);
+            tracing::info!(
+                "🗑️ Unidad {:?} retirada de la cola de iniciativa.",
+                evento.victima
+            );
+
+            // Si ya no queda nadie vivo en el mapa, detenemos el ajuste
+            if cola.orden_unidades.is_empty() {
+                cola.indice_actual = 0;
+                return;
+            }
+
+            // 3. Ajustamos el puntero del turno actual según dónde estaba la víctima
+            if posicion_victima < cola.indice_actual {
+                // La víctima iba ANTES que la unidad activa:
+                // Al borrarse, toda la lista se corre un lugar a la izquierda,
+                // así que restamos 1 al índice para seguir apuntando a la unidad correcta.
+                cola.indice_actual -= 1;
+            } else if cola.indice_actual >= cola.orden_unidades.len() {
+                // La víctima era la ÚLTIMA de la lista y era su turno (o el índice quedó fuera):
+                // Reiniciamos la cola al principio y disparamos el cierre de ronda global.
+                cola.indice_actual = 0;
+                tracing::info!("🔄 Última unidad de la cola eliminada. Cerrando ronda global...");
+                eventos_fin_ronda.write(EventoFinRondaGlobal);
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -351,7 +409,8 @@ mod tests {
             .add_message::<EventoOrdenMovimiento>()
             .add_message::<EventoFinTurno>()
             .add_message::<EventoFinRondaGlobal>()
-            .add_message::<EventoAtaque>();
+            .add_message::<EventoAtaque>()
+            .add_message::<EventoUnidadEliminada>();
         app
     }
 
@@ -1575,6 +1634,213 @@ mod tests {
             app.world().resource::<AtaquesDetectados>().cantidad,
             0,
             "sin activa con posición no hay ataque"
+        );
+    }
+
+    // ========================================================================
+    // Bloque 7 — Limpieza de cola de iniciativa (`limpiar_cola_iniciativa`, doc 011)
+    // ========================================================================
+
+    /// Muertes pendientes de emitir: mismo patrón que `FinsDeTurnoPendientes` —
+    /// un recurso con las parejas (víctima, asesino) y un sistema que escribe los
+    /// `EventoUnidadEliminada` delante de `limpiar_cola_iniciativa` y se quita de
+    /// en medio, para que la muerte no se repita en fotogramas siguientes.
+    #[derive(Resource)]
+    struct MuertesPendientes(Vec<(Entity, Entity)>);
+
+    fn emisor_muerte(
+        mut commands: Commands,
+        pendientes: Option<Res<MuertesPendientes>>,
+        mut escritor: MessageWriter<EventoUnidadEliminada>,
+    ) {
+        if let Some(p) = pendientes {
+            for (victima, asesino) in p.0.iter().copied() {
+                escritor.write(EventoUnidadEliminada { victima, asesino });
+            }
+            commands.remove_resource::<MuertesPendientes>();
+        }
+    }
+
+    /// Spawnea una unidad mínima (marcador + estadísticas) y devuelve su `Entity`:
+    /// la limpieza solo necesita identidades en la cola, no componentes de combate.
+    fn unidad_de_cola(app: &mut App) -> Entity {
+        app.world_mut()
+            .spawn((
+                Unidad,
+                Estadisticas {
+                    vida_actual: 10,
+                    vida_maxima: 10,
+                    velocidad: 5,
+                },
+            ))
+            .id()
+    }
+
+    /// App del bloque 7: gatillo de muertes → limpieza → espía de fin de ronda,
+    /// encadenados para que el espía vea en el mismo fotograma lo que emita la
+    /// limpieza (cursor por sistema de `MessageReader`).
+    fn app_limpieza() -> App {
+        let mut app = app_base();
+        app.init_resource::<FinsDeRondaDetectados>();
+        app.add_systems(
+            Update,
+            (emisor_muerte, limpiar_cola_iniciativa, contador_fins_de_ronda).chain(),
+        );
+        app
+    }
+
+    /// Caso 1 del doc 011 §3: la víctima iba **detrás** de la activa (índice 0,
+    /// víctima en la posición 1). La lista se encoge pero el índice no cambia:
+    /// la activa conserva el turno y no se emite cierre de ronda.
+    #[test]
+    fn retira_a_la_victima_del_medio_sin_tocar_el_indice() {
+        let mut app = app_limpieza();
+        let a = unidad_de_cola(&mut app);
+        let b = unidad_de_cola(&mut app);
+        let c = unidad_de_cola(&mut app);
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![a, b, c];
+        app.insert_resource(MuertesPendientes(vec![(b, a)]));
+
+        app.update();
+
+        let cola = app.world().resource::<ColaIniciativa>();
+        assert_eq!(
+            cola.orden_unidades,
+            vec![a, c],
+            "la víctima sale de la cola y las demás conservan su orden"
+        );
+        assert_eq!(cola.indice_actual, 0, "la activa sigue con el turno");
+        assert_eq!(
+            app.world().resource::<FinsDeRondaDetectados>().cantidad,
+            0,
+            "no hay cierre de ronda: quedan vivas otras unidades"
+        );
+    }
+
+    /// Caso 2 del doc 011 §3: la víctima estaba **antes** que la activa (índice 2,
+    /// víctima en la posición 0). Al expulsarla la lista se corre a la izquierda y
+    /// el índice resta 1: la activa (la misma entidad) conserva su turno.
+    #[test]
+    fn victima_antes_de_la_activa_recorrer_el_indice_un_lugar() {
+        let mut app = app_limpieza();
+        let a = unidad_de_cola(&mut app);
+        let b = unidad_de_cola(&mut app);
+        let c = unidad_de_cola(&mut app);
+        let mut cola = app.world_mut().resource_mut::<ColaIniciativa>();
+        cola.orden_unidades = vec![a, b, c];
+        cola.indice_actual = 2; // el turno es del Soldado (c)
+        drop(cola);
+        app.insert_resource(MuertesPendientes(vec![(a, c)]));
+
+        app.update();
+
+        let cola = app.world().resource::<ColaIniciativa>();
+        assert_eq!(
+            cola.orden_unidades,
+            vec![b, c],
+            "la víctima sale y c pasa a la posición 1"
+        );
+        assert_eq!(
+            cola.indice_actual, 1,
+            "el índice se corre un lugar para seguir apuntando a c"
+        );
+        assert_eq!(
+            cola.orden_unidades[cola.indice_actual], c,
+            "la activa conserva el turno tras el reajuste"
+        );
+        assert_eq!(
+            app.world().resource::<FinsDeRondaDetectados>().cantidad,
+            0,
+            "el reajuste no cierra la ronda"
+        );
+    }
+
+    /// Caso 3 del doc 011 §3: la víctima era la **última** y estaba en su turno
+    /// (índice = len − 1). La lista se encoge hasta que el índice queda fuera →
+    /// vuelve a 0 y se emite `EventoFinRondaGlobal` (cierre de ronda y recarga).
+    #[test]
+    fn muere_la_ultima_en_su_turno_reinicia_y_emite_fin_de_ronda() {
+        let mut app = app_limpieza();
+        let a = unidad_de_cola(&mut app);
+        let b = unidad_de_cola(&mut app);
+        let c = unidad_de_cola(&mut app);
+        let mut cola = app.world_mut().resource_mut::<ColaIniciativa>();
+        cola.orden_unidades = vec![a, b, c];
+        cola.indice_actual = 2; // el turno es de c, la última
+        drop(cola);
+        app.insert_resource(MuertesPendientes(vec![(c, b)]));
+
+        app.update();
+
+        let cola = app.world().resource::<ColaIniciativa>();
+        assert_eq!(cola.orden_unidades, vec![a, b], "la última sale de la cola");
+        assert_eq!(
+            cola.indice_actual, 0,
+            "el índice quedaba fuera de la lista: vuelve al principio"
+        );
+        assert_eq!(
+            app.world().resource::<FinsDeRondaDetectados>().cantidad,
+            1,
+            "cierre de ronda global: recarga de PA para los supervivientes"
+        );
+    }
+
+    /// Borde: una muerte **ajena a la cola** (doble `EventoUnidadEliminada`, o una
+    /// entidad que nunca entró en la línea de tiempo) no toca la lista ni el índice
+    /// y no emite cierre de ronda: el `position` devuelve `None` y el bucle sigue.
+    #[test]
+    fn victima_ajena_a_la_cola_no_toca_nada() {
+        let mut app = app_limpieza();
+        let a = unidad_de_cola(&mut app);
+        let b = unidad_de_cola(&mut app);
+        let ajena = unidad_de_cola(&mut app); // spawneada pero NO en la cola
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![a, b];
+        app.insert_resource(MuertesPendientes(vec![(ajena, a)]));
+
+        app.update();
+
+        let cola = app.world().resource::<ColaIniciativa>();
+        assert_eq!(
+            cola.orden_unidades,
+            vec![a, b],
+            "una víctima que no está en la cola no la toca"
+        );
+        assert_eq!(cola.indice_actual, 0);
+        assert_eq!(
+            app.world().resource::<FinsDeRondaDetectados>().cantidad,
+            0,
+            "sin reajuste real no hay cierre de ronda"
+        );
+    }
+
+    /// Borde (rama de salida temprana del doc 011): la única unidad de la cola
+    /// muere → la cola queda vacía, el índice va a 0 y el sistema **return** sin
+    /// emitir `EventoFinRondaGlobal` (no hay nadie a quien recargar los PA).
+    #[test]
+    fn si_la_cola_queda_vacia_el_indice_va_a_cero_sin_cerrar_ronda() {
+        let mut app = app_limpieza();
+        let a = unidad_de_cola(&mut app);
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![a];
+        app.insert_resource(MuertesPendientes(vec![(a, a)]));
+
+        app.update();
+
+        let cola = app.world().resource::<ColaIniciativa>();
+        assert!(
+            cola.orden_unidades.is_empty(),
+            "la cola queda vacía tras la única muerte"
+        );
+        assert_eq!(cola.indice_actual, 0);
+        assert_eq!(
+            app.world().resource::<FinsDeRondaDetectados>().cantidad,
+            0,
+            "cola vacía = salida temprana, sin cierre de ronda"
         );
     }
 }

@@ -84,7 +84,7 @@ Cada uno de los 48 pasos alimenta una o varias secciones del GDD (verificación 
 | 008 | Anillos cian de rango | 09 | 📝 |
 | 009 | Fin de turno (Espacio) y ciclo de ronda | 02 | 📝 |
 | 010 | Clic contextual, bloqueo, anillos rojos | 03 · 09 | 📝 |
-| 011 | Limpieza de cola de iniciativa | 02 | 📝 |
+| 011 | Limpieza de cola de iniciativa | 02 | ✅ |
 | 012 | Contraataques ×0.75 | 03 | 📝 |
 | 013 | Combate a distancia, `rango_ataque` | 03 | 📝 |
 | 014 | Terreno, día/noche, clima | 06 | 📝 |

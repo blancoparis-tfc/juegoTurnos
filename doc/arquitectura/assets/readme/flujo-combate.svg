@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 660" width="100%" role="img" aria-label="Flujo de combate">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 740" width="100%" role="img" aria-label="Flujo de combate">
 <style>text{font-family:system-ui,Segoe UI,Arial,sans-serif}</style>
-<rect x="0" y="0" width="1180" height="660" rx="12" fill="#0f172a"/>
+<rect x="0" y="0" width="1180" height="740" rx="12" fill="#0f172a"/>
 <text x="30.0" y="50.0" font-size="16" fill="#e2e8f0" text-anchor="start">flujo de combate: quien escribe a quien y en que orden de sistemas</text>
 <rect x="30.0" y="80.0" width="180.0" height="110.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <text x="120.0" y="125.0" font-size="12" fill="#94a3b8" text-anchor="middle">el jugador</text>
@@ -42,21 +42,26 @@
 <line x1="838.0" y1="330.0" x2="610.0" y2="435.0" stroke="#4ade80" stroke-width="1.6"/>
 <polygon points="610.0,435.0 615.9,428.2 619.0,434.9" fill="#4ade80"/>
 <text x="360.0" y="415.0" font-size="11" fill="#4ade80" text-anchor="start">MessageReader&lt;EventoUnidadEliminada&gt;</text>
+<path d="M20,0 L194,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(760.0,455.0)" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="870.0" y="472.0" font-size="12" fill="#4ade80" text-anchor="middle">limpiar_cola_iniciativa</text>
+<line x1="920.0" y1="330.0" x2="870.0" y2="452.0" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="870.0,452.0 877.3,447.1 879.6,454.3" fill="#4ade80"/>
+<text x="905.0" y="395.0" font-size="11" fill="#4ade80" text-anchor="start">MessageReader (049)</text>
 <path d="M20,0 L134,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(250.0,512.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="330.0" y="529.0" font-size="13" fill="#f59e0b" text-anchor="middle">TesoreriaJugador</text>
 <path d="M20,0 L114,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(450.0,512.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="520.0" y="529.0" font-size="13" fill="#f59e0b" text-anchor="middle">ColaIniciativa</text>
 <line x1="400.0" y1="460.0" x2="330.0" y2="510.0" stroke="#4ade80" stroke-width="1.6" stroke-dasharray="5,4"/>
 <polygon points="330.0,510.0 334.6,502.2 338.8,508.2" fill="#4ade80"/>
-<line x1="540.0" y1="460.0" x2="490.0" y2="510.0" stroke="#4ade80" stroke-width="1.6" stroke-dasharray="5,4"/>
-<polygon points="490.0,510.0 493.2,501.6 498.4,506.8" fill="#4ade80"/>
-<text x="30.0" y="560.0" font-size="11" fill="#94a3b8" text-anchor="start">baja: fuera de la cola y deja de costar mantenimiento (futuro, 015)</text>
-<rect x="620.0" y="430.0" width="540.0" height="100.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
-<text x="620.0" y="454.0" font-size="14" fill="#38bdf8" text-anchor="start">orden de sistemas que importa</text>
-<text x="628.0" y="480.0" font-size="12" fill="#60a5fa" text-anchor="start">procesar_combate ANTES que gestionar_bajas</text>
-<text x="628.0" y="505.0" font-size="12" fill="#94a3b8" text-anchor="start">(el mensaje se escribe y se lee en el mismo frame)</text>
-<rect x="20.0" y="570.0" width="1140.0" height="70.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-<text x="28.0" y="596.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">los dos mensajes con MessageReader/MessageWriter: EventoAtaque ya lo emite movimiento_tactico (044); los tests usan gatillos</text>
-<text x="28.0" y="618.0" font-family="Consolas,monospace" font-size="12" fill="#94a3b8">la formula (base 1.25 ventaja de rasgo 1.5 flanqueo) es del combat_system actual, no del GDD: divergencia anotada en su bateria</text>
-<text x="16.0" y="654.0" font-size="12" fill="#94a3b8" text-anchor="start">figura derivada de src/combat_system.rs (procesar_combate ll.90-172, gestionar_bajas ll.224-247), verificada con grep el 2026-12-05.</text>
+<line x1="770.0" y1="483.0" x2="530.0" y2="512.0" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="530.0,512.0 538.4,507.9 539.7,515.5" fill="#4ade80"/>
+<text x="30.0" y="560.0" font-size="11" fill="#94a3b8" text-anchor="start">la purga de cola ya existe (011, plan 049); el mantenimiento de la ficha baja queda pendiente (015)</text>
+<rect x="620.0" y="540.0" width="540.0" height="80.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+<text x="620.0" y="564.0" font-size="14" fill="#38bdf8" text-anchor="start">orden de sistemas que importa</text>
+<text x="628.0" y="588.0" font-size="12" fill="#60a5fa" text-anchor="start">procesar_combate → limpiar_cola_iniciativa → gestionar_bajas</text>
+<text x="628.0" y="608.0" font-size="12" fill="#94a3b8" text-anchor="start">(cada mensaje se escribe y se lee en el mismo frame)</text>
+<rect x="20.0" y="640.0" width="1140.0" height="70.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28.0" y="666.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">los dos mensajes con MessageReader/MessageWriter: EventoAtaque ya lo emite movimiento_tactico (044); los tests usan gatillos</text>
+<text x="28.0" y="688.0" font-family="Consolas,monospace" font-size="12" fill="#94a3b8">la formula (base 1.25 ventaja de rasgo 1.5 flanqueo) es del combat_system actual, no del GDD: divergencia anotada en su bateria</text>
+<text x="16.0" y="730.0" font-size="12" fill="#94a3b8" text-anchor="start">figura derivada de src/combat_system.rs y src/game_systems.rs:354 (limpiar_cola_iniciativa, plan 049), verificada con grep el 2026-12-08.</text>
 </svg>

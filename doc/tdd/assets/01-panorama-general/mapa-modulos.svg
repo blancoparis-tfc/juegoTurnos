@@ -12,7 +12,7 @@
   <text x="380" y="78" text-anchor="middle" font-size="13" font-weight="bold" fill="#60a5fa">main.rs</text>
   <text x="380" y="96" text-anchor="middle" font-size="9.5" fill="#94a3b8">ensamblado del App</text>
   <text x="380" y="110" text-anchor="middle" font-size="9.5" fill="#94a3b8">3 recursos · 5 mensajes</text>
-  <text x="380" y="124" text-anchor="middle" font-size="9.5" fill="#94a3b8">Startup ×3 + Update ×9</text>
+  <text x="380" y="124" text-anchor="middle" font-size="9.5" fill="#94a3b8">Startup ×3 + Update ×10</text>
 
   <!-- fila intermedia -->
   <rect x="40" y="200" width="200" height="88" rx="8" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
@@ -23,9 +23,9 @@
 
   <rect x="280" y="200" width="200" height="88" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
   <text x="380" y="224" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#4ade80">game_systems.rs</text>
-  <text x="380" y="244" text-anchor="middle" font-size="9.5" fill="#94a3b8">turnos · PA · economía</text>
-  <text x="380" y="258" text-anchor="middle" font-size="9.5" fill="#94a3b8">movimiento táctico</text>
-  <text x="380" y="276" text-anchor="middle" font-size="9.5" fill="#e2e8f0">25 tests</text>
+  <text x="380" y="244" text-anchor="middle" font-size="9.5" fill="#94a3b8">turnos · PA · purga de cola</text>
+  <text x="380" y="258" text-anchor="middle" font-size="9.5" fill="#94a3b8">movimiento táctico · economía</text>
+  <text x="380" y="276" text-anchor="middle" font-size="9.5" fill="#e2e8f0">30 tests</text>
 
   <rect x="520" y="200" width="200" height="88" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
   <text x="620" y="224" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#38bdf8">render_system.rs</text>

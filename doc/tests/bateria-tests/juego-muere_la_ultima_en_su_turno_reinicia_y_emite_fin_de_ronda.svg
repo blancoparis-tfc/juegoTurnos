@@ -1,0 +1,36 @@
+<svg viewBox="0 0 480 330" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="480" height="330" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Muere la ultima en su turno: reinicio y cierre de ronda</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">limpiar_cola_iniciativa: caso 3 del doc 011 - el indice queda fuera de la lista</text>
+<text x="24" y="64" font-size="9" fill="#64748b" font-weight="bold">ANTES · indice_actual = 2 (turno de C, la ultima)</text>
+<rect x="24" y="72" width="76" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="62" y="92" font-size="11" fill="#f8fafc" text-anchor="middle" font-weight="bold">A</text>
+<text x="62" y="108" font-size="8" fill="#64748b" text-anchor="middle">espera</text>
+<rect x="112" y="72" width="76" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="150" y="92" font-size="11" fill="#f8fafc" text-anchor="middle" font-weight="bold">B</text>
+<text x="150" y="108" font-size="8" fill="#64748b" text-anchor="middle">espera</text>
+<rect x="200" y="72" width="76" height="44" rx="8" fill="#0f172a" stroke="#f87171" stroke-width="2"/>
+<text x="238" y="92" font-size="11" fill="#f87171" text-anchor="middle" font-weight="bold">C</text>
+<text x="238" y="108" font-size="8" fill="#f87171" text-anchor="middle">activa y victima</text>
+<line x1="330" y1="72" x2="330" y2="100" stroke="#f87171" stroke-width="2"/>
+<polygon points="330,104 326.5,97 333.5,97" fill="#f87171"/>
+<text x="342" y="82" font-size="9" fill="#f87171">EventoUnidadEliminada</text>
+<text x="342" y="94" font-size="8" fill="#94a3b8">victima = C (pos 2)</text>
+<text x="24" y="130" font-size="9" fill="#64748b" font-weight="bold">DESPUES · indice_actual = 0 (2 &gt;= len 2 → fuera de la lista)</text>
+<rect x="24" y="138" width="76" height="44" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<text x="62" y="158" font-size="11" fill="#38bdf8" text-anchor="middle" font-weight="bold">A</text>
+<text x="62" y="174" font-size="8" fill="#38bdf8" text-anchor="middle">activa (idx 0)</text>
+<rect x="112" y="138" width="76" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="150" y="158" font-size="11" fill="#f8fafc" text-anchor="middle" font-weight="bold">B</text>
+<text x="150" y="174" font-size="8" fill="#64748b" text-anchor="middle">espera</text>
+<rect x="212" y="138" width="248" height="44" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+<text x="336" y="156" font-size="9" fill="#f59e0b" text-anchor="middle" font-weight="bold" font-family="ui-monospace, Consolas, monospace">EventoFinRondaGlobal</text>
+<text x="336" y="172" font-size="8" fill="#94a3b8" text-anchor="middle">cierre de ronda y recarga de PA</text>
+<rect x="20" y="196" width="440" height="74" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="208" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="224" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">cola.orden_unidades == [a, b]</text>
+<text x="34" y="240" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">cola.indice_actual == 0</text>
+<text x="34" y="256" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">FinsDeRondaDetectados.cantidad == 1</text>
+<text x="16" y="288" font-size="9" fill="#94a3b8">test: muere_la_ultima_en_su_turno_reinicia_y_emite_fin_de_ronda</text>
+<text x="16" y="302" font-size="9" fill="#64748b">game_systems.rs · limpieza de cola de iniciativa (Bloque 7, doc 011)</text>
+</svg>

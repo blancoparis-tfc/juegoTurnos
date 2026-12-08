@@ -1,10 +1,10 @@
 # Batería de tests de `game_systems.rs`
 
-> **Estado: ✅ implementada — 25 tests** en `game_systems::tests` (de 105 totales del crate). Cubren la línea de tiempo por velocidad, el movimiento táctico con sus puertas (casilla existe → la activa tiene posición → es vecina → hay PA) y sus **tres desenlaces** según quién ocupe el destino (casilla vacía → mover; aliado → bloquear; enemigo → ataque contextual), el consumo del mensaje `EventoOrdenMovimiento`, la economía de fin de ronda **dirigida por `EventoFinRondaGlobal`** y el avance del turno (Espacio → `EventoFinTurno` → `EventoFinRondaGlobal`). Números canónicos: [GDD 02 — Turnos](../gdd/02-turnos.md) y [GDD 05 — Economía](../gdd/05-economia.md).
+> **Estado: ✅ implementada — 30 tests** en `game_systems::tests` (de 117 totales del crate). Cubren la línea de tiempo por velocidad, el movimiento táctico con sus puertas (casilla existe → la activa tiene posición → es vecina → hay PA) y sus **tres desenlaces** según quién ocupe el destino (casilla vacía → mover; aliado → bloquear; enemigo → ataque contextual), el consumo del mensaje `EventoOrdenMovimiento`, la economía de fin de ronda **dirigida por `EventoFinRondaGlobal`**, el avance del turno (Espacio → `EventoFinTurno` → `EventoFinRondaGlobal`) y la **limpieza de la cola tras una baja** (`limpiar_cola_iniciativa`, doc 011, plan 049). Números canónicos: [GDD 02 — Turnos](../gdd/02-turnos.md) y [GDD 05 — Economía](../gdd/05-economia.md).
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)).
 
-Esta es la batería que documenta el **turnado y el movimiento del paso 007** ([`007-movimiento-unidades-con-raton.md`](../Parte1-Esqueleto/007-movimiento-unidades-con-raton.md)): desde que nace una orden como mensaje (`detectar_clic_tablero`, batería de `render_system`) hasta que la unidad activa se gasta un punto de acción moviéndose una casilla. El **Bloque 5** documenta el avance del turno con Espacio (`detectar_input_fin_turno` / `gestionar_avance_turno`, plan 038) y el **Bloque 6** la ocupación del destino con `PerfilCombate` y `EventoAtaque` (WIP del movimiento con combate contextual, plan 044).
+Esta es la batería que documenta el **turnado y el movimiento del paso 007** ([`007-movimiento-unidades-con-raton.md`](../Parte1-Esqueleto/007-movimiento-unidades-con-raton.md)): desde que nace una orden como mensaje (`detectar_clic_tablero`, batería de `render_system`) hasta que la unidad activa se gasta un punto de acción moviéndose una casilla. El **Bloque 5** documenta el avance del turno con Espacio (`detectar_input_fin_turno` / `gestionar_avance_turno`, plan 038), el **Bloque 6** la ocupación del destino con `PerfilCombate` y `EventoAtaque` (WIP del movimiento con combate contextual, plan 044) y el **Bloque 7** la purga de la cola de iniciativa al morir una unidad (`limpiar_cola_iniciativa`, doc 011, plan 049).
 
 ## Cómo ejecutarlos
 
@@ -20,7 +20,7 @@ Los tests montan un `World` aislado con `MinimalPlugins` (regla del repo: **nunc
 
 | Pieza | Qué es | Por qué |
 |---|---|---|
-| `app_base()` | `App::new() + MinimalPlugins` + los 3 recursos (`ColaIniciativa`, `TesoreriaJugador`, `TableroTactico`) + `add_message` de los 4 mensajes (`EventoOrdenMovimiento`, `EventoFinTurno`, `EventoFinRondaGlobal`, `EventoAtaque`) | Sin `init_resource` los `Res`/`ResMut` fallan la validación; sin `add_message` el `MessageReader`/`MessageWriter` panicaría con «Message not initialized» — `EventoAtaque` es obligatorio desde que el movimiento lo escribe en el CASO C. App **nueva por test**: cero filtraciones de estado. |
+| `app_base()` | `App::new() + MinimalPlugins` + los 3 recursos (`ColaIniciativa`, `TesoreriaJugador`, `TableroTactico`) + `add_message` de los 5 mensajes (`EventoOrdenMovimiento`, `EventoFinTurno`, `EventoFinRondaGlobal`, `EventoAtaque`, `EventoUnidadEliminada`) | Sin `init_resource` los `Res`/`ResMut` fallan la validación; sin `add_message` el `MessageReader`/`MessageWriter` panicaría con «Message not initialized» — `EventoAtaque` es obligatorio desde que el movimiento lo escribe en el CASO C y `EventoUnidadEliminada` desde que el Bloque 7 lo consume. App **nueva por test**: cero filtraciones de estado. |
 | `OrdenPendiente` + `emisor_orden` | Un recurso marcador con el destino; un sistema que emite **una** `EventoOrdenMovimiento` y se quita de en medio | El mismo patrón gatillo que el `gatillo_ataque` de la batería de combate: el mensaje nace **dentro del frame y con productor**, no inyectado desde el test. |
 | `OrdenesPendientes` + `emisor_ordenes` | Variante que emite **varias** órdenes de golpe | Ejercita el bucle `for evento in eventos_movimiento.read()` del sistema (varios clics en un fotograma). |
 | `con_casilla(app, casilla)` | Inserta la casilla en `TableroTactico.casillas` como `Llanura` | Da de alta el destino para que exista en el mapa; los tests de la rama 🚫 lo omiten a propósito. |
@@ -30,11 +30,13 @@ Los tests montan un `World` aislado con `MinimalPlugins` (regla del repo: **nunc
 | `AtaquesDetectados` + `contador_ataques` | Espía de `EventoAtaque`: cuenta los ataques del frame y guarda el **último par** `(atacante, defensor)` | El CASO C emite el mensaje con las entidades concretas; el espía permite asertar *quién ataca a quién*, no solo que hubo ataque. Se encadena **después** del sistema para leerlo en el mismo frame. |
 | `cola_con_n_unidades(app, n)` + `app_avance()` | Spawnea n `Unidad` y fija `ColaIniciativa`; `app_avance` suma los dos espías inicializados | `gestionar_avance_turno` solo toca la cola (no consulta componentes), así que basta el marcador `Unidad`. |
 | `app_movimiento()` | `app_base()` + el espía `AtaquesDetectados` inicializado | Lo usan los 5 tests del Bloque 6 (mismo patrón que `app_avance()` para sus espías). |
+| `MuertesPendientes` + `emisor_muerte` | Recurso marcador con las parejas `(víctima, asesino)`; emite esa cantidad de `EventoUnidadEliminada` y se quita de en medio | Mismo patrón gatillo para la purga de cola (Bloque 7): la muerte nace del frame, no se inyecta a medias. |
+| `unidad_de_cola(app)` + `app_limpieza()` | Spawnea una unidad mínima (la limpieza solo necesita identidades en la cola); `app_limpieza` encadena `emisor_muerte → limpiar_cola_iniciativa → contador_fins_de_ronda` | El espía de fin de ronda ve en el **mismo frame** lo que emita la limpieza; inicializa `FinsDeRondaDetectados` (el de la pareja del Bloque 5). |
 | `ButtonInput<KeyCode>` insertado a mano | El recurso de teclado se inserta y `press(KeyCode::Space)` simula la pulsación | En tests headless no hay teclado real; API `ButtonInput::press` verificada contra Bevy 0.20.1. |
 
 El orden de sistemas se fija con `.chain()`: `(emisor_orden, sistema_movimiento_tactico)` — la orden debe existir antes de que el sistema la lea. En el juego real ese orden lo garantiza el schedule (`calcular_linea_de_tiempo` antes que `sistema_movimiento_tactico`, ver `main.rs`).
 
-## Los 25 tests, por bloque
+## Los 30 tests, por bloque
 
 ### Bloque 1 — Línea de tiempo (`calcular_linea_de_tiempo`)
 
@@ -111,7 +113,26 @@ guardando el último par atacante/defensor.
 | `destino_con_enemigo_ataca_en_lugar_de_mover` | Un enemigo ocupa el destino: no se mueve, PA 2 → 1 y **exactamente 1** `EventoAtaque` con `atacante` = la activa y `defensor` = la enemiga | Contrato del CASO C: al enemigo no se le pisa, se le ataca; si las entidades del mensaje fueran otras, `procesar_combate` resolvería el ataque contra el objetivo equivocado. | [juego-destino_con_enemigo_ataca_en_lugar_de_mover.svg](bateria-tests/juego-destino_con_enemigo_ataca_en_lugar_de_mover.svg) |
 | `enemigo_a_distancia_no_se_ataca` | Enemigo a distancia 2 (ambas casillas existen en el mapa): sin ataque, sin PA gastado y sin mover | Fija el orden de puertas: la vecindad se valida antes que la ocupación, así que no puede existir «atacar a distancia» (eso será del combate a distancia, doc 013). | [juego-enemigo_a_distancia_no_se_ataca.svg](bateria-tests/juego-enemigo_a_distancia_no_se_ataca.svg) |
 | `sin_pa_no_hay_ataque_contextual` | 0 PA y enemigo adyacente: sin ataque, PA a 0 y sin mover | La puerta de PA precede a la decisión táctica: una unidad agotada no puede ni moverse ni atacar. | [juego-sin_pa_no_hay_ataque_contextual.svg](bateria-tests/juego-sin_pa_no_hay_ataque_contextual.svg) |
-| `unidad_activa_sin_posicion_descarta_la_orden` | La activa está en la cola pero **sin** `PosicionHex`: sin panic, nadie se mueve, no se gasta PA ni se emite ataque | La puerta nueva `let Some(origen) = pos_activa_actual else { continue }` (pendiente doc 011): una unidad borrada del mundo no puede tumbar el schedule de Update. | [juego-unidad_activa_sin_posicion_descarta_la_orden.svg](bateria-tests/juego-unidad_activa_sin_posicion_descarta_la_orden.svg) |
+| `unidad_activa_sin_posicion_descarta_la_orden` | La activa está en la cola pero **sin** `PosicionHex`: sin panic, nadie se mueve, no se gasta PA ni se emite ataque | La puerta `let Some(origen) = pos_activa_actual else { continue }`: una unidad borrada del mundo no puede tumbar el schedule de Update. Con el Bloque 7 la purga ya le quita la cola, y este test sigue fijando la guarda por si una entidad muerta llegara a quedar dentro. | [juego-unidad_activa_sin_posicion_descarta_la_orden.svg](bateria-tests/juego-unidad_activa_sin_posicion_descarta_la_orden.svg) |
+
+### Bloque 7 — Limpieza de cola de iniciativa (`limpiar_cola_iniciativa`)
+
+Cuando `procesar_combate` mata a una unidad emite `EventoUnidadEliminada`; `gestionar_bajas`
+despawnea la ficha pero **no toca la cola** — ese hueco cerraba el doc 011 con
+`limpiar_cola_iniciativa` (plan 049): retira a la víctima de `ColaIniciativa.orden_unidades` y
+reajusta `indice_actual` en tres casos (víctima detrás de la activa → sin cambio; delante →
+`índice − 1`; era la última/en su turno → índice 0 **y** `EventoFinRondaGlobal`). Dos bordes:
+víctima ajena a la cola (no toca nada) y cola vaciada (índice 0, salida temprana **sin** cierre
+de ronda). Escala común: colas de 1–3 unidades y el espía `FinsDeRondaDetectados` contando los
+cierres de ronda. El emisor real end-to-end se prueba en la [batería de `main`](bateria-tests-main.md).
+
+| Test | Qué comprueba | Por qué importa | Figura |
+|---|---|---|---|
+| `retira_a_la_victima_del_medio_sin_tocar_el_indice` | Caso 1 del doc 011: la víctima iba detrás de la activa (índice 0, víctima en 1). La lista queda `[a, c]`, el índice sigue a 0 y no hay cierre de ronda | El caso más frecuente (matas a alguien que aún no ha actuado): si el índice se moviera aquí, la activa perdería su turno o se repetiría. | [juego-retira_a_la_victima_del_medio_sin_tocar_el_indice.svg](bateria-tests/juego-retira_a_la_victima_del_medio_sin_tocar_el_indice.svg) |
+| `victima_antes_de_la_activa_recorrer_el_indice_un_lugar` | Caso 2: la víctima estaba delante (índice 2, víctima en 0). Índice 2 → 1 y `orden_unidades[indice]` sigue siendo la activa | Sin el `índice −= 1` el puntero señalaría a la unidad equivocada tras cada baja: la ficha activa cambiaría sola a mitad de ronda. | [juego-victima_antes_de_la_activa_recorrer_el_indice_un_lugar.svg](bateria-tests/juego-victima_antes_de_la_activa_recorrer_el_indice_un_lugar.svg) |
+| `muere_la_ultima_en_su_turno_reinicia_y_emite_fin_de_ronda` | Caso 3: muere la última y era su turno (índice 2, lista de 3). Índice → 0 **y** 1 `EventoFinRondaGlobal` | La baja del que tiene el turno debe cerrar la ronda y recargar los PA de los supervivientes; sin el evento la economía y el reset se congelarían hasta el próximo Espacio. | [juego-muere_la_ultima_en_su_turno_reinicia_y_emite_fin_de_ronda.svg](bateria-tests/juego-muere_la_ultima_en_su_turno_reinicia_y_emite_fin_de_ronda.svg) |
+| `victima_ajena_a_la_cola_no_toca_nada` | Borde: la víctima no está en la cola (doble `EventoUnidadEliminada`, o entidad ajena a la línea de tiempo): ni lista, ni índice, ni cierre de ronda | El `position` devuelve `None` y el bucle sigue: una baja fantasma no puede corromper una cola que ya se purgó. | [juego-victima_ajena_a_la_cola_no_toca_nada.svg](bateria-tests/juego-victima_ajena_a_la_cola_no_toca_nada.svg) |
+| `si_la_cola_queda_vacia_el_indice_va_a_cero_sin_cerrar_ronda` | Borde (salida temprana del doc 011): muere la única unidad → cola vacía, índice 0 y **sin** `EventoFinRondaGlobal` | Nadie a quien recargar los PA: cerrar la ronda con la mesa vacía dispararía la economía en falso; el `return` temprano lo evita. | [juego-si_la_cola_queda_vacia_el_indice_va_a_cero_sin_cerrar_ronda.svg](bateria-tests/juego-si_la_cola_queda_vacia_el_indice_va_a_cero_sin_cerrar_ronda.svg) |
 
 ![linea_de_tiempo_ordena_por_velocidad_descendente](bateria-tests/juego-linea_de_tiempo_ordena_por_velocidad_descendente.svg)
 
@@ -213,6 +234,26 @@ guardando el último par atacante/defensor.
 
 *`unidad_activa_sin_posicion_descarta_la_orden`: La activa está en la cola pero sin `PosicionHex`: la orden se descarta sin panic y nadie se entera.*
 
+![retira_a_la_victima_del_medio_sin_tocar_el_indice](bateria-tests/juego-retira_a_la_victima_del_medio_sin_tocar_el_indice.svg)
+
+*`retira_a_la_victima_del_medio_sin_tocar_el_indice`: Caso 1 del doc 011 — la víctima iba detrás de la activa: la lista se encoge a `[a, c]` y el índice no cambia.*
+
+![victima_antes_de_la_activa_recorrer_el_indice_un_lugar](bateria-tests/juego-victima_antes_de_la_activa_recorrer_el_indice_un_lugar.svg)
+
+*`victima_antes_de_la_activa_recorrer_el_indice_un_lugar`: Caso 2 — la víctima iba delante (índice 2, víctima en 0): el índice baja a 1 y la activa conserva el turno.*
+
+![muere_la_ultima_en_su_turno_reinicia_y_emite_fin_de_ronda](bateria-tests/juego-muere_la_ultima_en_su_turno_reinicia_y_emite_fin_de_ronda.svg)
+
+*`muere_la_ultima_en_su_turno_reinicia_y_emite_fin_de_ronda`: Caso 3 — muere la última en su turno: el índice vuelve a 0 y se emite 1 `EventoFinRondaGlobal`.*
+
+![victima_ajena_a_la_cola_no_toca_nada](bateria-tests/juego-victima_ajena_a_la_cola_no_toca_nada.svg)
+
+*`victima_ajena_a_la_cola_no_toca_nada`: La víctima no está en la cola: `position` devuelve `None` y la cola queda intacta.*
+
+![si_la_cola_queda_vacia_el_indice_va_a_cero_sin_cerrar_ronda](bateria-tests/juego-si_la_cola_queda_vacia_el_indice_va_a_cero_sin_cerrar_ronda.svg)
+
+*`si_la_cola_queda_vacia_el_indice_va_a_cero_sin_cerrar_ronda`: Muere la única unidad: cola vacía, índice 0 y salida temprana sin cierre de ronda.*
+
 
 ## Decisiones de andamiaje
 
@@ -222,7 +263,8 @@ guardando el último par atacante/defensor.
 - **Aserciones por estado, no por logs**: los sistemas trazan con `tracing::info!`/`warn!` (🚫 ⚠️ 🏃), pero los tests comprueban `PosicionHex` y `PuntosAccion`; los logs se reservan para los ejemplos prácticos de los pasos.
 - **Números redondos**: PA 2/3, mantenimiento 12/20, ingresos 30 — todas las aserciones salen de memoria.
 - **El teclado se simula, no se esquiva**: los tests de `detectar_input_fin_turno` insertan `ButtonInput<KeyCode>` a mano y llaman a `press(KeyCode::Space)` — la pulsación nace **antes** del `update()` y el sistema la consume con `Res<ButtonInput>` (API verificada contra Bevy 0.20.1 con bevy-manual).
-- **Dos espías para dos mensajes**: `FinsDeTurnoDetectados` y `FinsDeRondaDetectados` cuentan por separado lo que viaja por el correo; el contrato «el reader no repite» se comprueba con dos `update()` seguidos y una aserción del estado (`indice_actual`), nunca por logs.
+- **Dos espías para dos mensajes**: `FinsDeTurnoDetectados` y `FinsDeRondaDetectados` cuentan por separado lo que viaja por el correo; el contrato «el reader no repite» se comprueba con dos `update()` seguidos y una aserción del estado (`indice_actual`), nunca por logs. El espía de ronda lo reutiliza el Bloque 7 para comprobar el cierre que emite la purga de cola.
+- **El Bloque 7 no spawnea combatientes**: `limpiar_cola_iniciativa` solo compara `Entity` contra la cola, así que `unidad_de_cola` crea fichas mínimas (marcador + `Estadisticas`); la muerte *de verdad* (daño → `EventoUnidadEliminada`) se ejercita end-to-end en la batería de `main` (`el_enemigo_de_la_escena_muere_en_dos_golpes`).
 
 ## Qué NO cubre todavía
 
@@ -230,6 +272,10 @@ guardando el último par atacante/defensor.
   sigue sin cubrirse son los **ingresos reales de casas** — ahora son un `+30` simulado («luego
   vendrán del tablero»); conectar `TableroTactico` con la economía es diseño pendiente.
 - **IA enemiga** (023), **pathfinding** (020/021) y **animación de desplazamiento** (042): no existen en el código.
+- **La purga de cola ya existe** (Bloque 7, doc 011 — `limpiar_cola_iniciativa`): lo que
+  **todavía no cubre** es que la cola admita unidades **nuevas** tras el `Startup` —
+  `calcular_linea_de_tiempo` solo corre al arrancar, así que un refuerzo spawnado a mitad de
+  partida no entra en la línea de tiempo (deuda apuntada en [`doc/arquitectura/readme.md`](../arquitectura/readme.md)).
 - **Ocupación de casillas**: ~~deuda de diseño~~ **cubierta en el Bloque 6** (destino ocupado por
   un aliado bloquea y el de un enemigo dispara `EventoAtaque`). Matiz: la ocupación se **deduce**
   de las `PosicionHex` de las unidades (no hay un registro por casilla) y la resolución del ataque
@@ -244,4 +290,7 @@ guardando el último par atacante/defensor.
 - Patrón de mensaje con espía y `.chain()`: [batería de combate](bateria-tests-combat-system.md); emisor de clic headless: [batería de `render_system`](bateria-tests-render-system.md).
 - Ataque contextual del CASO C (Bloque 6): lo emite `sistema_movimiento_tactico` y lo consume
   `procesar_combate` (daño, rasgos y XP) — [batería de combate](bateria-tests-combat-system.md).
+- Purga de cola tras la baja (Bloque 7): la consume el `EventoUnidadEliminada` que emite
+  `procesar_combate` y que también dispara el despawn de `gestionar_bajas` — regresión
+  end-to-end en la [batería de `main`](bateria-tests-main.md).
 - Diseño de turnos y economía: [GDD 02 — Turnos](../gdd/02-turnos.md), [GDD 05 — Economía](../gdd/05-economia.md).

@@ -29,11 +29,11 @@ en [`doc/conceptos/turnos/`](../conceptos/turnos/readme.md).
 - `TesoreriaJugador` (`:46`): oro global.
 - Mensajes: `EventoOrdenMovimiento { destino }` (`:64`), `EventoFinTurno` (`:70`),
   `EventoFinRondaGlobal` (`:74`). Los 5 mensajes del crate están registrados con
-  `add_message` en `main.rs:57-61`.
+  `add_message` en `main.rs:58-62`.
 
 ## Los sistemas
 
-### `calcular_linea_de_tiempo` (`:85`, Startup)
+### `calcular_linea_de_tiempo` (`:86`, Startup)
 
 Ordena las entidades con `Unidad` + `Estadisticas` por **velocidad descendente**
 y deja `indice_actual = 0`. En la escena de prueba: héroe (vel 15) abre la
@@ -41,7 +41,7 @@ partida, el enemigo (vel 12) actúa en medio y el soldado (vel 10) cierra —
 testeado en [la batería de main](../tests/bateria-tests-main.md)
 (`la_cadena_de_startup_ordena_la_iniciativa`).
 
-### `sistema_movimiento_tactico` (`:134`, Update)
+### `sistema_movimiento_tactico` (`:135`, Update)
 
 Consume `EventoOrdenMovimiento` y aplica sus **puertas** antes de actuar:
 
@@ -56,13 +56,13 @@ gastar PA); enemigo → gasta 1 PA y emite `EventoAtaque` (página
 (las demás no se enteran). Varios clics en el mismo fotograma se procesan en
 orden (el `MessageReader` tiene cursor propio y no repite eventos).
 
-### `detectar_input_fin_turno` (`:298`) y `gestionar_avance_turno` (`:310`)
+### `detectar_input_fin_turno` (`:299`) y `gestionar_avance_turno` (`:311`)
 
 Espacio → `EventoFinTurno` → el puntero de la cola avanza (`idx + 1`). Al
 agotarse la cola: reinicio a 0 y emisión de `EventoFinRondaGlobal` (🔄). Cola
 vacía: guarda `is_empty()` y devuelve sin panicar.
 
-### `sistema_economia_ronda` (`:259`)
+### `sistema_economia_ronda` (`:260`)
 
 Al recibir `EventoFinRondaGlobal`: suma ingresos, cobra mantenimiento (los
 héroes quedan exentos), recorta la tesorería a 0 si queda negativa (⚠️ bancarrota
@@ -73,11 +73,29 @@ héroes quedan exentos), recorta la tesorería a 0 si queda negativa (⚠️ ban
 del tablero; el GDD los ata a las casas reales (`doc/gdd/05-economia.md`). En la
 escena de prueba el soldado paga 10 de mantenimiento y el héroe 0.
 
+### `limpiar_cola_iniciativa` (`:354`, Update)
+
+Cuando `procesar_combate` mata a una unidad emite `EventoUnidadEliminada`; este
+sistema (doc 011, plan 049) **retira a la víctima de `ColaIniciativa`** y reajusta
+`indice_actual` 🗑️:
+
+- la víctima iba **detrás** de la activa → la lista se encoge y el índice no cambia;
+- la víctima iba **delante** → `índice − 1` (la activa conserva su turno);
+- la víctima era la **última** (o el índice quedó fuera) → índice 0 y
+  `EventoFinRondaGlobal` 🔄 (cierre de ronda y recarga de PA);
+- la cola queda **vacía** → índice 0 y salida temprana **sin** cierre de ronda;
+- la víctima **no está en la cola** (muerte doble o ajena a la línea de tiempo) →
+  no toca nada.
+
+Va registrado entre `procesar_combate` y `gestionar_bajas`, así que en el mismo
+fotograma la baja sale del tablero **y** de la cola.
+
 ## Verificación
 
-25 tests en [la batería de game-systems](../tests/bateria-tests-game-systems.md):
+30 tests en [la batería de game-systems](../tests/bateria-tests-game-systems.md):
 orden por velocidad, las puertas del movimiento (destino fuera, no adyacente,
 sin PA), ocupación del destino por bando (aliado bloquea / enemigo emite
 `EventoAtaque`), unidad activa vs. inactiva, dos órdenes por frame, cursor del
 reader, economía (cobro, bancarrota, dos rondas en un frame, contrato negativo
-sin evento) y los 5 tests de avance de turno.
+sin evento), los 5 tests de avance de turno y los 5 de la purga de cola (los 3
+casos del doc 011 + víctima ajena + cola vacía).

@@ -1,6 +1,6 @@
 # Batería de tests de `main.rs` (arranque)
 
-> **Estado: ✅ implementada — 8 tests** en `main::tests` (de 112 totales del crate). Cubren el
+> **Estado: ✅ implementada — 8 tests** en `main::tests` (de 117 totales del crate). Cubren el
 > sistema `configurar_escena` del schedule `Startup`: cámara, las tres unidades iniciales
 > (héroe, soldado y el enemigo de prueba del doc 010) con sus números de diseño, los assets de
 > malla/materiales que hacen las fichas visibles, la integración con `calcular_linea_de_tiempo`
@@ -22,7 +22,7 @@ primer `update()` de la app real (`src/main.rs`), donde `Startup` encadena
 ```bash
 # desde la raíz del repo
 cargo test --bin hex_tactics            # solo la batería de main.rs
-cargo test                             # el crate entero (112 tests)
+cargo test                             # el crate entero (117 tests)
 ```
 
 ## El andamiaje: qué es y por qué existe
@@ -54,7 +54,7 @@ garantiza la cadena de `Startup` en `main.rs`.
 | `la_cadena_de_startup_ordena_la_iniciativa` | **Integración**: `configurar_escena` + `calcular_linea_de_tiempo` encadenados → cola `[héroe(15), enemigo(12), soldado(10)]` con `indice_actual = 0` | Es la primera vez que se prueba el **orden real de arranque**: los `Commands` deben aplicarse entre los sistemas encadenados para que la cola vea las unidades. Si el flush cambiara, la partida arrancaría con la cola vacía y el turnado no empezaría. El enemigo actúa entre héroe y soldado (velocidades del doc 010). | [main-la_cadena_de_startup_ordena_la_iniciativa.svg](bateria-tests/main-la_cadena_de_startup_ordena_la_iniciativa.svg) |
 | `la_escena_no_toca_tesoreria_ni_tablero` | Tras `configurar_escena`: tesorería a 0 y `TableroTactico.casillas` vacío | Contrato de responsabilidad: la escena crea cámara y fichas, pero el oro y el mapa los gestiona `dibujar_tablero_inicial` (sistema hermano de la cadena). Si `configurar_escena` empezara a repartir dinero o pisar casillas, dos sistemas entrarían al mismo recurso y la contabilidad se rompería en silencio. | [main-la_escena_no_toca_tesoreria_ni_tablero.svg](bateria-tests/main-la_escena_no_toca_tesoreria_ni_tablero.svg) |
 | `toda_unidad_de_la_escena_lleva_experiencia` | Las 3 unidades llevan `Estadisticas` **y** `Experiencia`, con `xp_actual == 0` y `nivel == 0` | Guarda contra el descarte silencioso de daño: `procesar_combate` aplica el golpe con `(&mut Estadisticas, &mut Experiencia)`; a una unidad sin `Experiencia` el `get_mut` devuelve `Err` y el `if let Ok` se lo traga **sin traza** — fue el bug del enemigo del doc 010 (dos clics y no moría porque `configurar_escena` no le daba `Experiencia`). Los tests de combate pasaban porque su andamiaje sí lo añade. | [main-toda_unidad_de_la_escena_lleva_experiencia.svg](bateria-tests/main-toda_unidad_de_la_escena_lleva_experiencia.svg) |
-| `el_enemigo_de_la_escena_muere_en_dos_golpes` | **Integración end-to-end**: la cadena real `gatillo_golpe → procesar_combate → gestionar_bajas` sobre las unidades de `configurar_escena` — golpe 1 deja al enemigo en 20 HP (+10 XP al héroe), golpe 2 lo mata (despawn) y deja 60 XP | Regresión de **raíz** del bug del doc 010: la guarda comprueba que el componente *existe*, este test comprueba que el daño **fluza**. Los 20 tests de combate usan su propio andamiaje; si la escena volviera a spawnear una unidad sin `Experiencia` (o con números que no cuadren), este test falla. Fija además los números del doc 010 §4: 30 de daño por golpe (25 × 1.40 − 5) y muerte en 2 clics. | [main-el_enemigo_de_la_escena_muere_en_dos_golpes.svg](bateria-tests/main-el_enemigo_de_la_escena_muere_en_dos_golpes.svg) |
+| `el_enemigo_de_la_escena_muere_en_dos_golpes` | **Integración end-to-end**: la cadena real `gatillo_golpe → procesar_combate → limpiar_cola_iniciativa → gestionar_bajas` sobre las unidades de `configurar_escena` — golpe 1 deja al enemigo en 20 HP (+10 XP al héroe), golpe 2 lo mata: sale de la cola de iniciativa (purga del doc 011), despawn y 60 XP | Regresión de **raíz** del bug del doc 010: la guarda comprueba que el componente *existe*, este test comprueba que el daño **fluza**. Los 20 tests de combate usan su propio andamiaje; si la escena volviera a spawnear una unidad sin `Experiencia` (o con números que no cuadren), este test falla. Fija además los números del doc 010 §4: 30 de daño por golpe (25 × 1.40 − 5), muerte en 2 clics y cola de iniciativa sin la víctima (doc 011, plan 049). | [main-el_enemigo_de_la_escena_muere_en_dos_golpes.svg](bateria-tests/main-el_enemigo_de_la_escena_muere_en_dos_golpes.svg) |
 | `el_enemigo_tiene_sus_estadisticas` | El enemigo de `(1,0)`: vida 50/50, velocidad 12, PA 2/2, `PerfilCombate { 18, 5, [Distancia], bando: false }`, `Elevacion::Llanura` y `Transform` sobre el píxel de `(1,0)` con Z=10 | Fija los números de diseño del único enemigo de la escena (el resto de la batería cubre héroe y soldado). Sin este test, cambiar su vida o su bando altersaría la promesa del doc 010 («dos clics») sin que ningún test lo note. | [main-el_enemigo_tiene_sus_estadisticas.svg](bateria-tests/main-el_enemigo_tiene_sus_estadisticas.svg) |
 
 ![la_escena_crea_camara_y_tres_unidades](bateria-tests/main-la_escena_crea_camara_y_tres_unidades.svg)
@@ -83,7 +83,7 @@ garantiza la cadena de `Startup` en `main.rs`.
 
 ![el_enemigo_de_la_escena_muere_en_dos_golpes](bateria-tests/main-el_enemigo_de_la_escena_muere_en_dos_golpes.svg)
 
-*`el_enemigo_de_la_escena_muere_en_dos_golpes`: cadena real de combate sobre las unidades de la escena — golpe 1: 50→20 HP (+10 XP); golpe 2: `EventoUnidadEliminada` → despawn (+50 XP → 60). El doc 010 §4, verificado.*
+*`el_enemigo_de_la_escena_muere_en_dos_golpes`: cadena real de combate sobre las unidades de la escena — golpe 1: 50→20 HP (+10 XP); golpe 2: `EventoUnidadEliminada` → purga de la cola (doc 011) → despawn (+50 XP → 60). El doc 010 §4 y el doc 011, verificados.*
 
 ![el_enemigo_tiene_sus_estadisticas](bateria-tests/main-el_enemigo_tiene_sus_estadisticas.svg)
 

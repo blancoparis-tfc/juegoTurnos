@@ -47,11 +47,10 @@ con `RUST_LOG = "hex_tactics=trace"`).
 
 Consume `EventoUnidadEliminada` y despawna a la víctima con `commands` (aplicado
 en `ApplyDeferred`). Separado a propósito: otros consumidores del mensaje
-(contadores, IA futura) pueden leerlo sin enterarse del despawn. **Ojo**: el
-despawn **no purga `ColaIniciativa`** — una unidad muerta puede seguir «teniendo
-el turno» hasta que el doc 011 (`limpiar_cola_iniciativa`) exista; hoy la única
-protección es que las queries de los sistemas fallan con `get`/`get_mut` sobre
-entidades despawneadas.
+(contadores, IA futura) pueden leerlo sin enterarse del despawn. En el mismo
+fotograma, `limpiar_cola_iniciativa` (registrado **antes** que `gestionar_bajas`,
+doc 011, plan 049) retira a la víctima de `ColaIniciativa` y reajusta
+`indice_actual`, así que nadie se queda con el «turno fantasma» de un cadáver.
 
 ## Qué falta (diseñado, no implementado)
 

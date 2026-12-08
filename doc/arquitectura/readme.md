@@ -1,9 +1,10 @@
 # Mapa de arquitectura ECS — componentes, recursos y mensajes
 
-> **Fotografía del código tomada el 2026-12-08** (planes 039–041, 044, 045, 046 y 047: 112 tests
+> **Fotografía del código tomada el 2026-12-08** (planes 039–041, 044, 045, 046, 047 y 049: 117 tests
 > en verde; `configurar_escena` spawna ya las **tres** unidades de la escena — héroe, soldado y el
 > enemigo del doc 010 — y todas llevan `Experiencia`, con la muerte end-to-end del enemigo
-> cubierta por test de integración (plan 047);
+> cubierta por test de integración (plan 047), que ahora incluye la **purga de la cola de
+> iniciativa** (`limpiar_cola_iniciativa`, doc 011, plan 049 — deuda 12 cerrada);
 > `sistema_movimiento_tactico` decide por ocupación del destino — aliado bloquea, enemigo
 > dispara `EventoAtaque` — y `actualizar_indicadores_rango` pinta por ocupante: anillo cian para
 > mover, rojo para atacar, aliado sin anillo): `LogPlugin` configurado
@@ -26,7 +27,7 @@ sistemas que los leen/escriben y las relaciones entre ellos. No es teoría (eso 
 El mapa general se lee por forma (rectángulo = componente, píldora = recurso, óvalo azul =
 mensaje, rombo = tipo puro) y por color de arista (verde sólido = la usa hoy; discontinua = la
 traerá el paso indicado). El WIP del paso 007 ya conectó buena parte del grafo y el plan 041 cerró el arranque: **`main.rs`
-registra los 12 sistemas (3 encadenados en `Startup` + 9 en `Update`), 3 de los 4 recursos propios
+registra los 13 sistemas (3 encadenados en `Startup` + 10 en `Update`), 3 de los 4 recursos propios
 y los 5 mensajes** — lo que falta, y algún fallo que eso arrastra, está listado en la sección 7.
 
 ---
@@ -35,16 +36,17 @@ y los 5 mensajes** — lo que falta, y algún fallo que eso arrastra, está list
 
 | Sistema | Archivo:línea | Etapa objetivo | Parametros (firma real) | ¿Registrado en `main.rs`? | Tests |
 |---|---|---|---|---|---|
-| `configurar_escena` | `main.rs:88` | `Startup`, **primero de la cadena** | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>` (spawnea `Camera2d` + héroe `(0,1)` + soldado `(0,2)` + enemigo `(1,0)` del doc 010; las 3 con `Experiencia::default()`) | ✓ Startup (plan 041) | [batería de `main`](../tests/bateria-tests-main.md) (8) |
+| `configurar_escena` | `main.rs:90` | `Startup`, **primero de la cadena** | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>` (spawnea `Camera2d` + héroe `(0,1)` + soldado `(0,2)` + enemigo `(1,0)` del doc 010; las 3 con `Experiencia::default()`) | ✓ Startup (plan 041) | [batería de `main`](../tests/bateria-tests-main.md) (8) |
 | `dibujar_tablero_inicial` | `render_system.rs:53` | `Startup`, tras `configurar_escena` | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>`, `ResMut<TableroTactico>` (rellena `casillas` en la línea 92) | ✓ Startup (plan 041, encadenado) | [batería de render](../tests/bateria-tests-render-system.md) bloque 1 (6) |
 | `sincronizar_visuales_unidades` | `render_system.rs:125` | `Update` | `Query<(&PosicionHex, &mut Transform), (With<Unidad>, Changed<PosicionHex>)>` | ✓ Update | batería de render bloque 2 (4) |
 | `detectar_clic_tablero` | `render_system.rs:159` | `Update`, **tras `TransformSystems::Propagate`** | `Res<ButtonInput<MouseButton>>`, `Query<&Window, With<PrimaryWindow>>`, `Query<(&Camera, &GlobalTransform)>`, `MessageWriter<EventoOrdenMovimiento>` (desde el 007; antes `ResMut<CasillaBajoCursor>`) | ✓ Update (sin orden explícito: ver deuda 2) | batería de render bloque 3 (8, espía `OrdenesCapturadas`) |
 | `actualizar_indicadores_rango` | `render_system.rs:188` | `Update` | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>`, `Query<Entity, With<IndicadorRango>>`, `Query<(Entity, &PosicionHex, &PuntosAccion, &PerfilCombate), With<Unidad>>`, `Query<Entity, (With<Unidad>, Or<(Changed<PosicionHex>, Changed<PuntosAccion>)>)>`, `Res<ColaIniciativa>`, `Res<TableroTactico>` (puertas: cola con activa → PA ≥ 1 → hubo cambios; por vecino existente segun su ocupante: vacío anillo cian (mover), enemigo anillo rojo (atacar), aliado sin anillo (bloqueado)) | ✓ Update (plan 037) | batería de render bloque 4 (6) y 4.b (4, plan 045) |
-| `calcular_linea_de_tiempo` | `game_systems.rs:85` | `Startup`, tras `dibujar_tablero_inicial` | `Query<(Entity, &Estadisticas), With<Unidad>>`, `ResMut<ColaIniciativa>` | ✓ Startup (plan 041, encadenado) | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 1 (1) + [batería de `main`](../tests/bateria-tests-main.md) (integración) |
-| `sistema_movimiento_tactico` | `game_systems.rs:134` | `Update` | `MessageReader<EventoOrdenMovimiento>`, `MessageWriter<EventoAtaque>`, `Query<(Entity, &mut PosicionHex, &mut PuntosAccion, &PerfilCombate), With<Unidad>>`, `Res<ColaIniciativa>`, `Res<TableroTactico>` (puertas: casilla existe → la activa tiene posición → distancia 1 → PA ≥ 1; desenlace por ocupante: vacío mueve, aliado bloquea, enemigo gasta 1 PA y emite `EventoAtaque`) | ✓ Update | batería de `game_systems` bloques 2-3 (8) y 6 (5) |
-| `sistema_economia_ronda` | `game_systems.rs:259` | `Update` (fin de ronda) | `MessageReader<EventoFinRondaGlobal>`, `Query<&EconomiaUnidad, With<Unidad>>`, `ResMut<TesoreriaJugador>`, `Query<&mut PuntosAccion, With<Unidad>>` | ✓ Update (plan 040) | batería de `game_systems` bloque 4 (4) |
-| `detectar_input_fin_turno` | `game_systems.rs:298` | `Update`, **antes que `gestionar_avance_turno`** | `Res<ButtonInput<KeyCode>>`, `MessageWriter<EventoFinTurno>` | ✓ Update (plan 038) | batería de `game_systems` bloque 5 (2) |
-| `gestionar_avance_turno` | `game_systems.rs:310` | `Update`, **tras `detectar_input_fin_turno`** | `MessageReader<EventoFinTurno>`, `MessageWriter<EventoFinRondaGlobal>`, `ResMut<ColaIniciativa>` | ✓ Update (plan 038) | batería de `game_systems` bloque 5 (5) |
+| `calcular_linea_de_tiempo` | `game_systems.rs:86` | `Startup`, tras `dibujar_tablero_inicial` | `Query<(Entity, &Estadisticas), With<Unidad>>`, `ResMut<ColaIniciativa>` | ✓ Startup (plan 041, encadenado) | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 1 (1) + [batería de `main`](../tests/bateria-tests-main.md) (integración) |
+| `sistema_movimiento_tactico` | `game_systems.rs:135` | `Update` | `MessageReader<EventoOrdenMovimiento>`, `MessageWriter<EventoAtaque>`, `Query<(Entity, &mut PosicionHex, &mut PuntosAccion, &PerfilCombate), With<Unidad>>`, `Res<ColaIniciativa>`, `Res<TableroTactico>` (puertas: casilla existe → la activa tiene posición → distancia 1 → PA ≥ 1; desenlace por ocupante: vacío mueve, aliado bloquea, enemigo gasta 1 PA y emite `EventoAtaque`) | ✓ Update | batería de `game_systems` bloques 2-3 (8) y 6 (5) |
+| `sistema_economia_ronda` | `game_systems.rs:260` | `Update` (fin de ronda) | `MessageReader<EventoFinRondaGlobal>`, `Query<&EconomiaUnidad, With<Unidad>>`, `ResMut<TesoreriaJugador>`, `Query<&mut PuntosAccion, With<Unidad>>` | ✓ Update (plan 040) | batería de `game_systems` bloque 4 (4) |
+| `detectar_input_fin_turno` | `game_systems.rs:299` | `Update`, **antes que `gestionar_avance_turno`** | `Res<ButtonInput<KeyCode>>`, `MessageWriter<EventoFinTurno>` | ✓ Update (plan 038) | batería de `game_systems` bloque 5 (2) |
+| `gestionar_avance_turno` | `game_systems.rs:311` | `Update`, **tras `detectar_input_fin_turno`** | `MessageReader<EventoFinTurno>`, `MessageWriter<EventoFinRondaGlobal>`, `ResMut<ColaIniciativa>` | ✓ Update (plan 038) | batería de `game_systems` bloque 5 (5) |
+| `limpiar_cola_iniciativa` | `game_systems.rs:354` | `Update`, **tras `procesar_combate` y antes que `gestionar_bajas`** | `MessageReader<EventoUnidadEliminada>`, `MessageWriter<EventoFinRondaGlobal>`, `ResMut<ColaIniciativa>` (retira a la víctima de `orden_unidades` y reajusta `indice_actual`: delante → `−1`; era la última/en su turno → 0 + `EventoFinRondaGlobal`; cola vacía → 0 y salida temprana; ajena a la cola → sin efecto) | ✓ Update (plan 049, doc 011) | batería de `game_systems` bloque 7 (5) + integración de escena real en [batería de `main`](../tests/bateria-tests-main.md) (plan 049) |
 | `procesar_combate` | `combat_system.rs:90` | `Update`, **antes que `gestionar_bajas`** | `MessageReader<EventoAtaque>`, `MessageWriter<EventoUnidadEliminada>`, `Query<(&PosicionHex, &PerfilCombate, &Elevacion), With<Unidad>>`, `Query<(&mut Estadisticas, &mut Experiencia), With<Unidad>>` | ✓ Update (sin encadenar: ver deuda 2) | [batería de combate](../tests/bateria-tests-combat-system.md) (20) + integración de escena real en [batería de `main`](../tests/bateria-tests-main.md) (plan 047) |
 | `gestionar_bajas` | `combat_system.rs:226` | `Update` | `MessageReader<EventoUnidadEliminada>` + `Query`/`Commands` para despawn | ✓ Update (sin encadenar: ver deuda 2) | batería de combate bloque 4 (1) + integración de escena real en [batería de `main`](../tests/bateria-tests-main.md) (plan 047) |
 
@@ -74,7 +76,7 @@ Tipos puros del combate sin `Component`: `RasgoCombate` (`combat_system.rs:15`, 
 | Recurso | Archivo:línea | Quien lo escribe | Quien lo lee | Tests |
 |---|---|---|---|---|
 | `TesoreriaJugador` | `game_systems.rs:46` | `sistema_economia_ronda` | `sistema_economia_ronda` (acumula); la UI del doc 042 aún no | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 4 |
-| `ColaIniciativa` | `game_systems.rs:52` | `calcular_linea_de_tiempo`, `gestionar_avance_turno` | `sistema_movimiento_tactico`, `gestionar_avance_turno`, `actualizar_indicadores_rango` | batería de `game_systems` bloques 1-3 y 5, render bloque 4 |
+| `ColaIniciativa` | `game_systems.rs:52` | `calcular_linea_de_tiempo`, `gestionar_avance_turno`, `limpiar_cola_iniciativa` | `sistema_movimiento_tactico`, `gestionar_avance_turno`, `limpiar_cola_iniciativa`, `actualizar_indicadores_rango` | batería de `game_systems` bloques 1-3, 5 y 7, render bloque 4 |
 | `TableroTactico` | `game_systems.rs:59` | `dibujar_tablero_inicial` (inserta los 9 hex con su `TipoTerreno`, `render_system.rs:92`) — registrado en `Startup` desde el plan 041: en la app real el mapa nace relleno | `sistema_movimiento_tactico` (límites del mapa), `actualizar_indicadores_rango` (vecinos dentro del mapa) | assert del relleno: `dibujar_tablero_rellena_el_mapa_logico` ([render bloque 1](../tests/bateria-tests-render-system.md)); clave `HexCoord`: [hex_grid bloque 5](../tests/bateria-tests-hex-grid.md) |
 | `CasillaBajoCursor` | `render_system.rs:38` | **nadie**: `detectar_clic_tablero` dejó de escribirlo con el 007 (ahora emite `EventoOrdenMovimiento`) | nadie aun | — (los 8 tests de picking se reescribieron el 2026-12-05 sobre el mensaje; el recurso queda muerto: deuda 8) |
 
@@ -86,9 +88,9 @@ Tipos puros del combate sin `Component`: `RasgoCombate` (`combat_system.rs:15`, 
 |---|---|---|---|---|
 | `EventoOrdenMovimiento` | `game_systems.rs:64` | `detectar_clic_tablero` (registrado en `main.rs`; la app ya tiene `Camera2d` desde el plan 041: el clic real emite la orden) | `sistema_movimiento_tactico` | cadena completa en tests ([render bloque 3](../tests/bateria-tests-render-system.md) + [batería de `game_systems`](../tests/bateria-tests-game-systems.md)) |
 | `EventoFinTurno` | `game_systems.rs:70` | `detectar_input_fin_turno` (registrado en `main.rs`; Espacio del jugador) | `gestionar_avance_turno` | cadena completa en tests ([batería de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 5) |
-| `EventoFinRondaGlobal` | `game_systems.rs:74` | `gestionar_avance_turno` (`MessageWriter`, al agotarse la cola de iniciativa) | `sistema_economia_ronda` (mantenimiento + ingresos + reset de PA, plan 040) | cadena completa en tests (bloques 4-5 de la batería de `game_systems`) |
+| `EventoFinRondaGlobal` | `game_systems.rs:74` | `gestionar_avance_turno` (`MessageWriter`, al agotarse la cola de iniciativa), `limpiar_cola_iniciativa` (`MessageWriter`, si muere la última unidad en su turno — plan 049) | `sistema_economia_ronda` (mantenimiento + ingresos + reset de PA, plan 040) | cadena completa en tests (bloques 4-5 y 7 de la batería de `game_systems`) |
 | `EventoAtaque` | `combat_system.rs:66` | `sistema_movimiento_tactico` (CASO C: el destino del clic lo ocupa un enemigo; el `MessageWriter` ya está en la firma desde el plan 044) | `procesar_combate` | cadena completa en tests (Bloque 6 de `game_systems` emite, batería de combate consume) |
-| `EventoUnidadEliminada` | `combat_system.rs:75` | `procesar_combate` (`MessageWriter`) | `gestionar_bajas` | cadena completa en tests |
+| `EventoUnidadEliminada` | `combat_system.rs:75` | `procesar_combate` (`MessageWriter`) | `gestionar_bajas`, `limpiar_cola_iniciativa` (plan 049) | cadena completa en tests |
 
 En los tests los mensajes se registran con `add_message::<M>()` y se emiten desde sistemas
 gatillo (ver `gatillo_ataque` en la bateria de combate, `emisor_orden` / `emisor_fin_turno`
@@ -132,10 +134,11 @@ en `game_systems::tests`).
   `CasillaBajoCursor` quedó fuera de la cadena con el 007 (deuda 8).
 - **Cadena de combate**: `EventoAtaque` (desde el plan 044 nace del propio movimiento — clic sobre
   un enemigo adyacente — y de los gatillos de test) → `procesar_combate` → daño en `Estadisticas`
-  + XP en `Experiencia` → si la vida llega a 0, `EventoUnidadEliminada` → `gestionar_bajas`
-  (despawn de la ficha; **la purga de `ColaIniciativa` falta**: la hace `limpiar_cola_iniciativa`,
-  doc 011, aún no implementado — deuda 12). La cadena completa sobre las unidades de la escena
-  real está verificada por `el_enemigo_de_la_escena_muere_en_dos_golpes` (plan 047).
+  + XP en `Experiencia` → si la vida llega a 0, `EventoUnidadEliminada` →
+  `limpiar_cola_iniciativa` (retira a la víctima de `ColaIniciativa` y reajusta `indice_actual`;
+  doc 011, plan 049 — deuda 12 cerrada) → `gestionar_bajas`
+  (despawn de la ficha). La cadena completa sobre las unidades de la escena
+  real está verificada por `el_enemigo_de_la_escena_muere_en_dos_golpes` (planes 047/049).
 - **Cadena del avance de turno** (plan 038; cierre con plan 040): Espacio →
   `detectar_input_fin_turno` → `EventoFinTurno` → `gestionar_avance_turno` (incrementa
   `ColaIniciativa.indice_actual`; al agotarse la cola la reinicia a 0 y emite
@@ -151,7 +154,7 @@ en `game_systems::tests`).
 1. ~~**El relleno de `TableroTactico` no está assertionado**~~ — **cerrada el 2026-12-06** (plan 033):
    el test `dibujar_tablero_rellena_el_mapa_logico` verifica las 9 claves, `(0,1) → Montana` y las
    8 llanuras tras el Startup ([batería de render](../tests/bateria-tests-render-system.md), bloque 1).
-2. **Orden de sistemas no fijado en `Update`**: los nueve registrados van en una tupla suelta,
+2. **Orden de sistemas no fijado en `Update`**: los diez registrados van en una tupla suelta,
    sin `.chain()` ni `before/after` (la cadena de `Startup` sí está encadenada desde el plan
    041). `AGENTES.md` exige `calcular_linea_de_tiempo` antes que `sistema_movimiento_tactico`
    (hoy se cumple por etapa: `Startup` corre antes que todo `Update`) y el picking debe ir
@@ -188,12 +191,14 @@ en `game_systems::tests`).
      Queda pendiente el diseño de los **ingresos reales** desde `TableroTactico` (hoy +30
      simulado); nota de orden: el sistema va en la tupla suelta de `Update` sin encadenar con
      `gestionar_avance_turno` (deuda 2).
- 12. **`gestionar_bajas` no purga la `ColaIniciativa`**: el despawn deja la entidad muerta dentro
-     de `orden_unidades`, así que `indice_actual` puede apuntar a un cadáver y el turnado se
-     queda mudo hasta el reinicio de cola. `limpiar_cola_iniciativa` (doc 011) aún no existe.
-     **Se vuelve activa desde el plan 046**: antes el enemigo no podía morir (descarte silencioso
-     de daño por falta de `Experiencia` en la escena); con el arreglo de las 3 líneas, la muerte
-     sí ocurre y la purga pasa a ser el siguiente escalón.
+  12. ~~**`gestionar_bajas` no purga la `ColaIniciativa`**~~ — **cerrada el 2026-12-08** (plan
+      049): `limpiar_cola_iniciativa` (`game_systems.rs:354`) consume `EventoUnidadEliminada`,
+      retira a la víctima de `orden_unidades` y reajusta `indice_actual` (los tres casos del
+      doc 011 + los dos bordes de la víctima ajena y la cola vacía). Está registrado en `Update`
+      entre `procesar_combate` y `gestionar_bajas`, con 5 tests propios (bloque 7 de la batería
+      de `game_systems`) y la purga verificada end-to-end en la integración de `main`. Pendiente
+      relacionado: `calcular_linea_de_tiempo` solo corre en `Startup`, así que una unidad
+      spawnada a mitad de partida no entra en la cola.
 
 ## Como comprobar que este mapa sigue fresco
 
@@ -201,14 +206,14 @@ Desde la raiz del repo (los numeros de linea de las tablas deben coincidir con e
 
 ```powershell
 # recuento por categoria: 20 propias (11 Component + 4 Resource + 5 Message)
-# + 9 andamios de test (OrdenPrueba y MuertesDetectadas en combat_system;
+# + 10 andamios de test (OrdenPrueba y MuertesDetectadas en combat_system;
 #   OrdenPendiente, OrdenesPendientes, FinsDeTurnoPendientes, FinsDeTurnoDetectados,
-#   FinsDeRondaDetectados y AtaquesDetectados en game_systems; OrdenesCapturadas en
-#   render_system) = 29 lineas
+#   FinsDeRondaDetectados, AtaquesDetectados y MuertesPendientes en game_systems;
+#   OrdenesCapturadas en render_system) = 30 lineas
 Select-String -Path src\*.rs -Pattern "derive\((Component|Resource|Message)"
 # debe listar las 10 lineas de registro de PRODUCCION de main.rs (3 init_resource
 # + 5 add_message + 2 add_systems: el Startup encadenado con 3 sistemas y el
-# Update con los 9) y cuadrar con la columna «Registrado en main.rs» de la seccion 1.
+# Update con los 10) y cuadrar con la columna «Registrado en main.rs» de la seccion 1.
 # Ojo: el grep en bruto tambien pilla el modulo #[cfg(test)] de main.rs (cada test
 # monta su App con init_resource/add_systems), asi que cuenta mas lineas de las 10;
 # las filas de test no van a la tabla.
