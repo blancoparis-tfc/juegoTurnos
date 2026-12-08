@@ -8,9 +8,9 @@
   <text x="450" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#e2e8f0">Resolución de un ataque — procesar_combate (combat_system.rs:90)</text>
 
   <!-- entrada -->
-  <ellipse cx="330" cy="72" rx="150" ry="24" fill="none" stroke="#f87171" stroke-dasharray="5 4"/>
-  <text x="330" y="69" text-anchor="middle" font-size="10.5" fill="#f87171">EventoAtaque</text>
-  <text x="330" y="83" text-anchor="middle" font-size="8.5" fill="#94a3b8">{ atacante, defensor } · hoy solo lo emiten los tests</text>
+  <ellipse cx="330" cy="72" rx="150" ry="24" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="330" y="69" text-anchor="middle" font-size="10.5" fill="#60a5fa">EventoAtaque</text>
+  <text x="330" y="83" text-anchor="middle" font-size="8.5" fill="#94a3b8">{ atacante, defensor } · emisor real: clic en enemigo adyacente (plan 044)</text>
   <line x1="330" y1="96" x2="330" y2="112" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
 
   <!-- triángulo de rasgos (lateral) -->
@@ -74,5 +74,5 @@
 
   <text x="620" y="590" font-size="9.5" fill="#94a3b8">Cifras del código actual: el contrato</text>
   <text x="620" y="606" font-size="9.5" fill="#94a3b8">canónico es el GDD (03-combate.md).</text>
-  <text x="450" y="644" text-anchor="middle" font-size="10" fill="#94a3b8">óvalo rojo punteado = mensaje todavía sin emisor en la app real</text>
+  <text x="450" y="644" text-anchor="middle" font-size="10" fill="#94a3b8">óvalo = mensaje de Bevy · EventoAtaque ya tiene emisor real (clic en enemigo adyacente, plan 044)</text>
 </svg>

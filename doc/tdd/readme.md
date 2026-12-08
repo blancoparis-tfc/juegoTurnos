@@ -6,9 +6,11 @@ figuras explicativas. No es el contrato de diseño (eso es el [GDD](../gdd/readm
 ni el inventario máquina-a-máquina del ECS (eso es [`doc/arquitectura/`](../arquitectura/readme.md)):
 es la capa intermedia que explica **cómo está construido hoy** el juego.
 
-> **Fotografía**: 2026-12-08, tras los planes 038–041. El código cubre los pasos
-> 003–013 de la guía, todos los sistemas están registrados en `main.rs` y la batería
-> completa vive en verde: **100 tests, 0 fallos** (`cargo test`).
+> **Fotografía**: 2026-12-08, tras los planes 038–048 (sincronizada en el 048 con lo
+> cambiado por el 044 —clic sobre enemigo emite `EventoAtaque`—, el 046 —el enemigo del
+> doc 010 **muere de verdad**— y el 047 —muerte end-to-end testada—). El código cubre los
+> pasos 003–013 de la guía, todos los sistemas están registrados en `main.rs` y la batería
+> completa vive en verde: **112 tests, 0 fallos** (`cargo test`).
 
 ![Mapa de la carpeta TDD](assets/readme/mapa-tdd.svg)
 

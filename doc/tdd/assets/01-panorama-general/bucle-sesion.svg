@@ -12,7 +12,7 @@
   <text x="40" y="70" font-size="11.5" fill="#94a3b8">Startup — se ejecuta una sola vez al arrancar (en cadena)</text>
   <rect x="60" y="84" width="230" height="46" rx="8" fill="#1e293b" stroke="#334155"/>
   <text x="175" y="104" text-anchor="middle" font-size="12" fill="#e2e8f0">configurar_escena</text>
-  <text x="175" y="120" text-anchor="middle" font-size="9.5" fill="#94a3b8">cámara + héroe + soldado</text>
+  <text x="175" y="120" text-anchor="middle" font-size="9.5" fill="#94a3b8">cámara + héroe + soldado + enemigo</text>
   <line x1="290" y1="107" x2="348" y2="107" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
   <rect x="350" y="84" width="260" height="46" rx="8" fill="#1e293b" stroke="#334155"/>
   <text x="480" y="104" text-anchor="middle" font-size="12" fill="#e2e8f0">dibujar_tablero_inicial</text>
@@ -36,7 +36,7 @@
   <line x1="665" y1="235" x2="698" y2="235" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
   <rect x="700" y="212" width="230" height="46" rx="8" fill="#1e293b" stroke="#4ade80"/>
   <text x="815" y="232" text-anchor="middle" font-size="11.5" fill="#e2e8f0">sistema_movimiento_tactico</text>
-  <text x="815" y="248" text-anchor="middle" font-size="9.5" fill="#94a3b8">3 validaciones · −1 PA</text>
+  <text x="815" y="248" text-anchor="middle" font-size="9.5" fill="#94a3b8">vacía −1 PA · aliado bloquea · enemigo ataca</text>
 
   <!-- Carril 2: turno y ronda -->
   <rect x="20" y="296" width="1000" height="140" rx="10" fill="none" stroke="#334155"/>
@@ -64,10 +64,10 @@
 
   <!-- Carril 3: combate -->
   <rect x="20" y="468" width="1000" height="88" rx="10" fill="none" stroke="#334155"/>
-  <text x="40" y="490" font-size="11.5" fill="#94a3b8">3 · combate (montado; hoy sin emisor de EventoAtaque en la app real)</text>
-  <ellipse cx="160" cy="527" rx="100" ry="23" fill="none" stroke="#f87171" stroke-dasharray="5 4"/>
-  <text x="160" y="524" text-anchor="middle" font-size="10.5" fill="#f87171">EventoAtaque</text>
-  <text x="160" y="538" text-anchor="middle" font-size="8.5" fill="#94a3b8">sin emisor aún</text>
+  <text x="40" y="490" font-size="11.5" fill="#94a3b8">3 · combate (clic en enemigo adyacente → daño → muerte → despawn, desde el plan 044)</text>
+  <ellipse cx="160" cy="527" rx="100" ry="23" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="160" y="524" text-anchor="middle" font-size="10.5" fill="#60a5fa">EventoAtaque</text>
+  <text x="160" y="538" text-anchor="middle" font-size="8.5" fill="#94a3b8">lo emite sistema_movimiento_tactico</text>
   <line x1="260" y1="527" x2="288" y2="527" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
   <rect x="290" y="504" width="190" height="46" rx="8" fill="#1e293b" stroke="#f87171"/>
   <text x="385" y="524" text-anchor="middle" font-size="11.5" fill="#e2e8f0">procesar_combate</text>

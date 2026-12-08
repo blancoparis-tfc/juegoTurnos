@@ -33,47 +33,51 @@ en [`doc/conceptos/turnos/`](../conceptos/turnos/readme.md).
 
 ## Los sistemas
 
-### `calcular_linea_de_tiempo` (`:84`, Startup)
+### `calcular_linea_de_tiempo` (`:85`, Startup)
 
 Ordena las entidades con `Unidad` + `Estadisticas` por **velocidad descendente**
 y deja `indice_actual = 0`. En la escena de prueba: héroe (vel 15) abre la
-partida ante el soldado (vel 10) — testeado en
-[la batería de main](../tests/bateria-tests-main.md) (`la_cadena_de_startup_ordena_la_iniciativa`).
+partida, el enemigo (vel 12) actúa en medio y el soldado (vel 10) cierra —
+testeado en [la batería de main](../tests/bateria-tests-main.md)
+(`la_cadena_de_startup_ordena_la_iniciativa`).
 
-### `sistema_movimiento_tactico` (`:118`, Update)
+### `sistema_movimiento_tactico` (`:134`, Update)
 
-Consume `EventoOrdenMovimiento` y aplica **tres puertas** antes de mover:
+Consume `EventoOrdenMovimiento` y aplica sus **puertas** antes de actuar:
 
 1. ¿El destino **existe** en `TableroTactico.casillas`? → si no, 🚫 y descarta.
 2. ¿`distancia_a == 1`? (solo saltos a casillas adyacentes) → si no, ⚠️ y descarta.
 3. ¿`PuntosAccion.actuales >= 1`? → si no, 🚫 «sin PA».
 
-Si pasan las tres: escribe `PosicionHex`, resta 1 PA y registra 🏃. Solo actúa
-sobre la unidad señalada por `indice_actual` (las demás no se enteran). Varios
-clics en el mismo fotograma se procesan en orden (el `MessageReader` tiene cursor
-propio y no repite eventos).
+El **desenlace depende del ocupante del destino** (desde el plan 044): casilla
+vacía → escribe `PosicionHex`, resta 1 PA y registra 🏃; aliado → bloquea (sin
+gastar PA); enemigo → gasta 1 PA y emite `EventoAtaque` (página
+[04](04-combate.md)). Solo actúa sobre la unidad señalada por `indice_actual`
+(las demás no se enteran). Varios clics en el mismo fotograma se procesan en
+orden (el `MessageReader` tiene cursor propio y no repite eventos).
 
-### `detectar_input_fin_turno` (`:208`) y `gestionar_avance_turno` (`:220`)
+### `detectar_input_fin_turno` (`:298`) y `gestionar_avance_turno` (`:310`)
 
 Espacio → `EventoFinTurno` → el puntero de la cola avanza (`idx + 1`). Al
 agotarse la cola: reinicio a 0 y emisión de `EventoFinRondaGlobal` (🔄). Cola
 vacía: guarda `is_empty()` y devuelve sin panicar.
 
-### `sistema_economia_ronda` (`:169`)
+### `sistema_economia_ronda` (`:259`)
 
 Al recibir `EventoFinRondaGlobal`: suma ingresos, cobra mantenimiento (los
 héroes quedan exentos), recorta la tesorería a 0 si queda negativa (⚠️ bancarrota
 / hambruna) y **recarga los PA** de todas las unidades a su máximo.
 
 **Cifra del código actual**: los ingresos son **30 de oro simulados**
-(`game_systems.rs:185`, «3 casas × 10»), con el comentario de que luego vendrán
+(`game_systems.rs:275`, «3 casas × 10»), con el comentario de que luego vendrán
 del tablero; el GDD los ata a las casas reales (`doc/gdd/05-economia.md`). En la
 escena de prueba el soldado paga 10 de mantenimiento y el héroe 0.
 
 ## Verificación
 
-20 tests en [la batería de game-systems](../tests/bateria-tests-game-systems.md):
-orden por velocidad, las 3 puertas del movimiento (destino fuera, no adyacente,
-sin PA), unidad activa vs. inactiva, dos órdenes por frame, cursor del reader,
-economía (cobro, bancarrota, dos rondas en un frame, contrato negativo sin
-evento) y los 5 tests de avance de turno.
+25 tests en [la batería de game-systems](../tests/bateria-tests-game-systems.md):
+orden por velocidad, las puertas del movimiento (destino fuera, no adyacente,
+sin PA), ocupación del destino por bando (aliado bloquea / enemigo emite
+`EventoAtaque`), unidad activa vs. inactiva, dos órdenes por frame, cursor del
+reader, economía (cobro, bancarrota, dos rondas en un frame, contrato negativo
+sin evento) y los 5 tests de avance de turno.

@@ -25,13 +25,13 @@
   <text x="380" y="224" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#4ade80">game_systems.rs</text>
   <text x="380" y="244" text-anchor="middle" font-size="9.5" fill="#94a3b8">turnos · PA · economía</text>
   <text x="380" y="258" text-anchor="middle" font-size="9.5" fill="#94a3b8">movimiento táctico</text>
-  <text x="380" y="276" text-anchor="middle" font-size="9.5" fill="#e2e8f0">20 tests</text>
+  <text x="380" y="276" text-anchor="middle" font-size="9.5" fill="#e2e8f0">25 tests</text>
 
   <rect x="520" y="200" width="200" height="88" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
   <text x="620" y="224" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#38bdf8">render_system.rs</text>
   <text x="620" y="244" text-anchor="middle" font-size="9.5" fill="#94a3b8">dibujo · picking</text>
   <text x="620" y="258" text-anchor="middle" font-size="9.5" fill="#94a3b8">indicadores de rango</text>
-  <text x="620" y="276" text-anchor="middle" font-size="9.5" fill="#e2e8f0">24 tests</text>
+  <text x="620" y="276" text-anchor="middle" font-size="9.5" fill="#e2e8f0">28 tests</text>
 
   <!-- hex_grid -->
   <rect x="280" y="360" width="200" height="96" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>

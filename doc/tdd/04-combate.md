@@ -1,11 +1,14 @@
 # 04 — Combate
 
 `src/combat_system.rs` implementa la resolución de ataques: triángulo de rasgos,
-bono de altura, flanqueo colectivo, suelo de daño y reparto de XP. Está **montado
-en el `App` y testado (20 tests)**, pero hoy **ningún sistema del juego emite
-`EventoAtaque`**: el único emisor son los tests de la batería (la orden de ataque
-por clic es el paso 010 pendiente, ver `TODO.md`). Las reglas canónicas viven en
-[GDD 03](../gdd/readme.md) y la teoría en
+bono de altura, flanqueo colectivo, suelo de daño y reparto de XP. Está
+**montado en el `App`, testado (20 tests) y conectado al juego real**: desde el
+plan 044 el clic sobre un enemigo **adyacente** hace que
+`sistema_movimiento_tactico` emita `EventoAtaque`, y desde el 046 la cadena
+completa ocurre en la app real — el enemigo de prueba del doc 010 (50 HP) muere
+en 2 clics del héroe y `gestionar_bajas` borra su ficha (verificado en ejecución y
+cubierto end-to-end por `el_enemigo_de_la_escena_muere_en_dos_golpes`, plan 047).
+Las reglas canónicas viven en [GDD 03](../gdd/readme.md) y la teoría en
 [`doc/conceptos/sistema_combate/`](../conceptos/sistema_combate/readme.md).
 
 ![Pipeline de resolución de un ataque](assets/04-combate/pipeline-resolucion.svg)
