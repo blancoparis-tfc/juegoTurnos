@@ -11,10 +11,14 @@
          "command": ["bevy_brp_mcp"],
          // Ponlo en true cuando no estés depurando el juego en vivo para ahorrar contexto
          "disabled": false
-       }
+       },
+       "windows-mcp": {
+         "type": "local",
+         "command": ["uvx", "windows-mcp", "serve"]
+       },
      }
    },
-  "instructions": ["AGENTES.md"],
+
   "agents": {
     "plan": {
       "permissions": [

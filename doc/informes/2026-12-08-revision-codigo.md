@@ -39,7 +39,7 @@ combate (o unificar `TipoTerreno`/`Elevacion`).
 ### 3. El `Update` no encadenado **no garantiza orden**
 
 `main.rs:71-84` añade los 9 sistemas en una tupla **sin `.chain()` ni `.before()`/`.after()`**:
-Bevy los puede ejecutar en paralelo o en orden indeterminado. `AGENTES.md` dice que «el
+Bevy los puede ejecutar en paralelo o en orden indeterminado. `AGENTS.md` dice que «el
 orden importa», pero el código no lo fuerza. Riesgos concretos:
 
 - `gestionar_avance_turno` podría correr **antes** que `sistema_movimiento_tactico`:

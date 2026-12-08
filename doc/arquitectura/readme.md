@@ -13,7 +13,7 @@
 > `configurar_escena → dibujar_tablero_inicial → calcular_linea_de_tiempo`: deudas 3 y 6
 > cerradas y la 4 casi — hay cámara y fichas en escena). La fuente de verdad
 > es `src/`: este documento la describe con `archivo:línea`, y
-> [AGENTES.md → «Mapa de arquitectura ECS»](../../AGENTES.md) obliga a actualizarlo **en el mismo
+> [AGENTS.md → «Mapa de arquitectura ECS»](../../AGENTS.md) obliga a actualizarlo **en el mismo
 > commit** de cualquier cambio que lo afecte. Al final tienes el comando grep para comprobar que
 > el mapa sigue fresco.
 
@@ -145,7 +145,7 @@ en `game_systems::tests`).
   `EventoFinRondaGlobal`) → `sistema_economia_ronda` (cobra mantenimiento, suma los ingresos
   simulados de casas, recorta la tesorería a 0 en bancarrota y recarga los PA).
 - **Orden que importa**: `calcular_linea_de_tiempo` corre en `Startup` (antes que cualquier
-  `Update`, así que la regla de `AGENTES.md` de ir antes que `sistema_movimiento_tactico` se
+  `Update`, así que la regla de `AGENTS.md` de ir antes que `sistema_movimiento_tactico` se
   cumple por etapa); `procesar_combate` antes que `gestionar_bajas` (el mensaje se escribe
   y se lee en el mismo frame); el picking tras `TransformSystems::Propagate`.
 
@@ -156,7 +156,7 @@ en `game_systems::tests`).
    8 llanuras tras el Startup ([batería de render](../tests/bateria-tests-render-system.md), bloque 1).
 2. **Orden de sistemas no fijado en `Update`**: los diez registrados van en una tupla suelta,
    sin `.chain()` ni `before/after` (la cadena de `Startup` sí está encadenada desde el plan
-   041). `AGENTES.md` exige `calcular_linea_de_tiempo` antes que `sistema_movimiento_tactico`
+   041). `AGENTS.md` exige `calcular_linea_de_tiempo` antes que `sistema_movimiento_tactico`
    (hoy se cumple por etapa: `Startup` corre antes que todo `Update`) y el picking debe ir
    **tras `TransformSystems::Propagate`**.
 3. ~~**Faltan dos registros**: `dibujar_tablero_inicial` y `calcular_linea_de_tiempo`~~ —
@@ -206,10 +206,11 @@ Desde la raiz del repo (los numeros de linea de las tablas deben coincidir con e
 
 ```powershell
 # recuento por categoria: 20 propias (11 Component + 4 Resource + 5 Message)
-# + 10 andamios de test (OrdenPrueba y MuertesDetectadas en combat_system;
+# + 12 andamios de test (OrdenPrueba y MuertesDetectadas en combat_system;
 #   OrdenPendiente, OrdenesPendientes, FinsDeTurnoPendientes, FinsDeTurnoDetectados,
 #   FinsDeRondaDetectados, AtaquesDetectados y MuertesPendientes en game_systems;
-#   OrdenesCapturadas en render_system) = 30 lineas
+#   OrdenesCapturadas en render_system; GolpePendiente y FinsDeRondaDetectados en
+#   main.rs) = 32 lineas
 Select-String -Path src\*.rs -Pattern "derive\((Component|Resource|Message)"
 # debe listar las 10 lineas de registro de PRODUCCION de main.rs (3 init_resource
 # + 5 add_message + 2 add_systems: el Startup encadenado con 3 sistemas y el
@@ -222,4 +223,4 @@ Select-String -Path src\main.rs -Pattern "add_systems|add_message|init_resource"
 
 Si `main.rs` gana o pierde un `add_systems`, o nace/muere un `derive(Component|Resource|Message)`,
 o cambia la firma de un sistema, actualiza la tabla afectada y la figura correspondiente en el
-mismo commit (regla en `AGENTES.md`).
+mismo commit (regla en `AGENTS.md`).

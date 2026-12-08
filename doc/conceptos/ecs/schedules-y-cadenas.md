@@ -16,7 +16,7 @@
    `.chain()`, Bevy aplica los `Commands` pendientes **entre eslabones** (`ApplyDeferred`), así cada
    sistema ve el mundo que produjo el anterior.
 3. Los 9 sistemas de `Update` van en **tupla suelta** (deuda 2 del mapa ECS): hoy funciona porque se
-   hablan por mensajes, pero el orden fino no está fijado — y la regla de `AGENTES.md` se cumple
+   hablan por mensajes, pero el orden fino no está fijado — y la regla de `AGENTS.md` se cumple
    «gratis» porque `Startup` siempre completa antes que el primer `Update`.
 
 ## El arranque real, pieza por pieza
@@ -92,4 +92,4 @@ posición por velocidad. Anotado también en la batería de `main` («Qué NO cu
 - Dónde vive cada sistema y quién lo registró: [mapa ECS](../../arquitectura/readme.md).
 - Por qué los tests necesitan `.chain()` para verificar espías:
   [comandos-diferidos.md](comandos-diferidos.md) y la [batería de combate](../../tests/bateria-tests-combat-system.md).
-- La regla de orden canónica: `AGENTES.md` y [GDD 02 — Turnos](../../gdd/02-turnos.md).
+- La regla de orden canónica: `AGENTS.md` y [GDD 02 — Turnos](../../gdd/02-turnos.md).

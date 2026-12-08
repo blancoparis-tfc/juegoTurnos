@@ -131,7 +131,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 ### Usuarios
 - [x] Crear archivo README.md básico
 - [ ] Añadir sección de instalación detallada (el README ya tiene "Compilación y Ejecución" y un "Contribuir" breve; falta detalle de prerequisitos por SO)
-- [x] Escribir guía de desarrollo para contribuyentes → `AGENTES.md` documenta estructura, comandos y convenciones del repo — 2026-11-29
+- [x] Escribir guía de desarrollo para contribuyentes → `AGENTS.md` documenta estructura, comandos y convenciones del repo — 2026-11-29
 - [ ] Crear documentación de API con rustdoc (`cargo doc`)
 - [ ] Añadir ejemplos de integración con Bevy → cubierto de hecho por los 48 pasos de `doc/Parte1`–`Parte5` → marcar cuando se cierre la edición de docs → 2026-11-30
 

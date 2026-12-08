@@ -44,7 +44,7 @@ Con 014 hay que comprobar ambas pinzas de nuevo: un atacante con lluvia `×0.80`
 Hoy el código **no** tiene ninguna de las etapas de 014: no hay recurso de clima/terreno en el pipeline, la defensa usa `perfil_def.defensa_base` sin bono de terreno ni `max(0,·)` (el `max(0, …)` de la fórmula del GDD aún no está, `combat_system.rs:133-138`), y la rama `×0.75` del contraataque (012) tampoco. Son diferencias *conscientes* — el GDD marca el diseño objetivo y los pasos lo persiguen — pero al cerrar 014:
 
 - **no copies cifras del GDD al código sin enlazar**: deja el comentario con la sección («GDD 06 §Clima») junto a cada constante, como hacen ya las de altura («Sección 2 del GDD», `combat_system.rs:118`);
-- **no copies cifras del código a los documentos** como si fueran diseño: los documentos de test/conceptos muestran la cifra del código actual **diciendo que puede diferir** (esta misma regla está en `AGENTES.md`);
+- **no copies cifras del código a los documentos** como si fueran diseño: los documentos de test/conceptos muestran la cifra del código actual **diciendo que puede diferir** (esta misma regla está en `AGENTS.md`);
 - y **el disparador del clima sigue abierto** (GDD 06 avisa: ningún sistema activa Lluvia/Niebla todavía): 014 no solo apila modificadores, tiene que cerrar ese hueco de diseño — si lo cambia, el GDD se actualiza primero.
 
 ## Relacionado

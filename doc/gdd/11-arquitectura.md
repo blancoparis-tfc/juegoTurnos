@@ -38,7 +38,7 @@ Módulos reales hoy: `main.rs`, `hex_grid.rs`, `game_systems.rs` (✅) — el re
 
 ## ⚠️ Desviaciones del doc 037 frente al proyecto real
 
-- 037 fija `bevy = "0.15"` y `edition = "2021"`: **el repo manda Bevy 0.20.1 y edition 2024** (AGENTES.md). El GDD registra la versión real; las APIs de los docs de paso se interpretan contra 0.20.1.
+- 037 fija `bevy = "0.15"` y `edition = "2021"`: **el repo manda Bevy 0.20.1 y edition 2024** (AGENTS.md). El GDD registra la versión real; las APIs de los docs de paso se interpretan contra 0.20.1.
 - 037 dibuja el crate en subcarpeta `hex_tactics/`: desde 2026-11-29 el crate vive en la **raíz del repo**.
 - 037 añade `rand = "0.8"` como dependencia: no está aún en `Cargo.toml` (hace falta para 022, generar semillas/mapas 💡→📝).
 

@@ -147,4 +147,4 @@ Los documentos de paso citan literalmente «Sección 2/4/6 del GDD» — ese GDD
 
 Última revisión: 2026-11-29 (generación inicial a partir de `doc/Parte1`–`Parte5`; ese mismo día se aplicaron los 5 huecos de la auditoría de `doc/informes/` según el plan 009, y se añadieron los 19 diagramas SVG del plan 010).
 
-Otro mapa que se mantiene vivo junto a este: [`doc/arquitectura/readme.md`](../arquitectura/readme.md), el inventario ECS con `archivo:línea` (regla en `AGENTES.md` → «Mapa de arquitectura ECS»). Las cifras de esa guía son las del código actual; si difieren de las de diseño, el GDD manda.
+Otro mapa que se mantiene vivo junto a este: [`doc/arquitectura/readme.md`](../arquitectura/readme.md), el inventario ECS con `archivo:línea` (regla en `AGENTS.md` → «Mapa de arquitectura ECS»). Las cifras de esa guía son las del código actual; si difieren de las de diseño, el GDD manda.

@@ -39,7 +39,7 @@ es la capa intermedia que explica **cómo está construido hoy** el juego.
 - Todo en español, como el resto del repo.
 - SVGs en ficheros separados bajo `assets/<nombre-del-md>/` (y `assets/readme/`
   para esta guía), con la hoja de estilo de
-  [AGENTES.md → «Documentación visual»](../../AGENTES.md): fondo `#0f172a`,
+  [AGENTS.md → «Documentación visual»](../../AGENTS.md): fondo `#0f172a`,
   acentos cian/ámbar/rojo/verde/azul, hexágonos pointy-top.
 - Las referencias `archivo:línea` son de la fotografía 2026-12-08; la fuente de
   verdad es `src/` y el mapa que la verifica es

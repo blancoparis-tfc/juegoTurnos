@@ -60,6 +60,6 @@
 <rect x="870.0" y="462.0" width="250.0" height="44.0" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
 <text x="995.0" y="489.0" font-size="12" fill="#e2e8f0" text-anchor="middle">actualizar_indicadores_rango</text>
 
-<text x="30.0" y="556.0" font-size="12" fill="#94a3b8" text-anchor="start">la regla de AGENTES.md («calcular_linea_de_tiempo antes que sus consumidores») se cumple POR ETAPA: Startup &lt; Update.</text>
+<text x="30.0" y="556.0" font-size="12" fill="#94a3b8" text-anchor="start">la regla de AGENTS.md («calcular_linea_de_tiempo antes que sus consumidores») se cumple POR ETAPA: Startup &lt; Update.</text>
 <text x="30.0" y="576.0" font-size="12" fill="#f87171" text-anchor="start">ojo: las unidades que spawnen despues (enemigos 010, oleadas 030) NO ENTRARAN en la cola — se calcula una sola vez.</text>
 </svg>

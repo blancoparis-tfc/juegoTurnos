@@ -131,7 +131,7 @@ pub fn calcular_linea_de_tiempo(
 ///      emite `EventoAtaque` (lo consume `procesar_combate`).
 ///
 /// Requiere que `calcular_linea_de_tiempo` haya corrido **antes** (regla de
-/// `AGENTES.md`): sin cola no hay unidad activa y nada se mueve.
+/// `AGENTS.md`): sin cola no hay unidad activa y nada se mueve.
 pub fn sistema_movimiento_tactico(
     // Lectura de las órdenes del fotograma: lleva un cursor propio, así cada
     // sistema consume solo los mensajes que todavía no ha visto.
