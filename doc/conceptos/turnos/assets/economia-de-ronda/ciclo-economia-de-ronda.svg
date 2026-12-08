@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 730" width="100%" role="img" aria-label="Cierre de ronda y economia de evento">
+<style>text{font-family:system-ui,Segoe UI,Arial,sans-serif}</style>
+<defs>
+<marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 Z" fill="#94a3b8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1180" height="730" rx="12" fill="#0f172a"/>
+<text x="30.0" y="40.0" font-size="16" fill="#e2e8f0" text-anchor="start">cierre de ronda: la economia vive de un solo evento</text>
+
+<rect x="20.0" y="70.0" width="150.0" height="92.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="95.0" y="102.0" font-size="13" fill="#e2e8f0" text-anchor="middle">Espacio</text>
+<text x="95.0" y="122.0" font-size="11" fill="#94a3b8" text-anchor="middle">KeyCode::Space</text>
+<text x="95.0" y="140.0" font-size="11" fill="#94a3b8" text-anchor="middle">just_pressed</text>
+
+<rect x="210.0" y="70.0" width="210.0" height="92.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="315.0" y="102.0" font-size="13" fill="#4ade80" text-anchor="middle">detectar_input_fin_turno</text>
+<text x="315.0" y="122.0" font-size="11" fill="#94a3b8" text-anchor="middle">(Update) escribe</text>
+<text x="315.0" y="140.0" font-size="12" fill="#38bdf8" text-anchor="middle">EventoFinTurno</text>
+
+<rect x="460.0" y="70.0" width="210.0" height="92.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="565.0" y="102.0" font-size="13" fill="#4ade80" text-anchor="middle">gestionar_avance_turno</text>
+<text x="565.0" y="122.0" font-size="11" fill="#94a3b8" text-anchor="middle">(Update) indice_actual += 1;</text>
+<text x="565.0" y="140.0" font-size="11" fill="#94a3b8" text-anchor="middle">si cola vacia, no hace nada</text>
+
+<rect x="710.0" y="70.0" width="200.0" height="92.0" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="810.0" y="98.0" font-size="13" fill="#f59e0b" text-anchor="middle">indice >= len:</text>
+<text x="810.0" y="118.0" font-size="11" fill="#94a3b8" text-anchor="middle">reinicia a 0 y escribe</text>
+<text x="810.0" y="138.0" font-size="12" fill="#38bdf8" text-anchor="middle">EventoFinRondaGlobal</text>
+
+<rect x="950.0" y="70.0" width="210.0" height="92.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="1055.0" y="102.0" font-size="13" fill="#4ade80" text-anchor="middle">sistema_economia_ronda</text>
+<text x="1055.0" y="122.0" font-size="11" fill="#94a3b8" text-anchor="middle">(Update) lector unico del</text>
+<text x="1055.0" y="140.0" font-size="11" fill="#94a3b8" text-anchor="middle">evento: un evento = una ronda</text>
+
+<line x1="170.0" y1="116.0" x2="206.0" y2="116.0" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+<line x1="420.0" y1="116.0" x2="456.0" y2="116.0" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+<line x1="670.0" y1="116.0" x2="706.0" y2="116.0" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+<line x1="910.0" y1="116.0" x2="946.0" y2="116.0" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+<rect x="20.0" y="200.0" width="1140.0" height="420.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="40.0" y="232.0" font-size="14" fill="#e2e8f0" text-anchor="start">cada EventoFinRondaGlobal cobra una ronda (orden real del codigo, game_systems.rs):</text>
+
+<rect x="44.0" y="252.0" width="1092.0" height="62.0" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="64.0" y="278.0" font-size="13" fill="#f59e0b" text-anchor="start">1. mantenimiento: -suma de costo_mantenimiento</text>
+<text x="64.0" y="298.0" font-size="12" fill="#94a3b8" text-anchor="start">solo los que NO son heroe (es_heroe); hoy: soldado -10, el heroe no paga</text>
+
+<rect x="44.0" y="326.0" width="1092.0" height="62.0" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+<text x="64.0" y="352.0" font-size="13" fill="#4ade80" text-anchor="start">2. ingresos: +30</text>
+<text x="64.0" y="372.0" font-size="12" fill="#94a3b8" text-anchor="start">simulado: 3 casas x 10 (el diseno objetivo los lee del tablero, GDD 05)</text>
+
+<rect x="44.0" y="400.0" width="1092.0" height="62.0" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="64.0" y="426.0" font-size="13" fill="#38bdf8" text-anchor="start">3. tesoreria.dinero += balance  (traza: Balance de Ronda)</text>
+<text x="64.0" y="446.0" font-size="12" fill="#94a3b8" text-anchor="start">con el roster de hoy (soldado 10 vs ingresos 30) el balance es +20 por ronda</text>
+
+<rect x="44.0" y="474.0" width="1092.0" height="62.0" rx="8" fill="#0f172a" stroke="#f87171" stroke-width="1.5"/>
+<text x="64.0" y="500.0" font-size="13" fill="#f87171" text-anchor="start">4. si dinero &lt; 0: se recorta a 0 (bancarrota)</text>
+<text x="64.0" y="520.0" font-size="12" fill="#94a3b8" text-anchor="start">el aviso de «Hambruna» es huerfano: la penalidad no existe (decision abierta, GDD 12)</text>
+
+<rect x="44.0" y="548.0" width="1092.0" height="56.0" rx="8" fill="#0f172a" stroke="#60a5fa" stroke-width="1.5"/>
+<text x="64.0" y="572.0" font-size="13" fill="#60a5fa" text-anchor="start">5. reset de PA: pa.actuales = pa.maximos para todas las unidades</text>
+<text x="64.0" y="592.0" font-size="12" fill="#94a3b8" text-anchor="start">la economia y la recarga viajan en el mismo evento: cerrar ronda es un unico acto atomico</text>
+
+<text x="30.0" y="654.0" font-size="12" fill="#94a3b8" text-anchor="start">MessageReader no repite lecturas: cada evento se cobra una sola vez, y los tests disparan el evento a mano</text>
+<text x="30.0" y="674.0" font-size="12" fill="#94a3b8" text-anchor="start">(bloque 4 de la bateria de game_systems). Cifras canonicas: solo en el GDD 05.</text>
+</svg>

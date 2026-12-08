@@ -189,9 +189,12 @@ Desde la raiz del repo (los numeros de linea de las tablas deben coincidir con e
 #   OrdenPendiente, OrdenesPendientes, FinsDeTurnoPendientes, FinsDeTurnoDetectados
 #   y FinsDeRondaDetectados en game_systems; OrdenesCapturadas en render_system) = 28 lineas
 Select-String -Path src\*.rs -Pattern "derive\((Component|Resource|Message)"
-# debe listar las 10 lineas de registro de main.rs (3 init_resource + 5 add_message
-# + 2 add_systems: el Startup encadenado con 3 sistemas y el Update con los 9)
-# y cuadrar con la columna «Registrado en main.rs» de la seccion 1
+# debe listar las 10 lineas de registro de PRODUCCION de main.rs (3 init_resource
+# + 5 add_message + 2 add_systems: el Startup encadenado con 3 sistemas y el
+# Update con los 9) y cuadrar con la columna «Registrado en main.rs» de la seccion 1.
+# Ojo: el grep en bruto tambien pilla el modulo #[cfg(test)] de main.rs (cada test
+# monta su App con init_resource/add_systems), asi que cuenta mas lineas de las 10;
+# las filas de test no van a la tabla.
 Select-String -Path src\main.rs -Pattern "add_systems|add_message|init_resource"
 ```
 

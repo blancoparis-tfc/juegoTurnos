@@ -99,11 +99,11 @@ Lo interesante no son los centros sino **las esquinas**. En el vértice común a
 
 Y es justo la propiedad que ya está fijada por test: ver el **bloque 7** de [bateria-tests-hex-grid.md](../../tests/bateria-tests-hex-grid.md), con una figura por test.
 
-## 6. Estado en el repo (2026-12-05)
+## 6. Estado en el repo (2026-12-08)
 
 - `desde_pixel` y `redondeo_cubico` **están implementadas** en `src/hex_grid.rs` (escritas en el paso 006, con doc comment desde la sesión 030). `redondeo_cubico` es privada del módulo; se prueba desde el propio módulo de tests del archivo, que ve los detalles internos.
 - La batería fija ocho casos: los valores del paso 006, la ida y vuelta en el disco de radio 3 con dos radios, el invariante `q + r + s = 0` en un barrido de 1936 puntos (más el acotado de componentes), la casilla más cercana por fuerza bruta, el eje de mayor error del redondeo cúbico, dos empates de redondeo, el signo de `y` y el vértice común a tres casillas.
-- Lo que **no** cubre la matemática: el puente ventana → mundo. Ese tramo ya está implementado en `render_system::detectar_clic_tablero` (`viewport_to_world_2d`) y testado headless con cámara y ventana de mentira en el bloque 3 de la [batería de `render_system`](../../tests/bateria-tests-render-system.md); lo que sigue sin existir es la cámara ortográfica de la app real (paso 024), así que el picking aún no corre en la ventana del juego.
+- Lo que **no** cubre la matemática: el puente ventana → mundo. Ese tramo ya está implementado en `render_system::detectar_clic_tablero` (`viewport_to_world_2d`) y testado headless con cámara y ventana de mentira en el bloque 3 de la [batería de `render_system`](../../tests/bateria-tests-render-system.md); y desde el plan 041 la app real tiene su `Camera2d` y sus dos fichas (`configurar_escena`), así que **el picking ya corre en la ventana del juego** (clic → orden → movimiento probado en vivo). El zoom/paneo del paso 024 sigue pendiente.
 
 ## Precisión flotante
 

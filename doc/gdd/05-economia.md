@@ -4,7 +4,7 @@
 
 ## 💰 Economía durante la batalla (003) ✅*
 
-*\*Implementado y con tests en `src/game_systems.rs`, pero aún no registrado en `main.rs` (ver TODO).*
+*\*Implementado y con tests en `src/game_systems.rs`, registrado en `Update` de `main.rs` desde el plan 040: solo corre al recibir `EventoFinRondaGlobal`.*
 
 Al terminar cada ronda global (`sistema_economia_ronda`):
 

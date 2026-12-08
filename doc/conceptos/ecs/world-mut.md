@@ -73,7 +73,7 @@ assert_eq!(query.iter(app.world()).len(), 9);                // iterar con &Worl
 
 ### 3. Montar el mundo fuera de un schedule (arranque)
 
-El mismo mecanismo sirve en el código de producción: construir el tablero o insertar recursos iniciales *antes* de que corra ningún sistema, o dentro de un sistema exclusivo. En este repo **todavía no existe ese caso**: `main.rs` solo añade `DefaultPlugins` y ni siquiera registra los recursos de `game_systems.rs` (ver [`TODO.md`](../../../TODO.md)). Cuando se conecten, la opción idiomática será un sistema `Startup` con `Commands` (como `dibujar_tablero_inicial`, `src/render_system.rs:37`), no `world_mut()` repartido por el juego.
+El mismo mecanismo sirve en el código de producción: construir el tablero o insertar recursos iniciales *antes* de que corra ningún sistema, o dentro de un sistema exclusivo. En este repo el arranque **ya no usa `world_mut()`**: `main.rs` registra los 3 recursos con `init_resource` y el mundo lo monta la cadena de `Startup` con `Commands` (`configurar_escena → dibujar_tablero_inicial → calcular_linea_de_tiempo`, plan 041) — exactamente la opción idiomática que este documento anticipaba. `world_mut()` queda reservado a los tests, que montan su `App` a mano.
 
 ## Cuándo NO: dentro de un sistema normal
 

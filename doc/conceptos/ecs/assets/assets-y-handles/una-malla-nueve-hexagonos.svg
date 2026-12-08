@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" width="100%" role="img" aria-label="Assets compartidos y handles">
+<style>text{font-family:system-ui,Segoe UI,Arial,sans-serif}</style>
+<defs>
+<marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 Z" fill="#94a3b8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1180" height="640" rx="12" fill="#0f172a"/>
+<text x="30.0" y="40.0" font-size="16" fill="#e2e8f0" text-anchor="start">una malla para nueve hexagonos: los datos viven en Assets, la entidad solo guarda el Handle</text>
+
+<rect x="40.0" y="70.0" width="360.0" height="170.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="60.0" y="98.0" font-size="13" fill="#e2e8f0" text-anchor="start">Assets&lt;Mesh&gt; — la geometria (una instancia)</text>
+<polygon points="130.0,150.0 151.6,162.5 151.6,187.5 130.0,200.0 108.4,187.5 108.4,162.5" fill="#598c4d" stroke="#334155" stroke-width="1.5"/>
+<text x="130.0" y="228.0" font-size="11" fill="#94a3b8" text-anchor="middle">hexagono (RegularPolygon)</text>
+<circle cx="300.0" cy="175.0" r="26.0" fill="#3399e6" stroke="#334155" stroke-width="1.5"/>
+<text x="300.0" y="228.0" font-size="11" fill="#94a3b8" text-anchor="middle">circulo (Circle)</text>
+
+<rect x="440.0" y="70.0" width="320.0" height="170.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="460.0" y="98.0" font-size="13" fill="#e2e8f0" text-anchor="start">Assets&lt;ColorMaterial&gt; — cuatro colores</text>
+<rect x="460.0" y="118.0" width="60.0" height="24.0" rx="5" fill="#598c4d"/>
+<text x="530.0" y="135.0" font-size="11" fill="#94a3b8" text-anchor="start">llanura</text>
+<rect x="460.0" y="150.0" width="60.0" height="24.0" rx="5" fill="#8c734d"/>
+<text x="530.0" y="167.0" font-size="11" fill="#94a3b8" text-anchor="start">colina</text>
+<rect x="620.0" y="118.0" width="60.0" height="24.0" rx="5" fill="#3399e6"/>
+<text x="650.0" y="135.0" font-size="11" fill="#0f172a" text-anchor="middle">heroe</text>
+<rect x="620.0" y="150.0" width="60.0" height="24.0" rx="5" fill="#33d966"/>
+<text x="650.0" y="167.0" font-size="11" fill="#0f172a" text-anchor="middle">soldado</text>
+<text x="460.0" y="215.0" font-size="11" fill="#94a3b8" text-anchor="start">materials.add(Color::srgb(..)) devuelve un Handle</text>
+
+<rect x="800.0" y="70.0" width="340.0" height="170.0" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="820.0" y="98.0" font-size="13" fill="#38bdf8" text-anchor="start">Handle = referencia, no copia</text>
+<text x="820.0" y="126.0" font-size="12" fill="#94a3b8" text-anchor="start">clonar un Handle no duplica el asset;</text>
+<text x="820.0" y="146.0" font-size="12" fill="#94a3b8" text-anchor="start">el asset vive mientras exista al menos</text>
+<text x="820.0" y="166.0" font-size="12" fill="#94a3b8" text-anchor="start">un Handle fuerte (rustdoc de</text>
+<text x="820.0" y="186.0" font-size="12" fill="#94a3b8" text-anchor="start">bevy_asset::Handle, 0.20.1)</text>
+
+<line x1="150.0" y1="240.0" x2="150.0" y2="376.0" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+<line x1="330.0" y1="240.0" x2="420.0" y2="376.0" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+<line x1="310.0" y1="205.0" x2="700.0" y2="376.0" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+<line x1="345.0" y1="215.0" x2="980.0" y2="376.0" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+<line x1="500.0" y1="240.0" x2="180.0" y2="376.0" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#flecha)"/>
+<line x1="560.0" y1="240.0" x2="460.0" y2="376.0" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#flecha)"/>
+<line x1="660.0" y1="240.0" x2="740.0" y2="376.0" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#flecha)"/>
+<line x1="700.0" y1="240.0" x2="1020.0" y2="376.0" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#flecha)"/>
+<text x="44.0" y="330.0" font-size="11" fill="#60a5fa" text-anchor="start">solidas: Mesh2d(handle)  ·  discontinuas: MeshMaterial2d(handle)</text>
+
+<rect x="40.0" y="380.0" width="250.0" height="140.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="60.0" y="408.0" font-size="13" fill="#4ade80" text-anchor="start">CasillaVisual (llanura)</text>
+<text x="60.0" y="434.0" font-size="12" fill="#94a3b8" text-anchor="start">Mesh2d -&gt; hexagono</text>
+<text x="60.0" y="454.0" font-size="12" fill="#94a3b8" text-anchor="start">MeshMaterial2d -&gt; verde</text>
+<text x="60.0" y="484.0" font-size="11" fill="#94a3b8" text-anchor="start">8 de las 9 casillas</text>
+
+<rect x="320.0" y="380.0" width="250.0" height="140.0" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="340.0" y="408.0" font-size="13" fill="#f59e0b" text-anchor="start">CasillaVisual (colina)</text>
+<text x="340.0" y="434.0" font-size="12" fill="#94a3b8" text-anchor="start">Mesh2d -&gt; el MISMO hexagono</text>
+<text x="340.0" y="454.0" font-size="12" fill="#94a3b8" text-anchor="start">MeshMaterial2d -&gt; marron</text>
+<text x="340.0" y="484.0" font-size="11" fill="#94a3b8" text-anchor="start">la colina no tiene geometria propia</text>
+
+<rect x="600.0" y="380.0" width="250.0" height="140.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="620.0" y="408.0" font-size="13" fill="#38bdf8" text-anchor="start">Unidad: heroe</text>
+<text x="620.0" y="434.0" font-size="12" fill="#94a3b8" text-anchor="start">Mesh2d -&gt; circulo</text>
+<text x="620.0" y="454.0" font-size="12" fill="#94a3b8" text-anchor="start">MeshMaterial2d -&gt; azul</text>
+<text x="620.0" y="484.0" font-size="11" fill="#94a3b8" text-anchor="start">configurar_escena (main.rs)</text>
+
+<rect x="880.0" y="380.0" width="250.0" height="140.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="900.0" y="408.0" font-size="13" fill="#33d966" text-anchor="start">Unidad: soldado</text>
+<text x="900.0" y="434.0" font-size="12" fill="#94a3b8" text-anchor="start">Mesh2d -&gt; el MISMO circulo</text>
+<text x="900.0" y="454.0" font-size="12" fill="#94a3b8" text-anchor="start">MeshMaterial2d -&gt; verde</text>
+<text x="900.0" y="484.0" font-size="11" fill="#94a3b8" text-anchor="start">distinto color, misma ficha</text>
+
+<text x="30.0" y="566.0" font-size="12" fill="#94a3b8" text-anchor="start">total del repo: 2 mallas y 4 materiales para 11 entidades dibujadas; el test</text>
+<text x="30.0" y="586.0" font-size="12" fill="#94a3b8" text-anchor="start">las_nueve_casillas_comparten_malla (bateria de render, bloque 1) fija el contrato.</text>
+</svg>

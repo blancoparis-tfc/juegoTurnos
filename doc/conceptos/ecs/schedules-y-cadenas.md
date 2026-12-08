@@ -1,0 +1,95 @@
+# Schedules y cadenas: cuándo corre cada sistema
+
+> Concepto. Explica los dos *schedules* que usa el repo (`Startup` y `Update`), por qué el arranque
+> es una **cadena** `.chain()` y no una tupla suelta, y qué implica que la línea de iniciativa se
+> calcule **una sola vez**. Comprobado contra `src/main.rs` (2026-12-08) y la fuente de Bevy
+> 0.20.1; el mecanismo de `Commands` entre eslabones ya está explicado en
+> [comandos-diferidos.md](comandos-diferidos.md) — aquí se ve aplicado.
+
+![cadena de Startup y tupla de Update](assets/schedules-y-cadenas/cadena-startup-update.svg)
+
+## La idea en tres frases
+
+1. Bevy organiza los sistemas en **schedules**: `Startup` corre **una vez** al arrancar (el mundo
+   nace), `Update` corre **en cada fotograma** (el juego vive). El repo solo usa esos dos.
+2. El arranque del repo es una **cadena explícita**: escena → tablero → línea de tiempo. Con
+   `.chain()`, Bevy aplica los `Commands` pendientes **entre eslabones** (`ApplyDeferred`), así cada
+   sistema ve el mundo que produjo el anterior.
+3. Los 9 sistemas de `Update` van en **tupla suelta** (deuda 2 del mapa ECS): hoy funciona porque se
+   hablan por mensajes, pero el orden fino no está fijado — y la regla de `AGENTES.md` se cumple
+   «gratis» porque `Startup` siempre completa antes que el primer `Update`.
+
+## El arranque real, pieza por pieza
+
+```rust
+// src/main.rs (resumen)
+.add_systems(
+    Startup,
+    (configurar_escena, dibujar_tablero_inicial, calcular_linea_de_tiempo).chain(),
+)
+```
+
+El orden no es cosmético — cada eslabón **consume lo que el anterior fabricó**:
+
+| Eslabón | Fabrica | Consume |
+|---|---|---|
+| `configurar_escena` (`main.rs:88`) | `Camera2d`, héroe y soldado (con malla, materiales, stats) | — (nada que leer) |
+| `dibujar_tablero_inicial` (`render_system.rs:53`) | 9 casillas `Mesh2d` + relleno de `TableroTactico` | los `Assets` del mundo |
+| `calcular_linea_de_tiempo` (`game_systems.rs:84`) | `ColaIniciativa` ordenada por velocidad | **las entidades que spawnó `configurar_escena`** |
+
+Si se invirtieran los dos últimos, la cola nacería **vacía** (aún no hay unidades con
+`Estadisticas`); si `calcular_linea_de_tiempo` corriera antes del spawn, igual. La cadena fija ese
+contrato en el schedule, no en la buena suerte del orden de los tests.
+
+## Por qué `.chain()` y no una tupla
+
+En una tupla suelta de `Startup`, Bevy puede ejecutar los sistemas **en cualquier orden** dentro de
+la pasada. Con `.chain()`:
+
+- el orden es el escrito;
+- los `Commands` de un eslabón (spawns, inserts) se aplican **antes** del siguiente — `ApplyDeferred`
+  corre entre sistemas con dependencia directa (verificado contra la fuente de `bevy_app` 0.20.1 y
+  contado en [comandos-diferidos.md](comandos-diferidos.md));
+- el test `la_cadena_de_startup_ordena_la_iniciativa` de la
+  [batería de `main`](../../tests/bateria-tests-main.md) fija exactamente este contrato: tras
+  arrancar la app de test, la cola contiene al héroe y al soldado **ordenados**.
+
+## Update: 9 sistemas que se hablan por mensajes
+
+El `Update` del repo es una tupla suelta a propósito: los eslabones del ciclo (clic → orden →
+movimiento → sincronizar; Espacio → avance → economía) se comunican con **mensajes**, no con el
+orden de ejecución. Un `MessageReader` solo ve lo que su cursor no ha consumido, así que el grafo
+funciona aunque Bevy baraje el orden dentro del fotograma. Lo que sí importa y sigue sin fijar
+(deuda 2 del [mapa ECS](../../arquitectura/readme.md)):
+
+- `procesar_combate` antes que `gestionar_bajas` (el mensaje de muerte se escribe y se lee en el
+  mismo fotograma — hoy lo garantizan los tests, no el schedule);
+- el picking **tras** `TransformSystems::Propagate` (los `GlobalTransform` tienen que estar al día
+  para `viewport_to_world_2d`).
+
+## El coste de calcular la cola una sola vez
+
+`calcular_linea_de_tiempo` vive en `Startup` y **nunca se vuelve a llamar** en la app real: el
+cierre de ronda reinicia `indice_actual = 0` pero no reordena (la fila «cierre → nueva línea» del
+[readme de turnos](../turnos/readme.md) lo marca como pendiente del 009). La consecuencia práctica
+es una trampa de diseño para los pasos venideros:
+
+> Las unidades que spawnen **después** del arranque — los enemigos del 010, las oleadas del 030 —
+> **no entrarán en la cola** aunque tengan `Estadisticas`, porque nadie las cuenta.
+
+Cuando llegue el 010, la solución natural es mover (o duplicar) el cálculo: recalcular la línea en
+el cierre de ronda (`EventoFinRondaGlobal`) o un sistema que inserte novatas directamente en su
+posición por velocidad. Anotado también en la batería de `main` («Qué NO cubre»).
+
+## Qué NO cubre esta página
+
+- El mecanismo de `Commands`/`ApplyDeferred` en profundidad: [comandos-diferidos.md](comandos-diferidos.md).
+- Otros schedules (`FixedUpdate`, `Last`) y sistemas exclusivos: los usa Bevy, el repo no.
+- El ciclo de turno en sí: [readme de turnos](../turnos/readme.md).
+
+## Relacionado
+
+- Dónde vive cada sistema y quién lo registró: [mapa ECS](../../arquitectura/readme.md).
+- Por qué los tests necesitan `.chain()` para verificar espías:
+  [comandos-diferidos.md](comandos-diferidos.md) y la [batería de combate](../../tests/bateria-tests-combat-system.md).
+- La regla de orden canónica: `AGENTES.md` y [GDD 02 — Turnos](../../gdd/02-turnos.md).

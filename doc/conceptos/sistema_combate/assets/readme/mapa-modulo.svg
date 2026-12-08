@@ -72,5 +72,5 @@
   <text x="34" y="334" fill="#64748b" font-size="8">limpiar_cola_iniciativa (011), futuros contadores</text>
 
   <text x="14" y="400" fill="#f59e0b" font-size="9">Estado hoy: el módulo compila y está declarado en main.rs, pero aún NO registrado en el App:</text>
-  <text x="14" y="414" fill="#f59e0b" font-size="9">faltan add_message::&lt;…&gt; y add_systems(…, (procesar_combate, gestionar_bajas)) — los añade el paso 004.</text>
+  <text x="14" y="414" fill="#f59e0b" font-size="9">registrado en main.rs: add_message de los 2 mensajes y procesar_combate + gestionar_bajas en Update (sin encadenar: deuda 2).</text>
 </svg>

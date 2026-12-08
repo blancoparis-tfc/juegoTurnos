@@ -2,11 +2,19 @@
 
 Aquí va la **teoría** del ciclo de turno que gobierna todos los `src/*.rs` de turno y combate: la cola de iniciativa, quién actúa ahora, y qué se dispara cuando la cola se agota. Las **cifras de diseño** (PA, costes, mantenimientos) viven solo en el [GDD 02 — Sistema de turnos](../../gdd/02-turnos.md); esta carpeta explica la maquinaria, no la reescribe. Los procedimientos para construirlo están en los pasos [003](../../Parte1-Esqueleto/003-Arquitectura-ecs.md), [009](../../Parte1-Esqueleto/009-Fin-de-turnos-y-ciclo-de-rondas.md) y [011](../../Parte1-Esqueleto/011-limpieza-cola-iniciativa.md).
 
-> Estado del código hoy: `calcular_linea_de_tiempo`, `sistema_movimiento_tactico` y `sistema_economia_ronda` existen y están testados en `src/game_systems.rs`, pero **ninguno está registrado en `main.rs`** (prioridad alta del TODO), y los eventos `EventoFinTurno` / `EventoFinRondaGlobal` son aún especificación del 009. Tenlo presente al leer: lo documentado es el diseño que el código persigue.
+> Estado del código hoy (2026-12-08): todo lo de esta carpeta **corre en la app real** —
+> `calcular_linea_de_tiempo` va en la cadena de `Startup` (`configurar_escena →
+> dibujar_tablero_inicial → calcular_linea_de_tiempo`, `src/main.rs`) y `sistema_movimiento_tactico`,
+> `sistema_economia_ronda` y los sistemas del ciclo de turno van en `Update`; los mensajes
+> `EventoFinTurno` / `EventoFinRondaGlobal` son reales (`add_message` + lectores/escritores, cubiertos
+> por las [baterías de `game_systems`](../../tests/bateria-tests-game-systems.md) y de
+> [`main`](../../tests/bateria-tests-main.md)). Lo único que aún no está cableado es el *recálculo* de
+> la línea de tiempo al cerrar ronda: en la app real la cola se ordena una sola vez, en el arranque
+> (la fila «cierre → nueva línea» de la tabla marca el pendiente).
 
 ## La idea en tres frases
 
-1. Al empezar el combate (y al cerrar cada ronda), `calcular_linea_de_tiempo` ordena **todas las unidades vivas de mayor a menor `velocidad`** y deja `indice_actual = 0`: actúa primero la más rápida.
+1. Al empezar el combate (y al cerrar cada ronda —objetivo del 009 que la app real aún no cablea—), `calcular_linea_de_tiempo` ordena **todas las unidades vivas de mayor a menor `velocidad`** y deja `indice_actual = 0`: actúa primero la más rápida.
 2. El recurso `ColaIniciativa` es el único reloj del juego: `orden_unidades: Vec<Entity>` es la línea de tiempo y `indice_actual` apunta a **quién tiene el turno ahora**. Todo lo demás (movimiento, ataque, IA del 023) pregunta ahí en vez de decidir por su cuenta.
 3. Cuando el índice recorre la cola entera, la ronda termina: se resetea a 0 y se emite `EventoFinRondaGlobal`, que en cadena cobra la economía, recarga los Puntos de Acción y avanza el entorno.
 
@@ -25,15 +33,16 @@ Las aristas del diagrama son exactamente los sistemas del 009:
 | turno → fin de turno | `detectar_input_fin_turno` | `Espacio` emite `EventoFinTurno` (durante la IA, la IA misma lo emite al agotar PA: 023) |
 | fin de turno → siguiente índice | `gestionar_avance_turno` | `indice_actual += 1`; si `≥ len`, resetea a 0 y emite `EventoFinRondaGlobal` |
 | cierre → economía + PA | `sistema_economia_ronda` | solo corre al recibir el evento (ya no cada frame): mantenimiento, ingresos, `pa.actuales = pa.maximos` |
-| cierre → nueva línea | `calcular_linea_de_tiempo` | reordena y reinicia el índice para la ronda siguiente |
+| cierre → nueva línea | `calcular_linea_de_tiempo` | reordena y reinicia el índice para la ronda siguiente — **hoy no cableado en la app real**: la cola solo se ordena en `Startup`, así que la ronda siguiente reutiliza el mismo orden |
 
-Y una convención de schedule que el repo hace cumplir (ver `AGENTES.md` y la lista canónica del [GDD 02](../../gdd/02-turnos.md)): **`calcular_linea_de_tiempo` corre antes que los sistemas que consumen la cola** — en particular antes de `sistema_movimiento_tactico`.
+Y una convención de schedule que el repo hace cumplir (ver `AGENTES.md` y la lista canónica del [GDD 02](../../gdd/02-turnos.md)): **`calcular_linea_de_tiempo` corre antes que los sistemas que consumen la cola** — en particular antes de `sistema_movimiento_tactico`. Hoy la regla se cumple **por etapa**: corre en `Startup`, antes que cualquier `Update` (plan 041). Dos matices: el orden fino de los nueve sistemas de `Update` sigue sin fijar (deuda 2 del [mapa ECS](../../arquitectura/readme.md)) y como la cola solo se calcula en el arranque, las unidades que spawnen después (enemigos del 010, oleadas del 030) no entrarán en la cola salvo que se replantee este sistema.
 
 ## Qué hay en esta carpeta
 
 | Página | Trata | Cuándo leerla |
 |---|---|---|
 | [cola-de-iniciativa.md](cola-de-iniciativa.md) | la cola como recurso que guarda *referencias* a entidades: por qué el `despawn` no borra entradas, qué es un «turno fantasma», de dónde sale el *index out of bounds* y por qué `limpiar_cola_iniciativa` (011) es obligatorio | cuando implementes muertes a mitad de ronda o leas el 011 |
+| [economia-de-ronda.md](economia-de-ronda.md) | el cobro de cada ronda como **evento** (`EventoFinRondaGlobal`): los cinco pasos del sistema, por qué no corre por frame, y por qué la bancarrota de hoy es un recorte sin hambruna | cuando toques `sistema_economia_ronda`, la tesorería o leas el GDD 05 |
 
 ## Relacionado
 

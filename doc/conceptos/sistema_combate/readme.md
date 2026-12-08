@@ -4,7 +4,7 @@
 
 Dos advertencias de estado antes de nada:
 
-- El módulo está declarado en `main.rs` (`mod combat_system;`) pero **aún no está registrado en el `App`**: faltan los `add_message::<…>` y `add_systems(…, (procesar_combate, gestionar_bajas))` del paso 004. Hoy compila, pero no corre.
+- El módulo **ya está montado en el `App`** (desde el paso 004): los dos mensajes con `add_message` y `procesar_combate` + `gestionar_bajas` en `Update` de `src/main.rs`. No van encadenados entre ellos ni con el resto (deuda 2 del [mapa ECS](../../arquitectura/readme.md)): el orden dentro de `Update` no está fijado, así que «ataque y bajas en el mismo frame» queda garantizado por los tests, no por el schedule.
 - **El contrato de diseño y sus números canónicos viven en el [GDD 03 — Combate](../../gdd/03-combate.md)**. Este readme documenta el código tal como está; donde el código va por detrás del diseño, la tabla final lo dice.
 
 ![plano del módulo: componentes, mensajes y sistemas](assets/readme/mapa-modulo.svg)

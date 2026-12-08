@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 620" width="100%" role="img" aria-label="Cadena de Startup y tupla de Update">
+<style>text{font-family:system-ui,Segoe UI,Arial,sans-serif}</style>
+<defs>
+<marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 Z" fill="#94a3b8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1180" height="620" rx="12" fill="#0f172a"/>
+<text x="30.0" y="40.0" font-size="16" fill="#e2e8f0" text-anchor="start">schedules: Startup encadenado (una vez) y Update suelto (cada fotograma)</text>
+
+<rect x="30.0" y="70.0" width="1120.0" height="190.0" rx="10" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="50.0" y="100.0" font-size="14" fill="#4ade80" text-anchor="start">add_systems(Startup, (configurar_escena, dibujar_tablero_inicial, calcular_linea_de_tiempo).chain())</text>
+<text x="50.0" y="122.0" font-size="12" fill="#94a3b8" text-anchor="start">corre UNA vez al arrancar; .chain() fija el orden y ApplyDeferred aplica los Commands entre eslabones</text>
+
+<rect x="60.0" y="145.0" width="300.0" height="90.0" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="210.0" y="175.0" font-size="13" fill="#38bdf8" text-anchor="middle">configurar_escena</text>
+<text x="210.0" y="196.0" font-size="11" fill="#94a3b8" text-anchor="middle">(main.rs:88) Camera2d + heroe + soldado</text>
+<text x="210.0" y="214.0" font-size="11" fill="#94a3b8" text-anchor="middle">con malla, materiales y estadisticas</text>
+
+<rect x="440.0" y="145.0" width="300.0" height="90.0" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="590.0" y="175.0" font-size="13" fill="#38bdf8" text-anchor="middle">dibujar_tablero_inicial</text>
+<text x="590.0" y="196.0" font-size="11" fill="#94a3b8" text-anchor="middle">(render_system.rs:53) 9 casillas Mesh2d</text>
+<text x="590.0" y="214.0" font-size="11" fill="#94a3b8" text-anchor="middle">y relleno logico de TableroTactico</text>
+
+<rect x="820.0" y="145.0" width="300.0" height="90.0" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="970.0" y="175.0" font-size="13" fill="#38bdf8" text-anchor="middle">calcular_linea_de_tiempo</text>
+<text x="970.0" y="196.0" font-size="11" fill="#94a3b8" text-anchor="middle">(game_systems.rs:84) ordena la cola</text>
+<text x="970.0" y="214.0" font-size="11" fill="#94a3b8" text-anchor="middle">por velocidad: VE LA COLA YA ORDENADA</text>
+
+<line x1="360.0" y1="190.0" x2="436.0" y2="190.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#flecha)"/>
+<line x1="740.0" y1="190.0" x2="816.0" y2="190.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#flecha)"/>
+<text x="398.0" y="180.0" font-size="10" fill="#64748b" text-anchor="middle">Apply</text>
+<text x="778.0" y="180.0" font-size="10" fill="#64748b" text-anchor="middle">Apply</text>
+
+<line x1="590.0" y1="260.0" x2="590.0" y2="316.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#flecha)"/>
+<text x="640.0" y="292.0" font-size="11" fill="#94a3b8" text-anchor="start">arranca el bucle de fotogramas</text>
+
+<rect x="30.0" y="320.0" width="1120.0" height="200.0" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="50.0" y="350.0" font-size="14" fill="#f59e0b" text-anchor="start">add_systems(Update, (…9 sistemas…))  — tupla SUELTA: sin .chain() ni before/after</text>
+<text x="50.0" y="372.0" font-size="12" fill="#94a3b8" text-anchor="start">orden de ejecucion dentro de Update no fijado (deuda 2 del mapa ECS); hoy basta porque los eslabones se hablan por mensajes</text>
+
+<rect x="60.0" y="392.0" width="250.0" height="60.0" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="185.0" y="416.0" font-size="12" fill="#e2e8f0" text-anchor="middle">detectar_clic_tablero</text>
+<text x="185.0" y="436.0" font-size="10" fill="#94a3b8" text-anchor="middle">picking -&gt; EventoOrdenMovimiento</text>
+<rect x="330.0" y="392.0" width="250.0" height="60.0" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="455.0" y="416.0" font-size="12" fill="#e2e8f0" text-anchor="middle">detectar_input_fin_turno</text>
+<text x="455.0" y="436.0" font-size="10" fill="#94a3b8" text-anchor="middle">Espacio -&gt; EventoFinTurno</text>
+<rect x="600.0" y="392.0" width="250.0" height="60.0" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="725.0" y="416.0" font-size="12" fill="#e2e8f0" text-anchor="middle">gestionar_avance_turno</text>
+<text x="725.0" y="436.0" font-size="10" fill="#94a3b8" text-anchor="middle">cola -&gt; EventoFinRondaGlobal</text>
+<rect x="870.0" y="392.0" width="250.0" height="60.0" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="995.0" y="416.0" font-size="12" fill="#e2e8f0" text-anchor="middle">sistema_movimiento_tactico</text>
+<text x="995.0" y="436.0" font-size="10" fill="#94a3b8" text-anchor="middle">consume EventosOrdenMovimiento</text>
+<rect x="60.0" y="462.0" width="250.0" height="44.0" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="185.0" y="489.0" font-size="12" fill="#e2e8f0" text-anchor="middle">sistema_economia_ronda</text>
+<rect x="330.0" y="462.0" width="250.0" height="44.0" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="455.0" y="489.0" font-size="12" fill="#e2e8f0" text-anchor="middle">procesar_combate / gestionar_bajas</text>
+<rect x="600.0" y="462.0" width="250.0" height="44.0" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="725.0" y="489.0" font-size="12" fill="#e2e8f0" text-anchor="middle">sincronizar_visuales_unidades</text>
+<rect x="870.0" y="462.0" width="250.0" height="44.0" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="995.0" y="489.0" font-size="12" fill="#e2e8f0" text-anchor="middle">actualizar_indicadores_rango</text>
+
+<text x="30.0" y="556.0" font-size="12" fill="#94a3b8" text-anchor="start">la regla de AGENTES.md («calcular_linea_de_tiempo antes que sus consumidores») se cumple POR ETAPA: Startup &lt; Update.</text>
+<text x="30.0" y="576.0" font-size="12" fill="#f87171" text-anchor="start">ojo: las unidades que spawnen despues (enemigos 010, oleadas 030) NO ENTRARAN en la cola — se calcula una sola vez.</text>
+</svg>
