@@ -1,8 +1,10 @@
 # Mapa de arquitectura ECS — componentes, recursos y mensajes
 
-> **Fotografía del código tomada el 2026-12-08** (planes 039, 040 y 041: 100 tests en verde;
-> `LogPlugin` configurado explícitamente en `main.rs`, `sistema_economia_ronda` ya consume
-> `EventoFinRondaGlobal` — deuda 11 cerrada —, y el `Startup` encadena
+> **Fotografía del código tomada el 2026-12-08** (planes 039–041 y 044: 105 tests en verde;
+> `sistema_movimiento_tactico` ya decide por ocupación del destino — aliado bloquea, enemigo
+> dispara `EventoAtaque` — y la Query de unidades lleva `PerfilCombate`): `LogPlugin` configurado
+> explícitamente en `main.rs`, `sistema_economia_ronda` ya consume `EventoFinRondaGlobal` — deuda
+> 11 cerrada —, y el `Startup` encadena
 > `configurar_escena → dibujar_tablero_inicial → calcular_linea_de_tiempo`: deudas 3 y 6
 > cerradas y la 4 casi — hay cámara y fichas en escena). La fuente de verdad
 > es `src/`: este documento la describe con `archivo:línea`, y
@@ -34,11 +36,11 @@ y los 5 mensajes** — lo que falta, y algún fallo que eso arrastra, está list
 | `sincronizar_visuales_unidades` | `render_system.rs:125` | `Update` | `Query<(&PosicionHex, &mut Transform), (With<Unidad>, Changed<PosicionHex>)>` | ✓ Update | batería de render bloque 2 (4) |
 | `detectar_clic_tablero` | `render_system.rs:159` | `Update`, **tras `TransformSystems::Propagate`** | `Res<ButtonInput<MouseButton>>`, `Query<&Window, With<PrimaryWindow>>`, `Query<(&Camera, &GlobalTransform)>`, `MessageWriter<EventoOrdenMovimiento>` (desde el 007; antes `ResMut<CasillaBajoCursor>`) | ✓ Update (sin orden explícito: ver deuda 2) | batería de render bloque 3 (8, espía `OrdenesCapturadas`) |
 | `actualizar_indicadores_rango` | `render_system.rs:187` | `Update` | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>`, `Query<Entity, With<IndicadorRango>>`, `Query<(&PosicionHex, &PuntosAccion), With<Unidad>>`, `Query<Entity, (With<Unidad>, Or<(Changed<PosicionHex>, Changed<PuntosAccion>)>)>`, `Res<ColaIniciativa>`, `Res<TableroTactico>` | ✓ Update (plan 037) | batería de render bloque 4 (6) |
-| `calcular_linea_de_tiempo` | `game_systems.rs:84` | `Startup`, tras `dibujar_tablero_inicial` | `Query<(Entity, &Estadisticas), With<Unidad>>`, `ResMut<ColaIniciativa>` | ✓ Startup (plan 041, encadenado) | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 1 (1) + [batería de `main`](../tests/bateria-tests-main.md) (integración) |
-| `sistema_movimiento_tactico` | `game_systems.rs:118` | `Update` | `MessageReader<EventoOrdenMovimiento>`, `Query<(&mut PosicionHex, &mut PuntosAccion), With<Unidad>>`, `Res<ColaIniciativa>`, `Res<TableroTactico>` | ✓ Update | batería de `game_systems` bloques 2-3 (8) |
-| `sistema_economia_ronda` | `game_systems.rs:169` | `Update` (fin de ronda) | `MessageReader<EventoFinRondaGlobal>`, `Query<&EconomiaUnidad, With<Unidad>>`, `ResMut<TesoreriaJugador>`, `Query<&mut PuntosAccion, With<Unidad>>` | ✓ Update (plan 040) | batería de `game_systems` bloque 4 (4) |
-| `detectar_input_fin_turno` | `game_systems.rs:208` | `Update`, **antes que `gestionar_avance_turno`** | `Res<ButtonInput<KeyCode>>`, `MessageWriter<EventoFinTurno>` | ✓ Update (plan 038) | batería de `game_systems` bloque 5 (2) |
-| `gestionar_avance_turno` | `game_systems.rs:220` | `Update`, **tras `detectar_input_fin_turno`** | `MessageReader<EventoFinTurno>`, `MessageWriter<EventoFinRondaGlobal>`, `ResMut<ColaIniciativa>` | ✓ Update (plan 038) | batería de `game_systems` bloque 5 (5) |
+| `calcular_linea_de_tiempo` | `game_systems.rs:85` | `Startup`, tras `dibujar_tablero_inicial` | `Query<(Entity, &Estadisticas), With<Unidad>>`, `ResMut<ColaIniciativa>` | ✓ Startup (plan 041, encadenado) | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 1 (1) + [batería de `main`](../tests/bateria-tests-main.md) (integración) |
+| `sistema_movimiento_tactico` | `game_systems.rs:134` | `Update` | `MessageReader<EventoOrdenMovimiento>`, `MessageWriter<EventoAtaque>`, `Query<(Entity, &mut PosicionHex, &mut PuntosAccion, &PerfilCombate), With<Unidad>>`, `Res<ColaIniciativa>`, `Res<TableroTactico>` (puertas: casilla existe → la activa tiene posición → distancia 1 → PA ≥ 1; desenlace por ocupante: vacío mueve, aliado bloquea, enemigo gasta 1 PA y emite `EventoAtaque`) | ✓ Update | batería de `game_systems` bloques 2-3 (8) y 6 (5) |
+| `sistema_economia_ronda` | `game_systems.rs:259` | `Update` (fin de ronda) | `MessageReader<EventoFinRondaGlobal>`, `Query<&EconomiaUnidad, With<Unidad>>`, `ResMut<TesoreriaJugador>`, `Query<&mut PuntosAccion, With<Unidad>>` | ✓ Update (plan 040) | batería de `game_systems` bloque 4 (4) |
+| `detectar_input_fin_turno` | `game_systems.rs:298` | `Update`, **antes que `gestionar_avance_turno`** | `Res<ButtonInput<KeyCode>>`, `MessageWriter<EventoFinTurno>` | ✓ Update (plan 038) | batería de `game_systems` bloque 5 (2) |
+| `gestionar_avance_turno` | `game_systems.rs:310` | `Update`, **tras `detectar_input_fin_turno`** | `MessageReader<EventoFinTurno>`, `MessageWriter<EventoFinRondaGlobal>`, `ResMut<ColaIniciativa>` | ✓ Update (plan 038) | batería de `game_systems` bloque 5 (5) |
 | `procesar_combate` | `combat_system.rs:90` | `Update`, **antes que `gestionar_bajas`** | `MessageReader<EventoAtaque>`, `MessageWriter<EventoUnidadEliminada>`, `Query<(&PosicionHex, &PerfilCombate, &Elevacion), With<Unidad>>`, `Query<(&mut Estadisticas, &mut Experiencia), With<Unidad>>` | ✓ Update (sin encadenar: ver deuda 2) | [batería de combate](../tests/bateria-tests-combat-system.md) (20) |
 | `gestionar_bajas` | `combat_system.rs:226` | `Update` | `MessageReader<EventoUnidadEliminada>` + `Query`/`Commands` para despawn | ✓ Update (sin encadenar: ver deuda 2) | batería de combate bloque 4 (1) |
 
@@ -47,12 +49,12 @@ y los 5 mensajes** — lo que falta, y algún fallo que eso arrastra, está list
 | Componente | Archivo:línea | Quien lo escribe | Quien lo lee | Tests |
 |---|---|---|---|---|
 | `Unidad` (marcador) | `game_systems.rs:9` | spawns: `configurar_escena` (`main.rs:102` y `:133`) y tests | filtro `With<Unidad>` en los 6 sistemas de lógica y render (calcular, movimiento, economia, combate, sincronizar, indicadores) | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) + [batería de `main`](../tests/bateria-tests-main.md) |
-| `PosicionHex` | `game_systems.rs:12` | `sistema_movimiento_tactico` (único que la cambia), `configurar_escena` (valores iniciales) | `procesar_combate` (distancias/flanco), `sincronizar_visuales_unidades` (espejo) | baterías de `game_systems`, combate y `main` |
+| `PosicionHex` | `game_systems.rs:12` | `sistema_movimiento_tactico` (único que la cambia), `configurar_escena` (valores iniciales) | `sistema_movimiento_tactico` (deduce la ocupación del destino), `procesar_combate` (distancias/flanco), `sincronizar_visuales_unidades` (espejo) | baterías de `game_systems`, combate y `main` |
 | `Estadisticas` | `game_systems.rs:16` | `procesar_combate` (daño), `configurar_escena` (valores iniciales) | `calcular_linea_de_tiempo` (velocidad) | baterías de combate, `game_systems` y `main` |
-| `PuntosAccion` | `game_systems.rs:24` | `sistema_movimiento_tactico` (gasta 1), `sistema_economia_ronda` (recarga), `configurar_escena` (2/2 al nacer) | — | baterías de `game_systems` y `main` |
+| `PuntosAccion` | `game_systems.rs:24` | `sistema_movimiento_tactico` (gasta 1 al mover **o al atacar** el destino enemigo), `sistema_economia_ronda` (recarga), `configurar_escena` (2/2 al nacer) | `sistema_movimiento_tactico` (puerta PA ≥ 1) | baterías de `game_systems` y `main` |
 | `EconomiaUnidad` | `game_systems.rs:31` | `configurar_escena` (lo fija el spawn) | `sistema_economia_ronda` (mantenimiento) | baterías de `game_systems` y `main` |
 | `EstadoGuardia` | `game_systems.rs:37` | nadie | **nadie aun** (lo pedira la guardia activa, doc 013) | — (deuda 7) |
-| `PerfilCombate` | `combat_system.rs:25` | `configurar_escena` (lo fija el spawn) | `procesar_combate` (triangulo de rasgos) | [bateria de combate](../tests/bateria-tests-combat-system.md) |
+| `PerfilCombate` | `combat_system.rs:25` | `configurar_escena` (lo fija el spawn) | `procesar_combate` (triangulo de rasgos), `sistema_movimiento_tactico` (bando del ocupante del destino) | [bateria de combate](../tests/bateria-tests-combat-system.md) + [bateria de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 6 |
 | `Experiencia` | `combat_system.rs:35` | `procesar_combate` (xp por last-hit) | — | bateria de combate |
 | `Elevacion` (enum Component) | `combat_system.rs:44` | `configurar_escena` (lo fija el spawn) | `procesar_combate` (bono de altura) | bateria de combate |
 | `CasillaVisual` (marcador) | `render_system.rs:25` | `dibujar_tablero_inicial` (spawn) | tests del bloque 1 | [bateria de render](../tests/bateria-tests-render-system.md) |
@@ -81,7 +83,7 @@ Tipos puros del combate sin `Component`: `RasgoCombate` (`combat_system.rs:15`, 
 | `EventoOrdenMovimiento` | `game_systems.rs:64` | `detectar_clic_tablero` (registrado en `main.rs`; la app ya tiene `Camera2d` desde el plan 041: el clic real emite la orden) | `sistema_movimiento_tactico` | cadena completa en tests ([render bloque 3](../tests/bateria-tests-render-system.md) + [batería de `game_systems`](../tests/bateria-tests-game-systems.md)) |
 | `EventoFinTurno` | `game_systems.rs:70` | `detectar_input_fin_turno` (registrado en `main.rs`; Espacio del jugador) | `gestionar_avance_turno` | cadena completa en tests ([batería de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 5) |
 | `EventoFinRondaGlobal` | `game_systems.rs:74` | `gestionar_avance_turno` (`MessageWriter`, al agotarse la cola de iniciativa) | `sistema_economia_ronda` (mantenimiento + ingresos + reset de PA, plan 040) | cadena completa en tests (bloques 4-5 de la batería de `game_systems`) |
-| `EventoAtaque` | `combat_system.rs:66` | nadie en la app (lo lanzara la resolucion de turno, doc 010) | `procesar_combate` | cadena completa en tests |
+| `EventoAtaque` | `combat_system.rs:66` | `sistema_movimiento_tactico` (CASO C: el destino del clic lo ocupa un enemigo; el `MessageWriter` ya está en la firma desde el plan 044) | `procesar_combate` | cadena completa en tests (Bloque 6 de `game_systems` emite, batería de combate consume) |
 | `EventoUnidadEliminada` | `combat_system.rs:75` | `procesar_combate` (`MessageWriter`) | `gestionar_bajas` | cadena completa en tests |
 
 En los tests los mensajes se registran con `add_message::<M>()` y se emiten desde sistemas
@@ -120,12 +122,14 @@ en `game_systems::tests`).
   dependencia directa), así cada eslabón ve lo que produjo el anterior.
 - **Cadena del turno (ya montada con cámara y fichas)**: clic →
   `detectar_clic_tablero` (pixel → `desde_pixel`) → `EventoOrdenMovimiento` →
-  `sistema_movimiento_tactico` (valida `TableroTactico`, PA y turno en `ColaIniciativa`) →
+  `sistema_movimiento_tactico` (valida `TableroTactico`, posición de la activa, vecindad, PA y
+  turno en `ColaIniciativa`; si el destino está ocupado por un enemigo emite `EventoAtaque`) →
   `PosicionHex` (`Changed`) → `sincronizar_visuales_unidades` → `Transform`. El eslabón
   `CasillaBajoCursor` quedó fuera de la cadena con el 007 (deuda 8).
-- **Cadena de combate**: `EventoAtaque` → `procesar_combate` → daanio en `Estadisticas` + XP en
-  `Experiencia` → si la vida llega a 0, `EventoUnidadEliminada` → `gestionar_bajas` (despawn y
-  fuera de `ColaIniciativa`).
+- **Cadena de combate**: `EventoAtaque` (desde el plan 044 nace del propio movimiento — clic sobre
+  un enemigo adyacente — y de los gatillos de test) → `procesar_combate` → daño en `Estadisticas`
+  + XP en `Experiencia` → si la vida llega a 0, `EventoUnidadEliminada` → `gestionar_bajas`
+  (despawn y fuera de `ColaIniciativa`).
 - **Cadena del avance de turno** (plan 038; cierre con plan 040): Espacio →
   `detectar_input_fin_turno` → `EventoFinTurno` → `gestionar_avance_turno` (incrementa
   `ColaIniciativa.indice_actual`; al agotarse la cola la reinicia a 0 y emite
@@ -185,9 +189,10 @@ Desde la raiz del repo (los numeros de linea de las tablas deben coincidir con e
 
 ```powershell
 # recuento por categoria: 20 propias (11 Component + 4 Resource + 5 Message)
-# + 8 andamios de test (OrdenPrueba y MuertesDetectadas en combat_system;
-#   OrdenPendiente, OrdenesPendientes, FinsDeTurnoPendientes, FinsDeTurnoDetectados
-#   y FinsDeRondaDetectados en game_systems; OrdenesCapturadas en render_system) = 28 lineas
+# + 9 andamios de test (OrdenPrueba y MuertesDetectadas en combat_system;
+#   OrdenPendiente, OrdenesPendientes, FinsDeTurnoPendientes, FinsDeTurnoDetectados,
+#   FinsDeRondaDetectados y AtaquesDetectados en game_systems; OrdenesCapturadas en
+#   render_system) = 29 lineas
 Select-String -Path src\*.rs -Pattern "derive\((Component|Resource|Message)"
 # debe listar las 10 lineas de registro de PRODUCCION de main.rs (3 init_resource
 # + 5 add_message + 2 add_systems: el Startup encadenado con 3 sistemas y el

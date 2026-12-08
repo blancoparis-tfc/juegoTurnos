@@ -1,0 +1,26 @@
+<svg viewBox="0 0 460 260" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="260" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Un enemigo en el destino dispara ataque</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">CASO C: no se pisa — se gasta 1 PA y nace EventoAtaque</text>
+<polygon transform="translate(92,104)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(105,126.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<circle cx="92" cy="104" r="6" fill="#38bdf8"/>
+<circle cx="105" cy="126.5" r="6" fill="#f87171"/>
+<text x="92" y="82" font-size="8" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(-2,3,-1)</text>
+<text x="105" y="150.5" font-size="8" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(-1,2,-1)</text>
+<text x="70" y="100" font-size="8" fill="#38bdf8" text-anchor="end">activa</text>
+<text x="128" y="130" font-size="8" fill="#f87171">enemiga</text>
+<line x1="95.9" y1="110.75" x2="101.36" y2="120.2" stroke="#f87171" stroke-width="2"/>
+<polygon points="101.36,120.2 94.8275,115.89 100.889,112.388" fill="#f87171"/>
+<text x="250" y="96" font-size="10" fill="#f8fafc">CASO C: enemigo en el destino</text>
+<text x="250" y="116" font-size="10" fill="#94a3b8">no se pisa: el match gasta 1 PA</text>
+<text x="250" y="132" font-size="10" fill="#94a3b8">y emite EventoAtaque con las dos</text>
+<text x="250" y="148" font-size="10" fill="#94a3b8">entidades (lo resuelve el combate)</text>
+<rect x="20" y="160" width="250" height="66" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="174" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="190" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">pos_activa == origen (no se mueve)</text>
+<text x="34" y="204" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">PA: 2 -&gt; 1 (el ataque cuesta 1)</text>
+<text x="34" y="218" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">ataques: 1 con (activa -&gt; enemiga)</text>
+<text x="16" y="240" font-size="9" fill="#94a3b8">test: destino_con_enemigo_ataca_en_lugar_de_mover</text>
+<text x="16" y="253" font-size="9" fill="#64748b">game_systems.rs · bloque 6 (CASO C)</text>
+</svg>

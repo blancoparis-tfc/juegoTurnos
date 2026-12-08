@@ -25,7 +25,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Definir enum `TipoTerreno` (Llanura, Bosque, Montana, Casa)
 - [x] Crear estructura `TableroTactico` con HashMap
 - [ ] Implementar método `obtener_terreno(&self, coord: &HexCoord) -> Option<&TipoTerreno>` — `TableroTactico` hoy solo tiene el campo `casillas`; el paso 010 añade el acceso → 2026-11-30
-- [ ] Añadir soporte para unidades en el tablero (ocupación por casilla) → paso 010 → 2026-11-30
+- [ ] Añadir soporte para unidades en el tablero (ocupación por casilla) → paso 010 → en parte hecho: `sistema_movimiento_tactico` ya comprueba la ocupación del destino deduciéndola de las `PosicionHex` (aliado bloquea, enemigo dispara `EventoAtaque`; plan 044), pero sigue sin haber un registro de ocupación por casilla; quedan pendientes el consumo real de `EventoAtaque` en la partida, los ingresos reales de casas y la IA enemiga — 2026-12-08
 - [x] Implementar sistema de movimiento por turnos → `sistema_movimiento_tactico` (mueve unidad activa y gasta 1 PA, dirección fija por ahora)
 - [x] Hacer el movimiento por entrada del ratón (evento `EventoOrdenMovimiento`, ver `doc/Parte1-Esqueleto/007`) → `detectar_clic_tablero` emite el mensaje y `sistema_movimiento_tactico` lo consume — 2026-12-08
 
@@ -117,7 +117,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 
 ### Tests de Integración
 - [ ] Crear tests para pathfinding básico
-- [x] Testear sistema de turnos simple → **10 tests en `game_systems::tests`** (iniciativa, movimiento/PA con sus 3 validaciones del 007, cola vacía, unidad activa, dos órdenes por frame, cursor del reader y economía) con `App` + `MinimalPlugins`, documentados en `doc/tests/bateria-tests-game-systems.md` — 2026-12-05
+- [x] Testear sistema de turnos simple → **25 tests en `game_systems::tests`** (iniciativa, movimiento/PA con sus 4 puertas del 007, ocupación del destino por bando — aliado bloquea / enemigo `EventoAtaque` — plan 044, cola vacía, unidad activa, dos órdenes por frame, cursor del reader, economía y avance de turno) con `App` + `MinimalPlugins`, documentados en `doc/tests/bateria-tests-game-systems.md` — 2026-12-08
 - [ ] Verificar renderizado de tablero pequeño
 - [ ] Testear carga/guardado de partidas
 

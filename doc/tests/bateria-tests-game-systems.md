@@ -1,10 +1,10 @@
 # Batería de tests de `game_systems.rs`
 
-> **Estado: ✅ implementada — 20 tests** en `game_systems::tests` (de 95 totales del crate). Cubren la línea de tiempo por velocidad, el movimiento táctico con sus tres validaciones (casilla existe, es vecina, hay PA), el consumo del mensaje `EventoOrdenMovimiento`, la economía de fin de ronda **dirigida por `EventoFinRondaGlobal`** y el avance del turno (Espacio → `EventoFinTurno` → `EventoFinRondaGlobal`). Números canónicos: [GDD 02 — Turnos](../gdd/02-turnos.md) y [GDD 05 — Economía](../gdd/05-economia.md).
+> **Estado: ✅ implementada — 25 tests** en `game_systems::tests` (de 105 totales del crate). Cubren la línea de tiempo por velocidad, el movimiento táctico con sus puertas (casilla existe → la activa tiene posición → es vecina → hay PA) y sus **tres desenlaces** según quién ocupe el destino (casilla vacía → mover; aliado → bloquear; enemigo → ataque contextual), el consumo del mensaje `EventoOrdenMovimiento`, la economía de fin de ronda **dirigida por `EventoFinRondaGlobal`** y el avance del turno (Espacio → `EventoFinTurno` → `EventoFinRondaGlobal`). Números canónicos: [GDD 02 — Turnos](../gdd/02-turnos.md) y [GDD 05 — Economía](../gdd/05-economia.md).
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)).
 
-Esta es la batería que documenta el **turnado y el movimiento del paso 007** ([`007-movimiento-unidades-con-raton.md`](../Parte1-Esqueleto/007-movimiento-unidades-con-raton.md)): desde que nace una orden como mensaje (`detectar_clic_tablero`, batería de `render_system`) hasta que la unidad activa se gasta un punto de acción moviéndose una casilla. El **Bloque 5** documenta el avance del turno con Espacio (`detectar_input_fin_turno` / `gestionar_avance_turno`), ya registrados en `main.rs`.
+Esta es la batería que documenta el **turnado y el movimiento del paso 007** ([`007-movimiento-unidades-con-raton.md`](../Parte1-Esqueleto/007-movimiento-unidades-con-raton.md)): desde que nace una orden como mensaje (`detectar_clic_tablero`, batería de `render_system`) hasta que la unidad activa se gasta un punto de acción moviéndose una casilla. El **Bloque 5** documenta el avance del turno con Espacio (`detectar_input_fin_turno` / `gestionar_avance_turno`, plan 038) y el **Bloque 6** la ocupación del destino con `PerfilCombate` y `EventoAtaque` (WIP del movimiento con combate contextual, plan 044).
 
 ## Cómo ejecutarlos
 
@@ -20,18 +20,21 @@ Los tests montan un `World` aislado con `MinimalPlugins` (regla del repo: **nunc
 
 | Pieza | Qué es | Por qué |
 |---|---|---|
-| `app_base()` | `App::new() + MinimalPlugins` + los 3 recursos (`ColaIniciativa`, `TesoreriaJugador`, `TableroTactico`) + `add_message` de los 3 mensajes (`EventoOrdenMovimiento`, `EventoFinTurno`, `EventoFinRondaGlobal`) | Sin `init_resource` los `Res`/`ResMut` fallan la validación; sin `add_message` el `MessageReader` panicaría con «Message not initialized». App **nueva por test**: cero filtraciones de estado. |
+| `app_base()` | `App::new() + MinimalPlugins` + los 3 recursos (`ColaIniciativa`, `TesoreriaJugador`, `TableroTactico`) + `add_message` de los 4 mensajes (`EventoOrdenMovimiento`, `EventoFinTurno`, `EventoFinRondaGlobal`, `EventoAtaque`) | Sin `init_resource` los `Res`/`ResMut` fallan la validación; sin `add_message` el `MessageReader`/`MessageWriter` panicaría con «Message not initialized» — `EventoAtaque` es obligatorio desde que el movimiento lo escribe en el CASO C. App **nueva por test**: cero filtraciones de estado. |
 | `OrdenPendiente` + `emisor_orden` | Un recurso marcador con el destino; un sistema que emite **una** `EventoOrdenMovimiento` y se quita de en medio | El mismo patrón gatillo que el `gatillo_ataque` de la batería de combate: el mensaje nace **dentro del frame y con productor**, no inyectado desde el test. |
 | `OrdenesPendientes` + `emisor_ordenes` | Variante que emite **varias** órdenes de golpe | Ejercita el bucle `for evento in eventos_movimiento.read()` del sistema (varios clics en un fotograma). |
 | `con_casilla(app, casilla)` | Inserta la casilla en `TableroTactico.casillas` como `Llanura` | Da de alta el destino para que exista en el mapa; los tests de la rama 🚫 lo omiten a propósito. |
+| `perfil(bando_jugador)` | Construye un `PerfilCombate` de test (`dano_base: 10`, `defensa_base: 5`, sin rasgos) con el bando indicado | La Query del movimiento exige `&PerfilCombate` en **todas** las unidades (lee el bando del ocupante) y no deriva `Default`: sin él, las fichas caen fuera de la Query y nada se mueve. |
 | `FinsDeTurnoPendientes` + `emisor_fin_turno` | Recurso marcador con cuántos fins de turno pedir; emite esa cantidad de `EventoFinTurno` y se quita de en medio | Mismo patrón gatillo: `veces = 2` ejercita el bucle `read()` de `gestionar_avance_turno` (dos pulsaciones en un frame). |
 | `FinsDeTurnoDetectados` / `FinsDeRondaDetectados` + sus contadores | Dos espías: cuentan los `EventoFinTurno` y `EventoFinRondaGlobal` que llegan al correo | Pareja del `MuertesDetectadas` de la batería de combate: aserciones por estado, no por logs. |
+| `AtaquesDetectados` + `contador_ataques` | Espía de `EventoAtaque`: cuenta los ataques del frame y guarda el **último par** `(atacante, defensor)` | El CASO C emite el mensaje con las entidades concretas; el espía permite asertar *quién ataca a quién*, no solo que hubo ataque. Se encadena **después** del sistema para leerlo en el mismo frame. |
 | `cola_con_n_unidades(app, n)` + `app_avance()` | Spawnea n `Unidad` y fija `ColaIniciativa`; `app_avance` suma los dos espías inicializados | `gestionar_avance_turno` solo toca la cola (no consulta componentes), así que basta el marcador `Unidad`. |
+| `app_movimiento()` | `app_base()` + el espía `AtaquesDetectados` inicializado | Lo usan los 5 tests del Bloque 6 (mismo patrón que `app_avance()` para sus espías). |
 | `ButtonInput<KeyCode>` insertado a mano | El recurso de teclado se inserta y `press(KeyCode::Space)` simula la pulsación | En tests headless no hay teclado real; API `ButtonInput::press` verificada contra Bevy 0.20.1. |
 
 El orden de sistemas se fija con `.chain()`: `(emisor_orden, sistema_movimiento_tactico)` — la orden debe existir antes de que el sistema la lea. En el juego real ese orden lo garantiza el schedule (`calcular_linea_de_tiempo` antes que `sistema_movimiento_tactico`, ver `main.rs`).
 
-## Los 20 tests, por bloque
+## Los 25 tests, por bloque
 
 ### Bloque 1 — Línea de tiempo (`calcular_linea_de_tiempo`)
 
@@ -41,7 +44,7 @@ El orden de sistemas se fija con `.chain()`: `(emisor_orden, sistema_movimiento_
 
 ### Bloque 2 — Movimiento táctico (`sistema_movimiento_tactico`)
 
-Escala común: unidad con 2 PA en un origen, destino = vecino en dirección 1 (Este), cola con una sola unidad. Cada test rompe **una** de las tres reglas del sistema (existe en el mapa → distancia 1 → PA ≥ 1) y afirma que el resto se mantiene intacto.
+Escala común: unidad con 2 PA en un origen, destino = vecino en dirección 1 (Este), cola con una sola unidad y **todas las fichas con su `PerfilCombate`** (la Query del sistema lo exige y lee el bando). Cada test rompe **una** de las puertas del sistema (existe en el mapa → la activa tiene posición → distancia 1 → PA ≥ 1) y afirma que el resto se mantiene intacto. Los desenlaces según quién ocupe el destino (aliado/enemigo) se documentan en el **Bloque 6**.
 
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
@@ -91,6 +94,24 @@ común: cola de 3 unidades (o 2 en los tests de ronda) y espías que cuentan los
 | `el_ultimo_turno_reinicia_la_cola_y_emite_fin_de_ronda` | Índice en la última unidad + 1 mensaje: el puntero vuelve a 0 y se emite 1 `EventoFinRondaGlobal` | Es el cierre de ronda: el disparador de la economía y el reset de PA (los consume `sistema_economia_ronda`, Bloque 4). Un `>=` cambiado por `>` reiniciaría la cola un turno tarde (o antes). | [juego-el_ultimo_turno_reinicia_la_cola_y_emite_fin_de_ronda.svg](bateria-tests/juego-el_ultimo_turno_reinicia_la_cola_y_emite_fin_de_ronda.svg) |
 | `cola_vacia_no_panica_al_terminar_el_turno` | Cola vacía + 1 mensaje: sin panic, índice 0 y sin evento de ronda | La guarda `is_empty()` protege `orden_unidades[indice_actual]`: un panic en Update tumbaría el juego entero (pareja del test de movimiento homónimo). | [juego-cola_vacia_no_panica_al_terminar_el_turno.svg](bateria-tests/juego-cola_vacia_no_panica_al_terminar_el_turno.svg) |
 | `el_cursor_del_reader_no_repite_el_avance` | Tras procesar el evento, un segundo `update()` sin mensajes no avanza el puntero | El `MessageReader` avanza su cursor entre frames: sin este contrato, cada fin de turno se repetiría **una vez por frame** para siempre (pareja del `la_orden_no_se_repite_al_siguiente_frame`). | [juego-el_cursor_del_reader_no_repite_el_avance.svg](bateria-tests/juego-el_cursor_del_reader_no_repite_el_avance.svg) |
+
+### Bloque 6 — Ocupación del destino (CASO B aliado / CASO C enemigo)
+
+El sistema lee el `PerfilCombate` de todas las unidades y, si el destino está ocupado, decide por
+bando: **aliado → bloquea** (no se mueve y no gasta PA), **enemigo → ataque contextual** (no se
+mueve, gasta 1 PA y emite `EventoAtaque`, que resuelve `procesar_combate` en la batería de
+combate). Dos tests de borde fijan además el **orden de las puertas**: la vecindad se valida antes
+que la ocupación, y los PA antes que la decisión táctica. Escala común: activa con 2 PA en un
+origen, ocupante en el vecino Este y el espía `AtaquesDetectados` contando los `EventoAtaque` y
+guardando el último par atacante/defensor.
+
+| Test | Qué comprueba | Por qué importa | Figura |
+|---|---|---|---|
+| `destino_con_aliado_bloquea_sin_gastar_pa` | Un aliado ocupa el destino: la activa no se mueve, los PA siguen a 2 y hay **0** `EventoAtaque` | Fija el guard que compara bandos: sin él, las fichas aliadas se pisarían o se empujarían y el choque entre aliados no avisaría de nada. | [juego-destino_con_aliado_bloquea_sin_gastar_pa.svg](bateria-tests/juego-destino_con_aliado_bloquea_sin_gastar_pa.svg) |
+| `destino_con_enemigo_ataca_en_lugar_de_mover` | Un enemigo ocupa el destino: no se mueve, PA 2 → 1 y **exactamente 1** `EventoAtaque` con `atacante` = la activa y `defensor` = la enemiga | Contrato del CASO C: al enemigo no se le pisa, se le ataca; si las entidades del mensaje fueran otras, `procesar_combate` resolvería el ataque contra el objetivo equivocado. | [juego-destino_con_enemigo_ataca_en_lugar_de_mover.svg](bateria-tests/juego-destino_con_enemigo_ataca_en_lugar_de_mover.svg) |
+| `enemigo_a_distancia_no_se_ataca` | Enemigo a distancia 2 (ambas casillas existen en el mapa): sin ataque, sin PA gastado y sin mover | Fija el orden de puertas: la vecindad se valida antes que la ocupación, así que no puede existir «atacar a distancia» (eso será del combate a distancia, doc 013). | [juego-enemigo_a_distancia_no_se_ataca.svg](bateria-tests/juego-enemigo_a_distancia_no_se_ataca.svg) |
+| `sin_pa_no_hay_ataque_contextual` | 0 PA y enemigo adyacente: sin ataque, PA a 0 y sin mover | La puerta de PA precede a la decisión táctica: una unidad agotada no puede ni moverse ni atacar. | [juego-sin_pa_no_hay_ataque_contextual.svg](bateria-tests/juego-sin_pa_no_hay_ataque_contextual.svg) |
+| `unidad_activa_sin_posicion_descarta_la_orden` | La activa está en la cola pero **sin** `PosicionHex`: sin panic, nadie se mueve, no se gasta PA ni se emite ataque | La puerta nueva `let Some(origen) = pos_activa_actual else { continue }` (pendiente doc 011): una unidad borrada del mundo no puede tumbar el schedule de Update. | [juego-unidad_activa_sin_posicion_descarta_la_orden.svg](bateria-tests/juego-unidad_activa_sin_posicion_descarta_la_orden.svg) |
 
 ![linea_de_tiempo_ordena_por_velocidad_descendente](bateria-tests/juego-linea_de_tiempo_ordena_por_velocidad_descendente.svg)
 
@@ -172,6 +193,26 @@ común: cola de 3 unidades (o 2 en los tests de ronda) y espías que cuentan los
 
 *`el_cursor_del_reader_no_repite_el_avance`: Tras procesar el evento, un segundo `update()` sin mensajes no avanza el puntero.*
 
+![destino_con_aliado_bloquea_sin_gastar_pa](bateria-tests/juego-destino_con_aliado_bloquea_sin_gastar_pa.svg)
+
+*`destino_con_aliado_bloquea_sin_gastar_pa`: Un aliado ocupa el destino: la activa no se mueve, los PA siguen a 2 y hay 0 `EventoAtaque`.*
+
+![destino_con_enemigo_ataca_en_lugar_de_mover](bateria-tests/juego-destino_con_enemigo_ataca_en_lugar_de_mover.svg)
+
+*`destino_con_enemigo_ataca_en_lugar_de_mover`: Un enemigo ocupa el destino: no se mueve, PA 2 → 1 y exactamente 1 `EventoAtaque` con atacante = la activa y defensora = la enemiga.*
+
+![enemigo_a_distancia_no_se_ataca](bateria-tests/juego-enemigo_a_distancia_no_se_ataca.svg)
+
+*`enemigo_a_distancia_no_se_ataca`: Enemigo a distancia 2: sin ataque, sin PA gastado y sin mover — la vecindad se valida antes que la ocupación.*
+
+![sin_pa_no_hay_ataque_contextual](bateria-tests/juego-sin_pa_no_hay_ataque_contextual.svg)
+
+*`sin_pa_no_hay_ataque_contextual`: 0 PA y enemigo adyacente: sin ataque, PA a 0 y sin mover.*
+
+![unidad_activa_sin_posicion_descarta_la_orden](bateria-tests/juego-unidad_activa_sin_posicion_descarta_la_orden.svg)
+
+*`unidad_activa_sin_posicion_descarta_la_orden`: La activa está en la cola pero sin `PosicionHex`: la orden se descarta sin panic y nadie se entera.*
+
 
 ## Decisiones de andamiaje
 
@@ -189,7 +230,10 @@ común: cola de 3 unidades (o 2 en los tests de ronda) y espías que cuentan los
   sigue sin cubrirse son los **ingresos reales de casas** — ahora son un `+30` simulado («luego
   vendrán del tablero»); conectar `TableroTactico` con la economía es diseño pendiente.
 - **IA enemiga** (023), **pathfinding** (020/021) y **animación de desplazamiento** (042): no existen en el código.
-- **Ocupación de casillas**: dos unidades pueden pisar la misma casilla — el sistema aún no comprueba si el destino está ocupado (deuda de diseño para el 008+).
+- **Ocupación de casillas**: ~~deuda de diseño~~ **cubierta en el Bloque 6** (destino ocupado por
+  un aliado bloquea y el de un enemigo dispara `EventoAtaque`). Matiz: la ocupación se **deduce**
+  de las `PosicionHex` de las unidades (no hay un registro por casilla) y la resolución del ataque
+  la hace `procesar_combate` ([batería de combate](bateria-tests-combat-system.md)).
 - **`EstadoGuardia`**: el componente existe pero ningún sistema lo lee ni lo escribe todavía (deuda apuntada en [`doc/arquitectura/readme.md`](../arquitectura/readme.md)).
 - **La mitad ventana → mundo del clic**: `detectar_clic_tablero` (cámara, `viewport_to_world_2d`, emisión del mensaje) se testea en la [batería de `render_system`](bateria-tests-render-system.md) (bloque 3); aquí el emisor es el gatillo de prueba.
 
@@ -198,4 +242,6 @@ común: cola de 3 unidades (o 2 en los tests de ronda) y espías que cuentan los
 - Paso implementado: [007 — Movimiento de unidades con ratón](../Parte1-Esqueleto/007-movimiento-unidades-con-raton.md) (validación triple de movimiento) y [003 — Arquitectura ECS](../Parte1-Esqueleto/003-Arquitectura-ecs.md) (cola de iniciativa y recursos globales).
 - Geometría que usan las validaciones (`distancia_a`, `obtener_vecino`): [batería de `hex_grid`](bateria-tests-hex-grid.md).
 - Patrón de mensaje con espía y `.chain()`: [batería de combate](bateria-tests-combat-system.md); emisor de clic headless: [batería de `render_system`](bateria-tests-render-system.md).
+- Ataque contextual del CASO C (Bloque 6): lo emite `sistema_movimiento_tactico` y lo consume
+  `procesar_combate` (daño, rasgos y XP) — [batería de combate](bateria-tests-combat-system.md).
 - Diseño de turnos y economía: [GDD 02 — Turnos](../gdd/02-turnos.md), [GDD 05 — Economía](../gdd/05-economia.md).

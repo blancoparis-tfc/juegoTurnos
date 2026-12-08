@@ -1,0 +1,27 @@
+<svg viewBox="0 0 460 268" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="268" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Activa sin PosicionHex: la orden se descarta</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">puerta nueva del WIP (pendiente doc 011): sin panic y sin tocar a nadie</text>
+<polygon transform="translate(92,104)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="92" cy="104" r="6" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 2"/>
+<text x="92" y="108" font-size="11" fill="#38bdf8" text-anchor="middle" font-weight="bold">?</text>
+<text x="70" y="100" font-size="8" fill="#38bdf8" text-anchor="end">activa</text>
+<text x="70" y="114" font-size="8" fill="#f59e0b" text-anchor="end">sin PosicionHex</text>
+<polygon transform="translate(105,126.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="105" y="150.5" font-size="8" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(5,-5,0)</text>
+<text x="128" y="130" font-size="8" fill="#94a3b8">destino de la orden</text>
+<line x1="95.9" y1="110.75" x2="101.36" y2="120.2" stroke="#64748b" stroke-width="2" stroke-dasharray="3 2"/>
+<text x="120" y="110" font-size="11" fill="#f87171" font-weight="bold">✗</text>
+<text x="250" y="96" font-size="10" fill="#f8fafc">la activa está en la cola,</text>
+<text x="250" y="116" font-size="10" fill="#94a3b8">pero ya no tiene PosicionHex:</text>
+<text x="250" y="132" font-size="10" fill="#94a3b8">no hay origen del que partir</text>
+<text x="250" y="148" font-size="10" fill="#94a3b8">→ la orden se descarta</text>
+<rect x="20" y="160" width="250" height="80" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="174" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="190" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">activa: PosicionHex ausente</text>
+<text x="34" y="204" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">PA activa: 2 (no se gasta)</text>
+<text x="34" y="218" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">testigo en (-4,4,0): intacto</text>
+<text x="34" y="232" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">ataques: 0</text>
+<text x="16" y="252" font-size="9" fill="#94a3b8">test: unidad_activa_sin_posicion_descarta_la_orden</text>
+<text x="16" y="264" font-size="9" fill="#64748b">game_systems.rs · bloque 6 (puerta sin PosicionHex)</text>
+</svg>

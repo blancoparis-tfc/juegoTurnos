@@ -1,3 +1,4 @@
+use crate::combat_system::{EventoAtaque, PerfilCombate};
 use crate::hex_grid::{HexCoord, TipoTerreno}; // crate:: empieza desde la raíz del proyecto; hex_grid es el módulo donde definimos HexCoord y TipoTerreno
 use bevy::{platform::collections::HashMap, prelude::*};
 /*
@@ -108,27 +109,59 @@ pub fn calcular_linea_de_tiempo(
     );
 }
 
-/// Sistema B: mueve la unidad activa del turno a la casilla vecina y le descuenta 1 PA.
-/*
-El sistema comprobará tres reglas fundamentales antes de autorizar el paso:
-1. Que el hexágono destino exista dentro del diccionario TableroTactico.
-2. Que esté a exactamente 1 casilla de distancia (movimiento paso a paso).
-3. Que la unidad activa tenga al menos 1 Punto de Acción (PA) disponible.
-*/
+/// Sistema B: ejecuta la orden de movimiento del jugador.
+///
+/// **Qué informa cada pieza** (la confusión más habitual con este sistema):
+/// `EventoOrdenMovimiento` solo lleva el `destino`. La unidad que se mueve **no
+/// la elige el ratón**, sino la cola de iniciativa
+/// (`orden_unidades[indice_actual]`): si pulsas sin ser tu turno, se mueve la
+/// unidad activa igualmente.
+///
+/// Siete puertas antes de autorizar nada (todas cortan con `continue`, salvo la
+/// primera). Los comentarios internos conservan la numeración original de los
+/// pasos 1-5:
+///   1. que exista cola de iniciativa — si no, `return` (abandona el sistema);
+///   2. que el destino sea una casilla real del `TableroTactico`;
+///   3. que la unidad activa siga teniendo `PosicionHex` (no haya sido borrada);
+///   4. que el destino sea **vecino**: distancia cúbica == 1;
+///   5. que tenga al menos 1 Punto de Acción disponible;
+///   6. destino ocupado por un aliado → no se mueve y **no** se gasta PA;
+///   7. destino ocupado por un enemigo → no se mueve, pero se gasta 1 PA y se
+///      emite `EventoAtaque` (lo consume `procesar_combate`).
+///
+/// Requiere que `calcular_linea_de_tiempo` haya corrido **antes** (regla de
+/// `AGENTES.md`): sin cola no hay unidad activa y nada se mueve.
 pub fn sistema_movimiento_tactico(
+    // Lectura de las órdenes del fotograma: lleva un cursor propio, así cada
+    // sistema consume solo los mensajes que todavía no ha visto.
     mut eventos_movimiento: MessageReader<EventoOrdenMovimiento>,
-    mut query: Query<(&mut PosicionHex, &mut PuntosAccion), With<Unidad>>,
+    // Emisor: cuando el destino está ocupado por un enemigo se dispara el combate.
+    mut eventos_ataque: MessageWriter<EventoAtaque>,
+    // Consultamos todas las unidades para saber que casillas estan ocupadas
+    // `Entity` para identificar a la activa; `&mut` en PosicionHex y PuntosAccion
+    // porque se escriben; `&PerfilCombate` inmutable solo para leer el bando.
+    mut query_unidades: Query<
+        (Entity, &mut PosicionHex, &mut PuntosAccion, &PerfilCombate),
+        With<Unidad>,
+    >,
+    // Solo lectura: decide QUIÉN actúa (la unidad del índice actual).
     cola: Res<ColaIniciativa>,
+    // Solo lectura: fuente de verdad de qué casillas existen en el mapa.
     tablero: Res<TableroTactico>,
 ) {
     // Leemos todos los clics ocurridos en este fotograma
     for evento in eventos_movimiento.read() {
-        // Si la cola está vacía, no hay nada que hacer
+        // Si la cola está vacía, no hay nada que hacer.
+        // OJO: `return` abandona el sistema ENTERO, no solo este evento: los clics
+        // restantes del fotograma se quedarían sin procesar.
         if cola.orden_unidades.is_empty() {
             return;
         }
 
-        // 1. Validamos que el destino exista dentro de los limites del mapa
+        // 1. Validamos que el destino exista dentro de los limites del mapa.
+        // `TableroTactico.casillas` lo rellena `dibujar_tablero_inicial`: si ese
+        // sistema no está registrado en Startup, el mapa sale vacío y TODO clic
+        // se rechaza aquí.
         if !tablero.casillas.contains_key(&evento.destino) {
             // Avisamos por log de que el clic no corresponde a ninguna casilla del mapa
             tracing::info!("🚫 Clic fuera del tablero: {:?}", evento.destino);
@@ -136,30 +169,87 @@ pub fn sistema_movimiento_tactico(
             continue;
         }
 
+        // La unidad que se mueve: la activa del turno, NO la que se haya clicado.
         let entidad_activa = cola.orden_unidades[cola.indice_actual];
 
-        if let Ok((mut posicion, mut pa)) = query.get_mut(entidad_activa) {
-            // 2. Validamos que el destino sea un vecino directo (distancia == 1)
-            let distancia = posicion.0.distancia_a(&evento.destino);
-            if distancia != 1 {
-                tracing::warn!(
-                    "⚠️ Solo puedes moverte a casillas adyacentes (Distancia actual: {})",
-                    distancia
-                );
+        // 2. Buscamos si existe alguna unidad ocupando la casillas destino.
+        // Una sola pasada rellena dos huecos: dónde está la activa y quién pisa el
+        // destino. `HexCoord` es `Copy`, así que leer `pos.0` no mueve nada.
+
+        let mut ocupante_destino: Option<(Entity, bool)> = None;
+        let mut pos_activa_actual = None;
+        let mut bando_activo = true;
+
+        for (entidad, pos, _, perfil) in query_unidades.iter() {
+            // El `else if` es a propósito: la casilla destino nunca puede ser la de
+            // la propia unidad activa, así que las ramas son excluyentes.
+            if entidad == entidad_activa {
+                pos_activa_actual = Some(pos.0);
+                bando_activo = perfil.bando_jugador;
+            } else if pos.0 == evento.destino {
+                ocupante_destino = Some((entidad, perfil.bando_jugador));
+            }
+        }
+
+        // Si la activa no tiene posición (borrada del mundo pero aún en la cola —
+        // pendiente doc 011), no hay origen del que partir: se descarta la orden.
+        let Some(origen) = pos_activa_actual else {
+            continue;
+        };
+
+        // 3. Validamos que el destino sea un vecino directo (distancia == 1).
+        // `distancia_a` es la métrica cúbica: max(|dq|, |dr|, |ds|), sin raíces.
+        let distancia = origen.distancia_a(&evento.destino);
+        if distancia != 1 {
+            tracing::warn!(
+                "⚠️ Solo puedes moverte a casillas adyacentes (Distancia actual: {})",
+                distancia
+            );
+            continue;
+        }
+        // 4. Obtenemos acceso mutable a la unidad activa para gastas sus PA.
+        // `get_mut` devuelve `Result`: la entidad puede ya no existir, de ahí el
+        // `if let Ok(...)` en vez de un unwrap.
+        if let Ok((_, mut posicion, mut pa, _)) = query_unidades.get_mut(entidad_activa) {
+            // Sin PA no se hace nada: ni se mueve ni se ataca.
+            if pa.actuales < 1 {
+                tracing::info!("🚫 ¡Sin Puntos de Acción! Pulsa Espacio para terminar turno.");
                 continue;
             }
+            // 5. Decisión táctica según quién ocupe la casilla destino.
+            // Tres desenlaces excluyentes: mover, bloquear o atacar.
+            // Mover y atacar son incompatibles: al enemigo no se le pisa, se le ataca.
 
-            // 3. Validamos Puntos de accion disponibles
-            if pa.actuales >= 1 {
-                posicion.0 = evento.destino;
-                pa.actuales -= 1;
-                tracing::info!(
-                    "🏃 Unidad movida a {:?}. PA restantes: {}",
-                    posicion.0,
-                    pa.actuales
-                );
-            } else {
-                tracing::warn!("🚫 ¡Sin Puntos de Acción! Termina el turno de esta unidad.");
+            match ocupante_destino {
+                // CASO A: Casilla vacia -> Movimiento normal
+                None => {
+                    posicion.0 = evento.destino;
+                    pa.actuales -= 1;
+                    tracing::info!(
+                        "🏃 Unidad movida a {:?}. PA restantes: {}",
+                        posicion.0,
+                        pa.actuales
+                    );
+                }
+                // CASO B: Ocupada por un ALIADO -> Bloqueo de colisión.
+                // El guard compara bandos: mismo bando = aliado. No se gasta PA.
+                Some((_, bando_ocupante)) if bando_ocupante == bando_activo => {
+                    tracing::info!("🛡️ Casilla bloqueada por una unidad aliada.");
+                }
+
+                // CASO C: Ocupada por un ENEMIGO -> Ataque contextual.
+                // Es el caso por defecto del match: los aliados ya los filtró el
+                // guard del CASO B, así que lo que llega aquí es bando enemigo.
+                // La unidad NO se mueve: gasta 1 PA y emite el mensaje que leerá
+                // `procesar_combate` en el siguiente sistema del schedule.
+                Some((entidad_enemiga, _)) => {
+                    pa.actuales -= 1;
+                    tracing::info!("⚔️ ¡Objetivo enemigo detectado! Lanzando ataque...");
+                    eventos_ataque.write(EventoAtaque {
+                        atacante: entidad_activa,
+                        defensor: entidad_enemiga,
+                    });
+                }
             }
         }
     }
@@ -260,7 +350,8 @@ mod tests {
             .init_resource::<TableroTactico>()
             .add_message::<EventoOrdenMovimiento>()
             .add_message::<EventoFinTurno>()
-            .add_message::<EventoFinRondaGlobal>();
+            .add_message::<EventoFinRondaGlobal>()
+            .add_message::<EventoAtaque>();
         app
     }
 
@@ -287,6 +378,20 @@ mod tests {
             .resource_mut::<TableroTactico>()
             .casillas
             .insert(casilla, TipoTerreno::Llanura);
+    }
+
+    /// Perfil de combate de prueba: la Query del movimiento nuevo exige `PerfilCombate`
+    /// y lee `bando_jugador` para decidir si el ocupante del destino es aliado
+    /// (bloquea) o enemigo (ataque contextual). No deriva `Default`: los 4 campos se
+    /// construyen a mano con números de test (la resolución del daño vive en la
+    /// batería de combate, no aquí).
+    fn perfil(bando_jugador: bool) -> PerfilCombate {
+        PerfilCombate {
+            dano_base: 10,
+            defensa_base: 5,
+            rasgos: vec![],
+            bando_jugador,
+        }
     }
 
     /// Varias ordenes para un mismo fotograma (varios clics en un frame).
@@ -353,6 +458,24 @@ mod tests {
         contador.cantidad += lector.read().count() as u32;
     }
 
+    /// Espía de `EventoAtaque`: cuenta los ataques que nacen en el frame y guarda el
+    /// último par (atacante, defensor) para asertar sobre las entidades concretas.
+    #[derive(Resource, Default)]
+    struct AtaquesDetectados {
+        cantidad: u32,
+        ultimo: Option<(Entity, Entity)>,
+    }
+
+    fn contador_ataques(
+        mut contador: ResMut<AtaquesDetectados>,
+        mut lector: MessageReader<EventoAtaque>,
+    ) {
+        for evento in lector.read() {
+            contador.cantidad += 1;
+            contador.ultimo = Some((evento.atacante, evento.defensor));
+        }
+    }
+
     /// Monta una cola de iniciativa con `n` unidades reales y el puntero en la posición 0.
     /// `gestionar_avance_turno` solo toca la cola (no consulta componentes), así que
     /// basta el marcador `Unidad` para que las entidades sean representativas.
@@ -371,6 +494,14 @@ mod tests {
         let mut app = app_base();
         app.init_resource::<FinsDeTurnoDetectados>()
             .init_resource::<FinsDeRondaDetectados>();
+        app
+    }
+
+    /// App de los tests de ocupación del destino: `app_base` + el espía de ataques
+    /// inicializado (el movimiento nuevo emite `EventoAtaque` en el CASO C).
+    fn app_movimiento() -> App {
+        let mut app = app_base();
+        app.init_resource::<AtaquesDetectados>();
         app
     }
 
@@ -440,6 +571,7 @@ mod tests {
                     actuales: 2,
                     maximos: 2,
                 },
+                perfil(true),
             ))
             .id();
         app.world_mut()
@@ -479,6 +611,7 @@ mod tests {
                     actuales: 0,
                     maximos: 2,
                 },
+                perfil(true),
             ))
             .id();
         app.world_mut()
@@ -516,6 +649,7 @@ mod tests {
                     actuales: 2,
                     maximos: 2,
                 },
+                perfil(true),
             ))
             .id();
 
@@ -546,6 +680,7 @@ mod tests {
                     actuales: 2,
                     maximos: 2,
                 },
+                perfil(true),
             ))
             .id();
         app.world_mut()
@@ -587,6 +722,7 @@ mod tests {
                     actuales: 2,
                     maximos: 2,
                 },
+                perfil(true),
             ))
             .id();
         app.world_mut()
@@ -626,6 +762,7 @@ mod tests {
                     actuales: 2,
                     maximos: 2,
                 },
+                perfil(true),
             ))
             .id();
         let activa = app
@@ -637,6 +774,7 @@ mod tests {
                     actuales: 2,
                     maximos: 2,
                 },
+                perfil(true),
             ))
             .id();
         app.world_mut().insert_resource(OrdenPendiente(destino));
@@ -693,6 +831,7 @@ mod tests {
                     actuales: 3,
                     maximos: 3,
                 },
+                perfil(true),
             ))
             .id();
         app.world_mut()
@@ -736,6 +875,7 @@ mod tests {
                     actuales: 3,
                     maximos: 3,
                 },
+                perfil(true),
             ))
             .id();
         app.world_mut()
@@ -1099,6 +1239,342 @@ mod tests {
         assert_eq!(
             cola.indice_actual, 1,
             "un solo fin de turno, un solo avance (el cursor no repite)"
+        );
+    }
+
+    // ---- Bloque 6: ocupación del destino (CASO B aliado / CASO C enemigo) ----
+
+    /// CASO B: el vecino destino lo ocupa un ALIADO (mismo `bando_jugador`): la activa
+    /// no se mueve, no gasta PA y no emite ningún `EventoAtaque`. Fija el guard del
+    /// match que compara bandos: sin él, las fichas aliadas se atravesarían unas
+    /// sobre otras o el clic las empujaría.
+    #[test]
+    fn destino_con_aliado_bloquea_sin_gastar_pa() {
+        let mut app = app_movimiento();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico, contador_ataques).chain(),
+        );
+        let origen = HexCoord::new(1, -2);
+        let destino = origen.obtener_vecino(1); // Este
+        con_casilla(&mut app, destino);
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(true),
+            ))
+            .id();
+        let aliada = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(destino),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(true), // mismo bando: aliada
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![activa];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(activa)
+            .expect("PosicionHex de la activa");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(activa)
+            .expect("PA de la activa");
+        assert_eq!(pos.0, origen, "el aliado bloquea la casilla: no se mueve");
+        assert_eq!(pa.actuales, 2, "el bloqueo no gasta PA");
+        assert_eq!(
+            app.world()
+                .get::<PosicionHex>(aliada)
+                .expect("PosicionHex de la aliada")
+                .0,
+            destino,
+            "la aliada sigue en su casilla"
+        );
+        assert_eq!(
+            app.world().resource::<AtaquesDetectados>().cantidad,
+            0,
+            "un aliado nunca dispara un EventoAtaque"
+        );
+    }
+
+    /// CASO C: el vecino destino lo ocupa un ENEMIGO (bando distinto): la activa no se
+    /// mueve, gasta 1 PA y emite exactamente un `EventoAtaque` con las entidades
+    /// correctas (la activa como atacante, la enemiga como defensora). Al enemigo no
+    /// se le pisa: se le ataca. La resolución del daño vive en `procesar_combate`
+    /// (batería de combate); aquí solo se fija el emisor.
+    #[test]
+    fn destino_con_enemigo_ataca_en_lugar_de_mover() {
+        let mut app = app_movimiento();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico, contador_ataques).chain(),
+        );
+        let origen = HexCoord::new(-2, 3);
+        let destino = origen.obtener_vecino(1); // Este
+        con_casilla(&mut app, destino);
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(true),
+            ))
+            .id();
+        let enemiga = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(destino),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(false), // bando enemigo
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![activa];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(activa)
+            .expect("PosicionHex de la activa");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(activa)
+            .expect("PA de la activa");
+        assert_eq!(pos.0, origen, "al enemigo no se le pisa: se le ataca");
+        assert_eq!(pa.actuales, 1, "el ataque contextual gasta 1 PA");
+        let ataques = app.world().resource::<AtaquesDetectados>();
+        assert_eq!(ataques.cantidad, 1, "exactamente un EventoAtaque");
+        assert_eq!(
+            ataques.ultimo,
+            Some((activa, enemiga)),
+            "atacante = la activa, defensora = la enemiga"
+        );
+    }
+
+    /// La puerta de vecindad se valida ANTES que la ocupación: un enemigo a distancia
+    /// 2 (casilla existente en el mapa) no dispara ataque, no gasta PA y no se mueve.
+    /// Sin este test, invertir las puertas permitiría «atacar a distancia».
+    #[test]
+    fn enemigo_a_distancia_no_se_ataca() {
+        let mut app = app_movimiento();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico, contador_ataques).chain(),
+        );
+        let origen = HexCoord::new(0, 0);
+        let vecina = origen.obtener_vecino(0);
+        let destino = vecina.obtener_vecino(0); // dos pasos: distancia 2
+        con_casilla(&mut app, vecina);
+        con_casilla(&mut app, destino); // el limite que falla es la vecindad, no la existencia
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(true),
+            ))
+            .id();
+        let enemiga = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(destino),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(false), // bando enemigo, pero a distancia 2
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![activa];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(activa)
+            .expect("PosicionHex de la activa");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(activa)
+            .expect("PA de la activa");
+        assert_eq!(pos.0, origen, "sin mover: la orden cae por vecindad");
+        assert_eq!(pa.actuales, 2, "y sin gastar PA");
+        assert_eq!(
+            app.world().resource::<AtaquesDetectados>().cantidad,
+            0,
+            "la distancia se valida antes que la ocupación"
+        );
+        // La enemiga ni siquiera entra en las aserciones de posición: nadie la tocó.
+        assert!(app.world().get::<PosicionHex>(enemiga).is_some());
+    }
+
+    /// La puerta de PA precede a la decisión táctica: con 0 PA y un enemigo adyacente
+    /// no hay ataque contextual — sin mover, sin gastar y sin mensaje.
+    #[test]
+    fn sin_pa_no_hay_ataque_contextual() {
+        let mut app = app_movimiento();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico, contador_ataques).chain(),
+        );
+        let origen = HexCoord::new(2, -1);
+        let destino = origen.obtener_vecino(1); // Este
+        con_casilla(&mut app, destino);
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 0,
+                    maximos: 2,
+                },
+                perfil(true),
+            ))
+            .id();
+        let enemiga = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(destino),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(false), // bando enemigo, adyacente
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![activa];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(activa)
+            .expect("PosicionHex de la activa");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(activa)
+            .expect("PA de la activa");
+        assert_eq!(pos.0, origen, "sin PA no se hace nada");
+        assert_eq!(pa.actuales, 0, "y nada se gasta");
+        assert_eq!(
+            app.world().resource::<AtaquesDetectados>().cantidad,
+            0,
+            "sin PA no hay ataque contextual"
+        );
+        assert!(app.world().get::<PosicionHex>(enemiga).is_some());
+    }
+
+    /// Puerta nueva del WIP: la unidad activa está en la cola pero ya no tiene
+    /// `PosicionHex` (borrada del mundo, pendiente doc 011): no hay origen del que
+    /// partir, la orden se descarta sin panic y sin tocar a nadie
+    /// (`let Some(origen) = pos_activa_actual else { continue }`).
+    #[test]
+    fn unidad_activa_sin_posicion_descarta_la_orden() {
+        let mut app = app_movimiento();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico, contador_ataques).chain(),
+        );
+        let destino = HexCoord::new(4, -4).obtener_vecino(1); // Este
+        con_casilla(&mut app, destino);
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        // La activa: en la cola con perfil y PA, pero SIN PosicionHex.
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(true),
+            ))
+            .id();
+        // Testigo lejos: comprueba que la orden descartada no mueve a nadie más.
+        let testigo = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(HexCoord::new(-4, 4)),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(true),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![activa, testigo];
+        // `indice_actual = 0` (por defecto): la orden es para la activa sin posición.
+
+        app.update(); // no debe panicar
+
+        assert!(
+            app.world().get::<PosicionHex>(activa).is_none(),
+            "sin posición no hay origen del que partir"
+        );
+        assert_eq!(
+            app.world()
+                .get::<PuntosAccion>(activa)
+                .expect("PA de la activa")
+                .actuales,
+            2,
+            "la orden descartada no gasta PA"
+        );
+        assert_eq!(
+            app.world()
+                .get::<PosicionHex>(testigo)
+                .expect("PosicionHex del testigo")
+                .0,
+            HexCoord::new(-4, 4),
+            "la testigo no se entera"
+        );
+        assert_eq!(
+            app.world().resource::<AtaquesDetectados>().cantidad,
+            0,
+            "sin activa con posición no hay ataque"
         );
     }
 }

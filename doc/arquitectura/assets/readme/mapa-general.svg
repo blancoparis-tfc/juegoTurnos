@@ -94,6 +94,9 @@
 <text x="530.0" y="679.0" font-size="12" fill="#60a5fa" text-anchor="middle">EventoUnidadEliminada</text>
 <path d="M20,0 L84,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(630.0,662.0)" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
 <text x="685.0" y="679.0" font-size="12" fill="#60a5fa" text-anchor="middle">EventoAtaque</text>
+<line x1="375.0" y1="645.0" x2="623.0" y2="675.2" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="633.0,676.4 623.1,679.4 624.1,671.1" fill="#4ade80"/>
+<text x="575.0" y="697.0" font-size="10" fill="#4ade80" text-anchor="start">la emite el movimiento (044)</text>
 <rect x="772.0" y="290.0" width="416.0" height="360.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
 <text x="772.0" y="314.0" font-size="14" fill="#38bdf8" text-anchor="start">bevy 0.20.1 - lo prestado</text>
 <text x="784.0" y="342.0" font-size="12" fill="#94a3b8" text-anchor="start">Window + PrimaryWindow</text>
