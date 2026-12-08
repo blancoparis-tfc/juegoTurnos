@@ -7,7 +7,7 @@ use crate::combat_system::EventoUnidadEliminada;
 use crate::combat_system::RasgoCombate;
 use crate::combat_system::gestionar_bajas;
 use crate::combat_system::procesar_combate;
-use crate::combat_system::{Elevacion, PerfilCombate};
+use crate::combat_system::{Elevacion, Experiencia, PerfilCombate};
 use crate::game_systems::ColaIniciativa;
 use crate::game_systems::EventoFinRondaGlobal;
 use crate::game_systems::EventoFinTurno;
@@ -121,6 +121,11 @@ fn configurar_escena(
             rasgos: vec![RasgoCombate::InfanteriaLigera],
             bando_jugador: true,
         },
+        // `procesar_combate` exige `(&mut Estadisticas, &mut Experiencia)` para
+        // aplicar daño; sin este componente el `get_mut` falla y el golpe se
+        // descarta en silencio (bug del enemigo del doc 010: dos clics y no
+        // moría). El guard está en `toda_unidad_de_la_escena_lleva_experiencia`.
+        Experiencia::default(),
         Elevacion::Colina,
         Mesh2d(ficha_unidad.clone()),
         MeshMaterial2d(color_heroe),
@@ -152,10 +157,45 @@ fn configurar_escena(
             rasgos: vec![RasgoCombate::Distancia],
             bando_jugador: true,
         },
+        Experiencia::default(),
         Elevacion::Llanura,
-        Mesh2d(ficha_unidad),
+        Mesh2d(ficha_unidad.clone()),
         MeshMaterial2d(color_soldado),
         Transform::from_xyz(pixel_soldado.x, pixel_soldado.y, 10.0),
+    ));
+
+    // 3. Enemigo de prueba (Velocidad 12 -> Actua entre el heroe y el soldado) en (1,0)
+    let color_enemigo = materials.add(Color::srgb(0.9, 0.2, 0.2)); // Rojo
+    let coord_enemigo = hex_grid::HexCoord::new(1, 0);
+    let pixel_enemigo = coord_enemigo.a_pixel(RADIO_HEXAGONO);
+
+    commands.spawn((
+        Unidad,
+        PosicionHex(coord_enemigo),
+        Estadisticas {
+            vida_actual: 50,
+            vida_maxima: 50,
+            velocidad: 12,
+        },
+        PuntosAccion {
+            actuales: 2,
+            maximos: 2,
+        },
+        EconomiaUnidad {
+            costo_mantenimiento: 0,
+            es_heroe: false,
+        },
+        PerfilCombate {
+            dano_base: 18,
+            defensa_base: 5,
+            rasgos: vec![RasgoCombate::Distancia], // Debil contra tu héroe
+            bando_jugador: false,
+        },
+        Experiencia::default(),
+        Elevacion::Llanura,
+        Mesh2d(ficha_unidad),
+        MeshMaterial2d(color_enemigo),
+        Transform::from_xyz(pixel_enemigo.x, pixel_enemigo.y, 10.0),
     ));
 }
 
@@ -192,9 +232,7 @@ mod tests {
         let mut query = app
             .world_mut()
             .query_filtered::<(Entity, &PosicionHex), With<Unidad>>();
-        let mut encontrados = query
-            .iter(app.world())
-            .filter(|(_, pos)| pos.0 == coord);
+        let mut encontrados = query.iter(app.world()).filter(|(_, pos)| pos.0 == coord);
         let (entidad, _) = encontrados
             .next()
             .expect("la unidad debe existir en la escena");
@@ -207,7 +245,7 @@ mod tests {
 
     /// La escena nace con una cámara y exactamente dos unidades: el héroe y el soldado.
     #[test]
-    fn la_escena_crea_camara_y_dos_unidades() {
+    fn la_escena_crea_camara_y_tres_unidades() {
         let mut app = app_escena();
         app.add_systems(Startup, configurar_escena);
         app.update();
@@ -219,12 +257,8 @@ mod tests {
             .count();
         assert_eq!(camaras, 1, "la escena necesita su Camera2d para el picking");
 
-        let unidades = app
-            .world_mut()
-            .query::<&Unidad>()
-            .iter(app.world())
-            .count();
-        assert_eq!(unidades, 2, "héroe + soldado, ni más ni menos");
+        let unidades = app.world_mut().query::<&Unidad>().iter(app.world()).count();
+        assert_eq!(unidades, 3, "héroe + soldado + enemigo de prueba (doc 010)");
     }
 
     /// El héroe y el soldado conservan sus números de diseño: posiciones (0,1)/(0,2),
@@ -270,10 +304,7 @@ mod tests {
                 .expect("PuntosAccion");
             assert_eq!((pa.actuales, pa.maximos), (2, 2), "PA completos al nacer");
 
-            let t = app
-                .world()
-                .get::<Transform>(unidad)
-                .expect("Transform");
+            let t = app.world().get::<Transform>(unidad).expect("Transform");
             let esperado = hex_grid::HexCoord::new(0, 1 + coord).a_pixel(RADIO_HEXAGONO);
             assert!(
                 (t.translation.x - esperado.x).abs() < 1e-3
@@ -285,7 +316,8 @@ mod tests {
     }
 
     /// Las fichas se ven: cada una lleva `Mesh2d` + `MeshMaterial2d` apuntando a los
-    /// assets creados por el sistema (1 malla compartida de círculo y 2 materiales).
+    /// assets creados por el sistema (1 malla compartida de círculo y 3 materiales:
+    /// azul héroe, verde soldado, rojo enemigo del doc 010).
     #[test]
     fn las_fichas_usan_malla_y_materiales_creados() {
         let mut app = app_escena();
@@ -295,16 +327,22 @@ mod tests {
         let meshes = app.world().resource::<Assets<Mesh>>();
         let materials = app.world().resource::<Assets<ColorMaterial>>();
         assert_eq!(meshes.len(), 1, "una sola malla de ficha, compartida");
-        assert_eq!(materials.len(), 2, "azul del héroe y verde del soldado");
+        assert_eq!(materials.len(), 3, "azul héroe, verde soldado y rojo enemigo");
 
-        for coord in [hex_grid::HexCoord::new(0, 1), hex_grid::HexCoord::new(0, 2)] {
+        for coord in [
+            hex_grid::HexCoord::new(0, 1),
+            hex_grid::HexCoord::new(0, 2),
+            hex_grid::HexCoord::new(1, 0),
+        ] {
             let unidad = entidad_unidad_en(&mut app, coord);
             assert!(
                 app.world().get::<Mesh2d>(unidad).is_some(),
                 "la ficha de {coord:?} lleva malla"
             );
             assert!(
-                app.world().get::<MeshMaterial2d<ColorMaterial>>(unidad).is_some(),
+                app.world()
+                    .get::<MeshMaterial2d<ColorMaterial>>(unidad)
+                    .is_some(),
                 "la ficha de {coord:?} lleva material"
             );
         }
@@ -312,7 +350,8 @@ mod tests {
 
     /// Integración de la cadena real de Startup: con `calcular_linea_de_tiempo` detrás
     /// (los `Commands` de `configurar_escena` se aplican entre sistemas encadenados),
-    /// la cola de iniciativa nace ordenada por velocidad y el héroe abre la partida.
+    /// la cola de iniciativa nace ordenada por velocidad: héroe(15) > enemigo(12) >
+    /// soldado(10), y el héroe abre la partida.
     #[test]
     fn la_cadena_de_startup_ordena_la_iniciativa() {
         let mut app = app_escena();
@@ -325,10 +364,13 @@ mod tests {
         let cola = app.world().resource::<ColaIniciativa>();
         assert_eq!(
             cola.orden_unidades.len(),
-            2,
-            "las dos unidades entran en la cola"
+            3,
+            "las tres unidades entran en la cola"
         );
-        assert_eq!(cola.indice_actual, 0, "la partida arranca en el primer turno");
+        assert_eq!(
+            cola.indice_actual, 0,
+            "la partida arranca en el primer turno"
+        );
 
         let primero = cola.orden_unidades[0];
         let pos = app
@@ -338,7 +380,43 @@ mod tests {
         assert_eq!(
             pos.0,
             hex_grid::HexCoord::new(0, 1),
-            "el héroe (velocidad 15) actúa antes que el soldado (10)"
+            "el héroe (velocidad 15) actúa antes que el enemigo (12)"
+        );
+
+        let segundo = cola.orden_unidades[1];
+        let pos2 = app
+            .world()
+            .get::<PosicionHex>(segundo)
+            .expect("PosicionHex del segundo");
+        assert_eq!(
+            pos2.0,
+            hex_grid::HexCoord::new(1, 0),
+            "el enemigo (velocidad 12) actúa entre el héroe y el soldado (doc 010)"
+        );
+    }
+
+    /// Guarda contra el descarte silencioso de daño: `procesar_combate` aplica el
+    /// golpe con `(&mut Estadisticas, &mut Experiencia)`; a una unidad sin
+    /// `Experiencia` el `get_mut` devuelve `Err` y el `if let Ok` se lo traga sin
+    /// traza (el bug del enemigo del doc 010: dos clics y no moría porque
+    /// `configurar_escena` no le daba `Experiencia`). Toda unidad de la escena
+    /// lleva ambos componentes mutables.
+    #[test]
+    fn toda_unidad_de_la_escena_lleva_experiencia() {
+        let mut app = app_escena();
+        app.add_systems(Startup, configurar_escena);
+        app.update();
+
+        let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
+        assert_eq!(total, 3, "héroe + soldado + enemigo de prueba (doc 010)");
+
+        let mut query = app
+            .world_mut()
+            .query::<(&Unidad, &Estadisticas, &Experiencia)>();
+        let completas = query.iter(app.world()).count();
+        assert_eq!(
+            completas, total,
+            "toda unidad lleva Estadisticas + Experiencia: sin Experiencia, procesar_combate descarta el daño en silencio"
         );
     }
 

@@ -1,7 +1,9 @@
 # Mapa de arquitectura ECS — componentes, recursos y mensajes
 
-> **Fotografía del código tomada el 2026-12-08** (planes 039–041, 044 y 045: 109 tests en verde;
-> `sistema_movimiento_tactico` ya decide por ocupación del destino — aliado bloquea, enemigo
+> **Fotografía del código tomada el 2026-12-08** (planes 039–041, 044, 045 y 046: 110 tests en verde;
+> `configurar_escena` spawna ya las **tres** unidades de la escena — héroe, soldado y el enemigo
+> del doc 010 — y todas llevan `Experiencia` para que `procesar_combate` aplique daño;
+> `sistema_movimiento_tactico` decide por ocupación del destino — aliado bloquea, enemigo
 > dispara `EventoAtaque` — y `actualizar_indicadores_rango` pinta por ocupante: anillo cian para
 > mover, rojo para atacar, aliado sin anillo): `LogPlugin` configurado
 > explícitamente en `main.rs`, `sistema_economia_ronda` ya consume `EventoFinRondaGlobal` — deuda
@@ -32,7 +34,7 @@ y los 5 mensajes** — lo que falta, y algún fallo que eso arrastra, está list
 
 | Sistema | Archivo:línea | Etapa objetivo | Parametros (firma real) | ¿Registrado en `main.rs`? | Tests |
 |---|---|---|---|---|---|
-| `configurar_escena` | `main.rs:88` | `Startup`, **primero de la cadena** | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>` (spawnea `Camera2d` + héroe `(0,1)` + soldado `(0,2)`) | ✓ Startup (plan 041) | [batería de `main`](../tests/bateria-tests-main.md) (5) |
+| `configurar_escena` | `main.rs:88` | `Startup`, **primero de la cadena** | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>` (spawnea `Camera2d` + héroe `(0,1)` + soldado `(0,2)` + enemigo `(1,0)` del doc 010; las 3 con `Experiencia::default()`) | ✓ Startup (plan 041) | [batería de `main`](../tests/bateria-tests-main.md) (6) |
 | `dibujar_tablero_inicial` | `render_system.rs:53` | `Startup`, tras `configurar_escena` | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>`, `ResMut<TableroTactico>` (rellena `casillas` en la línea 92) | ✓ Startup (plan 041, encadenado) | [batería de render](../tests/bateria-tests-render-system.md) bloque 1 (6) |
 | `sincronizar_visuales_unidades` | `render_system.rs:125` | `Update` | `Query<(&PosicionHex, &mut Transform), (With<Unidad>, Changed<PosicionHex>)>` | ✓ Update | batería de render bloque 2 (4) |
 | `detectar_clic_tablero` | `render_system.rs:159` | `Update`, **tras `TransformSystems::Propagate`** | `Res<ButtonInput<MouseButton>>`, `Query<&Window, With<PrimaryWindow>>`, `Query<(&Camera, &GlobalTransform)>`, `MessageWriter<EventoOrdenMovimiento>` (desde el 007; antes `ResMut<CasillaBajoCursor>`) | ✓ Update (sin orden explícito: ver deuda 2) | batería de render bloque 3 (8, espía `OrdenesCapturadas`) |
@@ -49,14 +51,14 @@ y los 5 mensajes** — lo que falta, y algún fallo que eso arrastra, está list
 
 | Componente | Archivo:línea | Quien lo escribe | Quien lo lee | Tests |
 |---|---|---|---|---|
-| `Unidad` (marcador) | `game_systems.rs:9` | spawns: `configurar_escena` (`main.rs:102` y `:133`) y tests | filtro `With<Unidad>` en los 6 sistemas de lógica y render (calcular, movimiento, economia, combate, sincronizar, indicadores) | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) + [batería de `main`](../tests/bateria-tests-main.md) |
+| `Unidad` (marcador) | `game_systems.rs:9` | spawns: `configurar_escena` (`main.rs:102`, `:138` y `:172`) y tests | filtro `With<Unidad>` en los 6 sistemas de lógica y render (calcular, movimiento, economia, combate, sincronizar, indicadores) | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) + [batería de `main`](../tests/bateria-tests-main.md) |
 | `PosicionHex` | `game_systems.rs:12` | `sistema_movimiento_tactico` (único que la cambia), `configurar_escena` (valores iniciales) | `sistema_movimiento_tactico` (deduce la ocupación del destino), `procesar_combate` (distancias/flanco), `sincronizar_visuales_unidades` (espejo) | baterías de `game_systems`, combate y `main` |
 | `Estadisticas` | `game_systems.rs:16` | `procesar_combate` (daño), `configurar_escena` (valores iniciales) | `calcular_linea_de_tiempo` (velocidad) | baterías de combate, `game_systems` y `main` |
 | `PuntosAccion` | `game_systems.rs:24` | `sistema_movimiento_tactico` (gasta 1 al mover **o al atacar** el destino enemigo), `sistema_economia_ronda` (recarga), `configurar_escena` (2/2 al nacer) | `sistema_movimiento_tactico` (puerta PA ≥ 1) | baterías de `game_systems` y `main` |
 | `EconomiaUnidad` | `game_systems.rs:31` | `configurar_escena` (lo fija el spawn) | `sistema_economia_ronda` (mantenimiento) | baterías de `game_systems` y `main` |
 | `EstadoGuardia` | `game_systems.rs:37` | nadie | **nadie aun** (lo pedira la guardia activa, doc 013) | — (deuda 7) |
 | `PerfilCombate` | `combat_system.rs:25` | `configurar_escena` (lo fija el spawn) | `procesar_combate` (triangulo de rasgos), `sistema_movimiento_tactico` (bando del ocupante del destino), `actualizar_indicadores_rango` (bando de la activa y del ocupante de cada vecino, para el color del anillo) | [bateria de combate](../tests/bateria-tests-combat-system.md) + [bateria de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 6 + [bateria de render](../tests/bateria-tests-render-system.md) bloque 4.b |
-| `Experiencia` | `combat_system.rs:35` | `procesar_combate` (xp por last-hit) | — | bateria de combate |
+| `Experiencia` | `combat_system.rs:35` | `configurar_escena` (xp=0/nivel=0 en las 3 unidades de la escena, plan 046), `procesar_combate` (xp por last-hit) | `procesar_combate` (lo exige la query de estado para aplicar daño) | bateria de combate + guarda en [bateria de `main`](../tests/bateria-tests-main.md) |
 | `Elevacion` (enum Component) | `combat_system.rs:44` | `configurar_escena` (lo fija el spawn) | `procesar_combate` (bono de altura) | bateria de combate |
 | `CasillaVisual` (marcador) | `render_system.rs:25` | `dibujar_tablero_inicial` (spawn) | tests del bloque 1 | [bateria de render](../tests/bateria-tests-render-system.md) |
 | `IndicadorRango` (marcador) | `render_system.rs:28` | `actualizar_indicadores_rango` (spawn de anillos: cian `srgba(0.1, 0.85, 0.95, 0.55)` para mover, rojo `srgba(0.95, 0.2, 0.2, 0.70)` para atacar; una malla compartida, dos materiales) | `actualizar_indicadores_rango` (limpia los viejos antes de redibujar) | batería de render bloque 4 (6) y 4.b (4) |
@@ -116,8 +118,8 @@ en `game_systems::tests`).
 - **Bundle de la casilla**: `CasillaVisual + Mesh2d + MeshMaterial2d<ColorMaterial> + Transform`.
   La casilla **no** lleva `PosicionHex`: la posicion logica es de la ficha; el `Transform` de la
   casilla es la proyeccion de `a_pixel`.
-- **Cadena de arranque (plan 041)**: `Startup` encadena `configurar_escena` (cámara + héroe +
-  soldado) → `dibujar_tablero_inicial` (9 casillas + relleno de `TableroTactico`) →
+- **Cadena de arranque (plan 041, ampliada con el enemigo del 010 en el 046)**: `Startup` encadena
+  `configurar_escena` (cámara + héroe + soldado + enemigo) → `dibujar_tablero_inicial` (9 casillas + relleno de `TableroTactico`) →
   `calcular_linea_de_tiempo` (cola ordenada por velocidad). Los `Commands` se aplican entre
   sistemas encadenados (verificado con bevy-manual: `ApplyDeferred` corre entre sistemas con
   dependencia directa), así cada eslabón ve lo que produjo el anterior.
@@ -130,7 +132,8 @@ en `game_systems::tests`).
 - **Cadena de combate**: `EventoAtaque` (desde el plan 044 nace del propio movimiento — clic sobre
   un enemigo adyacente — y de los gatillos de test) → `procesar_combate` → daño en `Estadisticas`
   + XP en `Experiencia` → si la vida llega a 0, `EventoUnidadEliminada` → `gestionar_bajas`
-  (despawn y fuera de `ColaIniciativa`).
+  (despawn de la ficha; **la purga de `ColaIniciativa` falta**: la hace `limpiar_cola_iniciativa`,
+  doc 011, aún no implementado — deuda 12).
 - **Cadena del avance de turno** (plan 038; cierre con plan 040): Espacio →
   `detectar_input_fin_turno` → `EventoFinTurno` → `gestionar_avance_turno` (incrementa
   `ColaIniciativa.indice_actual`; al agotarse la cola la reinicia a 0 y emite
@@ -183,6 +186,12 @@ en `game_systems::tests`).
      Queda pendiente el diseño de los **ingresos reales** desde `TableroTactico` (hoy +30
      simulado); nota de orden: el sistema va en la tupla suelta de `Update` sin encadenar con
      `gestionar_avance_turno` (deuda 2).
+ 12. **`gestionar_bajas` no purga la `ColaIniciativa`**: el despawn deja la entidad muerta dentro
+     de `orden_unidades`, así que `indice_actual` puede apuntar a un cadáver y el turnado se
+     queda mudo hasta el reinicio de cola. `limpiar_cola_iniciativa` (doc 011) aún no existe.
+     **Se vuelve activa desde el plan 046**: antes el enemigo no podía morir (descarte silencioso
+     de daño por falta de `Experiencia` en la escena); con el arreglo de las 3 líneas, la muerte
+     sí ocurre y la purga pasa a ser el siguiente escalón.
 
 ## Como comprobar que este mapa sigue fresco
 

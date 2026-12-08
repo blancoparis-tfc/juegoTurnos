@@ -75,6 +75,6 @@
 <rect x="20.0" y="430.0" width="1140.0" height="110.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
 <text x="28.0" y="458.0" font-family="Consolas,monospace" font-size="12" fill="#4ade80">viewport_to_world_2d: (683.3, 435) de ventana -&gt; (43.30, -75.00) de mundo -&gt; casilla (0,1,-1)</text>
 <text x="28.0" y="480.0" font-family="Consolas,monospace" font-size="12" fill="#e2e8f0">el mismo punto a +/-20 px del centro sigue eligiendo la misma casilla: desde_pixel elige el centro mas proximo</text>
-<text x="28.0" y="502.0" font-family="Consolas,monospace" font-size="12" fill="#94a3b8">emisor, orden y lector registrados en main.rs; la camara y las fichas existen desde el plan 041</text>
-<text x="16.0" y="552.0" font-size="12" fill="#94a3b8" text-anchor="start">la app ya tiene Camera2d y dos fichas (plan 041): el clic real puede emitir ordenes y el tablero nace relleno.</text>
+<text x="28.0" y="502.0" font-family="Consolas,monospace" font-size="12" fill="#94a3b8">emisor, orden y lector registrados en main.rs; la camara y las fichas existen desde los planes 041 y 046</text>
+<text x="16.0" y="552.0" font-size="12" fill="#94a3b8" text-anchor="start">la app ya tiene Camera2d y tres fichas (planes 041 y 046): el clic real puede emitir ordenes y el tablero nace relleno.</text>
 </svg>

@@ -116,7 +116,7 @@
 <rect x="16.0" y="720.0" width="1172.0" height="118.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <text x="28.0" y="746.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">orden que importa: calcular_linea_de_tiempo ANTES que sistema_movimiento_tactico; el picking, tras TransformSystems::Propagate</text>
 <text x="28.0" y="766.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">cadena de turnos: Espacio → detectar_input_fin_turno → EventoFinTurno → gestionar_avance_turno → fin de cola → sistema_economia_ronda</text>
-<text x="28.0" y="786.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">la camara y las dos fichas ya existen (plan 041); CasillaBajoCursor queda fuera (deuda 8)</text>
+<text x="28.0" y="786.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">la camara y las tres fichas (heroe, soldado, enemigo) ya existen (planes 041 y 046); CasillaBajoCursor queda fuera (deuda 8)</text>
 <text x="28.0" y="806.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">main.rs ya init_resource 3 recursos, add_message los 5 mensajes y los 12 sistemas; CasillaBajoCursor queda fuera</text>
 <text x="16.0" y="828.0" font-size="12" fill="#94a3b8" text-anchor="start">categorias por forma: rectangulo componente, pilula recurso, ovalo mensaje, rombo tipo puro. El detalle esta en las otras cuatro figuras.</text>
 </svg>
