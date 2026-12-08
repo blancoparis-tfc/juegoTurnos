@@ -66,7 +66,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Crear componente `HexTile` para renderizar casillas → en el roadmap se llama `CasillaVisual` (doc 005); existe en `render_system.rs:25` y lo spawnea `dibujar_tablero_inicial` — 2026-12-08
 - [ ] Implementar shaders personalizados para hexágonos → no previsto: Bevy lo resuelve con `RegularPolygon` + `ColorMaterial` (docs 005 y 048) → 2026-11-30
 - [ ] Añadir soporte para diferentes texturas por tipo de terreno → diseñado en 039 y 048 (Kenney Hexagon Pack, CC0) → 2026-11-30
-- [ ] Crear sistema de selección visual (resaltado) → anillos de rango, doc 008
+- [ ] Crear sistema de selección visual (resaltado) → los anillos de rango ya existen con dos colores (`actualizar_indicadores_rango`: cian mover, rojo atacar, aliado bloqueado — planes 037/045, docs 008/013); queda pendiente el resaltado de la ficha seleccionada en sí
 
 ### Interfaz de Usuario
 - [ ] Diseñar HUD básico (turnos, unidades seleccionadas) → docs 019 y 032

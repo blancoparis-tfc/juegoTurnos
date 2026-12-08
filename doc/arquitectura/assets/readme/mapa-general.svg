@@ -72,7 +72,7 @@
 <text x="585.0" y="347.0" font-size="11" fill="#94a3b8" text-anchor="start">marcador de casilla</text>
 <path d="M20,0 L104,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(445.0,372.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
 <text x="510.0" y="389.0" font-size="13" fill="#38bdf8" text-anchor="middle">IndicadorRango</text>
-<text x="585.0" y="389.0" font-size="11" fill="#94a3b8" text-anchor="start">anillos de movimiento</text>
+<text x="585.0" y="389.0" font-size="11" fill="#94a3b8" text-anchor="start">anillos mover (cian)/atacar (rojo)</text>
 <path d="M20,0 L124,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(445.0,414.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
 <text x="520.0" y="431.0" font-size="13" fill="#38bdf8" text-anchor="middle">CasillaBajoCursor</text>
 <text x="445.0" y="452.0" font-size="11" fill="#f87171" text-anchor="start">muerto: nadie lo escribe (deuda 8)</text>

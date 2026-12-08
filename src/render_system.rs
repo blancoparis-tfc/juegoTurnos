@@ -3,6 +3,7 @@
 // de dónde está cada cosa; este módulo solo la espeja en pantalla.
 //   * `dibujar_tablero_inicial` (Startup) pinta el suelo una sola vez.
 //   * `sincronizar_visuales_unidades` (Update) recoloca las unidades cuando se mueven.
+use crate::combat_system::PerfilCombate;
 use crate::game_systems::{
     ColaIniciativa, EventoOrdenMovimiento, PosicionHex, PuntosAccion, TableroTactico, Unidad,
 }; // la posición real vive ahí, no en este archivo
@@ -191,7 +192,7 @@ pub fn actualizar_indicadores_rango(
     // 1. Consultamos los indicadores antiguos para borrarlos
     q_indicadores_viejos: Query<Entity, With<IndicadorRango>>,
     // 2. Consultamos las unidades y detectamos si alguna cambió su posición o sus PA
-    q_unidades: Query<(&PosicionHex, &PuntosAccion), With<Unidad>>,
+    q_unidades: Query<(Entity, &PosicionHex, &PuntosAccion, &PerfilCombate), With<Unidad>>,
     q_cambios: Query<
         Entity,
         (
@@ -232,7 +233,7 @@ pub fn actualizar_indicadores_rango(
     // Obtenemos la unidad que tiene el turno actualmente
     let entidad_activa = cola.orden_unidades[cola.indice_actual];
 
-    if let Ok((pos_actual, pa)) = q_unidades.get(entidad_activa) {
+    if let Ok((_, pos_actual, pa, perfil_activo)) = q_unidades.get(entidad_activa) {
         // Si no le quedan Puntos de Acción, no dibujamos ningún indicador
         if pa.actuales == 0 {
             // Traz: la unidad activa se quedó sin Puntos de Acción, así que no hay
@@ -248,20 +249,35 @@ pub fn actualizar_indicadores_rango(
         }
         // Creamos la geometría de un anillo hexagonal (radio interior, radio exterior)
         let anillo_hex = meshes.add(Annulus::new(RADIO_HEXAGONO * 0.65, RADIO_HEXAGONO * 0.82));
-        // Color cian brillante con transparencia (Alpha = 0.55)
-        let color_valido = materiales.add(Color::srgba(0.1, 0.85, 0.95, 0.55));
 
-        // Evaluamos los 6 vecinos directos usando tu lógica hexagonal.
+        let color_mover = materiales.add(Color::srgba(0.1, 0.85, 0.95, 0.55)); // Cian
+        let color_atacar = materiales.add(Color::srgba(0.95, 0.2, 0.2, 0.70));
+
         for vecino in pos_actual.0.obtener_todos_los_vecinos() {
-            // Solo dibujamos el indicador si la casilla existe dentro del mapa
-            if tablero.casillas.contains_key(&vecino) {
-                let pixel = vecino.a_pixel(RADIO_HEXAGONO);
+            if !tablero.casillas.contains_key(&vecino) {
+                continue;
+            }
+            // Comprobamos si hay alguien en este casilla vecina
+            let ocupante = q_unidades
+                .iter()
+                .find(|(e, pos, _, _)| *e != entidad_activa && pos.0 == vecino);
 
+            let material_seleccionado = match ocupante {
+                None => Some(color_mover.clone()), // Libre: Se puede caminar
+                Some((_, _, _, perfil_vecino))
+                    if perfil_vecino.bando_jugador != perfil_activo.bando_jugador =>
+                {
+                    Some(color_atacar.clone()) // Enemigo: se puede atacar
+                }
+                _ => None, // Aliado: bloqueado, no dibujamos anillo
+            };
+
+            if let Some(material) = material_seleccionado {
+                let pixel = vecino.a_pixel(RADIO_HEXAGONO);
                 commands.spawn((
                     IndicadorRango,
                     Mesh2d(anillo_hex.clone()),
-                    MeshMaterial2d(color_valido.clone()),
-                    // Z = 5.0: Por encima del suelo (0.0) y por debajo de la ficha (10.0)
+                    MeshMaterial2d(material),
                     Transform::from_xyz(pixel.x, pixel.y, 5.0),
                 ));
             }
@@ -882,7 +898,9 @@ mod tests {
     }
 
     /// Spawnea una unidad con sus PA y la deja como unidad **con el turno** en la
-    /// cola de iniciativa (`indice_actual = 0`).
+    /// cola de iniciativa (`indice_actual = 0`). Lleva `PerfilCombate` del bando
+    /// jugador: la Query del sistema lo exige a todas las unidades y lee el bando
+    /// de la activa para colorear los anillos.
     fn unidad_en(app: &mut App, coord: HexCoord, pa: u32) -> Entity {
         let entidad = app
             .world_mut()
@@ -893,12 +911,72 @@ mod tests {
                     actuales: pa,
                     maximos: 3,
                 },
+                perfil(true),
             ))
             .id();
         let mut cola = app.world_mut().resource_mut::<ColaIniciativa>();
         cola.orden_unidades = vec![entidad];
         cola.indice_actual = 0;
         entidad
+    }
+
+    /// Perfil de combate de prueba: igual que el de `game_systems::tests` (el
+    /// sistema solo lee `bando_jugador`; la resolución del daño vive en la
+    /// batería de combate). No deriva `Default`: los 4 campos se construyen a mano.
+    fn perfil(bando_jugador: bool) -> PerfilCombate {
+        PerfilCombate {
+            dano_base: 10,
+            defensa_base: 5,
+            rasgos: vec![],
+            bando_jugador,
+        }
+    }
+
+    /// Spawnea una **ficha ocupante** (`Unidad + PosicionHex + PuntosAccion +
+    /// perfil`) sin tocar la cola: las fichas aliadas/enemigas que ocupan un
+    /// vecino en los tests del indicador por bando.
+    fn ficha_en(app: &mut App, coord: HexCoord, pa: u32, bando_jugador: bool) -> Entity {
+        app.world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(coord),
+                PuntosAccion {
+                    actuales: pa,
+                    maximos: 3,
+                },
+                perfil(bando_jugador),
+            ))
+            .id()
+    }
+
+    /// Los anillos clasificados por color del material: `(cian, rojo)`. Un tercer
+    /// color es un error de test (el sistema solo registra esos dos).
+    fn anillos_por_color(app: &mut App) -> (Vec<Vec3>, Vec<Vec3>) {
+        const CIAN: Color = Color::srgba(0.1, 0.85, 0.95, 0.55);
+        const ROJO: Color = Color::srgba(0.95, 0.2, 0.2, 0.70);
+        let mut query = app.world_mut().query::<(
+            &IndicadorRango,
+            &Transform,
+            &MeshMaterial2d<ColorMaterial>,
+        )>();
+        let mut cian = vec![];
+        let mut rojo = vec![];
+        for (_, transform, material) in query.iter(app.world()) {
+            let color = app
+                .world()
+                .resource::<Assets<ColorMaterial>>()
+                .get(material.0.id())
+                .expect("material registrado")
+                .color;
+            if color == CIAN {
+                cian.push(transform.translation);
+            } else if color == ROJO {
+                rojo.push(transform.translation);
+            } else {
+                panic!("anillo de un color inesperado: {color:?}");
+            }
+        }
+        (cian, rojo)
     }
 
     /// Los `Transform` de todas las entidades con `IndicadorRango`.
@@ -970,7 +1048,9 @@ mod tests {
         ] {
             let pixel = vecino.a_pixel(RADIO_HEXAGONO);
             assert!(
-                despues.iter().any(|t| casi_iguales(t.x, pixel.x) && casi_iguales(t.y, pixel.y)),
+                despues
+                    .iter()
+                    .any(|t| casi_iguales(t.x, pixel.x) && casi_iguales(t.y, pixel.y)),
                 "falta el anillo sobre el vecino ({}, {})",
                 vecino.q,
                 vecino.r
@@ -991,6 +1071,7 @@ mod tests {
                 actuales: 2,
                 maximos: 3,
             },
+            perfil(true),
         ));
         // Anillos "viejos" de un paso anterior, que deben desaparecer.
         app.world_mut()
@@ -1048,9 +1129,11 @@ mod tests {
         }
     }
 
-    /// Todos los anillos comparten un unico `Handle<Mesh>` y un unico
-    /// `Handle<ColorMaterial>` (la geometria y el material se suben una vez, no
-    /// una por anillo), con el cian semitransparente del indicador.
+    /// Todos los anillos de movimiento comparten un unico `Handle<Mesh>` y un
+    /// unico `Handle<ColorMaterial>` con el cian semitransparente del contrato
+    /// (la geometria y el material se suben una vez, no uno por anillo). Desde
+    /// el WIP por bando hay dos materiales registrados (cian mover / rojo
+    /// atacar), pero con los 6 vecinos vacios solo se usa el cian.
     #[test]
     fn anillos_comparten_malla_y_material() {
         let mut app = app_indicadores();
@@ -1058,19 +1141,21 @@ mod tests {
 
         app.update();
 
-        let mut query = app.world_mut().query::<(
-            &IndicadorRango,
-            &Mesh2d,
-            &MeshMaterial2d<ColorMaterial>,
-        )>();
+        let mut query = app
+            .world_mut()
+            .query::<(&IndicadorRango, &Mesh2d, &MeshMaterial2d<ColorMaterial>)>();
         let mut iter = query.iter(app.world());
         let primera = iter.next().expect("la unidad activa genera anillos");
-        let malla = primera.1 .0.id();
-        let material = primera.2 .0.id();
+        let malla = primera.1.0.id();
+        let material = primera.2.0.id();
         let mut n = 1;
         for (_, m, mat) in iter {
             assert_eq!(m.0.id(), malla, "todos los anillos usan la misma malla");
-            assert_eq!(mat.0.id(), material, "todos los anillos usan el mismo material");
+            assert_eq!(
+                mat.0.id(),
+                material,
+                "todos los anillos usan el mismo material"
+            );
             n += 1;
         }
         assert_eq!(n, 6, "(1,1) tiene sus 6 vecinas dentro del mapa");
@@ -1085,6 +1170,143 @@ mod tests {
             color,
             Color::srgba(0.1, 0.85, 0.95, 0.55),
             "cian semitransparente del indicador de rango"
+        );
+    }
+
+    // ---- Bloque 4.b: indicadores por bando (WIP del plan 045) --------------
+    //
+    // El sistema mira quien ocupa cada vecino: vacio -> anillo cian (mover),
+    // enemigo -> anillo rojo (atacar), aliado -> sin anillo (bloqueado,
+    // coherente con el CASO B del movimiento). Escala comun: activa en (0,1)
+    // con PA 2 — sus 6 vecinas existen todas en el mapa 3x3 de prueba.
+
+    /// Un ALIADO ocupa un vecino: esa casilla NO recibe anillo (movimiento la
+    /// va a bloquear) y las demas 5 vecinas vacias siguen en cian. Sin este
+    /// contrato, el tablero sugeriria movimientos que el movimiento rechaza.
+    #[test]
+    fn vecino_aliado_bloquea_el_anillo() {
+        let mut app = app_indicadores();
+        unidad_en(&mut app, HexCoord::new(0, 1), 2);
+        ficha_en(&mut app, HexCoord::new(1, 1), 2, true); // aliado al Noreste (dir 0)
+
+        app.update();
+
+        let (cian, rojo) = anillos_por_color(&mut app);
+        assert_eq!(cian.len(), 5, "las 5 vecinas vacias mantienen su anillo cian");
+        assert!(rojo.is_empty(), "un aliado jamas pinta rojo (eso es de enemigos)");
+        let aliada = HexCoord::new(1, 1).a_pixel(RADIO_HEXAGONO);
+        assert!(
+            !posiciones_anillos(&mut app)
+                .iter()
+                .any(|t| casi_iguales(t.x, aliada.x) && casi_iguales(t.y, aliada.y)),
+            "la casilla del aliado no recibe anillo: esta bloqueada"
+        );
+    }
+
+    /// Un ENEMIGO ocupa un vecino: esa casilla recibe el anillo ROJO de ataque
+    /// (color exacto) y las 5 vecinas vacias siguen en cian. Si el match
+    /// invirtiera bandos, el jugador caminaria sobre enemigos o atacaria a los
+    /// suyos a la vista.
+    #[test]
+    fn vecino_enemigo_recibe_anillo_rojo() {
+        let mut app = app_indicadores();
+        unidad_en(&mut app, HexCoord::new(0, 1), 2);
+        ficha_en(&mut app, HexCoord::new(1, 1), 2, false); // enemiga al Noreste (dir 0)
+
+        app.update();
+
+        let (cian, rojo) = anillos_por_color(&mut app);
+        assert_eq!(cian.len(), 5, "las 5 vecinas vacias siguen en cian");
+        assert_eq!(rojo.len(), 1, "exactamente un anillo rojo: el de ataque");
+        let enemiga = HexCoord::new(1, 1).a_pixel(RADIO_HEXAGONO);
+        assert!(
+            rojo.iter()
+                .any(|t| casi_iguales(t.x, enemiga.x) && casi_iguales(t.y, enemiga.y)),
+            "el rojo cae sobre la casilla de la enemiga"
+        );
+    }
+
+    /// Los tres desenlaces del match en un solo fotograma: aliado en (1,0),
+    /// enemiga en (0,0) -> 4 cian + 1 rojo sobre la enemiga y nada sobre el
+    /// aliado. Ejercicio mixto del contador por ocupante.
+    #[test]
+    fn aliado_y_enemigo_juntos_recalculan_el_rango() {
+        let mut app = app_indicadores();
+        unidad_en(&mut app, HexCoord::new(0, 1), 2);
+        ficha_en(&mut app, HexCoord::new(1, 0), 2, true); // aliado al Este (dir 1)
+        ficha_en(&mut app, HexCoord::new(0, 0), 2, false); // enemiga al Sureste (dir 2)
+
+        app.update();
+
+        let (cian, rojo) = anillos_por_color(&mut app);
+        assert_eq!(cian.len(), 4, "6 vecinas - 1 aliada - 1 enemiga = 4 cian");
+        assert_eq!(rojo.len(), 1, "un solo anillo rojo: el de la enemiga");
+        let enemiga = HexCoord::new(0, 0).a_pixel(RADIO_HEXAGONO);
+        assert!(
+            rojo.iter()
+                .any(|t| casi_iguales(t.x, enemiga.x) && casi_iguales(t.y, enemiga.y)),
+            "el rojo cae sobre (0,0), la casilla de la enemiga"
+        );
+        let aliado = HexCoord::new(1, 0).a_pixel(RADIO_HEXAGONO);
+        assert!(
+            !posiciones_anillos(&mut app)
+                .iter()
+                .any(|t| casi_iguales(t.x, aliado.x) && casi_iguales(t.y, aliado.y)),
+            "la casilla del aliado queda sin anillo"
+        );
+    }
+
+    /// Contrato de rendimiento ampliado del WIP: con anillos de los dos bandos,
+    /// TODOS comparten un unico `Handle<Mesh>` (la geometria se sube una vez),
+    /// pero hay exactamente dos `Handle<ColorMaterial>` con los colores exactos
+    /// de mover (cian) y atacar (rojo).
+    #[test]
+    fn anillos_rojo_y_cian_comparten_malla_y_materiales_distintos() {
+        let mut app = app_indicadores();
+        unidad_en(&mut app, HexCoord::new(0, 1), 2);
+        ficha_en(&mut app, HexCoord::new(1, 0), 2, true); // aliado al Este (dir 1)
+        ficha_en(&mut app, HexCoord::new(0, 0), 2, false); // enemiga al Sureste (dir 2)
+
+        app.update();
+
+        let mut query = app
+            .world_mut()
+            .query::<(&IndicadorRango, &Mesh2d, &MeshMaterial2d<ColorMaterial>)>();
+        let mut mallas: Vec<_> = vec![];
+        let mut materiales: Vec<_> = vec![];
+        for (_, malla_ref, material) in query.iter(app.world()) {
+            mallas.push(malla_ref.0.id());
+            materiales.push(material.0.id());
+        }
+        assert_eq!(mallas.len(), 5, "4 vecinas vacias + 1 enemiga = 5 anillos");
+        mallas.sort();
+        mallas.dedup();
+        assert_eq!(
+            mallas.len(),
+            1,
+            "una unica malla compartida por los anillos de los dos bandos"
+        );
+        materiales.sort();
+        materiales.dedup();
+        assert_eq!(
+            materiales.len(),
+            2,
+            "dos materiales: cian (mover) y rojo (atacar), ni mas ni menos"
+        );
+        let colores: Vec<Color> = materiales
+            .iter()
+            .map(|id| {
+                app.world()
+                    .resource::<Assets<ColorMaterial>>()
+                    .get(*id)
+                    .expect("material registrado")
+                    .color
+            })
+            .collect();
+        assert!(
+            colores.contains(&Color::srgba(0.1, 0.85, 0.95, 0.55))
+                && colores.contains(&Color::srgba(0.95, 0.2, 0.2, 0.70)),
+            "los dos materiales llevan los colores exactos de mover y atacar"
         );
     }
 }

@@ -1,8 +1,9 @@
 # Mapa de arquitectura ECS — componentes, recursos y mensajes
 
-> **Fotografía del código tomada el 2026-12-08** (planes 039–041 y 044: 105 tests en verde;
+> **Fotografía del código tomada el 2026-12-08** (planes 039–041, 044 y 045: 109 tests en verde;
 > `sistema_movimiento_tactico` ya decide por ocupación del destino — aliado bloquea, enemigo
-> dispara `EventoAtaque` — y la Query de unidades lleva `PerfilCombate`): `LogPlugin` configurado
+> dispara `EventoAtaque` — y `actualizar_indicadores_rango` pinta por ocupante: anillo cian para
+> mover, rojo para atacar, aliado sin anillo): `LogPlugin` configurado
 > explícitamente en `main.rs`, `sistema_economia_ronda` ya consume `EventoFinRondaGlobal` — deuda
 > 11 cerrada —, y el `Startup` encadena
 > `configurar_escena → dibujar_tablero_inicial → calcular_linea_de_tiempo`: deudas 3 y 6
@@ -35,7 +36,7 @@ y los 5 mensajes** — lo que falta, y algún fallo que eso arrastra, está list
 | `dibujar_tablero_inicial` | `render_system.rs:53` | `Startup`, tras `configurar_escena` | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>`, `ResMut<TableroTactico>` (rellena `casillas` en la línea 92) | ✓ Startup (plan 041, encadenado) | [batería de render](../tests/bateria-tests-render-system.md) bloque 1 (6) |
 | `sincronizar_visuales_unidades` | `render_system.rs:125` | `Update` | `Query<(&PosicionHex, &mut Transform), (With<Unidad>, Changed<PosicionHex>)>` | ✓ Update | batería de render bloque 2 (4) |
 | `detectar_clic_tablero` | `render_system.rs:159` | `Update`, **tras `TransformSystems::Propagate`** | `Res<ButtonInput<MouseButton>>`, `Query<&Window, With<PrimaryWindow>>`, `Query<(&Camera, &GlobalTransform)>`, `MessageWriter<EventoOrdenMovimiento>` (desde el 007; antes `ResMut<CasillaBajoCursor>`) | ✓ Update (sin orden explícito: ver deuda 2) | batería de render bloque 3 (8, espía `OrdenesCapturadas`) |
-| `actualizar_indicadores_rango` | `render_system.rs:187` | `Update` | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>`, `Query<Entity, With<IndicadorRango>>`, `Query<(&PosicionHex, &PuntosAccion), With<Unidad>>`, `Query<Entity, (With<Unidad>, Or<(Changed<PosicionHex>, Changed<PuntosAccion>)>)>`, `Res<ColaIniciativa>`, `Res<TableroTactico>` | ✓ Update (plan 037) | batería de render bloque 4 (6) |
+| `actualizar_indicadores_rango` | `render_system.rs:188` | `Update` | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>`, `Query<Entity, With<IndicadorRango>>`, `Query<(Entity, &PosicionHex, &PuntosAccion, &PerfilCombate), With<Unidad>>`, `Query<Entity, (With<Unidad>, Or<(Changed<PosicionHex>, Changed<PuntosAccion>)>)>`, `Res<ColaIniciativa>`, `Res<TableroTactico>` (puertas: cola con activa → PA ≥ 1 → hubo cambios; por vecino existente segun su ocupante: vacío anillo cian (mover), enemigo anillo rojo (atacar), aliado sin anillo (bloqueado)) | ✓ Update (plan 037) | batería de render bloque 4 (6) y 4.b (4, plan 045) |
 | `calcular_linea_de_tiempo` | `game_systems.rs:85` | `Startup`, tras `dibujar_tablero_inicial` | `Query<(Entity, &Estadisticas), With<Unidad>>`, `ResMut<ColaIniciativa>` | ✓ Startup (plan 041, encadenado) | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 1 (1) + [batería de `main`](../tests/bateria-tests-main.md) (integración) |
 | `sistema_movimiento_tactico` | `game_systems.rs:134` | `Update` | `MessageReader<EventoOrdenMovimiento>`, `MessageWriter<EventoAtaque>`, `Query<(Entity, &mut PosicionHex, &mut PuntosAccion, &PerfilCombate), With<Unidad>>`, `Res<ColaIniciativa>`, `Res<TableroTactico>` (puertas: casilla existe → la activa tiene posición → distancia 1 → PA ≥ 1; desenlace por ocupante: vacío mueve, aliado bloquea, enemigo gasta 1 PA y emite `EventoAtaque`) | ✓ Update | batería de `game_systems` bloques 2-3 (8) y 6 (5) |
 | `sistema_economia_ronda` | `game_systems.rs:259` | `Update` (fin de ronda) | `MessageReader<EventoFinRondaGlobal>`, `Query<&EconomiaUnidad, With<Unidad>>`, `ResMut<TesoreriaJugador>`, `Query<&mut PuntosAccion, With<Unidad>>` | ✓ Update (plan 040) | batería de `game_systems` bloque 4 (4) |
@@ -54,11 +55,11 @@ y los 5 mensajes** — lo que falta, y algún fallo que eso arrastra, está list
 | `PuntosAccion` | `game_systems.rs:24` | `sistema_movimiento_tactico` (gasta 1 al mover **o al atacar** el destino enemigo), `sistema_economia_ronda` (recarga), `configurar_escena` (2/2 al nacer) | `sistema_movimiento_tactico` (puerta PA ≥ 1) | baterías de `game_systems` y `main` |
 | `EconomiaUnidad` | `game_systems.rs:31` | `configurar_escena` (lo fija el spawn) | `sistema_economia_ronda` (mantenimiento) | baterías de `game_systems` y `main` |
 | `EstadoGuardia` | `game_systems.rs:37` | nadie | **nadie aun** (lo pedira la guardia activa, doc 013) | — (deuda 7) |
-| `PerfilCombate` | `combat_system.rs:25` | `configurar_escena` (lo fija el spawn) | `procesar_combate` (triangulo de rasgos), `sistema_movimiento_tactico` (bando del ocupante del destino) | [bateria de combate](../tests/bateria-tests-combat-system.md) + [bateria de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 6 |
+| `PerfilCombate` | `combat_system.rs:25` | `configurar_escena` (lo fija el spawn) | `procesar_combate` (triangulo de rasgos), `sistema_movimiento_tactico` (bando del ocupante del destino), `actualizar_indicadores_rango` (bando de la activa y del ocupante de cada vecino, para el color del anillo) | [bateria de combate](../tests/bateria-tests-combat-system.md) + [bateria de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 6 + [bateria de render](../tests/bateria-tests-render-system.md) bloque 4.b |
 | `Experiencia` | `combat_system.rs:35` | `procesar_combate` (xp por last-hit) | — | bateria de combate |
 | `Elevacion` (enum Component) | `combat_system.rs:44` | `configurar_escena` (lo fija el spawn) | `procesar_combate` (bono de altura) | bateria de combate |
 | `CasillaVisual` (marcador) | `render_system.rs:25` | `dibujar_tablero_inicial` (spawn) | tests del bloque 1 | [bateria de render](../tests/bateria-tests-render-system.md) |
-| `IndicadorRango` (marcador) | `render_system.rs:28` | `actualizar_indicadores_rango` (spawn de anillos) | `actualizar_indicadores_rango` (limpia los viejos antes de redibujar) | batería de render bloque 4 (6) |
+| `IndicadorRango` (marcador) | `render_system.rs:28` | `actualizar_indicadores_rango` (spawn de anillos: cian `srgba(0.1, 0.85, 0.95, 0.55)` para mover, rojo `srgba(0.95, 0.2, 0.2, 0.70)` para atacar; una malla compartida, dos materiales) | `actualizar_indicadores_rango` (limpia los viejos antes de redibujar) | batería de render bloque 4 (6) y 4.b (4) |
 
 Tipos puros del combate sin `Component`: `RasgoCombate` (`combat_system.rs:15`, valor dentro de
 `PerfilCombate.rasgos`) y los dos `Message` de la sección 4.

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 390" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="390" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Aliado y enemigo juntos: cada vecino se clasifica solo</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">los tres desenlaces del match en un fotograma: 4 cian, 1 rojo sobre la enemiga, nada sobre el aliado</text>
+
+  <rect x="20" y="74" width="236" height="150" fill="#1e293b" stroke="#334155"/>
+  <text x="20" y="66" fill="#94a3b8" font-size="9">activa en (0,1), aliada en (1,0), enemiga en (0,0)</text>
+  <g fill="#1e293b" stroke="#334155">
+    <polygon transform="translate(120,120)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(142,120)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(164,120)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(109,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(131,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(153,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(98,158)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(120,158)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(142,158)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+  </g>
+  <g fill="#22d3ee" fill-opacity="0.18" stroke="#22d3ee" stroke-width="1.6">
+    <polygon transform="translate(153,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(109,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(98,158)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(120,158)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+  </g>
+  <polygon transform="translate(120,120)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5" fill="#f87171" fill-opacity="0.22" stroke="#f87171" stroke-width="1.6"/>
+  <polygon transform="translate(131,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.4"/>
+  <polygon transform="translate(120,120)" points="0,-6.5 5.5,-3.25 5.5,3.25 0,6.5 -5.5,3.25 -5.5,-3.25" fill="#f87171" stroke="#fecaca" stroke-width="1.2"/>
+  <polygon transform="translate(142,120)" points="0,-6.5 5.5,-3.25 5.5,3.25 0,6.5 -5.5,3.25 -5.5,-3.25" fill="#60a5fa" stroke="#bfdbfe" stroke-width="1.2"/>
+  <text x="72" y="103" fill="#f87171" font-size="8">enemiga (0,0)</text>
+  <text x="168" y="103" fill="#60a5fa" font-size="8">aliada (1,0)</text>
+  <text x="138" y="165" fill="#38bdf8" font-size="8">activa (0,1)</text>
+  <text x="112" y="143" text-anchor="middle" fill="#f87171" font-size="11" font-weight="bold">&#10007;</text>
+  <text x="176" y="128" fill="#f87171" font-size="8">rojo: ataque</text>
+  <text x="30" y="216" fill="#22d3ee" font-size="8">4 cian + 1 rojo; la casilla del aliado sin anillo</text>
+
+  <text x="276" y="90" fill="#f8fafc" font-size="10">clasificacion por ocupante:</text>
+  <g font-size="9">
+    <rect x="276" y="102" width="10" height="10" fill="#22d3ee" fill-opacity="0.35" stroke="#22d3ee"/>
+    <text x="292" y="111" fill="#94a3b8">vacio -&gt; cian (4 vecinos)</text>
+    <rect x="276" y="120" width="10" height="10" fill="#f87171" fill-opacity="0.35" stroke="#f87171"/>
+    <text x="292" y="129" fill="#94a3b8">enemigo -&gt; rojo (0,0)</text>
+    <rect x="276" y="138" width="10" height="10" fill="none" stroke="#475569" stroke-dasharray="3 2"/>
+    <text x="292" y="147" fill="#94a3b8">aliado -&gt; sin anillo (1,0)</text>
+  </g>
+  <text x="276" y="172" fill="#94a3b8" font-size="9">cada vecino se evalua de forma</text>
+  <text x="276" y="186" fill="#94a3b8" font-size="9">independiente: un aliado bloquea</text>
+  <text x="276" y="200" fill="#94a3b8" font-size="9">su casilla sin tocar las demas.</text>
+
+  <rect x="20" y="240" width="486" height="86" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="262">activa en (0,1) + aliada en (1,0) + enemiga en (0,0)</text>
+    <text x="32" y="282">cian.len() == 4  (6 vecinas - 1 aliada - 1 enemiga)      ok</text>
+    <text x="32" y="298">rojo.len() == 1  y cae sobre a_pixel(0,0)                ok</text>
+    <text x="32" y="314">ningun anillo en a_pixel(1,0): casilla del aliado        ok</text>
+  </g>
+
+  <text x="14" y="346" fill="#94a3b8" font-size="8">test: aliado_y_enemigo_juntos_recalculan_el_rango · bloque 4.b del plan 045</text>
+  <text x="14" y="362" fill="#64748b" font-size="8">el match del sistema decide por PerfilCombate.bando_jugador de quien ocupa cada vecino</text>
+  <text x="14" y="378" fill="#64748b" font-size="8">movimiento y anillos comparten el mismo contrato de ocupacion (plan 044)</text>
+</svg>

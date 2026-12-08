@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 390" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="390" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Un aliado en el vecino bloquea su anillo</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">mismo bando: la casilla no recibe anillo (el movimiento la va a bloquear) — el resto sigue en cian</text>
+
+  <rect x="20" y="74" width="236" height="150" fill="#1e293b" stroke="#334155"/>
+  <text x="20" y="66" fill="#94a3b8" font-size="9">activa en (0,1), aliada en (1,1)</text>
+  <g fill="#1e293b" stroke="#334155">
+    <polygon transform="translate(120,120)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(142,120)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(164,120)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(109,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(131,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(153,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(98,158)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(120,158)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(142,158)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+  </g>
+  <g fill="#22d3ee" fill-opacity="0.18" stroke="#22d3ee" stroke-width="1.6">
+    <polygon transform="translate(142,120)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(120,120)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(109,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(120,158)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+    <polygon transform="translate(142,158)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5"/>
+  </g>
+  <polygon transform="translate(131,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.4"/>
+  <polygon transform="translate(153,139)" points="0,-13 11,-6.5 11,6.5 0,13 -11,6.5 -11,-6.5" fill="#60a5fa" stroke="#bfdbfe" stroke-width="1.4"/>
+  <text x="138" y="103" fill="#38bdf8" font-size="8">activa (0,1)</text>
+  <text x="153" y="178" text-anchor="middle" fill="#60a5fa" font-size="8">aliada (1,1)</text>
+  <text x="153" y="112" text-anchor="middle" fill="#f87171" font-size="11" font-weight="bold">&#10007;</text>
+  <text x="168" y="104" fill="#f87171" font-size="8">sin anillo</text>
+  <text x="30" y="216" fill="#22d3ee" font-size="8">5 anillos cian: vecinas vacias</text>
+
+  <text x="276" y="90" fill="#f8fafc" font-size="10">el match por ocupante:</text>
+  <g font-size="9">
+    <rect x="276" y="102" width="10" height="10" fill="#22d3ee" fill-opacity="0.35" stroke="#22d3ee"/>
+    <text x="292" y="111" fill="#94a3b8">vacio -&gt; cian (mover)</text>
+    <rect x="276" y="120" width="10" height="10" fill="#f87171" fill-opacity="0.35" stroke="#f87171"/>
+    <text x="292" y="129" fill="#94a3b8">enemigo -&gt; rojo (atacar)</text>
+    <rect x="276" y="138" width="10" height="10" fill="none" stroke="#475569" stroke-dasharray="3 2"/>
+    <text x="292" y="147" fill="#94a3b8">aliado -&gt; sin anillo (este test)</text>
+  </g>
+  <text x="276" y="172" fill="#94a3b8" font-size="9">sin el guard del match, las fichas</text>
+  <text x="276" y="186" fill="#94a3b8" font-size="9">aliadas se rodearian de «rango»</text>
+  <text x="276" y="200" fill="#94a3b8" font-size="9">que el movimiento rechaza.</text>
+
+  <rect x="20" y="240" width="486" height="86" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="262">activa en (0,1) con PA 2 + aliada perfil(true) en (1,1)</text>
+    <text x="32" y="282">cian.len() == 5                              ok</text>
+    <text x="32" y="298">rojo.len() == 0  (un aliado jamas pinta rojo)     ok</text>
+    <text x="32" y="314">ningun anillo en a_pixel(1,1): casilla bloqueada   ok</text>
+  </g>
+
+  <text x="14" y="346" fill="#94a3b8" font-size="8">test: vecino_aliado_bloquea_el_anillo · bloque 4.b del plan 045</text>
+  <text x="14" y="362" fill="#64748b" font-size="8">contrato hermanado con el CASO B del movimiento (bloques 6 de la bateria de game_systems)</text>
+  <text x="14" y="378" fill="#64748b" font-size="8">el anillo es el aviso visual: lo que no se puede pisar, no se rodea</text>
+</svg>
