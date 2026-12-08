@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="100%" font-family="system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="580" rx="12" fill="#0f172a"/>
+  <text x="480" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#e2e8f0">Del clic a la ficha — entrada y capa visual (render_system.rs)</text>
+
+  <!-- columna entrada -->
+  <text x="60" y="62" font-size="12" font-weight="bold" fill="#38bdf8">Entrada (Update)</text>
+  <rect x="60" y="76" width="220" height="44" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="170" y="94" text-anchor="middle" font-size="11" fill="#e2e8f0">clic izq. · just_pressed</text>
+  <text x="170" y="110" text-anchor="middle" font-size="9" fill="#94a3b8">solo el fotograma de la pulsación</text>
+  <line x1="170" y1="120" x2="170" y2="140" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <rect x="60" y="142" width="220" height="44" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="170" y="160" text-anchor="middle" font-size="11" fill="#e2e8f0">detectar_clic_tablero</text>
+  <text x="170" y="176" text-anchor="middle" font-size="9" fill="#94a3b8">3 salidas anticipadas</text>
+  <line x1="170" y1="186" x2="170" y2="206" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <rect x="60" y="208" width="220" height="44" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="170" y="226" text-anchor="middle" font-size="11" fill="#e2e8f0">viewport_to_world_2d</text>
+  <text x="170" y="242" text-anchor="middle" font-size="9" fill="#94a3b8">ventana → mundo (cámara)</text>
+  <line x1="170" y1="252" x2="170" y2="272" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <rect x="60" y="274" width="220" height="44" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="170" y="292" text-anchor="middle" font-size="11" fill="#e2e8f0">desde_pixel(píxel, R)</text>
+  <text x="170" y="308" text-anchor="middle" font-size="9" fill="#94a3b8">redondeo cúbico → casilla</text>
+  <line x1="170" y1="318" x2="170" y2="338" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <ellipse cx="170" cy="366" rx="110" ry="24" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="170" y="363" text-anchor="middle" font-size="9.5" fill="#60a5fa">EventoOrden-</text>
+  <text x="170" y="376" text-anchor="middle" font-size="9.5" fill="#60a5fa">Movimiento</text>
+
+  <!-- lógica -->
+  <line x1="280" y1="366" x2="330" y2="366" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <rect x="332" y="342" width="230" height="48" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="447" y="362" text-anchor="middle" font-size="11" fill="#e2e8f0">sistema_movimiento_tactico</text>
+  <text x="447" y="378" text-anchor="middle" font-size="9" fill="#94a3b8">3 puertas · −1 PA (game_systems)</text>
+
+  <!-- columna visuals -->
+  <text x="640" y="62" font-size="12" font-weight="bold" fill="#38bdf8">Visuals (reaccionan a cambios)</text>
+  <rect x="640" y="76" width="270" height="48" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="775" y="96" text-anchor="middle" font-size="11" fill="#e2e8f0">sincronizar_visuales_unidades</text>
+  <text x="775" y="112" text-anchor="middle" font-size="9" fill="#94a3b8">Changed&lt;PosicionHex&gt; → Transform</text>
+  <rect x="640" y="152" width="270" height="48" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="775" y="172" text-anchor="middle" font-size="11" fill="#e2e8f0">actualizar_indicadores_rango</text>
+  <text x="775" y="188" text-anchor="middle" font-size="9" fill="#94a3b8">anillos cian · vecinos del mapa</text>
+  <rect x="640" y="228" width="125" height="30" rx="15" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="702" y="247" text-anchor="middle" font-size="10" fill="#60a5fa">ColaIniciativa</text>
+  <rect x="785" y="228" width="125" height="30" rx="15" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="847" y="247" text-anchor="middle" font-size="10" fill="#60a5fa">TableroTactico</text>
+
+  <!-- flechas movimiento -> visuals (codos por el pasillo) -->
+  <path d="M 562 354 L 600 354 L 600 100 L 638 100" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <path d="M 562 378 L 612 378 L 612 176 L 638 176" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+  <!-- capas Z -->
+  <text x="60" y="440" font-size="12" font-weight="bold" fill="#e2e8f0">Capas Z (la profundidad manda sobre el orden de dibujo)</text>
+  <g transform="translate(110, 490)">
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155"/>
+  </g>
+  <text x="135" y="486" font-size="10" fill="#94a3b8">suelo · CasillaVisual · Z = 0</text>
+  <g transform="translate(110, 530)">
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#38bdf8" stroke="#0ea5e9"/>
+  </g>
+  <text x="135" y="526" font-size="10" fill="#94a3b8">unidad · ficha circular · Z = 10</text>
+  <g transform="translate(330, 530)">
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+  </g>
+  <text x="355" y="526" font-size="10" fill="#94a3b8">anillo de rango · IndicadorRango</text>
+
+  <text x="480" y="566" text-anchor="middle" font-size="10" fill="#94a3b8">PosicionHex es la única fuente de verdad; la capa visual solo la espeja y no decide nada</text>
+</svg>

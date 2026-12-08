@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" width="100%" font-family="system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="660" rx="12" fill="#0f172a"/>
+  <text x="450" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#e2e8f0">Resolución de un ataque — procesar_combate (combat_system.rs:90)</text>
+
+  <!-- entrada -->
+  <ellipse cx="330" cy="72" rx="150" ry="24" fill="none" stroke="#f87171" stroke-dasharray="5 4"/>
+  <text x="330" y="69" text-anchor="middle" font-size="10.5" fill="#f87171">EventoAtaque</text>
+  <text x="330" y="83" text-anchor="middle" font-size="8.5" fill="#94a3b8">{ atacante, defensor } · hoy solo lo emiten los tests</text>
+  <line x1="330" y1="96" x2="330" y2="112" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+  <!-- triángulo de rasgos (lateral) -->
+  <rect x="620" y="106" width="260" height="180" rx="10" fill="none" stroke="#334155"/>
+  <text x="750" y="128" text-anchor="middle" font-size="11" font-weight="bold" fill="#f59e0b">Triángulo de rasgos (+25 %)</text>
+  <circle cx="750" cy="164" r="26" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="750" y="161" text-anchor="middle" font-size="8" fill="#e2e8f0">Infantería</text>
+  <text x="750" y="171" text-anchor="middle" font-size="8" fill="#e2e8f0">Ligera</text>
+  <circle cx="830" cy="240" r="26" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="830" y="244" text-anchor="middle" font-size="8" fill="#e2e8f0">Distancia</text>
+  <circle cx="670" cy="240" r="26" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="670" y="244" text-anchor="middle" font-size="8" fill="#e2e8f0">Caballería</text>
+  <line x1="770" y1="184" x2="816" y2="222" stroke="#f59e0b" stroke-width="1.4" marker-end="url(#flecha)"/>
+  <line x1="804" y1="240" x2="698" y2="240" stroke="#f59e0b" stroke-width="1.4" marker-end="url(#flecha)"/>
+  <line x1="684" y1="222" x2="730" y2="184" stroke="#f59e0b" stroke-width="1.4" marker-end="url(#flecha)"/>
+  <text x="750" y="278" text-anchor="middle" font-size="8.5" fill="#94a3b8">cada uno vence a su vecino del ciclo</text>
+
+  <!-- pasos -->
+  <rect x="140" y="114" width="380" height="38" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="330" y="138" text-anchor="middle" font-size="11" fill="#e2e8f0">multiplicador de daño = 1.0</text>
+  <line x1="330" y1="152" x2="330" y2="166" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+  <rect x="140" y="168" width="380" height="38" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="330" y="192" text-anchor="middle" font-size="11" fill="#e2e8f0">+25 % si un rasgo vence al del defensor</text>
+  <line x1="330" y1="206" x2="330" y2="220" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+  <rect x="140" y="222" width="380" height="38" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="330" y="246" text-anchor="middle" font-size="11" fill="#e2e8f0">+15 % si la elevación del atacante es mayor</text>
+  <line x1="330" y1="260" x2="330" y2="274" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+  <rect x="140" y="276" width="380" height="38" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="330" y="300" text-anchor="middle" font-size="11" fill="#e2e8f0">flanqueo: aliados vecinos con rasgo distinto → defensa 0</text>
+  <line x1="330" y1="314" x2="330" y2="328" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+  <rect x="140" y="330" width="380" height="38" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="330" y="354" text-anchor="middle" font-size="11" fill="#e2e8f0">daño = round(base × mult.) − defensa · mínimo 1</text>
+  <line x1="330" y1="368" x2="330" y2="382" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+  <rect x="140" y="384" width="380" height="38" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="330" y="408" text-anchor="middle" font-size="11" fill="#e2e8f0">vida_actual del defensor −= daño</text>
+  <line x1="330" y1="422" x2="330" y2="436" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+  <!-- rama -->
+  <rect x="230" y="438" width="200" height="38" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="330" y="462" text-anchor="middle" font-size="11" fill="#e2e8f0">¿vida_actual ≤ 0 ?</text>
+  <line x1="270" y1="476" x2="230" y2="502" stroke="#f87171" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <line x1="390" y1="476" x2="470" y2="502" stroke="#4ade80" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <text x="228" y="494" text-anchor="middle" font-size="9" fill="#f87171">sí</text>
+  <text x="452" y="494" text-anchor="middle" font-size="9" fill="#4ade80">no</text>
+
+  <rect x="90" y="504" width="290" height="44" rx="8" fill="#1e293b" stroke="#f87171"/>
+  <text x="235" y="522" text-anchor="middle" font-size="10.5" fill="#e2e8f0">+50 XP (last-hit) y emite</text>
+  <text x="235" y="538" text-anchor="middle" font-size="10.5" fill="#f87171">EventoUnidadEliminada</text>
+  <rect x="470" y="504" width="220" height="44" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="580" y="530" text-anchor="middle" font-size="10.5" fill="#e2e8f0">+10 XP por combatir</text>
+
+  <line x1="235" y1="548" x2="235" y2="572" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <rect x="110" y="574" width="250" height="40" rx="8" fill="#1e293b" stroke="#f87171"/>
+  <text x="235" y="592" text-anchor="middle" font-size="10.5" fill="#e2e8f0">gestionar_bajas</text>
+  <text x="235" y="606" text-anchor="middle" font-size="9" fill="#94a3b8">despawn de la víctima</text>
+
+  <text x="620" y="590" font-size="9.5" fill="#94a3b8">Cifras del código actual: el contrato</text>
+  <text x="620" y="606" font-size="9.5" fill="#94a3b8">canónico es el GDD (03-combate.md).</text>
+  <text x="450" y="644" text-anchor="middle" font-size="10" fill="#94a3b8">óvalo rojo punteado = mensaje todavía sin emisor en la app real</text>
+</svg>

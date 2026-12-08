@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" width="100%" font-family="system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="500" rx="12" fill="#0f172a"/>
+  <text x="380" y="32" text-anchor="middle" font-size="16" font-weight="bold" fill="#e2e8f0">Los 5 módulos del crate y sus dependencias</text>
+
+  <!-- main.rs -->
+  <rect x="270" y="56" width="220" height="76" rx="8" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="380" y="78" text-anchor="middle" font-size="13" font-weight="bold" fill="#60a5fa">main.rs</text>
+  <text x="380" y="96" text-anchor="middle" font-size="9.5" fill="#94a3b8">ensamblado del App</text>
+  <text x="380" y="110" text-anchor="middle" font-size="9.5" fill="#94a3b8">3 recursos · 5 mensajes</text>
+  <text x="380" y="124" text-anchor="middle" font-size="9.5" fill="#94a3b8">Startup ×3 + Update ×9</text>
+
+  <!-- fila intermedia -->
+  <rect x="40" y="200" width="200" height="88" rx="8" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+  <text x="140" y="224" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#f87171">combat_system.rs</text>
+  <text x="140" y="244" text-anchor="middle" font-size="9.5" fill="#94a3b8">rasgos · altura · XP</text>
+  <text x="140" y="258" text-anchor="middle" font-size="9.5" fill="#94a3b8">flanqueo · bajas</text>
+  <text x="140" y="276" text-anchor="middle" font-size="9.5" fill="#e2e8f0">20 tests</text>
+
+  <rect x="280" y="200" width="200" height="88" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="380" y="224" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#4ade80">game_systems.rs</text>
+  <text x="380" y="244" text-anchor="middle" font-size="9.5" fill="#94a3b8">turnos · PA · economía</text>
+  <text x="380" y="258" text-anchor="middle" font-size="9.5" fill="#94a3b8">movimiento táctico</text>
+  <text x="380" y="276" text-anchor="middle" font-size="9.5" fill="#e2e8f0">20 tests</text>
+
+  <rect x="520" y="200" width="200" height="88" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="620" y="224" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#38bdf8">render_system.rs</text>
+  <text x="620" y="244" text-anchor="middle" font-size="9.5" fill="#94a3b8">dibujo · picking</text>
+  <text x="620" y="258" text-anchor="middle" font-size="9.5" fill="#94a3b8">indicadores de rango</text>
+  <text x="620" y="276" text-anchor="middle" font-size="9.5" fill="#e2e8f0">24 tests</text>
+
+  <!-- hex_grid -->
+  <rect x="280" y="360" width="200" height="96" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="380" y="384" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#f59e0b">hex_grid.rs</text>
+  <text x="380" y="404" text-anchor="middle" font-size="9.5" fill="#94a3b8">rejilla cúbica (q, r, s)</text>
+  <text x="380" y="418" text-anchor="middle" font-size="9.5" fill="#94a3b8">distancia · 6 vecinos</text>
+  <text x="380" y="432" text-anchor="middle" font-size="9.5" fill="#94a3b8">a_pixel / desde_pixel</text>
+  <text x="380" y="448" text-anchor="middle" font-size="9.5" fill="#e2e8f0">31 tests</text>
+
+  <!-- flechas: main -> los tres -->
+  <line x1="310" y1="132" x2="150" y2="198" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <line x1="380" y1="132" x2="380" y2="198" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <line x1="450" y1="132" x2="610" y2="198" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+  <!-- combat y render -> game_systems -->
+  <line x1="240" y1="244" x2="278" y2="244" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <line x1="520" y1="244" x2="482" y2="244" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+  <!-- los cuatro -> hex_grid -->
+  <line x1="380" y1="288" x2="380" y2="358" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <line x1="140" y1="288" x2="305" y2="358" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <line x1="620" y1="288" x2="455" y2="358" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+  <text x="380" y="484" text-anchor="middle" font-size="10" fill="#94a3b8">flecha = «depende de» · main.rs también usa HexCoord directamente (spawn de la escena)</text>
+</svg>
