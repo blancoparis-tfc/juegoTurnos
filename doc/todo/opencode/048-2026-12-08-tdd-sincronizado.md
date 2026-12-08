@@ -101,7 +101,8 @@
 ### Paso 3 — Cierre
 
 - [x] Firmar cada casilla de este plan con `— 2026-12-08` al verificarse. — 2026-12-08
-- [ ] Commit único (docs: TDD sincronizado con 044/046/047) y push a `origin main`.
+- [x] Commit único (docs: TDD sincronizado con 044/046/047) y push a `origin main`
+      (`9256ac4`). — 2026-12-08
 
 ## Fuera de alcance
 
