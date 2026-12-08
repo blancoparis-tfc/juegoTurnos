@@ -25,6 +25,7 @@ BATERIAS = {
     "doc/tests/bateria-tests-game-systems.md": "game_systems",
     "doc/tests/bateria-tests-combat-system.md": "combat_system",
     "doc/tests/bateria-tests-render-system.md": "render_system",
+    "doc/tests/bateria-tests-main.md": "main",
 }
 CARPETA_FIGURAS = "doc/tests/bateria-tests"
 

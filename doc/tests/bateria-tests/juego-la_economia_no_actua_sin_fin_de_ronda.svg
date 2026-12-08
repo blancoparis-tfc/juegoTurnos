@@ -1,0 +1,23 @@
+<svg viewBox="0 0 460 316" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="316" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Sin fin de ronda la economia no actua</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">MessageReader vacio: el bucle read() no itera y nada cambia</text>
+<rect x="30" y="56" width="180" height="24" rx="12" fill="#1e293b" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,4"/>
+<text x="120" y="72" font-size="10" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">EventoFinRondaGlobal ×0</text>
+<line x1="120" y1="80" x2="120" y2="92" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,4"/>
+<polygon points="120,96 116.5,88 123.5,88" fill="#64748b"/>
+<rect x="30" y="98" width="400" height="28" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+<text x="230" y="116" font-size="10" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">sistema_economia_ronda · read() = 0 iteraciones</text>
+<rect x="30" y="140" width="194" height="70" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="40" y="160" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">Tesoreria  0</text>
+<text x="40" y="178" font-size="9" fill="#64748b">sin tocar: no se cobra nada</text>
+<rect x="236" y="140" width="194" height="70" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="246" y="160" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">PA  1/3</text>
+<text x="246" y="178" font-size="9" fill="#64748b">sin recargar: sigue en 1</text>
+<rect x="20" y="224" width="420" height="50" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="236" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="254" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">dinero == 0 (sin fin de ronda)</text>
+<text x="34" y="270" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">pa.actuales == 1 (no se recarga)</text>
+<text x="16" y="290" font-size="9" fill="#94a3b8">test: la_economia_no_actua_sin_fin_de_ronda</text>
+<text x="16" y="304" font-size="9" fill="#64748b">game_systems.rs · economia de ronda (Bloque 4)</text>
+</svg>

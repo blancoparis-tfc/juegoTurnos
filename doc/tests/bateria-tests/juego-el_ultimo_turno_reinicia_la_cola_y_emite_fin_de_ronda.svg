@@ -1,0 +1,32 @@
+<svg viewBox="0 0 480 320" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="480" height="320" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El ultimo fin de turno reinicia la cola y cierra la ronda</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">gestionar_avance_turno: al pasarse del final, indice a 0 y EventoFinRondaGlobal</text>
+<text x="24" y="64" font-size="9" fill="#64748b" font-weight="bold">ANTES · indice_actual = 1 (ultima unidad)</text>
+<rect x="24" y="72" width="76" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="62" y="92" font-size="11" fill="#f8fafc" text-anchor="middle" font-weight="bold">U1</text>
+<text x="62" y="108" font-size="8" fill="#64748b" text-anchor="middle">espera</text>
+<rect x="112" y="72" width="76" height="44" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<text x="150" y="92" font-size="11" fill="#38bdf8" text-anchor="middle" font-weight="bold">U2</text>
+<text x="150" y="108" font-size="8" fill="#38bdf8" text-anchor="middle">activa</text>
+<line x1="340" y1="120" x2="340" y2="144" stroke="#4ade80" stroke-width="2"/>
+<polygon points="340,148 336.5,141 343.5,141" fill="#4ade80"/>
+<text x="352" y="130" font-size="9" fill="#4ade80">EventoFinTurno ×1</text>
+<text x="352" y="142" font-size="8" fill="#94a3b8">gestionar_avance_turno</text>
+<text x="24" y="166" font-size="9" fill="#64748b" font-weight="bold">DESPUES · indice_actual = 0</text>
+<rect x="24" y="174" width="76" height="44" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<text x="62" y="194" font-size="11" fill="#38bdf8" text-anchor="middle" font-weight="bold">U1</text>
+<text x="62" y="210" font-size="8" fill="#38bdf8" text-anchor="middle">activa</text>
+<rect x="112" y="174" width="76" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="150" y="194" font-size="11" fill="#f8fafc" text-anchor="middle" font-weight="bold">U2</text>
+<text x="150" y="210" font-size="8" fill="#64748b" text-anchor="middle">espera</text>
+<rect x="280" y="174" width="180" height="44" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+<text x="370" y="192" font-size="9" fill="#f59e0b" text-anchor="middle" font-weight="bold" font-family="ui-monospace, Consolas, monospace">EventoFinRondaGlobal</text>
+<text x="370" y="208" font-size="8" fill="#94a3b8" text-anchor="middle">aun sin consumidor (deuda)</text>
+<rect x="20" y="230" width="440" height="58" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="242" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="258" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">cola.indice_actual == 0 (vuelve a la primera)</text>
+<text x="34" y="274" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">FinsDeRondaDetectados.cantidad == 1</text>
+<text x="16" y="302" font-size="9" fill="#94a3b8">test: el_ultimo_turno_reinicia_la_cola_y_emite_fin_de_ronda</text>
+<text x="16" y="316" font-size="9" fill="#64748b">game_systems.rs · avance del turno (Bloque 5)</text>
+</svg>

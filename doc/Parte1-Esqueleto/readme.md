@@ -152,23 +152,23 @@ Después del paso 019, el juego debe:
 
 ---
 
-## 📊 Estado de implementación (recuento 2026-12-07)
+## 📊 Estado de implementación (recuento 2026-12-08)
 
 Cruce de los 19 pasos de esta guía contra el código real: módulos de `src/`, registros de
-`src/main.rs`, baterías de `doc/tests/` (85 tests en verde) y `TODO.md`.
-**Implementados: 7 (001–007). Pendientes: 12 (008–019).**
+`src/main.rs`, baterías de `doc/tests/` (95 tests en verde) y `TODO.md`.
+**Implementados: 9 (001–009). Pendientes: 10 (010–019).**
 
 | Paso | Tema | Estado | Dónde está / dónde hay que hacerlo |
 |:----:|------|:------:|------------------------------------|
-| 001 | Configuración | ✅ | `Cargo.toml` + `src/main.rs` (ventana, registros básicos) |
+| 001 | Configuración | ✅ | `Cargo.toml` + `src/main.rs` (ventana, `LogPlugin` explícito desde el plan 039, registros básicos) |
 | 002 | Lógica hexagonal | ✅ | `src/hex_grid.rs` — 31 tests |
-| 003 | Arquitectura ECS | ✅ | `src/game_systems.rs` — 10 tests. ⚠️ `calcular_linea_de_tiempo` y `sistema_economia_ronda` siguen fuera del `Update` de `main.rs` |
+| 003 | Arquitectura ECS | ✅ | `src/game_systems.rs` — 20 tests. Los 12 sistemas ya están registrados en `main.rs`: `Startup` encadenado (plan 041) + 9 en `Update` |
 | 004 | Combate y eventos | ✅ | `src/combat_system.rs` — 20 tests, ya montado en `main.rs` |
-| 005 | Render hexagonal | ✅ | `src/render_system.rs` |
+| 005 | Render hexagonal | ✅ | `src/render_system.rs` (dentro de sus 24 tests) |
 | 006 | Fórmula inversa + picking | ✅ | `src/hex_grid.rs` + `src/render_system.rs` |
 | 007 | Movimiento con ratón | ✅ | `src/render_system.rs` + `src/game_systems.rs` + `main.rs` |
-| 008 | Anillos cian de rango | ❌ | `src/render_system.rs` (no existe ningún `Annulus`) |
-| 009 | Fin de turno y ciclo de rondas | ❌ | `src/game_systems.rs` + registro en `main.rs` |
+| 008 | Anillos cian de rango | ✅ | `src/render_system.rs` — `actualizar_indicadores_rango` + `IndicadorRango` (plan 037), batería de render bloque 4 |
+| 009 | Fin de turno y ciclo de rondas | ✅ | `src/game_systems.rs` — `detectar_input_fin_turno` / `gestionar_avance_turno` (plan 038, baterías bloques 4-5); la economía consume `EventoFinRondaGlobal` (plan 040) |
 | 010 | Colisiones, bloqueo y combate contextual | ❌ | `src/render_system.rs` + `src/game_systems.rs` |
 | 011 | Limpieza de cola de iniciativa | ❌ | `src/game_systems.rs` |
 | 012 | Contraataques | ❌ | `src/combat_system.rs` |

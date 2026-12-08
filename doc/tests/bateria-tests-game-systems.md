@@ -1,10 +1,10 @@
 # Batería de tests de `game_systems.rs`
 
-> **Estado: ✅ implementada — 10 tests** en `game_systems::tests` (de 85 totales del crate). Cubren la línea de tiempo por velocidad, el movimiento táctico con sus tres validaciones (casilla existe, es vecina, hay PA), el consumo del mensaje `EventoOrdenMovimiento` y la economía de fin de ronda. Números canónicos: [GDD 02 — Turnos](../gdd/02-turnos.md) y [GDD 05 — Economía](../gdd/05-economia.md).
+> **Estado: ✅ implementada — 20 tests** en `game_systems::tests` (de 95 totales del crate). Cubren la línea de tiempo por velocidad, el movimiento táctico con sus tres validaciones (casilla existe, es vecina, hay PA), el consumo del mensaje `EventoOrdenMovimiento`, la economía de fin de ronda **dirigida por `EventoFinRondaGlobal`** y el avance del turno (Espacio → `EventoFinTurno` → `EventoFinRondaGlobal`). Números canónicos: [GDD 02 — Turnos](../gdd/02-turnos.md) y [GDD 05 — Economía](../gdd/05-economia.md).
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)).
 
-Esta es la batería que documenta el **turnado y el movimiento del paso 007** ([`007-movimiento-unidades-con-raton.md`](../Parte1-Esqueleto/007-movimiento-unidades-con-raton.md)): desde que nace una orden como mensaje (`detectar_clic_tablero`, batería de `render_system`) hasta que la unidad activa se gasta un punto de acción moviéndose una casilla.
+Esta es la batería que documenta el **turnado y el movimiento del paso 007** ([`007-movimiento-unidades-con-raton.md`](../Parte1-Esqueleto/007-movimiento-unidades-con-raton.md)): desde que nace una orden como mensaje (`detectar_clic_tablero`, batería de `render_system`) hasta que la unidad activa se gasta un punto de acción moviéndose una casilla. El **Bloque 5** documenta el avance del turno con Espacio (`detectar_input_fin_turno` / `gestionar_avance_turno`), ya registrados en `main.rs`.
 
 ## Cómo ejecutarlos
 
@@ -20,20 +20,24 @@ Los tests montan un `World` aislado con `MinimalPlugins` (regla del repo: **nunc
 
 | Pieza | Qué es | Por qué |
 |---|---|---|
-| `app_base()` | `App::new() + MinimalPlugins` + los 3 recursos (`ColaIniciativa`, `TesoreriaJugador`, `TableroTactico`) + `add_message::<EventoOrdenMovimiento>()` | Sin `init_resource` los `Res`/`ResMut` fallan la validación; sin `add_message` el `MessageReader` panicaría con «Message not initialized». App **nueva por test**: cero filtraciones de estado. |
+| `app_base()` | `App::new() + MinimalPlugins` + los 3 recursos (`ColaIniciativa`, `TesoreriaJugador`, `TableroTactico`) + `add_message` de los 3 mensajes (`EventoOrdenMovimiento`, `EventoFinTurno`, `EventoFinRondaGlobal`) | Sin `init_resource` los `Res`/`ResMut` fallan la validación; sin `add_message` el `MessageReader` panicaría con «Message not initialized». App **nueva por test**: cero filtraciones de estado. |
 | `OrdenPendiente` + `emisor_orden` | Un recurso marcador con el destino; un sistema que emite **una** `EventoOrdenMovimiento` y se quita de en medio | El mismo patrón gatillo que el `gatillo_ataque` de la batería de combate: el mensaje nace **dentro del frame y con productor**, no inyectado desde el test. |
 | `OrdenesPendientes` + `emisor_ordenes` | Variante que emite **varias** órdenes de golpe | Ejercita el bucle `for evento in eventos_movimiento.read()` del sistema (varios clics en un fotograma). |
 | `con_casilla(app, casilla)` | Inserta la casilla en `TableroTactico.casillas` como `Llanura` | Da de alta el destino para que exista en el mapa; los tests de la rama 🚫 lo omiten a propósito. |
+| `FinsDeTurnoPendientes` + `emisor_fin_turno` | Recurso marcador con cuántos fins de turno pedir; emite esa cantidad de `EventoFinTurno` y se quita de en medio | Mismo patrón gatillo: `veces = 2` ejercita el bucle `read()` de `gestionar_avance_turno` (dos pulsaciones en un frame). |
+| `FinsDeTurnoDetectados` / `FinsDeRondaDetectados` + sus contadores | Dos espías: cuentan los `EventoFinTurno` y `EventoFinRondaGlobal` que llegan al correo | Pareja del `MuertesDetectadas` de la batería de combate: aserciones por estado, no por logs. |
+| `cola_con_n_unidades(app, n)` + `app_avance()` | Spawnea n `Unidad` y fija `ColaIniciativa`; `app_avance` suma los dos espías inicializados | `gestionar_avance_turno` solo toca la cola (no consulta componentes), así que basta el marcador `Unidad`. |
+| `ButtonInput<KeyCode>` insertado a mano | El recurso de teclado se inserta y `press(KeyCode::Space)` simula la pulsación | En tests headless no hay teclado real; API `ButtonInput::press` verificada contra Bevy 0.20.1. |
 
 El orden de sistemas se fija con `.chain()`: `(emisor_orden, sistema_movimiento_tactico)` — la orden debe existir antes de que el sistema la lea. En el juego real ese orden lo garantiza el schedule (`calcular_linea_de_tiempo` antes que `sistema_movimiento_tactico`, ver `main.rs`).
 
-## Los 10 tests, por bloque
+## Los 20 tests, por bloque
 
 ### Bloque 1 — Línea de tiempo (`calcular_linea_de_tiempo`)
 
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
-| `linea_de_tiempo_ordena_por_velocidad_descendente` | Tres unidades (velocidad 3, 10 y 5, spawnadas en ese orden) quedan en la cola como `[10, 5, 3]` y `indice_actual = 0` | El turnado entero depende de este orden: si `sort_by` invirtiera la comparación, las lentas actuarían primero y cambiaría la estrategia del juego sin que nadie lo note en la ventana. | ![juego-linea_de_tiempo_ordena_por_velocidad_descendente.svg](bateria-tests/juego-linea_de_tiempo_ordena_por_velocidad_descendente.svg) |
+| `linea_de_tiempo_ordena_por_velocidad_descendente` | Tres unidades (velocidad 3, 10 y 5, spawnadas en ese orden) quedan en la cola como `[10, 5, 3]` y `indice_actual = 0` | El turnado entero depende de este orden: si `sort_by` invirtiera la comparación, las lentas actuarían primero y cambiaría la estrategia del juego sin que nadie lo note en la ventana. | [juego-linea_de_tiempo_ordena_por_velocidad_descendente.svg](bateria-tests/juego-linea_de_tiempo_ordena_por_velocidad_descendente.svg) |
 
 ### Bloque 2 — Movimiento táctico (`sistema_movimiento_tactico`)
 
@@ -41,25 +45,133 @@ Escala común: unidad con 2 PA en un origen, destino = vecino en dirección 1 (E
 
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
-| `movimiento_gasta_punto_y_mueve_al_este` | Camino feliz: la unidad acaba en el vecino Este y sus PA bajan de 2 a 1 | Es el contrato básico del 007; si `posicion.0 = evento.destino` o el `pa.actuales -= 1` se rompieran, el juego entero se congelaría o regalaría movimientos. | ![juego-movimiento_gasta_punto_y_mueve_al_este.svg](bateria-tests/juego-movimiento_gasta_punto_y_mueve_al_este.svg) |
-| `movimiento_sin_puntos_no_actua` | Con 0 PA y orden válida: la posición NO cambia y los PA siguen a 0 | La rama `else` del 🚫 «Sin Puntos de Acción»: sin este test, mover sin PA sería gratis y el turnado no significaría nada. | ![juego-movimiento_sin_puntos_no_actua.svg](bateria-tests/juego-movimiento_sin_puntos_no_actua.svg) |
-| `movimiento_con_cola_vacia_no_panica` | Cola de iniciativa vacía + orden válida: el sistema retorna sin panicar y la unidad no se mueve | `cola.orden_unidades[cola.indice_actual]` panicaría con índice fuera de rango si se quitara la guarda `is_empty()`; un panic en Update tumbaría el juego entero. | ![juego-movimiento_con_cola_vacia_no_panica.svg](bateria-tests/juego-movimiento_con_cola_vacia_no_panica.svg) |
-| `destino_fuera_del_tablero_no_mueve_ni_gasta_pa` | Destino **inexistente** en `TableroTactico` (sin `con_casilla`): rama 🚫, ni se mueve ni se gasta PA | Es la validación nueva del 007: clic en el vacío del mapa. Un `contains_key` de más o de menos movería unidades a fuera del tablero. | ![juego-destino_fuera_del_tablero_no_mueve_ni_gasta_pa.svg](bateria-tests/juego-destino_fuera_del_tablero_no_mueve_ni_gasta_pa.svg) |
-| `destino_no_adyacente_se_descarta` | Casilla **existente pero a distancia 2**: rama ⚠️, ni se mueve ni se gasta PA | Fija que el movimiento es paso a paso (`distancia != 1`), no «clic a donde quieras»: el pathfinding completo llega en el 020/021. | ![juego-destino_no_adyacente_se_descarta.svg](bateria-tests/juego-destino_no_adyacente_se_descarta.svg) |
-| `solo_se_mueve_la_unidad_activa_de_la_cola` | Dos unidades en el `Query`, `indice_actual = 1`: solo la segunda se mueve y gasta PA | Es la base del turnado: la orden pertenece a la unidad **señalada por la cola**, no a la primera del `Query`. Sin esto, cualquier clic movería a todas las unidades. | ![juego-solo_se_mueve_la_unidad_activa_de_la_cola.svg](bateria-tests/juego-solo_se_mueve_la_unidad_activa_de_la_cola.svg) |
+| `movimiento_gasta_punto_y_mueve_al_este` | Camino feliz: la unidad acaba en el vecino Este y sus PA bajan de 2 a 1 | Es el contrato básico del 007; si `posicion.0 = evento.destino` o el `pa.actuales -= 1` se rompieran, el juego entero se congelaría o regalaría movimientos. | [juego-movimiento_gasta_punto_y_mueve_al_este.svg](bateria-tests/juego-movimiento_gasta_punto_y_mueve_al_este.svg) |
+| `movimiento_sin_puntos_no_actua` | Con 0 PA y orden válida: la posición NO cambia y los PA siguen a 0 | La rama `else` del 🚫 «Sin Puntos de Acción»: sin este test, mover sin PA sería gratis y el turnado no significaría nada. | [juego-movimiento_sin_puntos_no_actua.svg](bateria-tests/juego-movimiento_sin_puntos_no_actua.svg) |
+| `movimiento_con_cola_vacia_no_panica` | Cola de iniciativa vacía + orden válida: el sistema retorna sin panicar y la unidad no se mueve | `cola.orden_unidades[cola.indice_actual]` panicaría con índice fuera de rango si se quitara la guarda `is_empty()`; un panic en Update tumbaría el juego entero. | [juego-movimiento_con_cola_vacia_no_panica.svg](bateria-tests/juego-movimiento_con_cola_vacia_no_panica.svg) |
+| `destino_fuera_del_tablero_no_mueve_ni_gasta_pa` | Destino **inexistente** en `TableroTactico` (sin `con_casilla`): rama 🚫, ni se mueve ni se gasta PA | Es la validación nueva del 007: clic en el vacío del mapa. Un `contains_key` de más o de menos movería unidades a fuera del tablero. | [juego-destino_fuera_del_tablero_no_mueve_ni_gasta_pa.svg](bateria-tests/juego-destino_fuera_del_tablero_no_mueve_ni_gasta_pa.svg) |
+| `destino_no_adyacente_se_descarta` | Casilla **existente pero a distancia 2**: rama ⚠️, ni se mueve ni se gasta PA | Fija que el movimiento es paso a paso (`distancia != 1`), no «clic a donde quieras»: el pathfinding completo llega en el 020/021. | [juego-destino_no_adyacente_se_descarta.svg](bateria-tests/juego-destino_no_adyacente_se_descarta.svg) |
+| `solo_se_mueve_la_unidad_activa_de_la_cola` | Dos unidades en el `Query`, `indice_actual = 1`: solo la segunda se mueve y gasta PA | Es la base del turnado: la orden pertenece a la unidad **señalada por la cola**, no a la primera del `Query`. Sin esto, cualquier clic movería a todas las unidades. | [juego-solo_se_mueve_la_unidad_activa_de_la_cola.svg](bateria-tests/juego-solo_se_mueve_la_unidad_activa_de_la_cola.svg) |
 
 ### Bloque 3 — El mensaje a través de los frames
 
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
-| `dos_ordenes_en_el_mismo_frame_se_procesan_en_orden` | Dos clics emitidos en un mismo `update()` (via `emisor_ordenes`): la unidad encadena los dos saltos y gasta 2 de sus 3 PA | Fija el orden FIFO del bucle `for evento in read()`: si el cursor leyera al revés, la unidad llegaría a la casilla equivocada. | ![juego-dos_ordenes_en_el_mismo_frame_se_procesan_en_orden.svg](bateria-tests/juego-dos_ordenes_en_el_mismo_frame_se_procesan_en_orden.svg) |
-| `la_orden_no_se_repite_al_siguiente_frame` | Tras procesar la orden, un segundo `update()` sin eventos nuevos no vuelve a mover ni a gastar | El `MessageReader` avanza su cursor entre fotogramas: sin este contrato, cada orden se ejecutaría una vez **por frame** para siempre. Pareja del `el_cursor_del_reader_no_repite_el_dano` de la batería de combate. | ![juego-la_orden_no_se_repite_al_siguiente_frame.svg](bateria-tests/juego-la_orden_no_se_repite_al_siguiente_frame.svg) |
+| `dos_ordenes_en_el_mismo_frame_se_procesan_en_orden` | Dos clics emitidos en un mismo `update()` (via `emisor_ordenes`): la unidad encadena los dos saltos y gasta 2 de sus 3 PA | Fija el orden FIFO del bucle `for evento in read()`: si el cursor leyera al revés, la unidad llegaría a la casilla equivocada. | [juego-dos_ordenes_en_el_mismo_frame_se_procesan_en_orden.svg](bateria-tests/juego-dos_ordenes_en_el_mismo_frame_se_procesan_en_orden.svg) |
+| `la_orden_no_se_repite_al_siguiente_frame` | Tras procesar la orden, un segundo `update()` sin eventos nuevos no vuelve a mover ni a gastar | El `MessageReader` avanza su cursor entre fotogramas: sin este contrato, cada orden se ejecutaría una vez **por frame** para siempre. Pareja del `el_cursor_del_reader_no_repite_el_dano` de la batería de combate. | [juego-la_orden_no_se_repite_al_siguiente_frame.svg](bateria-tests/juego-la_orden_no_se_repite_al_siguiente_frame.svg) |
 
 ### Bloque 4 — Economía de fin de ronda (`sistema_economia_ronda`)
 
+El sistema ya **no se ejercita con una llamada directa**: consume `EventoFinRondaGlobal` con un
+`MessageReader` y por cada evento cobra el mantenimiento (los héroes, `es_heroe`, están exentos),
+suma los ingresos simulados de casas (+30 — «luego vendrán del tablero»; los números canónicos
+viven en el [GDD 05](../gdd/05-economia.md)), recorta la tesorería a 0 en bancarrota y recarga
+los PA. Los tests emiten el evento con `world.write_message` antes del `update()`.
+
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
-| `economia_fin_de_ronda_cobra_y_reseta_puntos` | Soldado (mantenimiento 12) paga, héroe (20, `es_heroe`) no: tesorería `30 − 12 = 18`; y ambas unidades recuperan sus PA máximos | Fija el balance del GDD 05 con números legibles y el reset de PA que cierra cada ronda; un signo cambiado en `balance_neto` vaciaría o inflaría la tesorería en silencio. | ![juego-economia_fin_de_ronda_cobra_y_reseta_puntos.svg](bateria-tests/juego-economia_fin_de_ronda_cobra_y_reseta_puntos.svg) |
+| `economia_fin_de_ronda_cobra_y_reseta_puntos` | Con 1 `EventoFinRondaGlobal`: soldado (mantenimiento 12) paga, héroe (20, `es_heroe`) no: tesorería `30 − 12 = 18`; y ambas unidades recuperan sus PA máximos | Fija el balance del GDD 05 con números legibles y el reset de PA que cierra cada ronda; un signo cambiado en `balance_neto` vaciaría o inflaría la tesorería en silencio. | [juego-economia_fin_de_ronda_cobra_y_reseta_puntos.svg](bateria-tests/juego-economia_fin_de_ronda_cobra_y_reseta_puntos.svg) |
+| `la_economia_no_actua_sin_fin_de_ronda` | Sin evento: tesorería a 0 y PA intactos tras un `update()` | Contrato negativo del bucle `read()`: la economía no se cobra «por vivir»; si el sistema cobrara sin evento, la tesorería subiría sola cada frame. | [juego-la_economia_no_actua_sin_fin_de_ronda.svg](bateria-tests/juego-la_economia_no_actua_sin_fin_de_ronda.svg) |
+| `la_bancarrota_recorta_las_deudas_a_cero` | Mantenimiento 50 > ingresos 30: el balance `−20` se recorta a 0 (con el ⚠️ de hambruna) | La guarda `dinero < 0` evita deudas negativas silenciosas; sin ella, la tesorería podría quedar en −20 y romper cálculos futuros. | [juego-la_bancarrota_recorta_las_deudas_a_cero.svg](bateria-tests/juego-la_bancarrota_recorta_las_deudas_a_cero.svg) |
+| `varios_fin_de_ronda_en_un_frame_cobran_varias_rondas` | 2 eventos en el mismo `update()`: el balance se aplica dos veces (`2 × 18 = 36`) | Ejercita el bucle `for evento in read()` del sistema (simetría con `varios_fin_de_turno_en_un_frame`): dos cierres de ronda en un frame deben cobrarse ambos. | [juego-varios_fin_de_ronda_en_un_frame_cobran_varias_rondas.svg](bateria-tests/juego-varios_fin_de_ronda_en_un_frame_cobran_varias_rondas.svg) |
+
+### Bloque 5 — Avance del turno (`detectar_input_fin_turno` / `gestionar_avance_turno`)
+
+El jugador pulsa Espacio para terminar la activación de la unidad: el teclado se convierte en
+un `EventoFinTurno` y `gestionar_avance_turno` avanza el puntero `indice_actual` de la cola.
+Al pasarse del final, la cola reinicia en 0 y se emite `EventoFinRondaGlobal` — el disparador
+real de la economía y el reset de PA (lo consume `sistema_economia_ronda`, Bloque 4). Escala
+común: cola de 3 unidades (o 2 en los tests de ronda) y espías que cuentan los mensajes.
+
+| Test | Qué comprueba | Por qué importa | Figura |
+|---|---|---|---|
+| `espacio_emite_evento_fin_de_turno` | Espacio pulsado (`ButtonInput::press`): nace exactamente 1 `EventoFinTurno` | Es el gatillo del turnado manual: si el sistema escribiera dos veces (o ninguna), el jugador perdería o ganaría turnos sin saberlo. | [juego-espacio_emite_evento_fin_de_turno.svg](bateria-tests/juego-espacio_emite_evento_fin_de_turno.svg) |
+| `otra_tecla_no_emite_fin_de_turno` | Pulsar `KeyA`: 0 eventos | Fija que **solo** el Espacio termina turnos: cualquier otra tecla del jugador no puede colar activaciones fantasma. | [juego-otra_tecla_no_emite_fin_de_turno.svg](bateria-tests/juego-otra_tecla_no_emite_fin_de_turno.svg) |
+| `avance_turno_pasa_a_la_siguiente_unidad` | Cola de 3 en índice 0 + 1 mensaje: el puntero pasa a 1 y **no** hay evento de ronda | El camino feliz del turnado: si el índice no avanzara, la misma unidad actúa para siempre; si saltara la ronda, se cerraría antes de tiempo. | [juego-avance_turno_pasa_a_la_siguiente_unidad.svg](bateria-tests/juego-avance_turno_pasa_a_la_siguiente_unidad.svg) |
+| `varios_fin_de_turno_en_un_frame_avanzan_varios_pasos` | 2 mensajes en el mismo `update()`, cola de 3: el puntero llega a 2 | Ejercita el bucle `for evento in eventos_fin_turno.read()`: varios fins de turno en un frame (doble pulsación) deben procesarse todos, en orden. | [juego-varios_fin_de_turno_en_un_frame_avanzan_varios_pasos.svg](bateria-tests/juego-varios_fin_de_turno_en_un_frame_avanzan_varios_pasos.svg) |
+| `el_ultimo_turno_reinicia_la_cola_y_emite_fin_de_ronda` | Índice en la última unidad + 1 mensaje: el puntero vuelve a 0 y se emite 1 `EventoFinRondaGlobal` | Es el cierre de ronda: el disparador de la economía y el reset de PA (los consume `sistema_economia_ronda`, Bloque 4). Un `>=` cambiado por `>` reiniciaría la cola un turno tarde (o antes). | [juego-el_ultimo_turno_reinicia_la_cola_y_emite_fin_de_ronda.svg](bateria-tests/juego-el_ultimo_turno_reinicia_la_cola_y_emite_fin_de_ronda.svg) |
+| `cola_vacia_no_panica_al_terminar_el_turno` | Cola vacía + 1 mensaje: sin panic, índice 0 y sin evento de ronda | La guarda `is_empty()` protege `orden_unidades[indice_actual]`: un panic en Update tumbaría el juego entero (pareja del test de movimiento homónimo). | [juego-cola_vacia_no_panica_al_terminar_el_turno.svg](bateria-tests/juego-cola_vacia_no_panica_al_terminar_el_turno.svg) |
+| `el_cursor_del_reader_no_repite_el_avance` | Tras procesar el evento, un segundo `update()` sin mensajes no avanza el puntero | El `MessageReader` avanza su cursor entre frames: sin este contrato, cada fin de turno se repetiría **una vez por frame** para siempre (pareja del `la_orden_no_se_repite_al_siguiente_frame`). | [juego-el_cursor_del_reader_no_repite_el_avance.svg](bateria-tests/juego-el_cursor_del_reader_no_repite_el_avance.svg) |
+
+![linea_de_tiempo_ordena_por_velocidad_descendente](bateria-tests/juego-linea_de_tiempo_ordena_por_velocidad_descendente.svg)
+
+*`linea_de_tiempo_ordena_por_velocidad_descendente`: Tres unidades (velocidad 3, 10 y 5, spawnadas en ese orden) quedan en la cola como `[10, 5, 3]` y `indice_actual = 0`.*
+
+![movimiento_gasta_punto_y_mueve_al_este](bateria-tests/juego-movimiento_gasta_punto_y_mueve_al_este.svg)
+
+*`movimiento_gasta_punto_y_mueve_al_este`: Camino feliz: la unidad acaba en el vecino Este y sus PA bajan de 2 a 1.*
+
+![movimiento_sin_puntos_no_actua](bateria-tests/juego-movimiento_sin_puntos_no_actua.svg)
+
+*`movimiento_sin_puntos_no_actua`: Con 0 PA y orden válida: la posición NO cambia y los PA siguen a 0.*
+
+![movimiento_con_cola_vacia_no_panica](bateria-tests/juego-movimiento_con_cola_vacia_no_panica.svg)
+
+*`movimiento_con_cola_vacia_no_panica`: Cola de iniciativa vacía + orden válida: el sistema retorna sin panicar y la unidad no se mueve.*
+
+![destino_fuera_del_tablero_no_mueve_ni_gasta_pa](bateria-tests/juego-destino_fuera_del_tablero_no_mueve_ni_gasta_pa.svg)
+
+*`destino_fuera_del_tablero_no_mueve_ni_gasta_pa`: Destino **inexistente** en `TableroTactico` (sin `con_casilla`): rama 🚫, ni se mueve ni se gasta PA.*
+
+![destino_no_adyacente_se_descarta](bateria-tests/juego-destino_no_adyacente_se_descarta.svg)
+
+*`destino_no_adyacente_se_descarta`: Casilla **existente pero a distancia 2**: rama ⚠️, ni se mueve ni se gasta PA.*
+
+![solo_se_mueve_la_unidad_activa_de_la_cola](bateria-tests/juego-solo_se_mueve_la_unidad_activa_de_la_cola.svg)
+
+*`solo_se_mueve_la_unidad_activa_de_la_cola`: Dos unidades en el `Query`, `indice_actual = 1`: solo la segunda se mueve y gasta PA.*
+
+![dos_ordenes_en_el_mismo_frame_se_procesan_en_orden](bateria-tests/juego-dos_ordenes_en_el_mismo_frame_se_procesan_en_orden.svg)
+
+*`dos_ordenes_en_el_mismo_frame_se_procesan_en_orden`: Dos clics emitidos en un mismo `update()` (via `emisor_ordenes`): la unidad encadena los dos saltos y gasta 2 de sus 3 PA.*
+
+![la_orden_no_se_repite_al_siguiente_frame](bateria-tests/juego-la_orden_no_se_repite_al_siguiente_frame.svg)
+
+*`la_orden_no_se_repite_al_siguiente_frame`: Tras procesar la orden, un segundo `update()` sin eventos nuevos no vuelve a mover ni a gastar.*
+
+![economia_fin_de_ronda_cobra_y_reseta_puntos](bateria-tests/juego-economia_fin_de_ronda_cobra_y_reseta_puntos.svg)
+
+*`economia_fin_de_ronda_cobra_y_reseta_puntos`: Con 1 `EventoFinRondaGlobal`: soldado (mantenimiento 12) paga, héroe (20, `es_heroe`) no: tesorería `30 − 12 = 18`; y ambas unidades recuperan sus PA máximos.*
+
+![la_economia_no_actua_sin_fin_de_ronda](bateria-tests/juego-la_economia_no_actua_sin_fin_de_ronda.svg)
+
+*`la_economia_no_actua_sin_fin_de_ronda`: Sin evento: tesorería a 0 y PA intactos tras un `update()` — el bucle `read()` no corre en vacío.*
+
+![la_bancarrota_recorta_las_deudas_a_cero](bateria-tests/juego-la_bancarrota_recorta_las_deudas_a_cero.svg)
+
+*`la_bancarrota_recorta_las_deudas_a_cero`: Mantenimiento 50 > ingresos 30: el balance `−20` se recorta a 0 (con el ⚠️ de hambruna).*
+
+![varios_fin_de_ronda_en_un_frame_cobran_varias_rondas](bateria-tests/juego-varios_fin_de_ronda_en_un_frame_cobran_varias_rondas.svg)
+
+*`varios_fin_de_ronda_en_un_frame_cobran_varias_rondas`: 2 eventos en el mismo `update()`: el balance se aplica dos veces (`2 × 18 = 36`).*
+
+![espacio_emite_evento_fin_de_turno](bateria-tests/juego-espacio_emite_evento_fin_de_turno.svg)
+
+*`espacio_emite_evento_fin_de_turno`: Espacio pulsado (`ButtonInput::press`): nace exactamente 1 `EventoFinTurno`.*
+
+![otra_tecla_no_emite_fin_de_turno](bateria-tests/juego-otra_tecla_no_emite_fin_de_turno.svg)
+
+*`otra_tecla_no_emite_fin_de_turno`: Pulsar `KeyA`: 0 eventos — solo el Espacio termina turnos.*
+
+![avance_turno_pasa_a_la_siguiente_unidad](bateria-tests/juego-avance_turno_pasa_a_la_siguiente_unidad.svg)
+
+*`avance_turno_pasa_a_la_siguiente_unidad`: Cola de 3 en índice 0 + 1 mensaje: el puntero pasa a 1 y no hay evento de ronda.*
+
+![varios_fin_de_turno_en_un_frame_avanzan_varios_pasos](bateria-tests/juego-varios_fin_de_turno_en_un_frame_avanzan_varios_pasos.svg)
+
+*`varios_fin_de_turno_en_un_frame_avanzan_varios_pasos`: 2 mensajes en el mismo `update()`, cola de 3: el puntero llega a 2.*
+
+![el_ultimo_turno_reinicia_la_cola_y_emite_fin_de_ronda](bateria-tests/juego-el_ultimo_turno_reinicia_la_cola_y_emite_fin_de_ronda.svg)
+
+*`el_ultimo_turno_reinicia_la_cola_y_emite_fin_de_ronda`: Índice en la última unidad + 1 mensaje: el puntero vuelve a 0 y se emite 1 `EventoFinRondaGlobal`.*
+
+![cola_vacia_no_panica_al_terminar_el_turno](bateria-tests/juego-cola_vacia_no_panica_al_terminar_el_turno.svg)
+
+*`cola_vacia_no_panica_al_terminar_el_turno`: Cola vacía + 1 mensaje: sin panic, índice 0 y sin evento de ronda.*
+
+![el_cursor_del_reader_no_repite_el_avance](bateria-tests/juego-el_cursor_del_reader_no_repite_el_avance.svg)
+
+*`el_cursor_del_reader_no_repite_el_avance`: Tras procesar el evento, un segundo `update()` sin mensajes no avanza el puntero.*
+
 
 ## Decisiones de andamiaje
 
@@ -68,10 +180,14 @@ Escala común: unidad con 2 PA en un origen, destino = vecino en dirección 1 (E
 - **Un sistema por test**: cada test registra solo el sistema que ejerce (`calcular_linea_de_tiempo`, `sistema_movimiento_tactico` o `sistema_economia_ronda`) más su emisor; no se monta la cadena completa del juego.
 - **Aserciones por estado, no por logs**: los sistemas trazan con `tracing::info!`/`warn!` (🚫 ⚠️ 🏃), pero los tests comprueban `PosicionHex` y `PuntosAccion`; los logs se reservan para los ejemplos prácticos de los pasos.
 - **Números redondos**: PA 2/3, mantenimiento 12/20, ingresos 30 — todas las aserciones salen de memoria.
+- **El teclado se simula, no se esquiva**: los tests de `detectar_input_fin_turno` insertan `ButtonInput<KeyCode>` a mano y llaman a `press(KeyCode::Space)` — la pulsación nace **antes** del `update()` y el sistema la consume con `Res<ButtonInput>` (API verificada contra Bevy 0.20.1 con bevy-manual).
+- **Dos espías para dos mensajes**: `FinsDeTurnoDetectados` y `FinsDeRondaDetectados` cuentan por separado lo que viaja por el correo; el contrato «el reader no repite» se comprueba con dos `update()` seguidos y una aserción del estado (`indice_actual`), nunca por logs.
 
 ## Qué NO cubre todavía
 
-- **Avance del turno**: nadie incrementa `indice_actual` todavía (llega con el 009+); los tests fijan la cola pero no el cambio de unidad activa.
+- **`EventoFinRondaGlobal` ya tiene consumidor** (`sistema_economia_ronda`, Bloque 4): lo que
+  sigue sin cubrirse son los **ingresos reales de casas** — ahora son un `+30` simulado («luego
+  vendrán del tablero»); conectar `TableroTactico` con la economía es diseño pendiente.
 - **IA enemiga** (023), **pathfinding** (020/021) y **animación de desplazamiento** (042): no existen en el código.
 - **Ocupación de casillas**: dos unidades pueden pisar la misma casilla — el sistema aún no comprueba si el destino está ocupado (deuda de diseño para el 008+).
 - **`EstadoGuardia`**: el componente existe pero ningún sistema lo lee ni lo escribe todavía (deuda apuntada en [`doc/arquitectura/readme.md`](../arquitectura/readme.md)).

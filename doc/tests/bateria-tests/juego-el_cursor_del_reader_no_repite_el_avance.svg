@@ -1,0 +1,27 @@
+<svg viewBox="0 0 480 290" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="480" height="290" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Un fin de turno procesado no se repite al frame siguiente</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">el MessageReader avanza su cursor: sin mensajes nuevos, el indice no se mueve</text>
+<text x="24" y="66" font-size="9" fill="#64748b" font-weight="bold">FRAME 1 · llega EventoFinTurno</text>
+<rect x="24" y="74" width="140" height="40" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="94" y="98" font-size="10" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">indice_actual = 0</text>
+<line x1="170" y1="94" x2="240" y2="94" stroke="#4ade80" stroke-width="2"/>
+<polygon points="244,94 237,90.5 237,97.5" fill="#4ade80"/>
+<text x="207" y="86" font-size="8" fill="#4ade80" text-anchor="middle">EventoFinTurno</text>
+<rect x="250" y="74" width="140" height="40" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<text x="320" y="98" font-size="10" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">indice_actual = 1</text>
+<text x="24" y="140" font-size="9" fill="#64748b" font-weight="bold">FRAME 2 · sin mensajes nuevos</text>
+<rect x="24" y="148" width="140" height="40" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="94" y="172" font-size="10" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">indice_actual = 1</text>
+<line x1="170" y1="168" x2="240" y2="168" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>
+<polygon points="244,168 237,164.5 237,171.5" fill="#64748b"/>
+<text x="207" y="160" font-size="8" fill="#94a3b8" text-anchor="middle">sin eventos</text>
+<rect x="250" y="148" width="140" height="40" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<text x="320" y="166" font-size="10" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">indice_actual = 1</text>
+<text x="320" y="180" font-size="8" fill="#4ade80" text-anchor="middle">no se repite</text>
+<rect x="20" y="204" width="440" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="216" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="236" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">tras dos update(): cola.indice_actual == 1</text>
+<text x="16" y="264" font-size="9" fill="#94a3b8">test: el_cursor_del_reader_no_repite_el_avance</text>
+<text x="16" y="278" font-size="9" fill="#64748b">game_systems.rs · avance del turno (Bloque 5)</text>
+</svg>

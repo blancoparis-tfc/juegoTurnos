@@ -1,20 +1,26 @@
-<svg viewBox="0 0 460 274" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
-<rect x="0" y="0" width="460" height="274" rx="12" fill="#0f172a"/>
-<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Fin de ronda: se cobra y se recargan los PA</text>
-<text x="16" y="43" font-size="10" fill="#94a3b8">sistema_economia_ronda: soldado mantenible y heroe exento</text>
-<rect x="30" y="64" width="194" height="84" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-<text x="40" y="84" font-size="10" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">Soldado  costo 12</text>
-<text x="40" y="102" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">PA 0/3 -&gt; 3/3</text>
-<text x="40" y="120" font-size="9" fill="#94a3b8">si paga mantenimiento</text>
-<rect x="236" y="64" width="194" height="84" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
-<text x="246" y="84" font-size="10" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">Heroe  costo 20 EXENTO</text>
-<text x="246" y="102" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">PA 1/4 -&gt; 4/4</text>
-<text x="246" y="120" font-size="9" fill="#94a3b8">no se le descuenta nada</text>
-<text x="128" y="176" font-size="11" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">TesoreriaJugador: 30 - 12 = 18</text>
-<rect x="20" y="186" width="420" height="50" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-<text x="26" y="198" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
-<text x="34" y="216" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">dinero == 18 (los heroes no gastan)</text>
-<text x="34" y="232" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">las dos unidades vuelven a PA.maximos</text>
-<text x="16" y="248" font-size="9" fill="#94a3b8">test: economia_fin_de_ronda_cobra_y_reseta_puntos</text>
-<text x="16" y="262" font-size="9" fill="#64748b">game_systems.rs · economia de ronda</text>
+<svg viewBox="0 0 460 352" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="352" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Fin de ronda por evento: cobra y recarga PA</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">sistema_economia_ronda consume EventoFinRondaGlobal (MessageReader)</text>
+<rect x="30" y="56" width="180" height="24" rx="12" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
+<text x="120" y="72" font-size="10" fill="#60a5fa" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">EventoFinRondaGlobal ×1</text>
+<line x1="120" y1="80" x2="120" y2="92" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="120,96 116.5,88 123.5,88" fill="#4ade80"/>
+<rect x="30" y="98" width="400" height="28" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+<text x="230" y="116" font-size="10" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">sistema_economia_ronda · bucle read()</text>
+<rect x="30" y="140" width="194" height="84" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="40" y="160" font-size="10" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">Soldado  costo 12</text>
+<text x="40" y="178" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">PA 0/3 -&gt; 3/3</text>
+<text x="40" y="196" font-size="9" fill="#94a3b8">si paga mantenimiento</text>
+<rect x="236" y="140" width="194" height="84" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="246" y="160" font-size="10" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">Heroe  costo 20 EXENTO</text>
+<text x="246" y="178" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">PA 1/4 -&gt; 4/4</text>
+<text x="246" y="196" font-size="9" fill="#94a3b8">no se le descuenta nada</text>
+<text x="128" y="246" font-size="11" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">TesoreriaJugador: 30 - 12 = 18</text>
+<rect x="20" y="256" width="420" height="50" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="268" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="286" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">dinero == 18 (los heroes no gastan)</text>
+<text x="34" y="302" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">las dos unidades vuelven a PA.maximos</text>
+<text x="16" y="322" font-size="9" fill="#94a3b8">test: economia_fin_de_ronda_cobra_y_reseta_puntos</text>
+<text x="16" y="336" font-size="9" fill="#64748b">game_systems.rs · economia de ronda (Bloque 4)</text>
 </svg>

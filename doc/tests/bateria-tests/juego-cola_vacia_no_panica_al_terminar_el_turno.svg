@@ -1,0 +1,21 @@
+<svg viewBox="0 0 480 300" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="480" height="300" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Con la cola vacia, el fin de turno no panica</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">gestionar_avance_turno: la guarda is_empty() retorna sin tocar nada</text>
+<text x="24" y="64" font-size="9" fill="#64748b" font-weight="bold">ANTES · orden_unidades = []</text>
+<rect x="24" y="72" width="180" height="44" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="114" y="98" font-size="9" fill="#64748b" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">orden_unidades = []</text>
+<line x1="340" y1="120" x2="340" y2="144" stroke="#4ade80" stroke-width="2"/>
+<polygon points="340,148 336.5,141 343.5,141" fill="#4ade80"/>
+<text x="352" y="130" font-size="9" fill="#4ade80">EventoFinTurno ×1</text>
+<text x="352" y="142" font-size="8" fill="#f59e0b">guarda is_empty() → return</text>
+<text x="24" y="166" font-size="9" fill="#64748b" font-weight="bold">DESPUES · sin cambios</text>
+<rect x="24" y="174" width="180" height="44" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="114" y="200" font-size="9" fill="#64748b" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">orden_unidades = []</text>
+<text x="230" y="192" font-size="9" fill="#94a3b8">el update() sobrevive: sin panic</text>
+<text x="230" y="206" font-size="9" fill="#94a3b8">indice_actual sigue a 0</text>
+<rect x="20" y="230" width="440" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="242" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="262" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">indice_actual == 0 · FinsDeRondaDetectados.cantidad == 0</text>
+<text x="16" y="288" font-size="9" fill="#94a3b8">test: cola_vacia_no_panica_al_terminar_el_turno</text>
+</svg>

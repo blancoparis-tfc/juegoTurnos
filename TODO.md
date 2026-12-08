@@ -27,7 +27,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [ ] Implementar método `obtener_terreno(&self, coord: &HexCoord) -> Option<&TipoTerreno>` — `TableroTactico` hoy solo tiene el campo `casillas`; el paso 010 añade el acceso → 2026-11-30
 - [ ] Añadir soporte para unidades en el tablero (ocupación por casilla) → paso 010 → 2026-11-30
 - [x] Implementar sistema de movimiento por turnos → `sistema_movimiento_tactico` (mueve unidad activa y gasta 1 PA, dirección fija por ahora)
-- [ ] Hacer el movimiento por entrada del ratón (evento `EventoOrdenMovimiento`, ver `doc/Parte1-Esqueleto/007`)
+- [x] Hacer el movimiento por entrada del ratón (evento `EventoOrdenMovimiento`, ver `doc/Parte1-Esqueleto/007`) → `detectar_clic_tablero` emite el mensaje y `sistema_movimiento_tactico` lo consume — 2026-12-08
 
 ### Combate (módulo `src/combat_system.rs`) — 2026-11-30
 - [x] Triángulo de rasgos `RasgoCombate` (Infantería Ligera / Distancia / Caballería) con `tiene_ventaja_rasgo` (+25 %)
@@ -37,7 +37,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Mensajes `EventoAtaque` y `EventoUnidadEliminada` con la API de mensajes de Bevy 0.20 (`#[derive(Message)]`, `MessageReader`/`MessageWriter`, `add_message`) — migrado en el plan 018
 - [x] Sistemas `procesar_combate` (resuelve ataques, daño, last-hit, XP, guarda de contraataque del 012) y `gestionar_bajas` (limpia el tablero al morir una unidad)
 - [x] Tests de combate → 20 tests en `combat_system::tests` (rasgos, altura, flanqueo, suelo de daño, cursor del reader), documentados en `doc/tests/bateria-tests-combat-system.md`
-- [ ] Registrar los sistemas y mensajes de combate en `main.rs` (hoy `combat_system` está escrito y testado pero **no montado** en el `App`) → 2026-11-30
+- [x] Registrar los sistemas y mensajes de combate en `main.rs` (hoy `combat_system` está escrito y testado pero **no montado** en el `App`) → montados: `procesar_combate` + `gestionar_bajas` en `Update` y los 2 mensajes con `add_message` — 2026-12-08
 - [ ] Contraataque como sistema propio (`sistema_contraataques`, doc 012) → 2026-11-30
 - [ ] Combate a distancia (rango y proyección de línea, doc 013) y bonos de terreno (doc 014) → 2026-11-30
 - [ ] Subida de nivel y desbloqueo de rasgos (`Experiencia` ya guarda XP/nivel; docs 017–018) → 2026-11-30
@@ -52,18 +52,18 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 
 ### Configuración Básica
 - [x] Configurar ventana principal (1280x720)
-- [x] Establecer título "Proyecto Hex-tactis"
-- [ ] Añadir sistema de cámaras ortográficas — `main.rs` no spawnea ninguna cámara; el paso 024 introduce `Camera2d` + zoom → 2026-11-30
-- [x] Configurar sistema de coordenadas para hexágonos → `a_pixel()` **y su inversa `desde_pixel()`** implementados y testados (bloques 6 y 7 de la batería); el puente ventana → mundo del paso 006 ya existe (`detectar_clic_tablero`, que desde el 007 emite `EventoOrdenMovimiento` en vez de escribir `CasillaBajoCursor`) — falta la cámara de la app (024) y enganchar los sistemas en `main.rs` — 2026-12-05
+- [x] Establecer título "Proyecto Hex-tactics" (el typo «Hex-tactis» se corrigió en el plan 041)
+- [x] Añadir sistema de cámaras ortográficas — `configurar_escena` spawnea la `Camera2d` (plan 041); el zoom del doc 024 sigue pendiente — 2026-12-08
+- [x] Configurar sistema de coordenadas para hexágonos → `a_pixel()` **y su inversa `desde_pixel()`** implementados y testados (bloques 6 y 7 de la batería); el puente ventana → mundo del paso 006 ya existe (`detectar_clic_tablero`, que desde el 007 emite `EventoOrdenMovimiento` en vez de escribir `CasillaBajoCursor`); cámara y sistemas ya están enganchados en `main.rs` (plan 041) — 2026-12-08
 
 ### Integración con Bevy (conectar lo ya escrito)
-- [ ] Registrar recursos en `App`: `.init_resource::<ColaIniciativa>()` y `.init_resource::<TesoreriaJugador>()` — `main.rs` solo añade `DefaultPlugins` + `WindowPlugin` → 2026-11-30
-- [ ] Registrar sistemas en `App`: `.add_systems(Update, ...)` con `calcular_linea_de_tiempo`, `sistema_movimiento_tactico`, `sistema_economia_ronda` (y ahora también `procesar_combate` + `gestionar_bajas`) → 2026-11-30
-- [ ] Crear/spawnar unidades de prueba (entidades con `Unidad`, `PosicionHex`, `Estadisticas`, `PuntosAccion`) — hoy solo se spawnan **dentro de los tests**, nunca en la app → 2026-11-30
-- [ ] Definir el orden de ejecución de los sistemas (iniciativa antes que movimiento)
+- [x] Registrar recursos en `App`: `.init_resource::<ColaIniciativa>()` y `.init_resource::<TesoreriaJugador>()` → ya están los 3 (`main.rs:54-56`) — 2026-12-08
+- [x] Registrar sistemas en `App`: los 12 en `main.rs`: `Startup` encadenado (`configurar_escena`, `dibujar_tablero_inicial`, `calcular_linea_de_tiempo`, plan 041) + 9 en `Update` — 2026-12-08
+- [x] Crear/spawnar unidades de prueba (entidades con `Unidad`, `PosicionHex`, `Estadisticas`, `PuntosAccion`) → `configurar_escena` spawna héroe `(0,1)` y soldado `(0,2)` en la app real (plan 041, 5 tests en `doc/tests/bateria-tests-main.md`) — 2026-12-08
+- [x] Definir el orden de ejecución de los sistemas (iniciativa antes que movimiento) → `calcular_linea_de_tiempo` en `Startup` corre antes que todo `Update`; el orden fino de los 9 de `Update` sigue siendo la deuda 2 del mapa — 2026-12-08
 
 ### Componentes Gráficos
-- [ ] Crear componente `HexTile` para renderizar casillas → en el roadmap se llama `CasillaVisual` (doc 005) → 2026-11-30
+- [x] Crear componente `HexTile` para renderizar casillas → en el roadmap se llama `CasillaVisual` (doc 005); existe en `render_system.rs:25` y lo spawnea `dibujar_tablero_inicial` — 2026-12-08
 - [ ] Implementar shaders personalizados para hexágonos → no previsto: Bevy lo resuelve con `RegularPolygon` + `ColorMaterial` (docs 005 y 048) → 2026-11-30
 - [ ] Añadir soporte para diferentes texturas por tipo de terreno → diseñado en 039 y 048 (Kenney Hexagon Pack, CC0) → 2026-11-30
 - [ ] Crear sistema de selección visual (resaltado) → anillos de rango, doc 008
@@ -88,7 +88,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [ ] Crear sistema de acciones disponibles por unidad → en parte cubierto por `PuntosAccion` y `EstadoGuardia`; falta la UI de acciones (docs 021/031) → 2026-11-30
 - [x] Añadir lógica de puntos de acción (AP) → componente `PuntosAccion` (se gasta al moverse y se rellena al fin de ronda)
 - [x] Fin de ronda: economía + reset de PA → `sistema_economia_ronda()`
-- [ ] Avance de turno: pasar `indice_actual` a la siguiente unidad de la cola (`gestionar_avance_turno`)
+- [x] Avance de turno: pasar `indice_actual` a la siguiente unidad de la cola (`gestionar_avance_turno`) → implementado en el plan 038 (Espacio → `EventoFinTurno`; al agotarse la cola, reinicio + `EventoFinRondaGlobal`) — 2026-12-08
 
 ## 💾 Persistencia y Configuración
 

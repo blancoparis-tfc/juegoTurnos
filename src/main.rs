@@ -2,48 +2,363 @@ mod combat_system;
 mod game_systems;
 mod hex_grid;
 mod render_system; // el archivo hex_grid.rs existe, pero Rust no lo conoce si no lo declaras
-
 use crate::combat_system::EventoAtaque;
 use crate::combat_system::EventoUnidadEliminada;
+use crate::combat_system::RasgoCombate;
 use crate::combat_system::gestionar_bajas;
 use crate::combat_system::procesar_combate;
+use crate::combat_system::{Elevacion, PerfilCombate};
 use crate::game_systems::ColaIniciativa;
+use crate::game_systems::EventoFinRondaGlobal;
+use crate::game_systems::EventoFinTurno;
 use crate::game_systems::EventoOrdenMovimiento;
+use crate::game_systems::PosicionHex;
 use crate::game_systems::TableroTactico;
 use crate::game_systems::TesoreriaJugador;
+use crate::game_systems::calcular_linea_de_tiempo;
+use crate::game_systems::detectar_input_fin_turno;
+use crate::game_systems::gestionar_avance_turno;
+use crate::game_systems::sistema_economia_ronda;
 use crate::game_systems::sistema_movimiento_tactico;
+use crate::game_systems::{EconomiaUnidad, Estadisticas, PuntosAccion, Unidad};
+use crate::render_system::RADIO_HEXAGONO;
+use crate::render_system::actualizar_indicadores_rango;
 use crate::render_system::detectar_clic_tablero;
+use crate::render_system::dibujar_tablero_inicial;
 use crate::render_system::sincronizar_visuales_unidades;
+use bevy::log::{Level, LogPlugin};
 use bevy::prelude::*;
 
 fn main() {
-    //println!("Hello, world!");
     App::new()
-        // Carga los plugins básicos (Ventana, renderizado,inputs)
-        .add_plugins(DefaultPlugins.set(WindowPlugin {
-            primary_window: Some(Window {
-                title: "Proyecto Hex-tactis".into(),
-                resolution: (1280, 720).into(),
-                ..default()
-            }),
-            ..default()
-        }))
+        // Carga los plugins básicos (Ventana, renderizado,inputs) y fija el canal de trazas.
+        // LogPlugin: nivel INFO y ruido de dependencias acotado; las trazas del crate
+        // hex_tactics (⏭️ 👉 🔄 ⚔️ 💰…) se ven siempre. RUST_LOG anula esta config si se
+        // define (p. ej. "hex_tactics=trace" para las trazas ⚔️/⛰️ de combat_system).
+        .add_plugins(
+            DefaultPlugins
+                .set(WindowPlugin {
+                    primary_window: Some(Window {
+                        title: "Proyecto Hex-tactics".into(),
+                        resolution: (1280, 720).into(),
+                        ..default()
+                    }),
+                    ..default()
+                })
+                .set(LogPlugin {
+                    level: Level::INFO,
+                    filter: "warn,wgpu=error,bevy_render=warn,hex_tactics=info".to_string(),
+                    ..default()
+                }),
+        )
         .init_resource::<TesoreriaJugador>()
         .init_resource::<ColaIniciativa>()
         .init_resource::<TableroTactico>() // <-- Nuevo recurso del mapa
         .add_message::<EventoAtaque>()
         .add_message::<EventoUnidadEliminada>()
         .add_message::<EventoOrdenMovimiento>() // <-- Nuevo evento de movimiento
-        // Y en Update añade detectar_clic_tablero:
+        .add_message::<EventoFinTurno>() // <-- Fin de la activación de una unidad (Espacio)
+        .add_message::<EventoFinRondaGlobal>() // <-- Toda la cola ha actuado (la lee sistema_economia_ronda)
+        .add_systems(
+            Startup,
+            (
+                configurar_escena,
+                dibujar_tablero_inicial,
+                calcular_linea_de_tiempo,
+            )
+                .chain(),
+        )
         .add_systems(
             Update,
             (
                 detectar_clic_tablero,
+                detectar_input_fin_turno,
+                gestionar_avance_turno,
                 sistema_movimiento_tactico,
+                sistema_economia_ronda,
                 procesar_combate,
                 gestionar_bajas,
                 sincronizar_visuales_unidades,
+                actualizar_indicadores_rango,
             ),
         )
         .run();
+}
+
+fn configurar_escena(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<ColorMaterial>>,
+) {
+    commands.spawn(Camera2d);
+
+    let ficha_unidad = meshes.add(Circle::new(RADIO_HEXAGONO * 0.45));
+    let color_heroe = materials.add(Color::srgb(0.2, 0.6, 0.9)); // Azul
+    let color_soldado = materials.add(Color::srgb(0.2, 0.85, 0.4)); // Verde
+
+    // 1. Héroe (Velocidad 15-> Actua primero) en el centro (0,1)
+    let coord_heroe = hex_grid::HexCoord::new(0, 1);
+    let pixel_heroe = coord_heroe.a_pixel(RADIO_HEXAGONO);
+    commands.spawn((
+        Unidad,
+        PosicionHex(coord_heroe),
+        Estadisticas {
+            vida_actual: 100,
+            vida_maxima: 100,
+            velocidad: 15,
+        },
+        PuntosAccion {
+            actuales: 2,
+            maximos: 2,
+        },
+        EconomiaUnidad {
+            costo_mantenimiento: 0,
+            es_heroe: true,
+        },
+        PerfilCombate {
+            dano_base: 25,
+            defensa_base: 10,
+            rasgos: vec![RasgoCombate::InfanteriaLigera],
+            bando_jugador: true,
+        },
+        Elevacion::Colina,
+        Mesh2d(ficha_unidad.clone()),
+        MeshMaterial2d(color_heroe),
+        Transform::from_xyz(pixel_heroe.x, pixel_heroe.y, 10.0),
+    ));
+    // 2. Soldado Regular (Velocidad 10 -> Actúa segundo) en (0,2)
+
+    let coord_soldado = hex_grid::HexCoord::new(0, 2);
+    let pixel_soldado = coord_soldado.a_pixel(RADIO_HEXAGONO);
+    commands.spawn((
+        Unidad,
+        PosicionHex(coord_soldado),
+        Estadisticas {
+            vida_actual: 60,
+            vida_maxima: 60,
+            velocidad: 10,
+        },
+        PuntosAccion {
+            actuales: 2,
+            maximos: 2,
+        },
+        EconomiaUnidad {
+            costo_mantenimiento: 10,
+            es_heroe: false,
+        },
+        PerfilCombate {
+            dano_base: 15,
+            defensa_base: 5,
+            rasgos: vec![RasgoCombate::Distancia],
+            bando_jugador: true,
+        },
+        Elevacion::Llanura,
+        Mesh2d(ficha_unidad),
+        MeshMaterial2d(color_soldado),
+        Transform::from_xyz(pixel_soldado.x, pixel_soldado.y, 10.0),
+    ));
+}
+
+//
+// Tests del arranque: `configurar_escena` se ejercita headless con `MinimalPlugins`
+// (nunca `DefaultPlugins` — abriría ventana y audio). Los `Assets` que consumen los
+// sistemas se inicializan a mano porque `MinimalPlugins` no trae `AssetPlugin`, el
+// mismo patrón que usa la batería de `render_system`.
+//
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::MinimalPlugins;
+
+    /// App mínima de test: sin ventana, audio ni pipeline de render. `configurar_escena`
+    /// solo necesita los dos recursos de assets; los de juego (`TesoreriaJugador`,
+    /// `TableroTactico`, `ColaIniciativa`) se inicializan también para poder afirmar
+    /// sobre ellos (contrato de responsabilidad del sistema).
+    fn app_escena() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<ColorMaterial>>()
+            .init_resource::<TesoreriaJugador>()
+            .init_resource::<TableroTactico>()
+            .init_resource::<ColaIniciativa>();
+        app
+    }
+
+    /// Entidad de la unidad que arranca en la casilla dada (las dos fichas de la escena
+    /// están en `(0,1)` y `(0,2)`, así que el filtro identifica una sola).
+    fn entidad_unidad_en(app: &mut App, coord: hex_grid::HexCoord) -> Entity {
+        let mut query = app
+            .world_mut()
+            .query_filtered::<(Entity, &PosicionHex), With<Unidad>>();
+        let mut encontrados = query
+            .iter(app.world())
+            .filter(|(_, pos)| pos.0 == coord);
+        let (entidad, _) = encontrados
+            .next()
+            .expect("la unidad debe existir en la escena");
+        assert!(
+            encontrados.next().is_none(),
+            "debe haber una sola unidad en {coord:?}"
+        );
+        entidad
+    }
+
+    /// La escena nace con una cámara y exactamente dos unidades: el héroe y el soldado.
+    #[test]
+    fn la_escena_crea_camara_y_dos_unidades() {
+        let mut app = app_escena();
+        app.add_systems(Startup, configurar_escena);
+        app.update();
+
+        let camaras = app
+            .world_mut()
+            .query::<&Camera2d>()
+            .iter(app.world())
+            .count();
+        assert_eq!(camaras, 1, "la escena necesita su Camera2d para el picking");
+
+        let unidades = app
+            .world_mut()
+            .query::<&Unidad>()
+            .iter(app.world())
+            .count();
+        assert_eq!(unidades, 2, "héroe + soldado, ni más ni menos");
+    }
+
+    /// El héroe y el soldado conservan sus números de diseño: posiciones (0,1)/(0,2),
+    /// velocidades 15/10, héroe exento de mantenimiento, PA 2/2 y `Transform` sobre el
+    /// centro en píxel de su casilla con Z=10 (la capa de ficha).
+    #[test]
+    fn el_heroe_y_el_soldado_tienen_sus_estadisticas() {
+        let mut app = app_escena();
+        app.add_systems(Startup, configurar_escena);
+        app.update();
+
+        let heroe = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 1));
+        let soldado = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 2));
+
+        let stats_h = app
+            .world()
+            .get::<Estadisticas>(heroe)
+            .expect("Estadisticas del héroe");
+        let econ_h = app
+            .world()
+            .get::<EconomiaUnidad>(heroe)
+            .expect("EconomiaUnidad del héroe");
+        assert_eq!(stats_h.velocidad, 15, "el héroe actúa primero");
+        assert!(econ_h.es_heroe, "el héroe está exento de mantenimiento");
+        assert_eq!(econ_h.costo_mantenimiento, 0);
+
+        let stats_s = app
+            .world()
+            .get::<Estadisticas>(soldado)
+            .expect("Estadisticas del soldado");
+        let econ_s = app
+            .world()
+            .get::<EconomiaUnidad>(soldado)
+            .expect("EconomiaUnidad del soldado");
+        assert_eq!(stats_s.velocidad, 10, "el soldado actúa segundo");
+        assert!(!econ_s.es_heroe);
+        assert_eq!(econ_s.costo_mantenimiento, 10);
+
+        for (unidad, coord) in [(heroe, 0), (soldado, 1)] {
+            let pa = app
+                .world()
+                .get::<PuntosAccion>(unidad)
+                .expect("PuntosAccion");
+            assert_eq!((pa.actuales, pa.maximos), (2, 2), "PA completos al nacer");
+
+            let t = app
+                .world()
+                .get::<Transform>(unidad)
+                .expect("Transform");
+            let esperado = hex_grid::HexCoord::new(0, 1 + coord).a_pixel(RADIO_HEXAGONO);
+            assert!(
+                (t.translation.x - esperado.x).abs() < 1e-3
+                    && (t.translation.y - esperado.y).abs() < 1e-3
+                    && (t.translation.z - 10.0).abs() < 1e-3,
+                "la ficha se dibuja en el centro de su casilla, capa Z=10"
+            );
+        }
+    }
+
+    /// Las fichas se ven: cada una lleva `Mesh2d` + `MeshMaterial2d` apuntando a los
+    /// assets creados por el sistema (1 malla compartida de círculo y 2 materiales).
+    #[test]
+    fn las_fichas_usan_malla_y_materiales_creados() {
+        let mut app = app_escena();
+        app.add_systems(Startup, configurar_escena);
+        app.update();
+
+        let meshes = app.world().resource::<Assets<Mesh>>();
+        let materials = app.world().resource::<Assets<ColorMaterial>>();
+        assert_eq!(meshes.len(), 1, "una sola malla de ficha, compartida");
+        assert_eq!(materials.len(), 2, "azul del héroe y verde del soldado");
+
+        for coord in [hex_grid::HexCoord::new(0, 1), hex_grid::HexCoord::new(0, 2)] {
+            let unidad = entidad_unidad_en(&mut app, coord);
+            assert!(
+                app.world().get::<Mesh2d>(unidad).is_some(),
+                "la ficha de {coord:?} lleva malla"
+            );
+            assert!(
+                app.world().get::<MeshMaterial2d<ColorMaterial>>(unidad).is_some(),
+                "la ficha de {coord:?} lleva material"
+            );
+        }
+    }
+
+    /// Integración de la cadena real de Startup: con `calcular_linea_de_tiempo` detrás
+    /// (los `Commands` de `configurar_escena` se aplican entre sistemas encadenados),
+    /// la cola de iniciativa nace ordenada por velocidad y el héroe abre la partida.
+    #[test]
+    fn la_cadena_de_startup_ordena_la_iniciativa() {
+        let mut app = app_escena();
+        app.add_systems(
+            Startup,
+            (configurar_escena, calcular_linea_de_tiempo).chain(),
+        );
+        app.update();
+
+        let cola = app.world().resource::<ColaIniciativa>();
+        assert_eq!(
+            cola.orden_unidades.len(),
+            2,
+            "las dos unidades entran en la cola"
+        );
+        assert_eq!(cola.indice_actual, 0, "la partida arranca en el primer turno");
+
+        let primero = cola.orden_unidades[0];
+        let pos = app
+            .world()
+            .get::<PosicionHex>(primero)
+            .expect("PosicionHex del primero");
+        assert_eq!(
+            pos.0,
+            hex_grid::HexCoord::new(0, 1),
+            "el héroe (velocidad 15) actúa antes que el soldado (10)"
+        );
+    }
+
+    /// Contrato de responsabilidad: la escena crea cámara y fichas, pero **no** toca
+    /// la tesorería ni el tablero (eso es de `dibujar_tablero_inicial`, sistema
+    /// hermano en la cadena de Startup).
+    #[test]
+    fn la_escena_no_toca_tesoreria_ni_tablero() {
+        let mut app = app_escena();
+        app.add_systems(Startup, configurar_escena);
+        app.update();
+
+        assert_eq!(
+            app.world().resource::<TesoreriaJugador>().dinero,
+            0,
+            "la escena no reparte oro"
+        );
+        assert!(
+            app.world().resource::<TableroTactico>().casillas.is_empty(),
+            "el tablero lo rellena dibujar_tablero_inicial, no configurar_escena"
+        );
+    }
 }
