@@ -90,7 +90,7 @@ en `main.rs` y con un error de compilación.
   y `gdd/`, ya documentados en los planes 035–037), y las 10 figuras del plan revisadas
   visualmente en navegador (Edge headless con `--no-proxy-server`; sin recortes, solapes ni
   glifos tofu).
-- [ ] **Fase 7 — Commit** solo con OK explícito del humano.
+- [x] **Fase 7 — Commit** — commit hecho — 2026-12-08 (commit único 15b5835 que cubre los planes 038-041) solo con OK explícito del humano.
 
 ## Fuera de alcance
 

@@ -123,7 +123,7 @@ API verificada contra Bevy 0.20.1 (bevy-manual): `World::write_message<M>(&mut s
     anotado en la intro del bloque 4 de la batería; GDD no tocado (los números canónicos
     viven allí y el paso histórico no se toca) — 2026-12-08.
 
-- [ ] **Fase 6 — Commit** solo con OK explícito del humano (pendientes también los commits de
+- [x] **Fase 6 — Commit** — commit hecho — 2026-12-08 (commit único 15b5835 que cubre los planes 038-041) solo con OK explícito del humano (pendientes también los commits de
     los planes 038 y 039; decidir si se agrupan o van separados).
 
 ## Fuera de alcance

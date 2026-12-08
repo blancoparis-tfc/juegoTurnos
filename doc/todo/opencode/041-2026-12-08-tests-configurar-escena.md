@@ -76,7 +76,7 @@ integración).
     avisos nuevos; `cargo run --features bevy/dynamic_linking` (arranque limpio, la cola
     nace con héroe primero — traza ⏭️ si la hay).
 
-- [ ] **Fase 5 — Commit** solo con OK explícito del humano (acumulado: planes 038,
+- [x] **Fase 5 — Commit** — commit hecho — 2026-12-08 (commit único 15b5835 que cubre los planes 038-041) solo con OK explícito del humano (acumulado: planes 038,
   039, 040, readme de pasos y este plan).
 
 ## Fuera de alcance

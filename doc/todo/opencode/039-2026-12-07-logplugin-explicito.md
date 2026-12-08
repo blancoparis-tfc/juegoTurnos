@@ -55,7 +55,7 @@ y `bevy::log::Level` (reexport de `tracing::Level`). `RUST_LOG` anula la config 
     `derive`/sistemas/mensajes ni cambios de registros en `main.rs` — solo un `.set()` de plugin)
     — 2026-12-07.
 
-- [ ] **Fase 3 — Commit** solo con OK explícito del humano (el commit del plan 038 sigue
+- [x] **Fase 3 — Commit** — commit hecho — 2026-12-08 (commit único 15b5835 que cubre los planes 038-041) solo con OK explícito del humano (el commit del plan 038 sigue
   pendiente; decidir si se combina o va aparte).
 
 ## Fuera de alcance
