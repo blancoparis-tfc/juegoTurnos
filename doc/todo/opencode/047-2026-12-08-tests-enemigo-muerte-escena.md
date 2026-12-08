@@ -85,9 +85,9 @@
 - [x] `TODO.md`: fila de combate con la cobertura de la muerte en escena real y fila de
       spawn actualizada a las 3 unidades / 8 tests. — 2026-12-08
 - [x] `cargo test` → **112 en verde**; `verificar-1a1.py` → **1:1 EN VERDE** (112 ↔ 112). — 2026-12-08
-- [ ] Plan firmado y **commit único** con push a `origin main`.
-- [ ] **NO commitear** el WIP ajeno del plan 043 (`AGENTES.md`, `doc/tdd/`,
-      `doc/todo/opencode/043-*.md`).
+- [x] Plan firmado y **commit único** con push a `origin main` (`0d0dad9`). — 2026-12-08
+- [x] **NO commiteado** el WIP ajeno del plan 043 (`AGENTES.md`, `doc/tdd/`,
+      `doc/todo/opencode/043-*.md`). — 2026-12-08
 
 ## Fuera de alcance (deuda que queda apuntada)
 
