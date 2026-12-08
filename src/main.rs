@@ -269,16 +269,35 @@ mod tests {
         }
     }
 
+    /// Espía de cierres de ronda: mismo patrón que el `FinsDeRondaDetectados` del
+    /// Bloque 7 de `game_systems` — acumula los `EventoFinRondaGlobal` que viajan por
+    /// el correo en la corrida, para afirmar que la purga de la cola **no** cierra
+    /// ronda cuando la víctima no era la última (doc 011 §3).
+    #[derive(Resource, Default)]
+    struct FinsDeRondaDetectados {
+        cantidad: usize,
+    }
+
+    fn contador_fins_de_ronda(
+        mut eventos: MessageReader<EventoFinRondaGlobal>,
+        mut contador: ResMut<FinsDeRondaDetectados>,
+    ) {
+        contador.cantidad += eventos.read().count();
+    }
+
     /// App de la **escena real** + la cadena de combate registrada en `main.rs`:
     /// las unidades de `configurar_escena` pueden recibir daño, morir de verdad y
     /// **salir de la cola de iniciativa** (`limpiar_cola_iniciativa`, doc 011).
     /// Los mensajes escritos por un sistema anterior de la misma corrida son
-    /// legibles por los posteriores (cursor por sistema de `MessageReader`).
+    /// legibles por los posteriores (cursor por sistema de `MessageReader`): el
+    /// espía `contador_fins_de_ronda` cierra la cadena y cuenta en el mismo
+    /// fotograma los `EventoFinRondaGlobal` que emita la purga.
     fn app_escena_con_combate() -> App {
         let mut app = app_escena();
         app.add_message::<EventoAtaque>()
             .add_message::<EventoUnidadEliminada>()
             .add_message::<EventoFinRondaGlobal>()
+            .init_resource::<FinsDeRondaDetectados>()
             .add_systems(
                 Update,
                 (
@@ -286,6 +305,7 @@ mod tests {
                     procesar_combate,
                     limpiar_cola_iniciativa,
                     gestionar_bajas,
+                    contador_fins_de_ronda,
                 )
                     .chain(),
             );
@@ -446,6 +466,17 @@ mod tests {
             hex_grid::HexCoord::new(1, 0),
             "el enemigo (velocidad 12) actúa entre el héroe y el soldado (doc 010)"
         );
+
+        let tercero = cola.orden_unidades[2];
+        let pos3 = app
+            .world()
+            .get::<PosicionHex>(tercero)
+            .expect("PosicionHex del tercero");
+        assert_eq!(
+            pos3.0,
+            hex_grid::HexCoord::new(0, 2),
+            "el soldado (velocidad 10) cierra la línea de tiempo: orden [15, 12, 10] completo"
+        );
     }
 
     /// Guarda contra el descarte silencioso de daño: `procesar_combate` aplica el
@@ -502,6 +533,7 @@ mod tests {
 
         let heroe = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 1));
         let enemigo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
+        let soldado = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 2));
 
         // Golpe 1: 30 de daño (25 × 1.40 − 5); el enemigo sobrevive con 20 y el
         // héroe suma +10 XP por combatir.
@@ -543,11 +575,98 @@ mod tests {
             !cola.orden_unidades.contains(&enemigo),
             "nadie tendrá el turno fantasma de una entidad muerta"
         );
+        // El contrato completo de la purga (doc 011 §3, caso 1): la víctima iba
+        // DETRÁS de la activa (posición 1, índice 0), así que ninguna rama de
+        // reajuste dispara — el índice queda intacto, los supervivientes conservan
+        // su orden y la ronda sigue abierta.
+        assert_eq!(
+            cola.orden_unidades,
+            vec![heroe, soldado],
+            "los supervivientes quedan en su orden: [héroe, soldado]"
+        );
+        assert_eq!(
+            cola.indice_actual, 0,
+            "la activa conserva el turno: la víctima no era ni anterior ni la última"
+        );
+        assert_eq!(
+            app.world().resource::<FinsDeRondaDetectados>().cantidad,
+            0,
+            "la purga no cierra la ronda: quedan unidades vivas detrás de la activa"
+        );
         let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
         assert_eq!(
             xp.xp_actual, 60,
             "+50 XP del last-hit sobre los +10 del primer golpe"
         );
+    }
+
+    /// La otra mitad del contrato de la purga (doc 011): muere la unidad **activa**
+    /// y **no** es la última. En `limpiar_cola_iniciativa` no dispara ninguna de las
+    /// dos ramas de reajuste (la víctima no iba delante del índice, ni el índice
+    /// queda fuera de rango): el índice queda intacto y el turno pasa
+    /// **implícitamente** a la siguiente unidad de la cola — aquí, al enemigo. Es el
+    /// caso más habitual de una partida real (el héroe cae en su primer turno) y el
+    /// que ningún test fijaba.
+    ///
+    /// El golpe es real: el enemigo (18 de daño, Distancia) contra el héroe
+    /// (Infantería Ligera, defensa 10) no tiene ventaja de rasgo —la Distancia no
+    /// vence a la Infantería, al revés— ni de altura (Llanura 0 < Colina 1), así que
+    /// hacen 18 − 10 = 8. Con la vida del héroe puesta a 5, un solo golpe lo abate.
+    #[test]
+    fn el_heroe_activo_muere_y_el_turno_pasa_al_enemigo() {
+        let mut app = app_escena_con_combate();
+        // Igual que en `main.rs`: la línea de tiempo se calcula en Startup detrás
+        // del spawn de la escena, para que la purga tenga cola que limpiar.
+        app.add_systems(Startup, (configurar_escena, calcular_linea_de_tiempo).chain());
+        app.update();
+
+        let heroe = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 1));
+        let enemigo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
+        let soldado = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 2));
+
+        // Herida previa: con 5 HP, el golpe de 8 del enemigo es letal.
+        app.world_mut()
+            .get_mut::<Estadisticas>(heroe)
+            .expect("el héroe existe")
+            .vida_actual = 5;
+
+        // El enemigo golpea a la unidad activa: el héroe cae.
+        app.insert_resource(GolpePendiente {
+            atacante: enemigo,
+            defensor: heroe,
+        });
+        app.update();
+
+        assert!(
+            app.world().get::<Estadisticas>(heroe).is_none(),
+            "gestionar_bajas despawnea la ficha azul del héroe activo"
+        );
+
+        let cola = app.world().resource::<ColaIniciativa>();
+        assert_eq!(
+            cola.orden_unidades,
+            vec![enemigo, soldado],
+            "el héroe sale de la cola y los demás conservan su orden"
+        );
+        assert_eq!(
+            cola.indice_actual, 0,
+            "el índice no se toca: la víctima era la activa, no la última (doc 011)"
+        );
+        assert_eq!(
+            cola.orden_unidades[cola.indice_actual], enemigo,
+            "el turno pasa al enemigo: el siguiente de la cola hereda la activación"
+        );
+        assert_eq!(
+            app.world().resource::<FinsDeRondaDetectados>().cantidad,
+            0,
+            "sin cierre de ronda: quedan unidades vivas detrás de la víctima"
+        );
+
+        let xp = app
+            .world()
+            .get::<Experiencia>(enemigo)
+            .expect("XP del enemigo");
+        assert_eq!(xp.xp_actual, 50, "+50 XP del last-hit al enemigo abatidor");
     }
 
     /// El enemigo del doc 010 conserva sus números de diseño: vida 50/50, velocidad
