@@ -105,7 +105,7 @@ Decisión del humano (2026-12-08): «aplica el arreglo» — las 3 líneas + tes
 - [x] `TODO.md` actualizado. — 2026-12-08
 - [x] Commit único con: `src/main.rs`, `doc/tests/bateria-tests-main.md`, los SVGs de la batería,
       `doc/arquitectura/readme.md` (+ 2 figuras), `TODO.md` y este plan. — 2026-12-08
-- [ ] **Push a `origin main`**. — pendiente
+- [x] **Push a `origin main`** (`33be86c`). — 2026-12-08
 - [ ] **NO commiteado** el WIP ajeno del plan 043: `AGENTES.md`, `doc/tdd/` y
       `doc/todo/opencode/043-2026-12-08-tdd-implementado.md`.
 
