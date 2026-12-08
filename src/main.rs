@@ -226,8 +226,8 @@ mod tests {
         app
     }
 
-    /// Entidad de la unidad que arranca en la casilla dada (las dos fichas de la escena
-    /// están en `(0,1)` y `(0,2)`, así que el filtro identifica una sola).
+    /// Entidad de la unidad que arranca en la casilla dada (las tres fichas de la escena
+    /// están en `(0,1)`, `(0,2)` y `(1,0)`, así que el filtro identifica una sola).
     fn entidad_unidad_en(app: &mut App, coord: hex_grid::HexCoord) -> Entity {
         let mut query = app
             .world_mut()
@@ -241,6 +241,45 @@ mod tests {
             "debe haber una sola unidad en {coord:?}"
         );
         entidad
+    }
+
+    /// Gatillo de golpe: mismo andamiaje que la batería de combate (`OrdenPrueba`):
+    /// un recurso con la orden y un sistema que escribe el `EventoAtaque` delante
+    /// de `procesar_combate` y se elimina a sí mismo, para que el golpe no se repita
+    /// en los fotogramas siguientes.
+    #[derive(Resource)]
+    struct GolpePendiente {
+        atacante: Entity,
+        defensor: Entity,
+    }
+
+    fn gatillo_golpe(
+        mut commands: Commands,
+        golpe: Option<ResMut<GolpePendiente>>,
+        mut escritor: MessageWriter<EventoAtaque>,
+    ) {
+        if let Some(g) = golpe {
+            escritor.write(EventoAtaque {
+                atacante: g.atacante,
+                defensor: g.defensor,
+            });
+            commands.remove_resource::<GolpePendiente>();
+        }
+    }
+
+    /// App de la **escena real** + la cadena de combate registrada en `main.rs`:
+    /// las unidades de `configurar_escena` pueden recibir daño y morir de verdad.
+    /// Los mensajes escritos por un sistema anterior de la misma corrida son
+    /// legibles por los posteriores (cursor por sistema de `MessageReader`).
+    fn app_escena_con_combate() -> App {
+        let mut app = app_escena();
+        app.add_message::<EventoAtaque>()
+            .add_message::<EventoUnidadEliminada>()
+            .add_systems(
+                Update,
+                (gatillo_golpe, procesar_combate, gestionar_bajas).chain(),
+            );
+        app
     }
 
     /// La escena nace con una cámara y exactamente dos unidades: el héroe y el soldado.
@@ -400,7 +439,7 @@ mod tests {
     /// `Experiencia` el `get_mut` devuelve `Err` y el `if let Ok` se lo traga sin
     /// traza (el bug del enemigo del doc 010: dos clics y no moría porque
     /// `configurar_escena` no le daba `Experiencia`). Toda unidad de la escena
-    /// lleva ambos componentes mutables.
+    /// lleva ambos componentes mutables, con el progreso a cero (partida nueva).
     #[test]
     fn toda_unidad_de_la_escena_lleva_experiencia() {
         let mut app = app_escena();
@@ -417,6 +456,123 @@ mod tests {
         assert_eq!(
             completas, total,
             "toda unidad lleva Estadisticas + Experiencia: sin Experiencia, procesar_combate descarta el daño en silencio"
+        );
+
+        for (_, _, xp) in query.iter(app.world()) {
+            assert_eq!(
+                (xp.xp_actual, xp.nivel),
+                (0, 0),
+                "la partida nace sin XP ni nivel: la experiencia se gana combatiendo"
+            );
+        }
+    }
+
+    /// Regresión de raíz del enemigo del doc 010 §4, **end-to-end sobre la escena
+    /// real**: el bug era que `configurar_escena` no daba `Experiencia`, así que
+    /// `procesar_combate` descartaba el daño en silencio y el enemigo sobrevivía a
+    /// dos clics. Aquí las unidades reales de la escena golpean de verdad: el héroe
+    /// (25 × 1.40 — +25 % rasgo Infantería>Ligera vs Distancia y +15 % altura
+    /// Colina>Llanura — − 5 de defensa = 30) deja al enemigo (50 HP) en 20 con el
+    /// primer golpe, y el segundo lo mata: `EventoUnidadEliminada` →
+    /// `gestionar_bajas` despawnea la ficha roja y quedan 60 XP (+10 por combatir,
+    /// +50 por el last-hit).
+    #[test]
+    fn el_enemigo_de_la_escena_muere_en_dos_golpes() {
+        let mut app = app_escena_con_combate();
+        app.add_systems(Startup, configurar_escena);
+        app.update();
+
+        let heroe = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 1));
+        let enemigo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
+
+        // Golpe 1: 30 de daño (25 × 1.40 − 5); el enemigo sobrevive con 20 y el
+        // héroe suma +10 XP por combatir.
+        app.insert_resource(GolpePendiente {
+            atacante: heroe,
+            defensor: enemigo,
+        });
+        app.update();
+
+        let stats = app
+            .world()
+            .get::<Estadisticas>(enemigo)
+            .expect("el enemigo sobrevive al primer golpe");
+        assert_eq!(
+            stats.vida_actual, 20,
+            "50 − 30: los bonos de rasgo y altura se aplican sobre la escena real"
+        );
+        let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
+        assert_eq!(xp.xp_actual, 10, "+10 XP por combatir");
+
+        // Golpe 2: la vida llega a 0 → muerte → despawn y +50 XP de last-hit.
+        app.insert_resource(GolpePendiente {
+            atacante: heroe,
+            defensor: enemigo,
+        });
+        app.update();
+
+        assert!(
+            app.world().get::<Estadisticas>(enemigo).is_none(),
+            "gestionar_bajas borra la ficha roja del tablero (doc 010 §4)"
+        );
+        let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
+        assert_eq!(xp.xp_actual, 60, "+50 XP del last-hit sobre los +10 del primer golpe");
+    }
+
+    /// El enemigo del doc 010 conserva sus números de diseño: vida 50/50, velocidad
+    /// 12 (actúa entre el héroe y el soldado), PA 2/2, perfil de Distancia 18/5 con
+    /// bando enemigo, llanura y la ficha dibujada sobre el centro en píxel de (1,0)
+    /// con Z=10.
+    #[test]
+    fn el_enemigo_tiene_sus_estadisticas() {
+        let mut app = app_escena();
+        app.add_systems(Startup, configurar_escena);
+        app.update();
+
+        let enemigo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
+
+        let stats = app
+            .world()
+            .get::<Estadisticas>(enemigo)
+            .expect("Estadisticas del enemigo");
+        assert_eq!(
+            (stats.vida_actual, stats.vida_maxima),
+            (50, 50),
+            "el enemigo nace con 50 HP (muere en 2 golpes del héroe)"
+        );
+        assert_eq!(stats.velocidad, 12, "actúa entre el héroe (15) y el soldado (10)");
+
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(enemigo)
+            .expect("PuntosAccion del enemigo");
+        assert_eq!((pa.actuales, pa.maximos), (2, 2), "PA completos al nacer");
+
+        let perfil = app
+            .world()
+            .get::<PerfilCombate>(enemigo)
+            .expect("PerfilCombate del enemigo");
+        assert_eq!(perfil.dano_base, 18);
+        assert_eq!(perfil.defensa_base, 5);
+        assert_eq!(perfil.rasgos, vec![RasgoCombate::Distancia]);
+        assert!(!perfil.bando_jugador, "el enemigo no es del bando del jugador");
+
+        let elevacion = app
+            .world()
+            .get::<Elevacion>(enemigo)
+            .expect("Elevacion del enemigo");
+        assert_eq!(*elevacion, Elevacion::Llanura);
+
+        let t = app
+            .world()
+            .get::<Transform>(enemigo)
+            .expect("Transform del enemigo");
+        let esperado = hex_grid::HexCoord::new(1, 0).a_pixel(RADIO_HEXAGONO);
+        assert!(
+            (t.translation.x - esperado.x).abs() < 1e-3
+                && (t.translation.y - esperado.y).abs() < 1e-3
+                && (t.translation.z - 10.0).abs() < 1e-3,
+            "la ficha roja se dibuja en el centro de (1,0), capa Z=10"
         );
     }
 

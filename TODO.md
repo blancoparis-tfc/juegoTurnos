@@ -38,6 +38,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Sistemas `procesar_combate` (resuelve ataques, daño, last-hit, XP, guarda de contraataque del 012) y `gestionar_bajas` (limpia el tablero al morir una unidad)
 - [x] Tests de combate → 20 tests en `combat_system::tests` (rasgos, altura, flanqueo, suelo de daño, cursor del reader), documentados en `doc/tests/bateria-tests-combat-system.md`
 - [x] Registrar los sistemas y mensajes de combate en `main.rs` (hoy `combat_system` está escrito y testado pero **no montado** en el `App`) → montados: `procesar_combate` + `gestionar_bajas` en `Update` y los 2 mensajes con `add_message` — 2026-12-08
+- [x] Cobertura de la muerte **en la escena real** → `el_enemigo_de_la_escena_muere_en_dos_golpes` (batería de `main`, plan 047): la cadena `gatillo → procesar_combate → gestionar_bajas` sobre las unidades de `configurar_escena` — golpe 1 deja al enemigo en 20 HP, golpe 2 lo despawnea y deja 60 XP al héroe; además `el_enemigo_tiene_sus_estadisticas` fija los números del doc 010 — 2026-12-08
 - [ ] Contraataque como sistema propio (`sistema_contraataques`, doc 012) → 2026-11-30
 - [ ] Combate a distancia (rango y proyección de línea, doc 013) y bonos de terreno (doc 014) → 2026-11-30
 - [ ] Subida de nivel y desbloqueo de rasgos (`Experiencia` ya guarda XP/nivel; docs 017–018) → 2026-11-30
@@ -59,7 +60,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 ### Integración con Bevy (conectar lo ya escrito)
 - [x] Registrar recursos en `App`: `.init_resource::<ColaIniciativa>()` y `.init_resource::<TesoreriaJugador>()` → ya están los 3 (`main.rs:54-56`) — 2026-12-08
 - [x] Registrar sistemas en `App`: los 12 en `main.rs`: `Startup` encadenado (`configurar_escena`, `dibujar_tablero_inicial`, `calcular_linea_de_tiempo`, plan 041) + 9 en `Update` — 2026-12-08
-- [x] Crear/spawnar unidades de prueba (entidades con `Unidad`, `PosicionHex`, `Estadisticas`, `PuntosAccion`) → `configurar_escena` spawna héroe `(0,1)` y soldado `(0,2)` en la app real (plan 041, 5 tests en `doc/tests/bateria-tests-main.md`) — 2026-12-08
+- [x] Crear/spawnar unidades de prueba (entidades con `Unidad`, `PosicionHex`, `Estadisticas`, `PuntosAccion`) → `configurar_escena` spawna héroe `(0,1)`, soldado `(0,2)` y enemigo `(1,0)` en la app real (planes 041/046; 8 tests en `doc/tests/bateria-tests-main.md`, incluida la muerte end-to-end del enemigo, plan 047) — 2026-12-08
 - [x] Definir el orden de ejecución de los sistemas (iniciativa antes que movimiento) → `calcular_linea_de_tiempo` en `Startup` corre antes que todo `Update`; el orden fino de los 9 de `Update` sigue siendo la deuda 2 del mapa — 2026-12-08
 
 ### Componentes Gráficos

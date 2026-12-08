@@ -1,0 +1,22 @@
+<svg viewBox="0 0 460 350" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="350" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El enemigo tiene sus estadisticas de diseno</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">la ficha roja de (1,0) nace con los numeros del doc 010</text>
+<polygon points="93,80 106,87.5 106,102.5 93,110 80,102.5 80,87.5" fill="#1e293b" stroke="#f87171" stroke-width="2"/>
+<text x="93" y="130" font-size="10" fill="#f87171" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(1,0)</text>
+<text x="93" y="145" font-size="9" fill="#94a3b8" text-anchor="middle">x = 86.6 en mundo</text>
+<rect x="150" y="66" width="290" height="150" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="160" y="86" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">Estadisticas   vida 50/50 · velocidad 12</text>
+<text x="160" y="104" font-size="9" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">               actua entre heroe (15) y soldado (10)</text>
+<text x="160" y="122" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">PuntosAccion  2/2 completos al nacer</text>
+<text x="160" y="140" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">PerfilCombate dano 18 · defensa 5 · [Distancia]</text>
+<text x="160" y="158" font-size="9" fill="#f87171" font-family="ui-monospace, Consolas, monospace">               bando_jugador = false</text>
+<text x="160" y="176" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">Elevacion     Llanura</text>
+<text x="160" y="194" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">Transform     centro en pixel de (1,0) · Z = 10</text>
+<rect x="20" y="232" width="420" height="58" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="244" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="262" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">(vida_actual, vida_maxima) == (50, 50) · velocidad == 12</text>
+<text x="34" y="278" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">perfil == {18, 5, [Distancia], bando false} · Llanura · Z = 10</text>
+<text x="16" y="308" font-size="9" fill="#94a3b8">test: el_enemigo_tiene_sus_estadisticas</text>
+<text x="16" y="322" font-size="9" fill="#64748b">main.rs · sin este test, cambiar vida o bando altersaria la promesa del 010</text>
+</svg>
