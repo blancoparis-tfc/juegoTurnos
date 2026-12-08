@@ -95,6 +95,13 @@ fallo ruidoso.
   `TipoTerreno::Casa` del tablero (el variante ya existe, sin usar).
 - **Espacio múltiples por frame**: varias pulsaciones seguidas saltan varias unidades;
   conviene un `just_pressed` con consume o limitarlo a 1 evento por frame.
+- **Desvío de recuento en el mapa de arquitectura**: la sección «Cómo comprobar que este
+  mapa sigue fresco» (`doc/arquitectura/readme.md:208-212`) cuenta 10 andamios de test
+  (30 líneas), pero el grep actual da **11** (31): falta `GolpePendiente`
+  (`src/main.rs:252`, andamiaje de `main::tests` añadido con la regresión del enemigo del
+  doc 010 — planes 046/047). El resto cuadra (20 `derive` de producción: 11 Component +
+  4 Resource + 5 Message; 10 registros de `main.rs`). Detectado el 2026-12-08 en la
+  comprobación de arranque; el humano prefirió solo anotarlo.
 
 ## Lo que está bien y no se tocó
 
