@@ -10,6 +10,7 @@ Aquí va la **teoría** del modelo mental que usan todos los `src/*.rs` del proy
 |---|---|---|
 | [fundamentos-ecs.md](fundamentos-ecs.md) | los 3 pilares (entidad, componente, sistema) y las piezas propias de Bevy: `World`, recursos, queries, schedules y plugins | si nunca has visto ECS o vienes de Unity/Godot |
 | [comandos-diferidos.md](comandos-diferidos.md) | `Commands`: la cola de cambios estructurales, `ApplyDeferred`, el conflicto de préstamos y qué parámetros son diferidos en Bevy 0.20 | en cuanto escribas un sistema que spawnée, despawnee o toque recursos |
+| [lector-y-escritor-del-mismo-mensaje.md](lector-y-escritor-del-mismo-mensaje.md) | por qué `MessageReader<M>` y `MessageWriter<M>` del mismo tipo no conviven en un sistema, y las cuatro salidas de Bevy 0.20: dos sistemas, `MessageMutator`, `commands.write_message` y `commands.queue` | cuando un sistema deba re-emitir el mensaje que está leyendo (el contraataque del 012) |
 | [world-mut.md](world-mut.md) | `world_mut()`: la puerta directa y exclusiva al `World`, por qué en este repo solo se usa en los tests, y qué es un sistema exclusivo | cuando veas `app.world_mut().spawn(..)` en un test y quieras saber por qué un sistema del juego no puede hacer eso |
 | [el-sprite.md](el-sprite.md) | qué es un sprite en Bevy 0.20 (el componente `Sprite`: un quad con imagen para la cámara 2D), qué vive en la entidad y qué en `Assets<Image>`, y por qué hoy el tablero se dibuja con `Mesh2d` + `ColorMaterial` | en cuanto toques `render_system.rs` o leas los pasos 040/048 de gráficos |
 | [assets-y-handles.md](assets-y-handles.md) | el patrón **una malla, N colores**: los datos pesados viven en `Assets<T>`, la entidad guarda un `Handle` clonable sin copia, y el contrato de la fuente (mutar el asset lo cambia para todos sus handles) | en cuanto comparta geometría entre entidades o necesites mutar un material compartido |
@@ -25,9 +26,10 @@ Aquí va la **teoría** del modelo mental que usan todos los `src/*.rs` del proy
 1. [fundamentos-ecs.md](fundamentos-ecs.md) para el vocabulario.
 2. [el-sprite.md](el-sprite.md) para el vocabulario del `render_system.rs` que ya está escrito: ficha ligera en el `World`, imagen pesada en `Assets`, y por qué hoy son `Mesh2d`.
 3. [comandos-diferidos.md](comandos-diferidos.md) para el mecanismo que explica por qué el sistema de combate está partido en dos (`procesar_combate` escribe, `gestionar_bajas` borra) y por qué los tests necesitan `.chain()`.
-4. [world-mut.md](world-mut.md) es la otra cara de la moneda: si `Commands` es la puerta de dentro del schedule, `app.world_mut()` es la puerta de fuera — la que usan todos los tests para sembrar y comprobar.
-5. Luego la práctica: [cadena de mensajes del combate](../sistema_combate/cadena-de-mensajes.md) y la [batería de tests de combate](../../tests/bateria-tests-combat-system.md).
-6. [el-centinela-imposible.md](el-centinela-imposible.md) cuando aparezca el primer componente obligatorio al que aún no le toca un valor real: es la pareja del `Changed<T>` que ya viste en el punto 3.
+4. [lector-y-escritor-del-mismo-mensaje.md](lector-y-escritor-del-mismo-mensaje.md) es su consecuencia directa: qué hacer cuando el mismo sistema necesita leer y escribir el mismo tipo de mensaje (la forma del contraataque del 012).
+5. [world-mut.md](world-mut.md) es la otra cara de la moneda: si `Commands` es la puerta de dentro del schedule, `app.world_mut()` es la puerta de fuera — la que usan todos los tests para sembrar y comprobar.
+6. Luego la práctica: [cadena de mensajes del combate](../sistema_combate/cadena-de-mensajes.md) y la [batería de tests de combate](../../tests/bateria-tests-combat-system.md).
+7. [el-centinela-imposible.md](el-centinela-imposible.md) cuando aparezca el primer componente obligatorio al que aún no le toca un valor real: es la pareja del `Changed<T>` que ya viste en el punto 3.
 
 ## Estado del proyecto frente a esta teoría
 

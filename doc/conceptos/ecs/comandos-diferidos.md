@@ -119,6 +119,7 @@ Para mutar dentro de `Query::par_iter` existe `ParallelCommands`, la variante se
 ## Relacionado
 
 - [readme de la carpeta `ecs`](readme.md) y [fundamentos del ECS](fundamentos-ecs.md).
+- [lector-y-escritor-del-mismo-mensaje.md](lector-y-escritor-del-mismo-mensaje.md): qué hacer cuando un sistema necesita leer **y** escribir el mismo tipo de mensaje — por qué `MessageReader<M>` + `MessageWriter<M>` no conviven y las cuatro salidas (`MessageMutator`, `write_message`, `queue`, dos sistemas).
 - [world-mut.md](world-mut.md): la otra puerta al `World` — la última trampa («en sistemas exclusivos no hace falta») está desarrollada ahí, con cuándo es legítima y qué cuesta.
 - [Cadena de mensajes del combate](../sistema_combate/cadena-de-mensajes.md): el `MessageWriter`/`MessageReader` con el que `Commands` forma pareja en `gestionar_bajas`.
 - [Batería de tests del combate](../../tests/bateria-tests-combat-system.md): el `.chain()` y el test de la muerte que dependen de todo esto.
