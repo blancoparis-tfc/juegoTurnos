@@ -1,6 +1,6 @@
 # Batería de tests del sistema de combate (`combat_system.rs`)
 
-> **Estado: ✅ implementada — 20 tests** en `combat_system::tests` (de 85 totales del crate). Cubren el paso [004](../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md): triángulo de rasgos, flanqueo colectivo, fórmula de daño, XP/last-hit y bajas. Los números canónicos viven en el [GDD 03 — Combate](../gdd/03-combate.md); aquí se enlazan.
+> **Estado: ✅ implementada — 27 tests** en `combat_system::tests` (de 125 totales del crate). Cubren el paso [004](../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md): triángulo de rasgos, flanqueo colectivo, fórmula de daño, XP/last-hit y bajas; y el paso [012](../Parte1-Esqueleto/012-sistema-contrataques.md): contraataques. Los números canónicos viven en el [GDD 03 — Combate](../gdd/03-combate.md); aquí se enlazan.
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)). Tres figuras son explicativas del andamiaje y quedan exentas: [`combate-andamiaje.svg`](bateria-tests/combate-andamiaje.svg), [`combate-escenario-dorado.svg`](bateria-tests/combate-escenario-dorado.svg) y [`combate-suelo-y-cuesta.svg`](bateria-tests/combate-suelo-y-cuesta.svg).
 
@@ -96,7 +96,7 @@ Ojo con los 6: `query_info` pide `(&PosicionHex, &PerfilCombate, &Elevacion)` y 
 
 ![Escenario dorado del test de ventaja de rasgo: Infantería ataca a Distancia y resta 26 de 50](bateria-tests/combate-escenario-dorado.svg)
 
-## Los 20 tests, por bloque
+## Los 27 tests, por bloque
 
 ### Bloque 1 — Triángulo de rasgos (función pura, sin App)
 
@@ -154,6 +154,26 @@ Ojo con los 6: `query_info` pide `(&PosicionHex, &PerfilCombate, &Elevacion)` y 
 |---|---|---|
 | `la_victima_desaparece_del_mundo_y_el_asesino_no` | el `despawn` llega en el mismo `update()` (vía `ApplyDeferred`): `get::<Estadisticas>(victima).is_none()` y el atacante sigue vivo | [combate-la_victima_desaparece_del_mundo_y_el_asesino_no.svg](bateria-tests/combate-la_victima_desaparece_del_mundo_y_el_asesino_no.svg) |
 
+### Bloque 5 — Contraataque (doc 012)
+
+El defensor que **sobrevive** a un golpe **cuerpo a cuerpo (distancia 1)** que **no era ya un contraataque** responde en el fotograma siguiente con su golpe a **×0.75** de potencia, **sin flanqueo** y **sin gastar PA** ([GDD 03 — Contraataque](../gdd/03-combate.md), [012](../Parte1-Esqueleto/012-sistema-contrataques.md), [guarda y contraataque](../conceptos/sistema_combate/guarda-y-contraataque.md)).
+
+**El contrato de los dos fotogramas**: la respuesta se encola con `commands.queue` dentro del mismo frame (el sistema no puede leer y escribir el mismo mensaje a la vez — [leer y escribir el mismo mensaje](../conceptos/ecs/lector-y-escritor-del-mismo-mensaje.md)), así que `ApplyDeferred` la deposita en el recurso de mensajes en el update 1 pero el cursor de `procesar_combate` la lee en el **update 2**. Por eso cada test de este bloque afirma el estado **después de dos `update()`**: tras el primero el atacante aún no ha sido castigado; tras el segundo, la respuesta ya está resuelta.
+
+Escala común (`escena_contraataque`): A en (1,0) `[Distancia]` 25 daño/def 5 y D en (0,0) `[Distancia]` 20 daño/def 5, ambos Llanura con 50 PV. Sin ventaja mutua (Distancia solo gana a Caballería): golpe 1 hace round(25)−5 = **20** (D queda en 30, sobrevive); contraataque round(20×0.75)−5 = **10** (A queda en 40).
+
+| Test | Qué comprueba | Figura |
+|---|---|---|
+| `el_contraataque_llega_en_el_update_siguiente` | el timing de dos frames: tras u1 vida(D)=30 y A intacto; tras u2 la respuesta con ×0.75 exacto y XP del contraatacante | [combate-contraataque-llega-en-el-update-siguiente.svg](bateria-tests/combate-contraataque-llega-en-el-update-siguiente.svg) |
+| `el_contraataque_no_encadena_un_segundo_golpe` | la bandera `es_contraataque` corta la cadena: con 4 updates no hay tercer golpe | [combate-contraataque-no-encadena-un-segundo-golpe.svg](bateria-tests/combate-contraataque-no-encadena-un-segundo-golpe.svg) |
+| `a_distancia_2_no_hay_contraataque` | la inmunidad del arquero (GDD 03): fuera del anillo cuerpo a cuerpo no hay respuesta | [combate-a-distancia-2-no-hay-contraataque.svg](bateria-tests/combate-a-distancia-2-no-hay-contraataque.svg) |
+| `el_defensor_muerto_no_contraata` | golpe letal a distancia 1: sin respuesta, last-hit +50 XP y 1 muerte contada | [combate-el-defensor-muerto-no-contraata.svg](bateria-tests/combate-el-defensor-muerto-no-contraata.svg) |
+| `el_contraataque_no_flanquea` | el aliado de D toca a A pero la defensa de A NO se anula: daño 5 (sería 15 con flanqueo) | [combate-el-contraataque-no-flanquea.svg](bateria-tests/combate-el-contraataque-no-flanquea.svg) |
+| `el_contraataque_se_descarta_si_su_atacante_muere` | baja ajena entre frames: D muere tras encolar y su evento encolado se descarta por la guarda `let Ok(..) else continue` | [combate-el-contraataque-se-descarta-si-su-atacante-muere.svg](bateria-tests/combate-el-contraataque-se-descarta-si-su-atacante-muere.svg) |
+| `el_contraataque_hereda_la_ventaja_de_rasgos` | el triángulo se aplica a la respuesta: round(20×1.25×0.75)−5 = 14 | [combate-el-contraataque-hereda-la-ventaja-de-rasgos.svg](bateria-tests/combate-el-contraataque-hereda-la-ventaja-de-rasgos.svg) |
+
+![El contraataque encola en el update 1 y el cursor lo lee en el update 2: ×0.75 exacto y XP del contraatacante](bateria-tests/combate-contraataque-llega-en-el-update-siguiente.svg)
+
 ![triangulo_al_reves_no_da_ventaja](bateria-tests/combate-triangulo_al_reves_no_da_ventaja.svg)
 
 *`triangulo_al_reves_no_da_ventaja`: Las 3 aristas invertidas no dan nada (la relación no es simétrica).*
@@ -210,6 +230,30 @@ Ojo con los 6: `query_info` pide `(&PosicionHex, &PerfilCombate, &Elevacion)` y 
 
 *`la_victima_desaparece_del_mundo_y_el_asesino_no`: el `despawn` llega en el mismo `update()` (vía `ApplyDeferred`): `get::<Estadisticas>(victima).is_none()` y el atacante sigue vivo.*
 
+![el_contraataque_no_encadena_un_segundo_golpe](bateria-tests/combate-contraataque-no-encadena-un-segundo-golpe.svg)
+
+*`el_contraataque_no_encadena_un_segundo_golpe`: la bandera `es_contraataque` corta la cadena tras la respuesta.*
+
+![a_distancia_2_no_hay_contraataque](bateria-tests/combate-a-distancia-2-no-hay-contraataque.svg)
+
+*`a_distancia_2_no_hay_contraataque`: la inmunidad del arquero (GDD 03): fuera del anillo, sin respuesta.*
+
+![el_defensor_muerto_no_contraata](bateria-tests/combate-el-defensor-muerto-no-contraata.svg)
+
+*`el_defensor_muerto_no_contraata`: golpe letal a distancia 1: no hay respuesta porque no hay defensor.*
+
+![el_contraataque_no_flanquea](bateria-tests/combate-el-contraataque-no-flanquea.svg)
+
+*`el_contraataque_no_flanquea`: el aliado de D toca a A, pero la defensa de A sobrevive (daño 5, no 15).*
+
+![el_contraataque_se_descarta_si_su_atacante_muere](bateria-tests/combate-el-contraataque-se-descarta-si-su-atacante-muere.svg)
+
+*`el_contraataque_se_descarta_si_su_atacante_muere`: D muere entre frames y su evento encolado se descarta.*
+
+![el_contraataque_hereda_la_ventaja_de_rasgos](bateria-tests/combate-el-contraataque-hereda-la-ventaja-de-rasgos.svg)
+
+*`el_contraataque_hereda_la_ventaja_de_rasgos`: Infantería > Distancia se apila con ×0.75: round(20×1.25×0.75)−5 = 14.*
+
 
 ## La muerte: dos sistemas, un frame (el caso delicado)
 
@@ -236,12 +280,12 @@ assert!(app.world().get::<Estadisticas>(atk).is_some());  // y el asesino sí
 - **El cursor del reader es un contrato probado** (`el_cursor_del_reader_no_repite_el_dano`): garantiza que nadie reconsumirá mensajes viejos si se añade otro `update()` en el frame real.
 - **Sin `TableroTactico` en los tests de combate**: la fórmula del paso 004 aún no consulta terreno (eso llega en 014). El flanqueo se apoya solo en `PosicionHex`, y los 6 vecinos salen de `obtener_todos_los_vecinos()` (ver [batería de `hex_grid`](bateria-tests-hex-grid.md), bloque 3).
 - **Aserciones por estado, no por logs**: aunque los sistemas trazan con `tracing::trace!`/`info!`, los tests comprueban `vida_actual`, `xp_actual` e `is_none()`. Los logs se reservan para los ejemplos prácticos de los pasos.
-- **Un solo `update()` por defecto**: solo `el_cursor_del_reader_no_repite_el_dano` usa dos fotogramas, y a propósito — minimiza la ambigüedad sobre qué sistema hizo qué.
+- **Un solo `update()` por defecto**: los tests de bloque 3 y 4 usan un fotograma; el bloque 5 (contraataque) usa dos a propósito — su contrato *es* el retardo de un frame vía `commands.queue` — y `el_cursor_del_reader_no_repite_el_dano` usa dos para probar el cursor.
 - **Nombres de rasgos**: el código deletrea el rasgo **`Cabelleria`** mientras el [GDD 03](../gdd/03-combate.md) usa `Caballeria` (arista `Anticaballeria` aún sin codificar, ver la nota de inconsistencia allí misma). Los tests copian el nombre del código: al unificar, solo cambia el identificador, no la lógica.
 
 ## Qué NO cubre todavía
 
-- Contraataques (012), lluvia ×0.80 y bonos de terreno defensivo (014): no existen en el código; sus tests llegarán con esos pasos.
+- Lluvia ×0.80 y bonos de terreno defensivo (014): no existen en el código; sus tests llegarán con esos pasos.
 - Arista `Anticaballeria → Caballería`: el [GDD 03](../gdd/03-combate.md) la da por buena pero `tiene_ventaja_rasgo` aún no la implementa (inconsistencia registrada allí mismo).
 - El despawn de la víctima **no** limpia la `ColaIniciativa`: eso es del doc 011 y su test pertenecerá a la batería de `game_systems`.
 - Reparto de XP por contribución: el GDD fija last-hit +50 / impacto +10 y el andamiaje lo prueba tal cual, sin reparto entre los que participaron.
@@ -254,4 +298,4 @@ assert!(app.world().get::<Estadisticas>(atk).is_some());  // y el asesino sí
 
 - Fórmula, triángulo, flanqueo y XP: [GDD 03 — Combate](../gdd/03-combate.md); niveles: [GDD 04](../gdd/04-progresion.md).
 - Geometría del anillo de vecinos que usa el flanqueo: [batería de `hex_grid`](bateria-tests-hex-grid.md) (bloque 3) y [conceptos/hex_grid](../conceptos/hex_grid/readme.md).
-- Paso implementado: [004 — Sistema de combate y eventos](../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md).
+- Pasos implementados: [004 — Sistema de combate y eventos](../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md) y [012 — Sistema de contraataques](../Parte1-Esqueleto/012-sistema-contrataques.md) (bloque 5).

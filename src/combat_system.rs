@@ -66,6 +66,7 @@ impl Elevacion {
 pub struct EventoAtaque {
     pub atacante: Entity,
     pub defensor: Entity,
+    pub es_contraataque: bool, // Evita bucles infinitos de respuesta
 }
 
 /// Notificación de muerte: solo la emite `procesar_combate` tras detectar
@@ -88,6 +89,7 @@ pub struct EventoUnidadEliminada {
 /// `query_estado` (mutable de vida/XP). Así se pueden inspeccionar posiciones y
 /// perfiles de todos mientras se modifican stats sin violar los préstamos de Rust.
 pub fn procesar_combate(
+    mut commands: Commands, // Permite encolar eventos diferentes de forma segura
     mut eventos_ataque: MessageReader<EventoAtaque>,
     mut eventos_muerte: MessageWriter<EventoUnidadEliminada>,
     // Consultamos datos de lectura para calcular bonos
@@ -101,13 +103,20 @@ pub fn procesar_combate(
         // (contraataque previo, doc 012): si la entidad ya no existe, este ataque se descarta.
         // La posicion del atacante no se usa todavia (el flanqueo ya la mira en el
         // bucle de arriba); el guion bajo evita el aviso sin borrar el desestructurado.
-        let Ok((_pos_atk, perfil_atk, elev_atk)) = query_info.get(evento.atacante) else {
+        let Ok((pos_atk, perfil_atk, elev_atk)) = query_info.get(evento.atacante) else {
             continue;
         };
         let Ok((pos_def, perfil_def, elev_def)) = query_info.get(evento.defensor) else {
             continue;
         };
 
+        if evento.es_contraataque {
+            tracing::info!(
+                "🔄 ¡CONTRAATAQUE! {:?} responde al golpe de {:?}",
+                evento.atacante,
+                evento.defensor
+            );
+        }
         // El multiplicador es f32 para poder apilar bonos porcentuales (1.25 = +25%).
         let mut multiplicador_dano = 1.0;
 
@@ -123,14 +132,24 @@ pub fn procesar_combate(
             tracing::trace!("⛰️ ¡Bono de altura aplicado! (+15%)")
         }
 
-        // 3. Flanqueo Colectivo (Sección 6 del GDD: aliados con distinto rasgo rodeando al objetivo)
+        // 3. Penalización por Contraataque (-25% de potencia por defenderse)
+
+        if evento.es_contraataque {
+            multiplicador_dano *= 0.75
+        }
+
+        // 4. Flanqueo Colectivo (Sección 6 del GDD: aliados con distinto rasgo rodeando al objetivo)
         // pos_def.0 extrae el HexCoord dentro de la tuple struct PosicionHex
-        let flanqueado = verificar_flanqueo_colectivo(
-            pos_def.0,
-            perfil_atk.bando_jugador,
-            &perfil_atk.rasgos,
-            &query_info,
-        );
+        let flanqueado = if !evento.es_contraataque {
+            verificar_flanqueo_colectivo(
+                pos_def.0,
+                perfil_atk.bando_jugador,
+                &perfil_atk.rasgos,
+                &query_info,
+            )
+        } else {
+            false
+        };
 
         let defensa_efectiva = if flanqueado {
             tracing::info!("🛡️💥 ¡Ataque Combinado! Defensa del enemigo anulada.");
@@ -148,6 +167,12 @@ pub fn procesar_combate(
         let mut murio = false;
         if let Ok((mut stats_def, _)) = query_estado.get_mut(evento.defensor) {
             stats_def.vida_actual -= dano_final;
+            tracing::info!(
+                "💥 Daño infligido: {}. Vida restante de {:?}: {}",
+                dano_final,
+                evento.defensor,
+                stats_def.vida_actual
+            );
             if stats_def.vida_actual <= 0 {
                 murio = true; // marca el last-hit para el reparto de XP de abajo
             }
@@ -167,6 +192,24 @@ pub fn procesar_combate(
             } else {
                 xp_atk.xp_actual += 10; // XP base por combatir
             }
+        }
+
+        // 5. Evaluación de contraataque
+        // Condiciones: El defensor sobrevivió, el golpe actual NO era ya un contraataque
+        // y ambos están a distancia cuerpo a cuerpo (1 casilla).
+
+        let distancia = pos_atk.0.distancia_a(&pos_def.0);
+        if !murio && !evento.es_contraataque && distancia == 1 {
+            let nuevo_atacante = evento.defensor;
+            let nuevo_defensor = evento.atacante;
+            // Encolamos el evento de contraataque para el siguiente fotograma
+            commands.queue(move |world: &mut World| {
+                world.write_message(EventoAtaque {
+                    atacante: nuevo_atacante,
+                    defensor: nuevo_defensor,
+                    es_contraataque: true,
+                });
+            });
         }
     }
 }
@@ -267,6 +310,7 @@ mod tests {
                 escritor.write(EventoAtaque {
                     atacante: o.atacante,
                     defensor: o.defensor,
+                    es_contraataque: false,
                 });
             }
             commands.remove_resource::<OrdenPrueba>();
@@ -848,5 +892,232 @@ mod tests {
         // El despawn se aplica en ApplyDeferred, dentro del mismo update().
         assert!(app.world().get::<Estadisticas>(def).is_none());
         assert!(app.world().get::<Estadisticas>(atk).is_some());
+    }
+
+    // ---- Bloque 5: contraataque (doc 012) -------------------------------------
+    // Escala común: A en (1,0) [Distancia] 25 daño/def 5 y D en (0,0) [Distancia]
+    // 20 daño/def 5, ambos Llanura y con 50 de vida. Sin ventaja mutua
+    // (Distancia solo gana a Caballería): el golpe 1 hace round(25)−5 = 20 y el
+    // contraataque round(20×0.75)−5 = 10.
+    //
+    // Timing: el contraataque se encola con `commands.queue` DENTRO del `.chain()`
+    // de `app_combate()`, así que `ApplyDeferred` lo aplica al recurso en el mismo
+    // update 1; pero lo lee el cursor de `procesar_combate` en el update 2.
+
+    /// Escala común del bloque: atacante en (1,0), defensor en (0,0).
+    fn escena_contraataque(app: &mut App) -> (Entity, Entity) {
+        let defensor = spawn_unidad(
+            app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::Distancia],
+            50,
+            5,
+            20,
+            Elevacion::Llanura,
+        );
+        let atacante = spawn_unidad(
+            app,
+            1,
+            0,
+            true,
+            vec![RasgoCombate::Distancia],
+            50,
+            5,
+            25,
+            Elevacion::Llanura,
+        );
+        (atacante, defensor)
+    }
+
+    #[test]
+    fn el_contraataque_llega_en_el_update_siguiente() {
+        let mut app = app_combate();
+        let (atk, def) = escena_contraataque(&mut app);
+        atacar(&mut app, atk, def);
+        app.update();
+        // Golpe 1 resuelto; el contraataque quedó encolado (commands.queue).
+        assert_eq!(vida(&app, atk), 50); // aún no ha respondido
+        assert_eq!(vida(&app, def), 30); // round(25)−5 = 20 de daño
+        assert_eq!(app.world().resource::<MuertesDetectadas>().cantidad, 0);
+        app.update();
+        // El cursor lee el contraataque encolado: round(20×0.75)−5 = 10.
+        assert_eq!(vida(&app, atk), 40);
+        assert_eq!(vida(&app, def), 30); // el contraataque no daña a su propio atacante
+        assert_eq!(xp(&app, def), 10); // el contraatacante gana su XP base
+    }
+
+    #[test]
+    fn el_contraataque_no_encadena_un_segundo_golpe() {
+        let mut app = app_combate();
+        let (atk, def) = escena_contraataque(&mut app);
+        atacar(&mut app, atk, def);
+        app.update(); // golpe 1 + encolado del contraataque
+        app.update(); // contraataque (es_contraataque: true)
+        app.update(); // la bandera corta la cadena: nada nuevo
+        app.update();
+        assert_eq!(vida(&app, atk), 40);
+        assert_eq!(vida(&app, def), 30);
+        assert_eq!(app.world().resource::<MuertesDetectadas>().cantidad, 0);
+    }
+
+    #[test]
+    fn a_distancia_2_no_hay_contraataque() {
+        let mut app = app_combate();
+        let def = spawn_unidad(
+            &mut app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::Distancia],
+            50,
+            5,
+            20,
+            Elevacion::Llanura,
+        );
+        let atk = spawn_unidad(
+            &mut app,
+            2,
+            0, // a distancia 2: fuera del anillo cuerpo a cuerpo
+            true,
+            vec![RasgoCombate::Distancia],
+            50,
+            5,
+            25,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        app.update(); // fotograma de sobra: ningún contraataque
+        assert_eq!(vida(&app, def), 30); // un solo golpe
+        assert_eq!(vida(&app, atk), 50); // inmunidad del arquero (GDD 03)
+    }
+
+    #[test]
+    fn el_defensor_muerto_no_contraata() {
+        let mut app = app_combate();
+        let def = spawn_unidad(
+            &mut app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::Distancia],
+            20, // vida justa para que el golpe 1 sea letal
+            5,
+            20,
+            Elevacion::Llanura,
+        );
+        let atk = spawn_unidad(
+            &mut app,
+            1,
+            0,
+            true,
+            vec![RasgoCombate::Distancia],
+            50,
+            5,
+            25,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        assert_eq!(app.world().resource::<MuertesDetectadas>().cantidad, 1);
+        assert_eq!(xp(&app, atk), 50); // last-hit
+        assert!(app.world().get::<Estadisticas>(def).is_none()); // ya despawned
+        app.update(); // sin contraataque: el defensor murió
+        assert_eq!(vida(&app, atk), 50);
+    }
+
+    #[test]
+    fn el_contraataque_no_flanquea() {
+        let mut app = app_combate();
+        // A con defensa 10: el contraataque round(20×0.75)−10 = 5 solo cuadra si
+        // la defensa de A NO se anula.
+        let def = spawn_unidad(
+            &mut app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::Distancia],
+            50,
+            5,
+            20,
+            Elevacion::Llanura,
+        );
+        let atk = spawn_unidad(
+            &mut app,
+            1,
+            0,
+            true,
+            vec![RasgoCombate::Distancia],
+            50,
+            10,
+            25,
+            Elevacion::Llanura,
+        );
+        // Aliado de D en (1,1): adyacente a A pero NO a D, con rasgo distinto de
+        // D. Si el contraataque flanqueara, la defensa de A valdría 0 (daño 15).
+        spawn_unidad(
+            &mut app,
+            1,
+            1,
+            false,
+            vec![RasgoCombate::InfanteriaLigera],
+            50,
+            0,
+            0,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update(); // golpe 1: 25−5 = 20 (el aliado es de D, no flanquea)
+        app.update(); // contraataque: round(20×0.75)−10 = 5
+        assert_eq!(vida(&app, atk), 45); // 50−5: la defensa de A sobrevive
+    }
+
+    #[test]
+    fn el_contraataque_se_descarta_si_su_atacante_muere() {
+        let mut app = app_combate();
+        let (atk, def) = escena_contraataque(&mut app);
+        atacar(&mut app, atk, def);
+        app.update(); // golpe 1 + contraataque encolado (su atacante: D)
+        // El contraatacante muere antes de su fotograma (baja ajena entre frames).
+        app.world_mut().despawn(def);
+        app.update();
+        // query_info.get(D) falla → continue: el evento encolado se descarta.
+        assert_eq!(vida(&app, atk), 50);
+        assert_eq!(app.world().resource::<MuertesDetectadas>().cantidad, 0);
+    }
+
+    #[test]
+    fn el_contraataque_hereda_la_ventaja_de_rasgos() {
+        let mut app = app_combate();
+        // D [Infantería] contra A [Distancia]: ventaja +25% y penalización ×0.75
+        // → round(20×1.25×0.75) = round(18.75) = 19; −def(A) 5 → 14 de daño.
+        let def = spawn_unidad(
+            &mut app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::InfanteriaLigera],
+            50,
+            5,
+            20,
+            Elevacion::Llanura,
+        );
+        let atk = spawn_unidad(
+            &mut app,
+            1,
+            0,
+            true,
+            vec![RasgoCombate::Distancia],
+            50,
+            5,
+            25,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update(); // golpe 1: A [Distancia] vs D [Infantería] sin ventaja → 25−5 = 20
+        app.update(); // contraataque con ventaja: 19−5 = 14
+        assert_eq!(vida(&app, atk), 36);
     }
 }

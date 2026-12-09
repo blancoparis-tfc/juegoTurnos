@@ -249,6 +249,9 @@ pub fn sistema_movimiento_tactico(
                     eventos_ataque.write(EventoAtaque {
                         atacante: entidad_activa,
                         defensor: entidad_enemiga,
+                        // El clic no es un contraataque: el `true` llega con el doc 012
+                        // (ataque de respuesta de `procesar_combate`).
+                        es_contraataque: false,
                     });
                 }
             }

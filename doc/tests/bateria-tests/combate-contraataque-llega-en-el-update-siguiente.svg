@@ -1,0 +1,40 @@
+<svg viewBox="0 0 560 334" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="mk-verde" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4ade80"/></marker>
+<marker id="mk-ambar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b"/></marker>
+<marker id="mk-gris" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
+</defs>
+<rect x="0" y="0" width="560" height="334" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El contraataque llega en el update siguiente</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">A golpea a D a distancia 1; D sobrevive y encola su respuesta</text>
+<rect x="16" y="58" width="250" height="170" rx="8" fill="none" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="76" font-size="10" fill="#4ade80" font-weight="bold">update 1</text>
+<polygon transform="translate(90,160)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<polygon transform="translate(116,160)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<path d="M116,143 C110,128 96,128 90,143" fill="none" stroke="#4ade80" stroke-width="1.5" marker-end="url(#mk-verde)"/>
+<text x="103" y="122" font-size="9" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">-20</text>
+<text x="150" y="120" font-size="9" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">A: 25 dano · def 5</text>
+<text x="150" y="136" font-size="9" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">D: 20 dano · def 5</text>
+<text x="150" y="160" font-size="9" fill="#f8fafc">golpe 1: 25-5 = 20</text>
+<text x="150" y="176" font-size="9" fill="#4ade80">D sobrevive: 30 PV</text>
+<text x="150" y="192" font-size="9" fill="#f59e0b">contraataque encolado</text>
+<text x="150" y="208" font-size="8" fill="#64748b" font-family="ui-monospace, Consolas, monospace">(commands.queue)</text>
+<line x1="266" y1="143" x2="292" y2="143" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#mk-gris)"/>
+<text x="280" y="136" font-size="7.5" fill="#64748b" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">queue</text>
+<rect x="294" y="58" width="250" height="170" rx="8" fill="none" stroke="#334155" stroke-width="1.5"/>
+<text x="306" y="76" font-size="10" fill="#f59e0b" font-weight="bold">update 2</text>
+<polygon transform="translate(368,160)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<polygon transform="translate(394,160)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<path d="M368,143 C374,128 388,128 394,143" fill="none" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#mk-ambar)"/>
+<text x="381" y="122" font-size="9" fill="#f59e0b" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">-10</text>
+<text x="428" y="120" font-size="9" fill="#f59e0b">penalizacion x0.75</text>
+<text x="428" y="136" font-size="8" fill="#64748b" font-family="ui-monospace, Consolas, monospace">round(20x0.75)-5 = 10</text>
+<text x="428" y="160" font-size="9" fill="#f8fafc">el cursor lo lee ahora</text>
+<text x="428" y="176" font-size="9" fill="#94a3b8">xp(def) = +10</text>
+<text x="428" y="192" font-size="8" fill="#64748b">D no se dana a si misma</text>
+<rect x="16" y="244" width="528" height="40" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="22" y="258" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="30" y="274" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">tras u1: vida(atk)=50 · muertes=0   ·   tras u2: vida(atk)=40 · xp(def)=10</text>
+<text x="16" y="306" font-size="9" fill="#94a3b8">test: el_contraataque_llega_en_el_update_siguiente</text>
+<text x="16" y="322" font-size="9" fill="#64748b">combat_system.rs · bloque 5 (contraataque, doc 012)</text>
+</svg>

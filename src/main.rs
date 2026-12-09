@@ -264,6 +264,7 @@ mod tests {
             escritor.write(EventoAtaque {
                 atacante: g.atacante,
                 defensor: g.defensor,
+                es_contraataque: false,
             });
             commands.remove_resource::<GolpePendiente>();
         }

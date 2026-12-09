@@ -1,0 +1,23 @@
+<svg viewBox="0 0 460 288" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="mk-verde" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4ade80"/></marker>
+<marker id="mk-gris" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
+</defs>
+<rect x="0" y="0" width="460" height="288" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">A distancia 2 no hay contraataque</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">el golpe llega igual; la respuesta no (inmunidad del arquero, GDD 03)</text>
+<polygon transform="translate(120,160)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<polygon transform="translate(146,160)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(172,160)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<path d="M172,142 C152,116 132,116 120,142" fill="none" stroke="#4ade80" stroke-width="1.5" marker-end="url(#mk-verde)"/>
+<text x="146" y="112" font-size="9" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">-20</text>
+<path d="M120,178 C140,200 160,200 172,178" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="146" y="210" font-size="12" fill="#f87171" text-anchor="middle" font-weight="bold">✗</text>
+<text x="210" y="196" font-size="9" fill="#94a3b8">sin respuesta: distancia 2, fuera del anillo</text>
+<text x="120" y="188" font-size="8" fill="#f87171" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">D (0,0)</text>
+<text x="172" y="188" font-size="8" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">A (2,0)</text>
+<rect x="16" y="224" width="428" height="36" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="22" y="238" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="30" y="254" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">tras 2 updates: vida(def)=30 (un golpe) · vida(atk)=50</text>
+<text x="16" y="276" font-size="9" fill="#94a3b8">test: a_distancia_2_no_hay_contraataque</text>
+</svg>
