@@ -118,7 +118,7 @@ Va **separado a propósito** de `procesar_combate`: al ser la muerte un mensaje,
 |---|---|---|
 | Contraataque ×0.75, cadena de longitud 1 | ❌ ausente: `EventoAtaque` no tiene `es_contraataque` y nadie devuelve golpes | 012 |
 | Cobertura del terreno (+5 Bosque, +8 Montaña, −3 Agua) | ❌ `defensa_efectiva = defensa_base` a secas | 014 |
-| `rango_ataque` (1 cuerpo a cuerpo, 2+ distancia) | ❌ no existe el campo; todo golpe es sin distancia | 013 |
+| `rango_ataque` (1 cuerpo a cuerpo, 2+ distancia) | ⚠️ el campo existe en `PerfilCombate` y `sistema_movimiento_tactico` lo usa como alcance del ataque (WIP 013); el daño de `procesar_combate` aún no distingue la distancia | 013 |
 | Multiplicador ×0.80 por Lluvia contra Distancia | ❌ no implementado | 014 |
 | Subida de nivel (umbrales 100/300/600) | ⚠️ `xp_actual` sí se escribe; `nivel` nunca avanza y nadie lo lee | 017 |
 | Héroes que no mueren del todo → Heridos | 💡 solo un comentario en `gestionar_bajas` | 016 |

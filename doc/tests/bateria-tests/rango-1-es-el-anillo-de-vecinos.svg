@@ -1,0 +1,24 @@
+<svg viewBox="0 0 520 306" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="520" height="306" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Rango 1 es el anillo de vecinos</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">el disco sin centro de alcance 1 y obtener_todos_los_vecinos() son el mismo conjunto</text>
+<polygon transform="translate(150,175)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="143" y1="168" x2="157" y2="182" stroke="#f87171" stroke-width="2"/>
+<line x1="157" y1="168" x2="143" y2="182" stroke="#f87171" stroke-width="2"/>
+<polygon transform="translate(176,175)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(163,152.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(137,152.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(124,175)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(137,197.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(163,197.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="150" y="235" font-size="9" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">6 casillas · el centro queda fuera</text>
+<text x="240" y="140" font-size="10" fill="#f8fafc">obtener_casillas_en_rango(1)</text>
+<text x="240" y="158" font-size="12" fill="#f59e0b" font-weight="bold">==</text>
+<text x="240" y="178" font-size="10" fill="#f8fafc">obtener_todos_los_vecinos()</text>
+<text x="240" y="198" font-size="8" fill="#64748b">comparación como conjuntos (HashSet):</text>
+<text x="240" y="210" font-size="8" fill="#64748b">el orden del Vec no es contrato</text>
+<rect x="16" y="246" width="488" height="36" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="22" y="260" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="30" y="276" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">HashSet(rango(1)) == HashSet(vecinos) — mismo anillo de radio 1 del bloque 3</text>
+<text x="16" y="298" font-size="9" fill="#94a3b8">test: rango_1_es_el_anillo_de_vecinos</text>
+</svg>

@@ -161,10 +161,10 @@ Cruce de los 19 pasos de esta guía contra el código real: módulos de `src/`, 
 | Paso | Tema | Estado | Dónde está / dónde hay que hacerlo |
 |:----:|------|:------:|------------------------------------|
 | 001 | Configuración | ✅ | `Cargo.toml` + `src/main.rs` (ventana, `LogPlugin` explícito desde el plan 039, registros básicos) |
-| 002 | Lógica hexagonal | ✅ | `src/hex_grid.rs` — 31 tests |
-| 003 | Arquitectura ECS | ✅ | `src/game_systems.rs` — 30 tests. Los 13 sistemas ya están registrados en `main.rs`: `Startup` encadenado (plan 041) + 10 en `Update` |
-| 004 | Combate y eventos | ✅ | `src/combat_system.rs` — 20 tests, ya montado en `main.rs` |
-| 005 | Render hexagonal | ✅ | `src/render_system.rs` (dentro de sus 28 tests) |
+| 002 | Lógica hexagonal | ✅ | `src/hex_grid.rs` — 37 tests |
+| 003 | Arquitectura ECS | ✅ | `src/game_systems.rs` — 33 tests. Los 13 sistemas ya están registrados en `main.rs`: `Startup` encadenado (plan 041) + 10 en `Update` |
+| 004 | Combate y eventos | ✅ | `src/combat_system.rs` — 27 tests, ya montado en `main.rs` |
+| 005 | Render hexagonal | ✅ | `src/render_system.rs` (dentro de sus 31 tests) |
 | 006 | Fórmula inversa + picking | ✅ | `src/hex_grid.rs` + `src/render_system.rs` |
 | 007 | Movimiento con ratón | ✅ | `src/render_system.rs` + `src/game_systems.rs` + `main.rs` |
 | 008 | Anillos cian de rango | ✅ | `src/render_system.rs` — `actualizar_indicadores_rango` + `IndicadorRango` (plan 037), batería de render bloque 4 |

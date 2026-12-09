@@ -92,7 +92,7 @@ fotograma la baja sale del tablero **y** de la cola.
 
 ## Verificación
 
-30 tests en [la batería de game-systems](../tests/bateria-tests-game-systems.md):
+33 tests en [la batería de game-systems](../tests/bateria-tests-game-systems.md):
 orden por velocidad, las puertas del movimiento (destino fuera, no adyacente,
 sin PA), ocupación del destino por bando (aliado bloquea / enemigo emite
 `EventoAtaque`), unidad activa vs. inactiva, dos órdenes por frame, cursor del

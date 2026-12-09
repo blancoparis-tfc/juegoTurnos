@@ -50,6 +50,7 @@ Con mapas irregulares (el diseño de `022` y las islas del GDD), el disco crece 
 ## Referencias
 
 - Pasos: [008](../../Parte1-Esqueleto/008-Indicadores-visuales-de-rango.md) (discos cian reactivos), [013](../../Parte1-Esqueleto/013-Sistema-combate-distancia.md) (`obtener_casillas_en_rango`, código citado arriba), [010](../../Parte1-Esqueleto/010-colisiones-bloqueo-unidades-y-combate-contextual.md) (anillos rojos sobre atacables).
+- Tests: `obtener_casillas_en_rango` tiene batería propia (bloque 8 de [bateria-tests-hex-grid.md](../../tests/bateria-tests-hex-grid.md)); su primer consumidor testado es el bucle rojo de `actualizar_indicadores_rango` (bloque 4.c de [bateria-tests-render-system.md](../../tests/bateria-tests-render-system.md), doc 013 §4).
 - Radio 1 como anillo de vecindad: [flanqueo-colectivo.md](../sistema_combate/flanqueo-colectivo.md) (no se redibuja aquí).
 - Por qué la distancia es la cota correcta (métrica, ruta óptima sin rodeos): [desigualdadTriangular.md](desigualdadTriangular.md).
 - El redondeo que nunca debe mentir sobre estas distancias: [redondeo-cubico-y-picking.md](redondeo-cubico-y-picking.md).

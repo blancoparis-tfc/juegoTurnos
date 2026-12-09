@@ -25,6 +25,7 @@ pub enum RasgoCombate {
 pub struct PerfilCombate {
     pub dano_base: i32,
     pub defensa_base: i32,
+    pub rango_ataque: u32, // <-- Nuevo: 1 = cuerpo a cuerpo, 2+ = distancia (doc 013)
     pub rasgos: Vec<RasgoCombate>, // Permite tener varios rasgos (híbridos, doc 004)
     pub bando_jugador: bool,
 }
@@ -375,6 +376,7 @@ mod tests {
                 PerfilCombate {
                     dano_base: dano,
                     defensa_base: defensa,
+                    rango_ataque: 1, // cuerpo a cuerpo por defecto: ningún sistema lo lee aún (los consumidores llegan con 013)
                     rasgos,
                     bando_jugador,
                 },

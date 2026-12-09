@@ -2,7 +2,7 @@
 
 `src/combat_system.rs` implementa la resolución de ataques: triángulo de rasgos,
 bono de altura, flanqueo colectivo, suelo de daño y reparto de XP. Está
-**montado en el `App`, testado (20 tests) y conectado al juego real**: desde el
+**montado en el `App`, testado (27 tests) y conectado al juego real**: desde el
 plan 044 el clic sobre un enemigo **adyacente** hace que
 `sistema_movimiento_tactico` emita `EventoAtaque`, y desde el 046 la cadena
 completa ocurre en la app real — el enemigo de prueba del doc 010 (50 HP) muere
@@ -61,7 +61,7 @@ desbloqueo de rasgos (docs 017–018) — todos pendientes en `TODO.md` y marcad
 
 ## Verificación
 
-20 tests en [la batería de combate](../tests/bateria-tests-combat-system.md):
+27 tests en [la batería de combate](../tests/bateria-tests-combat-system.md):
 rasgos (ventaja, simetría inversa, híbridos), altura, flanqueo (activación y
 deduplicación de rasgos), suelo de daño, last-hit con XP y mensaje de muerte,
 cursor del reader y el despawn de `gestionar_bajas`.

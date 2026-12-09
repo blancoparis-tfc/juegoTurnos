@@ -31,7 +31,7 @@
   <text x="168" y="104" fill="#f87171" font-size="8">sin anillo</text>
   <text x="30" y="216" fill="#22d3ee" font-size="8">5 anillos cian: vecinas vacias</text>
 
-  <text x="276" y="90" fill="#f8fafc" font-size="10">el match por ocupante:</text>
+  <text x="276" y="90" fill="#f8fafc" font-size="10">la clasificación por ocupante:</text>
   <g font-size="9">
     <rect x="276" y="102" width="10" height="10" fill="#22d3ee" fill-opacity="0.35" stroke="#22d3ee"/>
     <text x="292" y="111" fill="#94a3b8">vacio -&gt; cian (mover)</text>
@@ -40,7 +40,7 @@
     <rect x="276" y="138" width="10" height="10" fill="none" stroke="#475569" stroke-dasharray="3 2"/>
     <text x="292" y="147" fill="#94a3b8">aliado -&gt; sin anillo (este test)</text>
   </g>
-  <text x="276" y="172" fill="#94a3b8" font-size="9">sin el guard del match, las fichas</text>
+  <text x="276" y="172" fill="#94a3b8" font-size="9">sin el guard de bando, las fichas</text>
   <text x="276" y="186" fill="#94a3b8" font-size="9">aliadas se rodearian de «rango»</text>
   <text x="276" y="200" fill="#94a3b8" font-size="9">que el movimiento rechaza.</text>
 

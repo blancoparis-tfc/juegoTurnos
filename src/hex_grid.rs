@@ -179,6 +179,33 @@ impl HexCoord {
             s: rs as i32,
         }
     }
+
+    /// Devuelve todas las coordenadas hexagonales dentro de un radio 'alcance'
+    /// (Excluye la casilla central donde está parada la unidad)
+    pub fn obtener_casillas_en_rango(&self, alcance: u32) -> Vec<HexCoord> {
+        let mut resultados = Vec::new();
+        let n = alcance as i32;
+
+        // Recorremos el eje Q desde -N hasta +N
+        for dq in -n..=n {
+            // Limitamos el eje R para mantener la simetría hexagonal exacta
+            let r_min = (-n).max(-dq - n);
+            let r_max = n.min(-dq + n);
+            for dr in r_min..=r_max {
+                // Saltamos el centro (0, 0) donde está la propia unidad
+                if dq == 0 && dr == 0 {
+                    continue;
+                }
+                let ds = -dq - dr;
+                resultados.push(HexCoord {
+                    q: self.q + dq,
+                    r: self.r + dr,
+                    s: self.s + ds,
+                })
+            }
+        }
+        resultados
+    }
 }
 
 // Sobrecarga del operador suma (+) para permitir hacer: hex_actual + desplazamiento
@@ -220,7 +247,7 @@ pub enum TipoTerreno {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::collections::HashMap;
+    use std::collections::{HashMap, HashSet};
 
     /// El constructor preserva q/r y calcula s para cumplir el invariante.
     /// q + r + s = 0  (2 -1 -1 = 0)
@@ -715,5 +742,109 @@ mod tests {
             "el vertice devolvio {primera:?}, fuera del trio"
         );
         assert_eq!(primera, segunda, "el vertice no es determinista");
+    }
+
+    // ---- Bloque 8: disco de rango (`obtener_casillas_en_rango`, doc 013) -------
+    // Disco de radio N **excluyendo el centro** (la casilla donde la unidad ya
+    // está): 3N(N+1) casillas (6, 18, 36, 60…). El orden del `Vec` (dq ascendente)
+    // no es contrato, así que las comparaciones se hacen como conjuntos con HashSet.
+
+    /// El disco de alcance 1 es el mismo anillo de radio 1 que ya fija el bloque 3.
+    #[test]
+    fn rango_1_es_el_anillo_de_vecinos() {
+        let origen = HexCoord::new(1, 1);
+        let por_rango: HashSet<HexCoord> =
+            origen.obtener_casillas_en_rango(1).into_iter().collect();
+        let vecinos: HashSet<HexCoord> =
+            origen.obtener_todos_los_vecinos().into_iter().collect();
+        assert_eq!(por_rango, vecinos, "N=1 debe coincidir con obtener_todos_los_vecinos");
+    }
+
+    /// La fórmula del concepto (discos-y-anillos-de-rango.md) sin centro: 3N(N+1)
+    /// → 6, 18, 36, 60 (con centro serían 7, 19, 37, 61; los anillos sueltos 6N son
+    /// otra cosa: 6, 12, 18, 24).
+    #[test]
+    fn rango_cuenta_las_casillas_del_disco_sin_centro() {
+        let origen = HexCoord::new(1, 1);
+        assert_eq!(origen.obtener_casillas_en_rango(0).len(), 0, "alcance 0: disco vacío");
+        for (n, esperado) in [(1, 6usize), (2, 18), (3, 36), (4, 60)] {
+            assert_eq!(
+                origen.obtener_casillas_en_rango(n).len(),
+                esperado,
+                "el disco sin centro de radio {n} tiene 3*{n}*({}+1) casillas",
+                n
+            );
+        }
+    }
+
+    /// La exclusión del 013: la casilla de la unidad nunca aparece, y toda casilla
+    /// devuelta está a distancia ≥ 1 (ni el centro ni casillas fuera del radio).
+    #[test]
+    fn rango_nunca_incluye_el_centro() {
+        for origen in [HexCoord::new(0, 0), HexCoord::new(1, 1), HexCoord::new(-2, 3)] {
+            for n in 1..=4u32 {
+                let casillas = origen.obtener_casillas_en_rango(n);
+                assert!(
+                    !casillas.contains(&origen),
+                    "el centro {:?} quedó dentro de su propio rango N={n}",
+                    origen
+                );
+                assert!(
+                    casillas.iter().all(|c| c.distancia_a(&origen) >= 1),
+                    "alguna casilla de N={n} está a distancia 0 del origen"
+                );
+            }
+        }
+    }
+
+    /// Oráculo de fuerza bruta (helper del bloque 7): el resultado es exactamente
+    /// `{ c : 0 < distancia_a(c) <= N }`. Valida el bucle acotado y, de paso, que la
+    /// cota cúbica y `distancia_a` son la misma métrica.
+    #[test]
+    fn rango_coincide_con_el_predicado_distancia() {
+        let origen = HexCoord::new(0, 0);
+        for n in 2..=3 {
+            let esperado: HashSet<HexCoord> = disco_cubico(n)
+                .into_iter()
+                .filter(|c| *c != origen)
+                .collect();
+            let obtenido: HashSet<HexCoord> =
+                origen.obtener_casillas_en_rango(n as u32).into_iter().collect();
+            assert_eq!(obtenido, esperado, "el bucle y el predicado difieren en N={n}");
+        }
+    }
+
+    /// El método es relativo al receptor: desde una base arbitraria, el mismo disco
+    /// desplazado rígidamente; y todas las casillas devueltas cumplen el invariante
+    /// cúbico.
+    #[test]
+    fn rango_es_invariante_a_traslacion() {
+        let base = HexCoord::new(3, -2);
+        let trasladado: HashSet<HexCoord> = HexCoord::new(0, 0)
+            .obtener_casillas_en_rango(2)
+            .into_iter()
+            .map(|c| base + c)
+            .collect();
+        let obtenido: HashSet<HexCoord> = base.obtener_casillas_en_rango(2).into_iter().collect();
+        assert_eq!(obtenido, trasladado, "el disco debe trasladarse rígidamente con la base");
+        assert!(
+            obtenido.iter().all(|c| c.q + c.r + c.s == 0),
+            "alguna casilla del rango rompe el invariante q + r + s = 0"
+        );
+    }
+
+    /// El borde cúbico no pisa la misma casilla dos veces: sin duplicados en N=2..4.
+    #[test]
+    fn rango_no_repite_casillas() {
+        let origen = HexCoord::new(1, 1);
+        for n in 2..=4u32 {
+            let casillas = origen.obtener_casillas_en_rango(n);
+            let unicos: HashSet<HexCoord> = casillas.iter().copied().collect();
+            assert_eq!(
+                unicos.len(),
+                casillas.len(),
+                "N={n}: el bucle repite casillas"
+            );
+        }
     }
 }

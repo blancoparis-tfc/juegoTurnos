@@ -1,6 +1,6 @@
 # Batería de tests de `hex_grid.rs`
 
-Explicación de los 31 tests unitarios del módulo `hex_grid::tests` (en `src/hex_grid.rs`). Cubren la aritmética de coordenadas cúbicas —la base matemática sobre la que se apoyan movimiento, distancias de ataque y el tablero—, la proyección hex → píxel `a_pixel`, que coloca cada casilla en pantalla, y **su inversa píxel → hex** (`desde_pixel` + `redondeo_cubico`), que devuelve la casilla pulsada.
+Explicación de los 37 tests unitarios del módulo `hex_grid::tests` (en `src/hex_grid.rs`). Cubren la aritmética de coordenadas cúbicas —la base matemática sobre la que se apoyan movimiento, distancias de ataque y el tablero—, la proyección hex → píxel `a_pixel`, que coloca cada casilla en pantalla, **su inversa píxel → hex** (`desde_pixel` + `redondeo_cubico`), que devuelve la casilla pulsada, y el **disco de rango** `obtener_casillas_en_rango` (paso 013), que fija las casillas alcanzables sin la propia.
 
 ## Cómo ejecutarlos
 
@@ -9,6 +9,7 @@ Explicación de los 31 tests unitarios del módulo `hex_grid::tests` (en `src/he
 cargo test hex_grid::tests              # toda la batería
 cargo test hex_grid::tests::nombre      # un test concreto
 cargo test hex_grid::tests::desde_pixel # el filtro acepta prefijo: son 5 de los 8 del bloque 7
+cargo test hex_grid::tests::rango        # el mismo filtro coge los 6 del bloque 8 (disco de rango)
 ```
 
 ## Decisiones de diseño
@@ -238,8 +239,47 @@ Una figura por test, en el orden de la tabla. Cada una dibuja **la aserción** (
 
 > La teoría detrás (celdas de Voronoi, el despeje como matriz, el redondeo cúbico y por qué redondear suelto rompe el invariante) está en [fórmula inversa y redondeo cúbico](../conceptos/hex_grid/redondeo-cubico-y-picking.md); sus figuras del clic `(75, −20)` ([despeje-paso-a-paso-006.svg](../conceptos/hex_grid/assets/redondeo-cubico-y-picking/despeje-paso-a-paso-006.svg)) y de la inversa como matriz ([inversa-como-matriz.svg](../conceptos/hex_grid/assets/redondeo-cubico-y-picking/inversa-como-matriz.svg)) no se redibujan aquí.
 
+## Bloque 8 — Disco de rango (`obtener_casillas_en_rango`)
+
+`obtener_casillas_en_rango(alcance)` (paso [013](../Parte1-Esqueleto/013-Sistema-combate-distancia.md)) devuelve **todas las casillas a distancia ≤ N de la unidad, excluyendo la central** (donde la unidad ya está): el disco *sin centro*, con la fórmula `3N(N+1)` → 6, 18, 36, 60 casillas. Es la geometría de los indicadores de alcance (008/013) y de la generación procedural (022), resuelta con el bucle cúbico acotado del [GDD 03](../gdd/03-combate.md) — sin raíces. La teoría del disco frente al anillo vive en [discos-y-anillos-de-rango.md](../conceptos/hex_grid/discos-y-anillos-de-rango.md).
+
+| Test | Qué comprueba | Por qué importa | Figura |
+|---|---|---|---|
+| `rango_1_es_el_anillo_de_vecinos` | N=1 devuelve el mismo **conjunto** que `obtener_todos_los_vecinos()` (bloque 3) | Las dos funciones son la misma geometría con nombres distintos; si el bucle se desvía del anillo, flanqueo y alcance divergen en silencio. | [rango-1-es-el-anillo-de-vecinos.svg](bateria-tests/rango-1-es-el-anillo-de-vecinos.svg) |
+| `rango_cuenta_las_casillas_del_disco_sin_centro` | La fórmula `3N(N+1)`: 0/6/18/36/60 para N=0..4 | Fija los conteos invariables del mosaico (sin centro). Ojo: los «12» son el **anillo** 2 (`6N`), no el disco — el plan 048 los daba por disco y el test lo destapó al ejecutar. | [rango-cuenta-las-casillas-del-disco-sin-centro.svg](bateria-tests/rango-cuenta-las-casillas-del-disco-sin-centro.svg) |
+| `rango_nunca_incluye_el_centro` | El origen jamás aparece y toda casilla devuelta está a distancia ≥ 1 (N=1..4, 3 orígenes) | La exclusión del centro es **contrato del 013**: un disco con la propia casilla pintaría el anillo rojo sobre la unidad atacante. | [rango-nunca-incluye-el-centro.svg](bateria-tests/rango-nunca-incluye-el-centro.svg) |
+| `rango_coincide_con_el_predicado_distancia` | Oráculo de fuerza bruta: el resultado == `{ c : 0 < distancia_a(c) ≤ N }` (N=2 y 3) | Valida el bucle acotado contra la definición matemática, y de paso que la cota cúbica `max(|q|,|r|,|s|)` y `distancia_a` son la misma métrica (coherencia bloques 2 ↔ 8). | [rango-coincide-con-el-predicado-distancia.svg](bateria-tests/rango-coincide-con-el-predicado-distancia.svg) |
+| `rango_es_invariante_a_traslacion` | Desde una base arbitraria sale el mismo disco desplazado rígidamente, con `q+r+s = 0` en todas | El método es **relativo al receptor**: un `(0,0)` incrustado en la fórmula desalinearía el rango cuando la unidad se mueva. | [rango-es-invariante-a-traslacion.svg](bateria-tests/rango-es-invariante-a-traslacion.svg) |
+| `rango_no_repite_casillas` | `HashSet.len() == Vec.len()` para N=2..4 | El borde cúbico interseca los tres ejes: si las cotas `r_min`/`r_max` se solaparan, casillas duplicadas volverían a pintarse dos veces en los indicadores. | [rango-no-repite-casillas.svg](bateria-tests/rango-no-repite-casillas.svg) |
+
+![El disco sin centro de alcance 1 y el anillo de vecinos son el mismo conjunto](bateria-tests/rango-1-es-el-anillo-de-vecinos.svg)
+
+![rango_cuenta_las_casillas_del_disco_sin_centro](bateria-tests/rango-cuenta-las-casillas-del-disco-sin-centro.svg)
+
+*`rango_cuenta_las_casillas_del_disco_sin_centro`: la fórmula `3N(N+1)` con su recuento por N y la nota de no confundir con el anillo suelto `6N`.*
+
+![rango_nunca_incluye_el_centro](bateria-tests/rango-nunca-incluye-el-centro.svg)
+
+*`rango_nunca_incluye_el_centro`: el ✗ rojo marca el origen fuera del conjunto; 18 casillas devueltas en N=2.*
+
+![rango_coincide_con_el_predicado_distancia](bateria-tests/rango-coincide-con-el-predicado-distancia.svg)
+
+*`rango_coincide_con_el_predicado_distancia`: el bucle acotado del 013 y el filtro por `distancia_a` producen el mismo conjunto (comparado como `HashSet`).*
+
+![rango_es_invariante_a_traslacion](bateria-tests/rango-es-invariante-a-traslacion.svg)
+
+*`rango_es_invariante_a_traslacion`: el mismo disco desde `(0,0)` y desde `(3,-2)`, desplazado rígidamente (`base + c`).*
+
+![rango_no_repite_casillas](bateria-tests/rango-no-repite-casillas.svg)
+
+*`rango_no_repite_casillas`: los anillos 1 (6) y 2 (12) alrededor del centro excluido, sin casillas pisadas.*
+
+> **Números de este bloque.** El disco **sin centro** de radio N tiene `3N(N+1)` casillas (6, 18, 36, 60); con centro sería `3N(N+1)+1` (7, 19, 37, 61) y el **anillo** suelto `6N` (6, 12, 18, 24) — tres cuentas distintas que se confunden con facilidad (el plan 048 cayó en la trampa del anillo y el test de conteo lo corrigió al ejecutar). Tests puros de geometría: sin `App` ni Bevy, reutilizando el oráculo `disco_cubico` del bloque 7.
+
 ## Qué NO cubre todavía
 
+- El **orden del `Vec`** que devuelve `obtener_casillas_en_rango` (dq ascendente, dr ascendente dentro de cada dq): no está fijado por test a propósito — es detalle de implementación, y los consumidores (008/013/022) lo tratan como conjunto. Si algún día un consumidor depende del orden, ese test se escribe entonces.
+- El **recorte por mapa** del disco: el método geométrico devuelve casillas aunque no existan en `TableroTactico`; filtrar por casillas existentes es responsabilidad de los consumidores — el primero ya llegó: `actualizar_indicadores_rango` (bloque 4.c de la batería de `render_system`) recorre el disco y solo pinta en casillas que existen en `TableroTactico.casillas`. El resto (008/010/022) llegarán con sus tests.
 - `TipoTerreno` y `TableroTactico` no tienen tests propios: `TipoTerreno` no deriva `PartialEq`/`Debug` y a `TableroTactico` le falta el método `obtener_terreno` (pendiente en `TODO.md`). Cuando se implementen, 2–3 tests de casilla existente/inexistente cerrarán el hueco.
 - Desbordes `i32` en los extremos (`i32::MIN`, restas límite): se descartaron a propósito — los mapas reales no se acercan a esos valores y el coste en tests no compensa.
 - La mitad **ventana → mundo** del picking ya tiene código y tests, pero **no en este módulo**: `render_system::detectar_clic_tablero` la ejercita con cámara y ventana de mentira headless (bloque 3 de la [batería de `render_system`](bateria-tests-render-system.md)). Lo que sigue sin existir es la cámara ortográfica de la app real (paso 024, ver [cámara y espacios de coordenadas](../conceptos/ecs/camara-y-espacios-de-coordenadas.md)): sin ella el picking no corre en la ventana del juego.
@@ -249,7 +289,7 @@ Una figura por test, en el orden de la tabla. Cada una dibuja **la aserción** (
 
 Cada bloque sostiene una feature futura de las docs:
 
-- Invariante + distancia → rangos de ataque (008), mouse picking por redondeo cúbico (006), anillos de rango (013).
+- Invariante + distancia → rangos de ataque (008), mouse picking por redondeo cúbico (006) y anillos de rango (013): estos últimos ya con código y tests propios (bloque 8, `obtener_casillas_en_rango`); los consumidores que los llamarán (indicadores rojos 013, discos de movimiento 008, generación procedural 022) llegarán con sus pasos.
 - Vecinos + operador → movimiento táctico (007), flanqueo (004) vía `obtener_todos_los_vecinos`, IA enemiga (023), empujones/retrocesos.
 - HashMap → validación de casilla "existe" en la validación triple de movimiento (007) y el tablero con niebla de guerra (043).
 - Proyección `a_pixel` → renderizado del tablero (005), indicadores de rango (008/013), animación de desplazamiento (042), previsualización de rutas (021) y minimapa (044).

@@ -253,31 +253,47 @@ pub fn actualizar_indicadores_rango(
         let color_mover = materiales.add(Color::srgba(0.1, 0.85, 0.95, 0.55)); // Cian
         let color_atacar = materiales.add(Color::srgba(0.95, 0.2, 0.2, 0.70));
 
+        // 1. Anillos CIAN de movimiento: solo vecinos vacíos (radio 1)
         for vecino in pos_actual.0.obtener_todos_los_vecinos() {
             if !tablero.casillas.contains_key(&vecino) {
                 continue;
             }
-            // Comprobamos si hay alguien en este casilla vecina
             let ocupante = q_unidades
                 .iter()
                 .find(|(e, pos, _, _)| *e != entidad_activa && pos.0 == vecino);
 
-            let material_seleccionado = match ocupante {
-                None => Some(color_mover.clone()), // Libre: Se puede caminar
-                Some((_, _, _, perfil_vecino))
-                    if perfil_vecino.bando_jugador != perfil_activo.bando_jugador =>
-                {
-                    Some(color_atacar.clone()) // Enemigo: se puede atacar
-                }
-                _ => None, // Aliado: bloqueado, no dibujamos anillo
-            };
-
-            if let Some(material) = material_seleccionado {
+            if ocupante.is_none() {
                 let pixel = vecino.a_pixel(RADIO_HEXAGONO);
                 commands.spawn((
                     IndicadorRango,
                     Mesh2d(anillo_hex.clone()),
-                    MeshMaterial2d(material),
+                    MeshMaterial2d(color_mover.clone()),
+                    Transform::from_xyz(pixel.x, pixel.y, 5.0),
+                ));
+            }
+        }
+        // 2. Anillos ROJOS de ataque: todo enemigo dentro del rango_ataque de la
+        //    activa (doc 013 §4). obtener_casillas_en_rango excluye el centro, así
+        //    que la casilla propia nunca se pinta. Con rango 1 el comportamiento
+        //    degenera al viejo (solo el enemigo adyacente).
+        for casilla_alcance in pos_actual
+            .0
+            .obtener_casillas_en_rango(perfil_activo.rango_ataque)
+        {
+            if !tablero.casillas.contains_key(&casilla_alcance) {
+                continue;
+            }
+            let hay_enemigo = q_unidades.iter().any(|(e, pos, _, perfil)| {
+                e != entidad_activa  // sin el * : .any() pasa el ítem por valor (Entity es Copy), .find() recibe &Item
+                    && pos.0 == casilla_alcance
+                    && perfil.bando_jugador != perfil_activo.bando_jugador
+            });
+            if hay_enemigo {
+                let pixel = casilla_alcance.a_pixel(RADIO_HEXAGONO);
+                commands.spawn((
+                    IndicadorRango,
+                    Mesh2d(anillo_hex.clone()),
+                    MeshMaterial2d(color_atacar.clone()),
                     Transform::from_xyz(pixel.x, pixel.y, 5.0),
                 ));
             }
@@ -881,12 +897,14 @@ mod tests {
 
     // ---- Bloque 4: `actualizar_indicadores_rango` (Update) -------------------
     //
-    // Docs 008/013: anillos de movimiento de la unidad activa. El sistema limpia
-    // los `IndicadorRango` del paso anterior y, si hubo trabajo que hacer
-    // (`Changed<PosicionHex>`/`Changed<PuntosAccion>` o la cola cambio), dibuja un
-    // `Annulus` cian en cada vecino de la unidad con el turno que exista en el
-    // mapa logico. Las cuatro salidas limpias (ruta rapida, cola vacia, sin PA y
-    // vecinos fuera del mapa) son el contrato que fija este bloque.
+    // Docs 008/013: anillos de la unidad activa. El sistema limpia los
+    // `IndicadorRango` del paso anterior y, si hubo trabajo que hacer
+    // (`Changed<PosicionHex>`/`Changed<PuntosAccion>` o la cola cambio), dibuja
+    // dos capas: anillos CIAN en los vecinos vacios (caminar, radio 1) y anillos
+    // ROJOS en todo enemigo dentro del `rango_ataque` de la activa (bucle 2 del
+    // sistema, doc 013). Las cuatro salidas limpias (ruta rapida, cola vacia,
+    // sin PA y casillas fuera del mapa) son el contrato que fija este bloque; el
+    // disco rojo por rango se fija en el bloque 4.c.
 
     /// App con el sistema de indicadores montado: el Startup de `tablero_listo`
     /// rellena el mapa logico 3x3, y aqui se suma la cola de iniciativa vacia.
@@ -902,6 +920,13 @@ mod tests {
     /// jugador: la Query del sistema lo exige a todas las unidades y lee el bando
     /// de la activa para colorear los anillos.
     fn unidad_en(app: &mut App, coord: HexCoord, pa: u32) -> Entity {
+        unidad_en_con_rango(app, coord, pa, 1)
+    }
+
+    /// Variante con `rango_ataque` a mano (doc 013): la usan los tests del bloque
+    /// 4.c para levantar activas arqueras (rango 2) cuyo disco rojo llega más
+    /// lejos que la vecindad.
+    fn unidad_en_con_rango(app: &mut App, coord: HexCoord, pa: u32, rango_ataque: u32) -> Entity {
         let entidad = app
             .world_mut()
             .spawn((
@@ -911,7 +936,7 @@ mod tests {
                     actuales: pa,
                     maximos: 3,
                 },
-                perfil(true),
+                perfil_con_rango(true, rango_ataque),
             ))
             .id();
         let mut cola = app.world_mut().resource_mut::<ColaIniciativa>();
@@ -920,16 +945,26 @@ mod tests {
         entidad
     }
 
-    /// Perfil de combate de prueba: igual que el de `game_systems::tests` (el
-    /// sistema solo lee `bando_jugador`; la resolución del daño vive en la
-    /// batería de combate). No deriva `Default`: los 4 campos se construyen a mano.
-    fn perfil(bando_jugador: bool) -> PerfilCombate {
+    /// Perfil de combate con alcance personalizado (doc 013): lo usan los tests
+    /// del bloque 4.c para fijar el disco rojo de la activa sin tocar los demás
+    /// tests.
+    fn perfil_con_rango(bando_jugador: bool, rango_ataque: u32) -> PerfilCombate {
         PerfilCombate {
             dano_base: 10,
             defensa_base: 5,
+            rango_ataque,
             rasgos: vec![],
             bando_jugador,
         }
+    }
+
+    /// Perfil de combate de prueba (cuerpo a cuerpo, alcance 1): igual que el de
+    /// `game_systems::tests`; delega en `perfil_con_rango`. El sistema lee
+    /// `bando_jugador` (color por ocupante) y `rango_ataque` (disco rojo del
+    /// CASO A del movimiento); la resolución del daño vive en la batería de
+    /// combate. No deriva `Default`: los 5 campos se construyen a mano.
+    fn perfil(bando_jugador: bool) -> PerfilCombate {
+        perfil_con_rango(bando_jugador, 1)
     }
 
     /// Spawnea una **ficha ocupante** (`Unidad + PosicionHex + PuntosAccion +
@@ -954,11 +989,9 @@ mod tests {
     fn anillos_por_color(app: &mut App) -> (Vec<Vec3>, Vec<Vec3>) {
         const CIAN: Color = Color::srgba(0.1, 0.85, 0.95, 0.55);
         const ROJO: Color = Color::srgba(0.95, 0.2, 0.2, 0.70);
-        let mut query = app.world_mut().query::<(
-            &IndicadorRango,
-            &Transform,
-            &MeshMaterial2d<ColorMaterial>,
-        )>();
+        let mut query =
+            app.world_mut()
+                .query::<(&IndicadorRango, &Transform, &MeshMaterial2d<ColorMaterial>)>();
         let mut cian = vec![];
         let mut rojo = vec![];
         for (_, transform, material) in query.iter(app.world()) {
@@ -1177,8 +1210,10 @@ mod tests {
     //
     // El sistema mira quien ocupa cada vecino: vacio -> anillo cian (mover),
     // enemigo -> anillo rojo (atacar), aliado -> sin anillo (bloqueado,
-    // coherente con el CASO B del movimiento). Escala comun: activa en (0,1)
-    // con PA 2 — sus 6 vecinas existen todas en el mapa 3x3 de prueba.
+    // coherente con el CASO C del movimiento). Desde el 013 el rojo ya no sale
+    // de un match de vecinos sino del bucle de rango (4.c): con rango 1 el
+    // resultado sobre el vecino enemigo es el mismo. Escala comun: activa en
+    // (0,1) con PA 2 — sus 6 vecinas existen todas en el mapa 3x3 de prueba.
 
     /// Un ALIADO ocupa un vecino: esa casilla NO recibe anillo (movimiento la
     /// va a bloquear) y las demas 5 vecinas vacias siguen en cian. Sin este
@@ -1192,8 +1227,15 @@ mod tests {
         app.update();
 
         let (cian, rojo) = anillos_por_color(&mut app);
-        assert_eq!(cian.len(), 5, "las 5 vecinas vacias mantienen su anillo cian");
-        assert!(rojo.is_empty(), "un aliado jamas pinta rojo (eso es de enemigos)");
+        assert_eq!(
+            cian.len(),
+            5,
+            "las 5 vecinas vacias mantienen su anillo cian"
+        );
+        assert!(
+            rojo.is_empty(),
+            "un aliado jamas pinta rojo (eso es de enemigos)"
+        );
         let aliada = HexCoord::new(1, 1).a_pixel(RADIO_HEXAGONO);
         assert!(
             !posiciones_anillos(&mut app)
@@ -1204,9 +1246,10 @@ mod tests {
     }
 
     /// Un ENEMIGO ocupa un vecino: esa casilla recibe el anillo ROJO de ataque
-    /// (color exacto) y las 5 vecinas vacias siguen en cian. Si el match
-    /// invirtiera bandos, el jugador caminaria sobre enemigos o atacaria a los
-    /// suyos a la vista.
+    /// (color exacto) y las 5 vecinas vacias siguen en cian. Con rango 1 el
+    /// disco rojo del sistema (bucle 2, doc 013) degrada a este caso: si la
+    /// guarda de bando fallara, el jugador caminaria sobre enemigos o atacaria
+    /// a los suyos a la vista.
     #[test]
     fn vecino_enemigo_recibe_anillo_rojo() {
         let mut app = app_indicadores();
@@ -1226,9 +1269,10 @@ mod tests {
         );
     }
 
-    /// Los tres desenlaces del match en un solo fotograma: aliado en (1,0),
-    /// enemiga en (0,0) -> 4 cian + 1 rojo sobre la enemiga y nada sobre el
-    /// aliado. Ejercicio mixto del contador por ocupante.
+    /// Los tres desenlaces en un solo fotograma: aliado en (1,0), enemiga en
+    /// (0,0) -> 4 cian + 1 rojo sobre la enemiga y nada sobre el aliado. Los dos
+    /// bucles del sistema (cian por vecindad, rojo por rango) tienen que
+    /// clasificar cada casilla de forma independiente.
     #[test]
     fn aliado_y_enemigo_juntos_recalculan_el_rango() {
         let mut app = app_indicadores();
@@ -1307,6 +1351,92 @@ mod tests {
             colores.contains(&Color::srgba(0.1, 0.85, 0.95, 0.55))
                 && colores.contains(&Color::srgba(0.95, 0.2, 0.2, 0.70)),
             "los dos materiales llevan los colores exactos de mover y atacar"
+        );
+    }
+
+    // ---- Bloque 4.c: rango de ataque de los anillos rojos (doc 013) ---------
+    //
+    // Desde el 013 el anillo rojo ya no lo pinta solo la vecindad: el sistema
+    // escanea `obtener_casillas_en_rango(rango_ataque)` de la activa y pinta
+    // rojo en cada casilla del disco con un ENEMIGO; el cian sigue siendo solo
+    // la vecindad vacia (el rango abre el ataque, no el caminar). Escala comun:
+    // activa en (0,1) —el centro del 3x3— y la casilla (2,0) a distancia 2, que
+    // existe en el mapa de prueba; (-2,2) es la otra casilla a distancia 2 y
+    // sirve de testigo vacia.
+
+    /// El contrato nuevo del 013: un arquero (rango 2) pinta ROJO a la enemiga
+    /// de (2,0), a distancia 2 — el disco rojo llega más lejos que la vecindad.
+    /// Fija además que el cian NO se extiende: (-2,2) está vacía a distancia 2
+    /// y no recibe ningún anillo.
+    #[test]
+    fn enemigo_a_distancia_dos_recibe_anillo_rojo() {
+        let mut app = app_indicadores();
+        unidad_en_con_rango(&mut app, HexCoord::new(0, 1), 2, 2); // arquero: rango 2
+        ficha_en(&mut app, HexCoord::new(2, 0), 2, false); // enemiga a distancia 2
+
+        app.update();
+
+        let (cian, rojo) = anillos_por_color(&mut app);
+        assert_eq!(cian.len(), 6, "el cian sigue siendo solo la vecindad");
+        assert_eq!(rojo.len(), 1, "el disco rojo alcanza la distancia 2");
+        let enemiga = HexCoord::new(2, 0).a_pixel(RADIO_HEXAGONO);
+        assert!(
+            rojo.iter()
+                .any(|t| casi_iguales(t.x, enemiga.x) && casi_iguales(t.y, enemiga.y)),
+            "el rojo cae sobre (2,0), la casilla de la enemiga"
+        );
+        let testigo = HexCoord::new(-2, 2).a_pixel(RADIO_HEXAGONO);
+        assert!(
+            !posiciones_anillos(&mut app)
+                .iter()
+                .any(|t| casi_iguales(t.x, testigo.x) && casi_iguales(t.y, testigo.y)),
+            "(-2,2) está a distancia 2 y vacía: el rango no pinta cian ahí"
+        );
+    }
+
+    /// Frontera superior del disco rojo: con rango 1 (perfil por defecto) la
+    /// enemiga de (2,0) queda fuera y NO recibe anillo. Sin este test, una cota
+    /// mal puesta pintaría rojo a cualquier distancia.
+    #[test]
+    fn enemigo_fuera_de_rango_no_recibe_anillo() {
+        let mut app = app_indicadores();
+        unidad_en(&mut app, HexCoord::new(0, 1), 2); // activa de rango 1
+        ficha_en(&mut app, HexCoord::new(2, 0), 2, false); // enemiga a distancia 2
+
+        app.update();
+
+        let (cian, rojo) = anillos_por_color(&mut app);
+        assert_eq!(cian.len(), 6, "la vecindad vacía sigue en cian");
+        assert!(rojo.is_empty(), "rango 1 no alcanza la distancia 2");
+        let enemiga = HexCoord::new(2, 0).a_pixel(RADIO_HEXAGONO);
+        assert!(
+            !posiciones_anillos(&mut app)
+                .iter()
+                .any(|t| casi_iguales(t.x, enemiga.x) && casi_iguales(t.y, enemiga.y)),
+            "la casilla de la enemiga queda sin anillo: fuera de rango"
+        );
+    }
+
+    /// El disco rojo compara BANDOS, no ocupación a secas: una ALIADA dentro del
+    /// rango (distancia 2) no recibe ningún anillo — el rojo es de enemigos y el
+    /// cian de casillas caminables.
+    #[test]
+    fn aliado_a_distancia_dos_no_recibe_anillo() {
+        let mut app = app_indicadores();
+        unidad_en_con_rango(&mut app, HexCoord::new(0, 1), 2, 2); // arquero: rango 2
+        ficha_en(&mut app, HexCoord::new(2, 0), 2, true); // aliada a distancia 2
+
+        app.update();
+
+        let (cian, rojo) = anillos_por_color(&mut app);
+        assert_eq!(cian.len(), 6, "la vecindad vacía sigue en cian");
+        assert!(rojo.is_empty(), "un aliado nunca pinta rojo");
+        let aliada = HexCoord::new(2, 0).a_pixel(RADIO_HEXAGONO);
+        assert!(
+            !posiciones_anillos(&mut app)
+                .iter()
+                .any(|t| casi_iguales(t.x, aliada.x) && casi_iguales(t.y, aliada.y)),
+            "la casilla de la aliada queda sin anillo"
         );
     }
 }

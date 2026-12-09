@@ -40,7 +40,7 @@
     <text x="292" y="143" fill="#94a3b8" font-family="ui-monospace, monospace">srgba(0.95, 0.2, 0.2, 0.70)</text>
     <text x="292" y="155" fill="#64748b">rojo opaco: atacar</text>
   </g>
-  <text x="276" y="182" fill="#94a3b8" font-size="9">si el match invirtiera bandos, el</text>
+  <text x="276" y="182" fill="#94a3b8" font-size="9">si la guarda de bando fallara, el</text>
   <text x="276" y="196" fill="#94a3b8" font-size="9">jugador caminaria sobre enemigos</text>
   <text x="276" y="210" fill="#94a3b8" font-size="9">o atacaria a los suyos a la vista.</text>
 
@@ -49,7 +49,7 @@
     <text x="32" y="262">activa en (0,1) con PA 2 + enemiga perfil(false) en (1,1)</text>
     <text x="32" y="282">cian.len() == 5                              ok</text>
     <text x="32" y="298">rojo.len() == 1  y cae sobre a_pixel(1,1)        ok</text>
-    <text x="32" y="314">el anillo rojo es el espejo del EventoAtaque del CASO C</text>
+    <text x="32" y="314">el anillo rojo es el espejo del EventoAtaque del CASO A</text>
   </g>
 
   <text x="14" y="346" fill="#94a3b8" font-size="8">test: vecino_enemigo_recibe_anillo_rojo · bloque 4.b del plan 045</text>

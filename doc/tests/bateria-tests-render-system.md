@@ -1,6 +1,6 @@
 # Batería de tests de `render_system.rs`
 
-> **Estado: ✅ implementada — 28 tests** en `render_system::tests` (de 109 totales del crate), en 4 bloques: el nacimiento del mapa de prueba (`dibujar_tablero_inicial`, Startup, 6 tests), la sincronización de fichas (`sincronizar_visuales_unidades`, Update, 4 tests), el *mouse picking* (`detectar_clic_tablero`, 8 tests reescritos el 2026-12-05 sobre el contrato del 007) y los indicadores de rango (`actualizar_indicadores_rango`, Update: 6 tests del plan 037 + **4 tests por bando del plan 045**, 2026-12-08: anillo cian para mover, rojo para atacar, aliado bloqueado). Qué es exactamente el «sprite» que se sincroniza está en [`el-sprite.md`](../conceptos/ecs/el-sprite.md).
+> **Estado: ✅ implementada — 31 tests** en `render_system::tests` (de 137 totales del crate), en 4 bloques: el nacimiento del mapa de prueba (`dibujar_tablero_inicial`, Startup, 6 tests), la sincronización de fichas (`sincronizar_visuales_unidades`, Update, 4 tests), el *mouse picking* (`detectar_clic_tablero`, 8 tests reescritos el 2026-12-05 sobre el contrato del 007) y los indicadores de rango (`actualizar_indicadores_rango`, Update: 6 tests del plan 037 + 4 tests por bando del plan 045 + **3 tests del disco rojo del 013**, 2026-12-10: el anillo rojo ya no es solo vecindad — alcanza a todo enemigo con `distancia ≤ rango_ataque`). Qué es exactamente el «sprite» que se sincroniza está en [`el-sprite.md`](../conceptos/ecs/el-sprite.md).
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)).
 >
@@ -143,20 +143,28 @@ El sistema convierte un clic en una orden: lee el cursor de la ventana primaria,
 
 El sistema pinta (docs 008/013) los anillos de rango de la unidad **activa** de
 `ColaIniciativa`: limpia los `IndicadorRango` del paso anterior y, solo si hubo trabajo
-(`Changed<PosicionHex>` / `Changed<PuntosAccion>` o `cola.is_changed()`), dibuja un anillo
-(`Annulus`, Z = 5.0 entre el suelo y la ficha) en cada vecino que exista en
-`TableroTactico.casillas`. Desde el plan 045 el color depende de **quién ocupa** el vecino
-(mismo contrato de ocupación que el movimiento, bloque 6 de la batería de `game_systems`):
+(`Changed<PosicionHex>` / `Changed<PuntosAccion>` o `cola.is_changed()`), dibuja en **dos
+bucles** (`Annulus`, Z = 5.0 entre el suelo y la ficha, filtrando por `TableroTactico.casillas`):
 
-- **Vacío** → anillo **cian** `srgba(0.1, 0.85, 0.95, 0.55)` — se puede caminar.
-- **Enemigo** (bando distinto) → anillo **rojo** `srgba(0.95, 0.2, 0.2, 0.70)` — se puede atacar.
-- **Aliado** (mismo bando) → **ningún anillo** — bloqueado, igual que el CASO B del movimiento.
+- **Bucle 1 (cian)**: un anillo **cian** `srgba(0.1, 0.85, 0.95, 0.55)` en cada **vecino
+  vacío** (radio 1) — se puede caminar.
+- **Bucle 2 (rojo)**: un anillo **rojo** `srgba(0.95, 0.2, 0.2, 0.70)` en cada casilla del
+  **disco** `obtener_casillas_en_rango(rango_ataque)` (doc 013 §4) que contenga un
+  **enemigo** (bando distinto) — se puede atacar.
+- **Aliado** (mismo bando): **ningún anillo** — bloqueado para caminar (CASO C del
+  movimiento) y jamás rojo (eso es de enemigos).
+
+Desde el plan 045 el color depende de **quién ocupa** la casilla (mismo contrato de
+ocupación que el movimiento, bloque 6 de la batería de `game_systems`); desde el 013 el rojo
+recorre todo el disco de alcance, no solo la vecindad (bloque 4.c).
 
 El andamiaje (`app_indicadores`) reutiliza `tablero_listo()` (mapa lógico 3×3 relleno por el
 Startup) y suma una `ColaIniciativa`; `unidad_en()` spawncea la unidad con sus PA y la pone como
-`indice_actual = 0`; `ficha_en()` spawnea ocupantes sin tocar la cola; todas las unidades llevan
-`PerfilCombate` (helper `perfil(bando)` — la Query del sistema lo exige y lee el bando) y los
-anillos se clasifican por color con `anillos_por_color()`.
+`indice_actual = 0` (rango 1 por defecto); `ficha_en()` spawnea ocupantes sin tocar la cola;
+todas las unidades llevan `PerfilCombate` (helper `perfil(bando)` — la Query del sistema lo
+exige y lee el bando y el rango) y los anillos se clasifican por color con `anillos_por_color()`.
+Para el bloque 4.c, `unidad_en_con_rango()` y `perfil_con_rango(bando, rango)` levantan activas
+arqueras sin tocar los demás tests (espejo de los helpers del bloque 8 de `game_systems`).
 
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
@@ -166,9 +174,9 @@ anillos se clasifican por color con `anillos_por_color()`.
 | `unidad_activa_sin_pa_solo_limpia` | La unidad de `indice_actual` con `PuntosAccion.actuales = 0` → solo limpieza | Gastar el último PA señala `Changed<PuntosAccion>` y el sistema retira el rango: el tablero no debe sugerir movimientos imposibles | [render-indicadores-sin-pa.svg](bateria-tests/render-indicadores-sin-pa.svg) |
 | `vecinos_fuera_del_mapa_se_filtran` | Unidad en (0,0) → 3 anillos (no 6), y cada uno reconstruye con `desde_pixel` una casilla de `tablero.casillas` | `obtener_todos_los_vecinos` siempre devuelve 6; el mapa lógico decide cuántas se dibujan. Cierra el círculo `a_pixel`/`desde_pixel` | [render-indicadores-vecinos-fuera.svg](bateria-tests/render-indicadores-vecinos-fuera.svg) |
 | `anillos_comparten_malla_y_material` | Los 6 anillos (vecinos vacíos) apuntan a un único `Handle<Mesh>` y `Handle<ColorMaterial`, con el color exacto `srgba(0.1, 0.85, 0.95, 0.55)` | El mismo contrato que `las_nueve_casillas_comparten_malla`: una malla por anillo multiplicaría la subida a GPU en mapas reales. Desde el 045 hay dos materiales registrados (cian/rojo) pero con vecinos vacíos solo se usa el cian | [render-indicadores-malla-compartida.svg](bateria-tests/render-indicadores-malla-compartida.svg) |
-| `vecino_aliado_bloquea_el_anillo` | Un aliado ocupa un vecino: esa casilla **no** recibe anillo y las otras 5 vecinas vacías siguen en cian | Fija el `_ => None` del match: sin él, el tablero sugeriría «rango» sobre casillas que el movimiento va a bloquear (contrato hermanado con el CASO B de `game_systems`) | [render-indicadores-aliado-bloquea.svg](bateria-tests/render-indicadores-aliado-bloquea.svg) |
-| `vecino_enemigo_recibe_anillo_rojo` | Un enemigo ocupa un vecino: recibe el anillo **rojo** `srgba(0.95, 0.2, 0.2, 0.70)` (exacto) y las 5 vecinas vacías siguen en cian | Fija el contraste cian/rojo: si el match invirtiera bandos, el jugador caminaría sobre enemigos o atacaría a los suyos a la vista | [render-indicadores-enemigo-rojo.svg](bateria-tests/render-indicadores-enemigo-rojo.svg) |
-| `aliado_y_enemigo_juntos_recalculan_el_rango` | Aliado en (1,0) y enemiga en (0,0) a la vez: 4 cian + 1 rojo sobre la enemiga y nada sobre el aliado | Los tres desenlaces del match en un solo fotograma: el contador por ocupante tiene que clasificar cada vecino de forma independiente | [render-indicadores-aliado-y-enemigo.svg](bateria-tests/render-indicadores-aliado-y-enemigo.svg) |
+| `vecino_aliado_bloquea_el_anillo` | Un aliado ocupa un vecino: esa casilla **no** recibe anillo y las otras 5 vecinas vacías siguen en cian | Fija que el aliado no recibe anillo: el cian sale solo de casillas vacías y el rojo solo de enemigos (contrato hermanado con el CASO C de `game_systems`) | [render-indicadores-aliado-bloquea.svg](bateria-tests/render-indicadores-aliado-bloquea.svg) |
+| `vecino_enemigo_recibe_anillo_rojo` | Un enemigo ocupa un vecino: recibe el anillo **rojo** `srgba(0.95, 0.2, 0.2, 0.70)` (exacto) y las 5 vecinas vacías siguen en cian | Fija el contraste cian/rojo: si la guarda de bando fallara, el jugador caminaría sobre enemigos o atacaría a los suyos a la vista | [render-indicadores-enemigo-rojo.svg](bateria-tests/render-indicadores-enemigo-rojo.svg) |
+| `aliado_y_enemigo_juntos_recalculan_el_rango` | Aliado en (1,0) y enemiga en (0,0) a la vez: 4 cian + 1 rojo sobre la enemiga y nada sobre el aliado | Los tres desenlaces en un solo fotograma: los dos bucles (cian por vecindad, rojo por rango) tienen que clasificar cada casilla de forma independiente | [render-indicadores-aliado-y-enemigo.svg](bateria-tests/render-indicadores-aliado-y-enemigo.svg) |
 | `anillos_rojo_y_cian_comparten_malla_y_materiales_distintos` | En la mezcla anterior: un único `Handle<Mesh>` para los 5 anillos pero **dos** `Handle<ColorMaterial>` con los colores exactos de mover y atacar | Contrato de rendimiento ampliado del 045: la geometría se sigue subiendo una sola vez aunque haya dos colores; dos materiales son el mínimo del contrato | [render-indicadores-dos-materiales-una-malla.svg](bateria-tests/render-indicadores-dos-materiales-una-malla.svg) |
 
 ![Ruta rápida: sin cambios, el sistema no toca nada](bateria-tests/render-indicadores-sin-cambios.svg)
@@ -217,6 +225,34 @@ ocupantes spawnedados con `ficha_en`. Los anillos se clasifican por el color de 
 
 *`anillos_rojo_y_cian_comparten_malla_y_materiales_distintos`: los 5 anillos de la mezcla comparten un único `Handle<Mesh>` (la geometría se sube una vez) y usan exactamente dos `Handle<ColorMaterial>` — el cian de mover y el rojo de atacar.*
 
+### Bloque 4.c — Rango de ataque de los anillos rojos (doc 013 §4, plan 057)
+
+Desde el 013 el anillo rojo ya no lo pinta solo la vecindad: el bucle 2 recorre
+`obtener_casillas_en_rango(rango_ataque)` de la activa y pinta rojo en cada casilla del
+disco con un **enemigo**; el cian sigue siendo solo la vecindad vacía (el rango abre el
+ataque, no el caminar). Escala común: activa en **(0,1)** —el centro del 3×3— y la casilla
+**(2,0)**, a distancia 2, que existe en el mapa de prueba; **(-2,2)** es la otra casilla del
+mapa a distancia 2 y sirve de testigo vacía. El andamiaje suma `unidad_en_con_rango()` y
+`perfil_con_rango(bando, rango)` (espejo de los helpers del bloque 8 de `game_systems`).
+
+| Test | Qué comprueba | Por qué importa | Figura |
+|---|---|---|---|
+| `enemigo_a_distancia_dos_recibe_anillo_rojo` | Activa arquera (rango 2) en (0,1) con enemiga en (2,0): 6 cian (solo vecindad) y 1 rojo exacto sobre (2,0); (-2,2), vacía a distancia 2, se queda sin anillo | Es el contrato nuevo del 013: el disco rojo llega más lejos que la vecindad. Y fija que el rango NO extiende el cian — sin ese control, un bucle confundido pintaría cian a distancia 2 | [render-indicadores-arquero-alcanza-dos.svg](bateria-tests/render-indicadores-arquero-alcanza-dos.svg) |
+| `enemigo_fuera_de_rango_no_recibe_anillo` | Activa de rango 1 (perfil por defecto) con enemiga en (2,0): 6 cian y **0 rojos** — la enemiga queda sin anillo | Fija la cota `distancia ≤ rango_ataque`: si la cota fallara, cualquier distancia pintaría rojo | [render-indicadores-fuera-de-rango.svg](bateria-tests/render-indicadores-fuera-de-rango.svg) |
+| `aliado_a_distancia_dos_no_recibe_anillo` | Activa arquera (rango 2) con aliada en (2,0): 6 cian y **0 rojos** — el disco incluye la casilla de la aliada pero no la pinta | El bucle rojo compara `bando_jugador`, no ocupación a secas: un aliado dentro del disco no recibe nada (ni rojo ni cian) | [render-indicadores-aliado-a-dos.svg](bateria-tests/render-indicadores-aliado-a-dos.svg) |
+
+![El arquero pinta rojo a la enemiga a distancia 2](bateria-tests/render-indicadores-arquero-alcanza-dos.svg)
+
+*`enemigo_a_distancia_dos_recibe_anillo_rojo`: la arquera en (0,1) con rango 2 pinta rojo sobre la enemiga de (2,0) — a distancia 2, fuera de la vecindad; las 6 vecinas vacías siguen en cian y el testigo (-2,2), también a distancia 2 y vacío, se queda sin anillo.*
+
+![Con rango 1 la enemiga a distancia 2 queda fuera del disco rojo](bateria-tests/render-indicadores-fuera-de-rango.svg)
+
+*`enemigo_fuera_de_rango_no_recibe_anillo`: con el perfil por defecto (rango 1) la enemiga de (2,0) no recibe anillo — el disco rojo es la vecindad exacta; la cota `distancia ≤ rango_ataque` es la que decide.*
+
+![Una aliada a distancia 2 no recibe ningún anillo](bateria-tests/render-indicadores-aliado-a-dos.svg)
+
+*`aliado_a_distancia_dos_no_recibe_anillo`: la aliada de (2,0) cae dentro del disco rojo de la arquera, pero el bucle compara bandos: aliada → sin anillo.*
+
 > **Nota del medidor**: el mapa de prueba es triangular (no rectangular), así que «6 anillos»
 > solo se cumple en el hex central (0,1); los tests que usan (0,0) y (1,1) assertion sus
 > conteos exactos (3 y 4) a propósito: fijan el filtro del mapa.
@@ -237,8 +273,8 @@ ocupantes spawnedados con `ficha_en`. Los anillos se clasifican por el color de 
 - **Doc 007 (movimiento con ratón)**: `detectar_clic_tablero` emite `EventoOrdenMovimiento { destino }` y `sistema_movimiento_tactico` lo consume (bloque 3 de aquí ↔ [batería de `game_systems`](bateria-tests-game-systems.md)); `cambio_de_posicion_mueve_el_sprite` prueba la mitad del sprite de vuelta; `dibujar_tablero_rellena_el_mapa_logico` fija el mapa que valida el movimiento.
 - **Doc 024 (cámara)**: `camara_desplazada_cambia_la_orden_emitida` prueba que el picking sigue a la cámara; cuando exista la cámara real de la app, estos tests siguen valiendo porque montan la suya propia.
 - **Doc 042 (animación de desplazamiento)**: `sin_cambio_no_vuelve_a_mover` deja probado el contrato `Changed<>` sobre el que se apoyará `animar_desplazamiento_unidades`; el bloque 4 depende del mismo disparador para redibujar los anillos tras un movimiento.
-- **Docs 008/013 (anillos de rango)**: el bloque 4 fija el contrato completo de `actualizar_indicadores_rango` — ruta rápida, cola vacía, sin PA, filtrado por el mapa lógico y, desde el 045, el color por ocupante (cian mover / rojo atacar / aliado bloqueado). Está registrado en la cadena `Update` de `main.rs` desde el plan 037. Pendiente del doc 008: la selección visual de la unidad activa.
-- **Planes 044/045 (ocupación por bando)**: el anillo rojo es el espejo visual del `EventoAtaque` que emite `sistema_movimiento_tactico` al clicar un enemigo adyacente — la misma decisión (comparar `PerfilCombate.bando_jugador`) testada en los bloques 6 de `game_systems` y 4.b de aquí.
+- **Docs 008/013 (anillos de rango)**: el bloque 4 fija el contrato completo de `actualizar_indicadores_rango` — ruta rápida, cola vacía, sin PA, filtrado por el mapa lógico y, desde el 045, el color por ocupante (cian mover / rojo atacar / aliado bloqueado); desde el 013 el rojo recorre todo el disco `rango_ataque` (bloque 4.c). Está registrado en la cadena `Update` de `main.rs` desde el plan 037. Pendiente del doc 008: la selección visual de la unidad activa.
+- **Planes 044/045 (ocupación por bando)**: el anillo rojo es el espejo visual del `EventoAtaque` que emite `sistema_movimiento_tactico` al clicar un enemigo alcanzable (adyacente o dentro de `rango_ataque`, bloque 8 de `game_systems`) — la misma decisión (comparar `PerfilCombate.bando_jugador`) testada en los bloques 6 y 8 de `game_systems` y 4.b/4.c de aquí.
 - **Docs 044-047 (minimapa)**: consumen `RADIO_HEXAGONO` y `a_pixel` exportados desde este módulo; los asserts de posiciones garantizan que la escala del minimapa no puede divergir del tablero. La segunda cámara ya tiene test: `dos_camaras_no_emite_orden` documenta hoy el `.single()` que habrá que resolver cuando el minimapa exista.
 - **Doc 048 (Kenney hex pack)**: cambiará los `ColorMaterial` por texturas; los tests de handles compartidos y componentes seguirán valiendo, los de color exacto se actualizarán a propósito (como se documentó con `obtener_vecino_envuelve_la_direccion` en la batería de `hex_grid`).
 

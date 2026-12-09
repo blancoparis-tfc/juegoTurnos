@@ -10,7 +10,7 @@ es la capa intermedia que explica **cómo está construido hoy** el juego.
 > cambiado por el 044 —clic sobre enemigo emite `EventoAtaque`—, el 046 —el enemigo del
 > doc 010 **muere de verdad**— y el 047 —muerte end-to-end testada—). El código cubre los
 > pasos 003–013 de la guía, todos los sistemas están registrados en `main.rs` y la batería
-> completa vive en verde: **117 tests, 0 fallos** (`cargo test`).
+> completa vive en verde: **137 tests, 0 fallos** (`cargo test`).
 
 ![Mapa de la carpeta TDD](assets/readme/mapa-tdd.svg)
 

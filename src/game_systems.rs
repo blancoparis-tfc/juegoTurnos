@@ -118,17 +118,20 @@ pub fn calcular_linea_de_tiempo(
 /// (`orden_unidades[indice_actual]`): si pulsas sin ser tu turno, se mueve la
 /// unidad activa igualmente.
 ///
-/// Siete puertas antes de autorizar nada (todas cortan con `continue`, salvo la
+/// Puertas antes de autorizar nada (todas cortan con `continue`, salvo la
 /// primera). Los comentarios internos conservan la numeración original de los
-/// pasos 1-5:
+/// pasos 1-3 y el desenlace del `match` (doc 013):
 ///   1. que exista cola de iniciativa — si no, `return` (abandona el sistema);
 ///   2. que el destino sea una casilla real del `TableroTactico`;
 ///   3. que la unidad activa siga teniendo `PosicionHex` (no haya sido borrada);
-///   4. que el destino sea **vecino**: distancia cúbica == 1;
-///   5. que tenga al menos 1 Punto de Acción disponible;
-///   6. destino ocupado por un aliado → no se mueve y **no** se gasta PA;
-///   7. destino ocupado por un enemigo → no se mueve, pero se gasta 1 PA y se
-///      emite `EventoAtaque` (lo consume `procesar_combate`).
+///   4. desenlace según quién ocupe el destino:
+///      - **CASO A, enemigo**: `distancia ≤ rango_ataque` de la activa y ≥ 1 PA
+///        → no se mueve, se gasta 1 PA y se emite `EventoAtaque` (lo consume
+///        `procesar_combate`);
+///      - **CASO B, casilla vacía**: el caminar sigue siendo paso a paso
+///        (`distancia == 1`: el rango abre el ataque, no el movimiento) y ≥ 1 PA
+///        → se mueve y se gasta 1 PA;
+///      - **CASO C, aliado**: no se mueve y **no** se gasta PA.
 ///
 /// Requiere que `calcular_linea_de_tiempo` haya corrido **antes** (regla de
 /// `AGENTS.md`): sin cola no hay unidad activa y nada se mueve.
@@ -180,6 +183,7 @@ pub fn sistema_movimiento_tactico(
         let mut ocupante_destino: Option<(Entity, bool)> = None;
         let mut pos_activa_actual = None;
         let mut bando_activo = true;
+        let mut rango_activo = 1; // Alcance de ataque de la activa (doc 013)
 
         for (entidad, pos, _, perfil) in query_unidades.iter() {
             // El `else if` es a propósito: la casilla destino nunca puede ser la de
@@ -187,6 +191,7 @@ pub fn sistema_movimiento_tactico(
             if entidad == entidad_activa {
                 pos_activa_actual = Some(pos.0);
                 bando_activo = perfil.bando_jugador;
+                rango_activo = perfil.rango_ataque;
             } else if pos.0 == evento.destino {
                 ocupante_destino = Some((entidad, perfil.bando_jugador));
             }
@@ -198,32 +203,62 @@ pub fn sistema_movimiento_tactico(
             continue;
         };
 
-        // 3. Validamos que el destino sea un vecino directo (distancia == 1).
         // `distancia_a` es la métrica cúbica: max(|dq|, |dr|, |ds|), sin raíces.
         let distancia = origen.distancia_a(&evento.destino);
-        if distancia != 1 {
-            tracing::warn!(
-                "⚠️ Solo puedes moverte a casillas adyacentes (Distancia actual: {})",
-                distancia
-            );
-            continue;
-        }
-        // 4. Obtenemos acceso mutable a la unidad activa para gastas sus PA.
-        // `get_mut` devuelve `Result`: la entidad puede ya no existir, de ahí el
-        // `if let Ok(...)` en vez de un unwrap.
-        if let Ok((_, mut posicion, mut pa, _)) = query_unidades.get_mut(entidad_activa) {
-            // Sin PA no se hace nada: ni se mueve ni se ataca.
-            if pa.actuales < 1 {
-                tracing::info!("🚫 ¡Sin Puntos de Acción! Pulsa Espacio para terminar turno.");
-                continue;
-            }
-            // 5. Decisión táctica según quién ocupe la casilla destino.
-            // Tres desenlaces excluyentes: mover, bloquear o atacar.
-            // Mover y atacar son incompatibles: al enemigo no se le pisa, se le ataca.
 
-            match ocupante_destino {
-                // CASO A: Casilla vacia -> Movimiento normal
-                None => {
+        // 3. Evaluamos la acción según si hay un enemigo o si es un movimiento
+        match ocupante_destino {
+            // CASO A: Hay un ENEMIGO en el destino -> comprobamos rango_ataque (doc 013)
+            Some((entidad_enemiga, bando_ocupante)) if bando_ocupante != bando_activo => {
+                if distancia > rango_activo {
+                    tracing::info!(
+                        "🏹 Objetivo fuera de alcance (Distancia: {}, Rango máximo: {})",
+                        distancia,
+                        rango_activo
+                    );
+                    continue;
+                }
+
+                if let Ok((_, _, mut pa, _)) = query_unidades.get_mut(entidad_activa) {
+                    if pa.actuales < 1 {
+                        tracing::info!("🚫 ¡Sin Puntos de Acción para atacar!");
+                        continue;
+                    }
+                    pa.actuales -= 1;
+                    // GDD 03: 1 = cuerpo a cuerpo, 2+ = distancia. La rama cubre los
+                    // dos: una unidad de cuerpo a cuerpo (rango 1) también ataca por
+                    // aquí, a distancia 1.
+                    if distancia == 1 {
+                        tracing::info!("⚔️ ¡Ataque cuerpo a cuerpo lanzado!");
+                    } else {
+                        tracing::info!("🏹 ¡Disparo a distancia ({} casillas) lanzado!", distancia);
+                    }
+                    eventos_ataque.write(EventoAtaque {
+                        atacante: entidad_activa,
+                        defensor: entidad_enemiga,
+                        es_contraataque: false,
+                    });
+                }
+            }
+            // CASO B: Casilla vacía -> el movimiento paso a paso sigue requiriendo
+            // distancia == 1 (el rango abre el ataque a distancia, no el caminar).
+            None => {
+                if distancia != 1 {
+                    tracing::warn!(
+                        "⚠️ Solo puedes caminar a casillas adyacentes (Distancia: {})",
+                        distancia
+                    );
+                    continue;
+                }
+                // Mismo patrón que el CASO A: `get_mut` devuelve `Result` (la entidad
+                // puede ya no existir) y sin PA no se hace nada.
+                if let Ok((_, mut posicion, mut pa, _)) = query_unidades.get_mut(entidad_activa) {
+                    if pa.actuales < 1 {
+                        tracing::info!(
+                            "🚫 ¡Sin Puntos de Acción! Pulsa Espacio para terminar turno."
+                        );
+                        continue;
+                    }
                     posicion.0 = evento.destino;
                     pa.actuales -= 1;
                     tracing::info!(
@@ -232,28 +267,11 @@ pub fn sistema_movimiento_tactico(
                         pa.actuales
                     );
                 }
-                // CASO B: Ocupada por un ALIADO -> Bloqueo de colisión.
-                // El guard compara bandos: mismo bando = aliado. No se gasta PA.
-                Some((_, bando_ocupante)) if bando_ocupante == bando_activo => {
-                    tracing::info!("🛡️ Casilla bloqueada por una unidad aliada.");
-                }
+            }
 
-                // CASO C: Ocupada por un ENEMIGO -> Ataque contextual.
-                // Es el caso por defecto del match: los aliados ya los filtró el
-                // guard del CASO B, así que lo que llega aquí es bando enemigo.
-                // La unidad NO se mueve: gasta 1 PA y emite el mensaje que leerá
-                // `procesar_combate` en el siguiente sistema del schedule.
-                Some((entidad_enemiga, _)) => {
-                    pa.actuales -= 1;
-                    tracing::info!("⚔️ ¡Objetivo enemigo detectado! Lanzando ataque...");
-                    eventos_ataque.write(EventoAtaque {
-                        atacante: entidad_activa,
-                        defensor: entidad_enemiga,
-                        // El clic no es un contraataque: el `true` llega con el doc 012
-                        // (ataque de respuesta de `procesar_combate`).
-                        es_contraataque: false,
-                    });
-                }
+            // CASO C: Ocupada por un ALIADO
+            Some(_) => {
+                tracing::info!("🛡️ Casilla bloqueada por una unidad aliada.");
             }
         }
     }
@@ -442,18 +460,26 @@ mod tests {
             .insert(casilla, TipoTerreno::Llanura);
     }
 
-    /// Perfil de combate de prueba: la Query del movimiento nuevo exige `PerfilCombate`
-    /// y lee `bando_jugador` para decidir si el ocupante del destino es aliado
-    /// (bloquea) o enemigo (ataque contextual). No deriva `Default`: los 4 campos se
-    /// construyen a mano con números de test (la resolución del daño vive en la
-    /// batería de combate, no aquí).
-    fn perfil(bando_jugador: bool) -> PerfilCombate {
+    /// Perfil de combate con alcance personalizado: el mismo andamiaje que `perfil`,
+    /// pero permite fijar `rango_ataque` (doc 013). Lo usan los tests del bloque 8
+    /// para levantar arqueros (rango 2) y probar la puerta de alcance del CASO A.
+    fn perfil_con_rango(bando_jugador: bool, rango_ataque: u32) -> PerfilCombate {
         PerfilCombate {
             dano_base: 10,
             defensa_base: 5,
+            rango_ataque,
             rasgos: vec![],
             bando_jugador,
         }
+    }
+
+    /// Perfil de combate de prueba (cuerpo a cuerpo, alcance 1): la Query del
+    /// movimiento exige `PerfilCombate` y lee `bando_jugador` para decidir si el
+    /// ocupante del destino es aliado (bloquea, CASO C) o enemigo (ataca si cabe en
+    /// el rango, CASO A). No deriva `Default`: los 5 campos se construyen a mano con
+    /// números de test (la resolución del daño vive en la batería de combate, no aquí).
+    fn perfil(bando_jugador: bool) -> PerfilCombate {
+        perfil_con_rango(bando_jugador, 1)
     }
 
     /// Varias ordenes para un mismo fotograma (varios clics en un frame).
@@ -559,8 +585,9 @@ mod tests {
         app
     }
 
-    /// App de los tests de ocupación del destino: `app_base` + el espía de ataques
-    /// inicializado (el movimiento nuevo emite `EventoAtaque` en el CASO C).
+    /// App de los tests de ocupación del destino y rango de ataque: `app_base` + el
+    /// espía de ataques inicializado (el movimiento emite `EventoAtaque` en el CASO
+    /// A). La usan los bloques 6 y 8.
     fn app_movimiento() -> App {
         let mut app = app_base();
         app.init_resource::<AtaquesDetectados>();
@@ -1304,9 +1331,9 @@ mod tests {
         );
     }
 
-    // ---- Bloque 6: ocupación del destino (CASO B aliado / CASO C enemigo) ----
+    // ---- Bloque 6: ocupación del destino (CASO C aliado / CASO A enemigo) ----
 
-    /// CASO B: el vecino destino lo ocupa un ALIADO (mismo `bando_jugador`): la activa
+    /// CASO C: el destino lo ocupa un ALIADO (mismo `bando_jugador`): la activa
     /// no se mueve, no gasta PA y no emite ningún `EventoAtaque`. Fija el guard del
     /// match que compara bandos: sin él, las fichas aliadas se atravesarían unas
     /// sobre otras o el clic las empujaría.
@@ -1376,11 +1403,11 @@ mod tests {
         );
     }
 
-    /// CASO C: el vecino destino lo ocupa un ENEMIGO (bando distinto): la activa no se
-    /// mueve, gasta 1 PA y emite exactamente un `EventoAtaque` con las entidades
-    /// correctas (la activa como atacante, la enemiga como defensora). Al enemigo no
-    /// se le pisa: se le ataca. La resolución del daño vive en `procesar_combate`
-    /// (batería de combate); aquí solo se fija el emisor.
+    /// CASO A: el destino lo ocupa un ENEMIGO a distancia 1 (cabe en cualquier rango
+    /// ≥ 1): la activa no se mueve, gasta 1 PA y emite exactamente un `EventoAtaque`
+    /// con las entidades correctas (la activa como atacante, la enemiga como
+    /// defensora). Al enemigo no se le pisa: se le ataca. La resolución del daño
+    /// vive en `procesar_combate` (batería de combate); aquí solo se fija el emisor.
     #[test]
     fn destino_con_enemigo_ataca_en_lugar_de_mover() {
         let mut app = app_movimiento();
@@ -1441,11 +1468,13 @@ mod tests {
         );
     }
 
-    /// La puerta de vecindad se valida ANTES que la ocupación: un enemigo a distancia
-    /// 2 (casilla existente en el mapa) no dispara ataque, no gasta PA y no se mueve.
-    /// Sin este test, invertir las puertas permitiría «atacar a distancia».
+    /// CASO A con rango 1 (cuerpo a cuerpo): un enemigo a distancia 2 queda fuera
+    /// de alcance — sin ataque, sin PA gastado y sin mover. Fija la puerta
+    /// `distancia ≤ rango_ataque` del doc 013 **dentro** del CASO A: el arquero con
+    /// rango 2 sí dispara a distancia 2 (bloque 8); lo que un melee no puede es
+    /// caminar hasta el enemigo.
     #[test]
-    fn enemigo_a_distancia_no_se_ataca() {
+    fn cuerpo_a_cuerpo_no_alcanza_a_distancia_2() {
         let mut app = app_movimiento();
         app.add_systems(
             Update,
@@ -1455,7 +1484,7 @@ mod tests {
         let vecina = origen.obtener_vecino(0);
         let destino = vecina.obtener_vecino(0); // dos pasos: distancia 2
         con_casilla(&mut app, vecina);
-        con_casilla(&mut app, destino); // el limite que falla es la vecindad, no la existencia
+        con_casilla(&mut app, destino); // el limite que falla es el alcance, no la existencia
         app.world_mut().insert_resource(OrdenPendiente(destino));
         let activa = app
             .world_mut()
@@ -1495,19 +1524,20 @@ mod tests {
             .world()
             .get::<PuntosAccion>(activa)
             .expect("PA de la activa");
-        assert_eq!(pos.0, origen, "sin mover: la orden cae por vecindad");
+        assert_eq!(pos.0, origen, "sin mover: la orden cae por alcance");
         assert_eq!(pa.actuales, 2, "y sin gastar PA");
         assert_eq!(
             app.world().resource::<AtaquesDetectados>().cantidad,
             0,
-            "la distancia se valida antes que la ocupación"
+            "el rango 1 no alcanza la distancia 2"
         );
         // La enemiga ni siquiera entra en las aserciones de posición: nadie la tocó.
         assert!(app.world().get::<PosicionHex>(enemiga).is_some());
     }
 
-    /// La puerta de PA precede a la decisión táctica: con 0 PA y un enemigo adyacente
-    /// no hay ataque contextual — sin mover, sin gastar y sin mensaje.
+    /// La puerta de PA vive dentro del CASO A (después de la comprobación de
+    /// alcance): con 0 PA y un enemigo adyacente no hay ataque — sin mover, sin
+    /// gastar y sin mensaje. El CASO B tiene la suya: `movimiento_sin_puntos_no_actua`.
     #[test]
     fn sin_pa_no_hay_ataque_contextual() {
         let mut app = app_movimiento();
@@ -1687,7 +1717,12 @@ mod tests {
         app.init_resource::<FinsDeRondaDetectados>();
         app.add_systems(
             Update,
-            (emisor_muerte, limpiar_cola_iniciativa, contador_fins_de_ronda).chain(),
+            (
+                emisor_muerte,
+                limpiar_cola_iniciativa,
+                contador_fins_de_ronda,
+            )
+                .chain(),
         );
         app
     }
@@ -1844,6 +1879,211 @@ mod tests {
             app.world().resource::<FinsDeRondaDetectados>().cantidad,
             0,
             "cola vacía = salida temprana, sin cierre de ronda"
+        );
+    }
+
+    // ---- Bloque 8: rango de ataque (`rango_ataque`, doc 013) ----
+    //
+    // El CASO A no solo golpea al vecino: el alcance lo marca el `rango_ataque` de
+    // la activa (1 = cuerpo a cuerpo, 2+ = distancia, GDD 03). Estos tests levantan
+    // un arquero (rango 2) con `perfil_con_rango` y fijan las tres fronteras del
+    // alcance: dispara a la distancia máxima, no dispara más allá y también dispara
+    // pegado. El movimiento sigue siendo paso a paso (CASO B): el rango no abre el
+    // caminar. La cadena usa la dirección 0 (paso axial `+1 q`) y cada casilla de la
+    // ruta se registra con `con_casilla` para que la puerta que se prueba sea el
+    // alcance, no la existencia.
+
+    /// El CASO A en su caso nuevo: un arquero (rango 2) dispara a un enemigo a
+    /// distancia 2 — gasta 1 PA, emite el `EventoAtaque` con las entidades
+    /// correctas y NO se mueve (el rango abre el ataque, no el caminar).
+    #[test]
+    fn arquero_dispara_a_distancia_dos() {
+        let mut app = app_movimiento();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico, contador_ataques).chain(),
+        );
+        let origen = HexCoord::new(-1, 2);
+        let paso = origen.obtener_vecino(0);
+        let destino = paso.obtener_vecino(0); // dos pasos: distancia 2
+        con_casilla(&mut app, paso);
+        con_casilla(&mut app, destino); // la puerta que se prueba es el alcance, no la existencia
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil_con_rango(true, 2), // arquero: rango 2
+            ))
+            .id();
+        let enemiga = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(destino),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(false), // bando enemigo, a distancia 2
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![activa];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(activa)
+            .expect("PosicionHex de la activa");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(activa)
+            .expect("PA de la activa");
+        assert_eq!(pos.0, origen, "el arquero no se mueve para disparar");
+        assert_eq!(pa.actuales, 1, "el disparo gasta 1 PA");
+        let ataques = app.world().resource::<AtaquesDetectados>();
+        assert_eq!(ataques.cantidad, 1, "exactamente un EventoAtaque");
+        assert_eq!(
+            ataques.ultimo,
+            Some((activa, enemiga)),
+            "atacante = el arquero, defensora = la enemiga"
+        );
+    }
+
+    /// Frontera superior del alcance: un enemigo a distancia 3 (rango 2) queda
+    /// fuera — sin ataque, sin PA gastado y sin mover. Sin este test, una cota
+    /// `<=` cambiada por otra permitiría picar a cualquier distancia.
+    #[test]
+    fn arquero_no_dispara_fuera_de_rango() {
+        let mut app = app_movimiento();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico, contador_ataques).chain(),
+        );
+        let origen = HexCoord::new(2, -2);
+        let p1 = origen.obtener_vecino(0);
+        let p2 = p1.obtener_vecino(0);
+        let destino = p2.obtener_vecino(0); // tres pasos: distancia 3
+        con_casilla(&mut app, p1);
+        con_casilla(&mut app, p2);
+        con_casilla(&mut app, destino); // la puerta que se prueba es el alcance, no la existencia
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil_con_rango(true, 2), // arquero: rango 2
+            ))
+            .id();
+        let enemiga = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(destino),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(false), // bando enemigo, a distancia 3
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![activa];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(activa)
+            .expect("PosicionHex de la activa");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(activa)
+            .expect("PA de la activa");
+        assert_eq!(pos.0, origen, "sin mover: la orden cae por alcance");
+        assert_eq!(pa.actuales, 2, "y sin gastar PA");
+        assert_eq!(
+            app.world().resource::<AtaquesDetectados>().cantidad,
+            0,
+            "el rango 2 no alcanza la distancia 3"
+        );
+        assert!(app.world().get::<PosicionHex>(enemiga).is_some());
+    }
+
+    /// El rango cubre 1..=N: un arquero también dispara a un enemigo **adyacente**
+    /// (distancia 1). Que el contraataque solo exista a distancia 1 lo fija
+    /// `procesar_combate` (batería de combate, doc 012), no este sistema.
+    #[test]
+    fn arquero_ataca_tambien_a_distancia_uno() {
+        let mut app = app_movimiento();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico, contador_ataques).chain(),
+        );
+        let origen = HexCoord::new(0, 3);
+        let destino = origen.obtener_vecino(1); // adyacente: distancia 1
+        con_casilla(&mut app, destino);
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil_con_rango(true, 2), // arquero: rango 2
+            ))
+            .id();
+        let enemiga = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(destino),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(false), // bando enemigo, adyacente
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![activa];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(activa)
+            .expect("PosicionHex de la activa");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(activa)
+            .expect("PA de la activa");
+        assert_eq!(pos.0, origen, "el arquero no se mueve para disparar");
+        assert_eq!(pa.actuales, 1, "el disparo gasta 1 PA");
+        let ataques = app.world().resource::<AtaquesDetectados>();
+        assert_eq!(ataques.cantidad, 1, "exactamente un EventoAtaque");
+        assert_eq!(
+            ataques.ultimo,
+            Some((activa, enemiga)),
+            "atacante = el arquero, defensora = la enemiga"
         );
     }
 }

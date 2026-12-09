@@ -33,7 +33,8 @@ pub struct HexCoord { pub q: i32, pub r: i32, pub s: i32 }
 | `a_pixel(radio)` | `:97` | Hex → píxel: `x = R·√3·(q + r/2)`, `y = −R·1.5·r` (pointy-top) | `configurar_escena`, `dibujar_tablero_inicial`, `sincronizar_visuales_unidades`, indicadores |
 | `desde_pixel(píxel, radio)` | `:126` | Píxel → hex: inversa de `a_pixel` + redondeo cúbico, `O(1)` | `detectar_clic_tablero` (picking) |
 | `redondeo_cubico` (privado) | `:156` | Corrige el eje de mayor error sin romper el invariante | solo `desde_pixel` |
-| `impl Add for HexCoord` | `:188` | Suma vectorial componente a componente | `obtener_vecino`, rutas futuras |
+| `obtener_casillas_en_rango(alcance)` | `:185` | Disco de radio `alcance` **sin el centro**: rectángulo acotado en (q, r) con `distancia_a ≤ N` | bucle rojo de `actualizar_indicadores_rango` (doc 013 §4); bloque 8 de tests |
+| `impl Add for HexCoord` | `:215` | Suma vectorial componente a componente | `obtener_vecino`, rutas futuras |
 
 La resta (`-`), la multiplicación escalar y `rotar_90_grados` **no** están
 implementadas (pendientes en `TODO.md`).
@@ -49,14 +50,15 @@ implementadas (pendientes en `TODO.md`).
    resultado siempre cumpla el invariante, incluso sobre aristas y vértices
    (bloque 7, con barrido de 1936 puntos).
 
-**Cifra del código actual**: `RADIO_HEXAGONO = 50.0` (`render_system.rs:19`),
+**Cifra del código actual**: `RADIO_HEXAGONO = 50.0` (`render_system.rs:20`),
 frente a los **40 px** del GDD (`doc/gdd/01-tablero-y-mundo.md`, nota «Decisión de
 número»). Como el radio es solo zoom, la ida y vuelta funciona con cualquiera —
 por eso los tests usan 50 y 15 a la vez.
 
 ## Verificación
 
-31 tests en [la batería de hex-grid](../tests/bateria-tests-hex-grid.md):
+37 tests en [la batería de hex-grid](../tests/bateria-tests-hex-grid.md):
 distancia (síntesis, simetría, desigualdad triangular agotada sobre 6859 tríos),
 vecinos (ida y vuelta, envoltura, suma cero de los 6 vectores), invariante,
-clave de HashMap y los bloques 6–7 de proyección.
+clave de HashMap, los bloques 6–7 de proyección y el bloque 8 del disco de
+rango (`obtener_casillas_en_rango`).

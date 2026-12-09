@@ -1,0 +1,35 @@
+<svg viewBox="0 0 520 306" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="520" height="306" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El rango nunca incluye el centro</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">la casilla donde ya está la unidad queda fuera: distancia ≥ 1 en todas las devueltas</text>
+<polygon transform="translate(164,130)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(190,130)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(138,130)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(125,152.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(151,152.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(177,152.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(203,152.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(112,175)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(138,175)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(164,175)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="157" y1="168" x2="171" y2="182" stroke="#f87171" stroke-width="2"/>
+<line x1="171" y1="168" x2="157" y2="182" stroke="#f87171" stroke-width="2"/>
+<polygon transform="translate(190,175)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(216,175)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(125,197.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(151,197.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(177,197.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(203,197.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(138,220)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(164,220)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(190,220)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="260" y="140" font-size="9" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">18 casillas devueltas (N=2)</text>
+<text x="260" y="158" font-size="9" fill="#94a3b8">el ✗ rojo es el origen: no aparece</text>
+<text x="260" y="174" font-size="9" fill="#94a3b8">probado con 3 orígenes: (0,0) · (1,1) · (-2,3)</text>
+<text x="260" y="192" font-size="8" fill="#64748b">y para N = 1..4: ninguna distancia 0,</text>
+<text x="260" y="204" font-size="8" fill="#64748b">ninguna casilla fuera del radio</text>
+<rect x="16" y="256" width="488" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="22" y="270" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="30" y="283" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">!casillas.contains(&amp;origen) · distancia_a ≥ 1 en todas (N=1..4, 3 orígenes)</text>
+<text x="504" y="300" font-size="9" fill="#94a3b8" text-anchor="end">test: rango_nunca_incluye_el_centro</text>
+</svg>

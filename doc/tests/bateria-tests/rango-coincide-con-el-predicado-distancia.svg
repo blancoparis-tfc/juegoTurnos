@@ -1,0 +1,44 @@
+<svg viewBox="0 0 560 306" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="mk-ambar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#f59e0b"/></marker>
+</defs>
+<rect x="0" y="0" width="560" height="306" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El bucle acotado y el predicado dan el mismo disco</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">oráculo de fuerza bruta del bloque 7: { c : 0 &lt; distancia_a(c) ≤ N }</text>
+<rect x="20" y="58" width="240" height="176" rx="8" fill="none" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="76" font-size="10" fill="#4ade80" font-weight="bold">bucle acotado (013)</text>
+<text x="32" y="92" font-size="8" fill="#64748b" font-family="ui-monospace, Consolas, monospace">dr ∈ [max(−N,−dq−N), min(N,−dq+N)]</text>
+<polygon transform="translate(120.4,138)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(140,138)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(159.6,138)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(110.6,155)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(130.2,155)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(149.8,155)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(169.4,155)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(100.8,172)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(120.4,172)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(140,172)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5" stroke-dasharray="3 2"/>
+<polygon transform="translate(159.6,172)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(179.2,172)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(110.6,189)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(130.2,189)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(149.8,189)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(169.4,189)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(120.4,206)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(140,206)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<polygon transform="translate(159.6,206)" points="0,-13 11.3,-6.5 11.3,6.5 0,13 -11.3,6.5 -11.3,-6.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<line x1="264" y1="146" x2="292" y2="146" stroke="#f59e0b" stroke-width="2" marker-end="url(#mk-ambar)"/>
+<text x="278" y="134" font-size="12" fill="#f59e0b" text-anchor="middle" font-weight="bold">=</text>
+<rect x="296" y="58" width="244" height="176" rx="8" fill="none" stroke="#334155" stroke-width="1.5"/>
+<text x="308" y="76" font-size="10" fill="#38bdf8" font-weight="bold">filtro por distancia (oráculo)</text>
+<text x="308" y="92" font-size="8" fill="#64748b" font-family="ui-monospace, Consolas, monospace">disco_cubico(N).filter(c ≠ origen)</text>
+<text x="316" y="130" font-size="9" fill="#38bdf8">max(|q|,|r|,|s|) ≤ N</text>
+<text x="316" y="148" font-size="9" fill="#94a3b8">es la misma métrica que</text>
+<text x="316" y="162" font-size="9" fill="#94a3b8">distancia_a(c) ≤ N</text>
+<text x="316" y="184" font-size="8" fill="#64748b">comprobado como conjuntos (HashSet)</text>
+<text x="316" y="198" font-size="8" fill="#64748b">para N = 2 y N = 3</text>
+<rect x="20" y="246" width="520" height="36" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="260" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="276" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">HashSet(rango(N)) == HashSet(disco_cubico(N) sin centro) — N=2 y N=3</text>
+<text x="540" y="298" font-size="9" fill="#94a3b8" text-anchor="end">test: rango_coincide_con_el_predicado_distancia</text>
+</svg>

@@ -48,20 +48,23 @@ unidad, su ficha no se toca. Capa **Z = 10**, por delante del suelo.
 
 ### `actualizar_indicadores_rango` (`:188`, Update)
 
-Borra los anillos viejos y redibuja los anillos de los 6 vecinos **existentes
-en el mapa** de la unidad activa, **pintando por ocupante** (desde el plan 045,
-mismo contrato que el movimiento): vecino vacío → anillo **cian** (`Annulus`,
-alpha 0.55, «puedes mover aquí»); enemigo → anillo **rojo** (alpha 0.70,
-«atacas aquí»); aliado → **ningún anillo** (bloqueado). Se salta el trabajo si
+Borra los anillos viejos y redibuja en **dos bucles** sobre casillas existentes
+en el mapa de la unidad activa: anillo **cian** en cada vecino **vacío** (radio
+1, `Annulus`, alpha 0.55, «puedes mover aquí»); anillo **rojo** en cada casilla
+del **disco** `obtener_casillas_en_rango(rango_ataque)` de la activa (doc 013
+§4, alpha 0.70, «atacas aquí») que contenga un enemigo; aliado → **ningún
+anillo** en ninguno de los dos bucles (bloqueado para caminar, y el rojo es solo
+de enemigos). Se salta el trabajo si
 nada cambió (`q_cambios.is_empty() && !cola.is_changed()`), si la cola está
 vacía o si la unidad activa se quedó **sin PA**. Las tres trazas de diagnóstico
 están a `trace` a propósito y **se emiten cada frame** cuando se activan.
 
 ## Verificación
 
-28 tests en [la batería de render](../tests/bateria-tests-render-system.md):
+31 tests en [la batería de render](../tests/bateria-tests-render-system.md):
 bloque 1 (dibujo del tablero y relleno lógico, 6), bloque 2 (sincronización con
 filtros changed, 4), bloque 3 (picking headless sobre `EventoOrdenMovimiento`
-con espía, los 4 early-returns y espejo de `y`, 8) y bloque 4 (anillos:
+con espía, los 4 early-returns y espejo de `y`, 8), bloque 4 (anillos:
 limpieza, recorte por mapa, condiciones de salto y **color por bando** del plan
-045 —cian mover, rojo atacar, aliado sin anillo—, 10).
+045, 10) y bloque 4.c (disco rojo por `rango_ataque` del doc 013 §4: enemiga a
+distancia 2, fuera de rango y aliada dentro del disco, 3).

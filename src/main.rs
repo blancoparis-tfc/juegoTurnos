@@ -120,6 +120,7 @@ fn configurar_escena(
         PerfilCombate {
             dano_base: 25,
             defensa_base: 10,
+            rango_ataque: 1,
             rasgos: vec![RasgoCombate::InfanteriaLigera],
             bando_jugador: true,
         },
@@ -156,6 +157,7 @@ fn configurar_escena(
         PerfilCombate {
             dano_base: 15,
             defensa_base: 5,
+            rango_ataque: 2,
             rasgos: vec![RasgoCombate::Distancia],
             bando_jugador: true,
         },
@@ -190,6 +192,7 @@ fn configurar_escena(
         PerfilCombate {
             dano_base: 18,
             defensa_base: 5,
+            rango_ataque: 1,
             rasgos: vec![RasgoCombate::Distancia], // Debil contra tu héroe
             bando_jugador: false,
         },
