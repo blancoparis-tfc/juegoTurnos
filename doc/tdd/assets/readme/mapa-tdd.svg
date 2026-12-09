@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="100%" font-family="system-ui, -apple-system, sans-serif">
   <rect x="0" y="0" width="760" height="470" rx="12" fill="#0f172a"/>
   <text x="380" y="34" text-anchor="middle" font-size="17" font-weight="bold" fill="#e2e8f0">doc/tdd/ — qué cubre cada página</text>
-  <text x="380" y="56" text-anchor="middle" font-size="11.5" fill="#94a3b8">Diseño técnico de lo implementado · fotografía 2026-12-08 · 117 tests en verde</text>
+  <text x="380" y="56" text-anchor="middle" font-size="11.5" fill="#94a3b8">Diseño técnico de lo implementado · fotografía 2026-12-10 · 137 tests en verde</text>
 
   <!-- 01 -->
   <rect x="40" y="80" width="330" height="104" rx="8" fill="#1e293b" stroke="#334155"/>
@@ -27,8 +27,8 @@
   <!-- 04 -->
   <rect x="390" y="200" width="330" height="104" rx="8" fill="#1e293b" stroke="#334155"/>
   <text x="406" y="226" font-size="13.5" font-weight="bold" fill="#38bdf8">04-combate.md</text>
-  <text x="406" y="248" font-size="10.5" fill="#94a3b8">Rasgos, altura, flanqueo y el pipeline</text>
-  <text x="406" y="264" font-size="10.5" fill="#94a3b8">de daño hasta la baja</text>
+  <text x="406" y="248" font-size="10.5" fill="#94a3b8">Rasgos, altura, flanqueo, contraataque</text>
+  <text x="406" y="264" font-size="10.5" fill="#94a3b8">y el pipeline de daño hasta la baja</text>
   <text x="406" y="288" font-size="10.5" fill="#4ade80">pipeline-resolucion.svg</text>
 
   <!-- 05 -->

@@ -14,21 +14,21 @@ en [`doc/conceptos/turnos/`](../conceptos/turnos/readme.md).
 
 | Componente | Línea | Datos | Estado hoy |
 |---|---|---|---|
-| `Unidad` | `:9` | marcador | filtro de todas las queries de lógica |
-| `PosicionHex` | `:12` | `HexCoord` | la única lo escribe: `sistema_movimiento_tactico` |
-| `Estadisticas` | `:16` | vida actual/máxima, velocidad | la velocidad solo la usa `calcular_linea_de_tiempo` |
-| `PuntosAccion` | `:24` | actuales/máximos | se gastan al mover, se rellenan al fin de ronda |
-| `EconomiaUnidad` | `:31` | costo_mantenimiento, es_heroe | los héroes no pagan mantenimiento |
-| `EstadoGuardia` | `:37` | activo | **muerto**: nadie lo escribe ni lo lee (deuda 7 del mapa) |
+| `Unidad` | `:11` | marcador | filtro de todas las queries de lógica |
+| `PosicionHex` | `:14` | `HexCoord` | la única lo escribe: `sistema_movimiento_tactico` |
+| `Estadisticas` | `:18` | vida actual/máxima, velocidad | la velocidad solo la usa `calcular_linea_de_tiempo` |
+| `PuntosAccion` | `:26` | actuales/máximos | se gastan al mover y al atacar, se rellenan al fin de ronda |
+| `EconomiaUnidad` | `:33` | costo_mantenimiento, es_heroe | los héroes no pagan mantenimiento |
+| `EstadoGuardia` | `:39` | activo | **muerto**: nadie lo escribe ni lo lee (deuda 7 del mapa) |
 
 ### Recursos y mensajes
 
-- `ColaIniciativa` (`:52`): `orden_unidades: Vec<Entity>` + `indice_actual`.
-- `TableroTactico` (`:59`): `HashMap<HexCoord, TipoTerreno>` — lo rellena
+- `ColaIniciativa` (`:54`): `orden_unidades: Vec<Entity>` + `indice_actual`.
+- `TableroTactico` (`:61`): `HashMap<HexCoord, TipoTerreno>` — lo rellena
   `dibujar_tablero_inicial` con 9 casillas (página [05](05-render-y-picking.md)).
-- `TesoreriaJugador` (`:46`): oro global.
-- Mensajes: `EventoOrdenMovimiento { destino }` (`:64`), `EventoFinTurno` (`:70`),
-  `EventoFinRondaGlobal` (`:74`). Los 5 mensajes del crate están registrados con
+- `TesoreriaJugador` (`:48`): oro global.
+- Mensajes: `EventoOrdenMovimiento { destino }` (`:66`), `EventoFinTurno` (`:72`),
+  `EventoFinRondaGlobal` (`:76`). Los 5 mensajes del crate están registrados con
   `add_message` en `main.rs:58-62`.
 
 ## Los sistemas
@@ -41,39 +41,48 @@ partida, el enemigo (vel 12) actúa en medio y el soldado (vel 10) cierra —
 testeado en [la batería de main](../tests/bateria-tests-main.md)
 (`la_cadena_de_startup_ordena_la_iniciativa`).
 
-### `sistema_movimiento_tactico` (`:135`, Update)
+### `sistema_movimiento_tactico` (`:138`, Update)
 
 Consume `EventoOrdenMovimiento` y aplica sus **puertas** antes de actuar:
 
 1. ¿El destino **existe** en `TableroTactico.casillas`? → si no, 🚫 y descarta.
-2. ¿`distancia_a == 1`? (solo saltos a casillas adyacentes) → si no, ⚠️ y descarta.
-3. ¿`PuntosAccion.actuales >= 1`? → si no, 🚫 «sin PA».
+2. ¿La unidad activa **tiene posición**? (si fue borrada del mundo y sigue en la
+   cola, no hay origen del que partir) → si no, descarta en silencio.
 
-El **desenlace depende del ocupante del destino** (desde el plan 044): casilla
-vacía → escribe `PosicionHex`, resta 1 PA y registra 🏃; aliado → bloquea (sin
-gastar PA); enemigo → gasta 1 PA y emite `EventoAtaque` (página
-[04](04-combate.md)). Solo actúa sobre la unidad señalada por `indice_actual`
-(las demás no se enteran). Varios clics en el mismo fotograma se procesan en
-orden (el `MessageReader` tiene cursor propio y no repite eventos).
+El **desenlace depende del ocupante del destino** (desde el plan 056, sobre el
+contrato del 044 — CASO A/B/C del doc 013):
 
-### `detectar_input_fin_turno` (`:299`) y `gestionar_avance_turno` (`:311`)
+- **CASO A — enemigo** (bando distinto): puerta `distancia ≤ rango_ataque` de la
+  activa (doc 013): si queda fuera, 🏹 «objetivo fuera de alcance» y descarta sin
+  gastar PA; si no, ¿PA ≥ 1? → resta 1 PA y emite `EventoAtaque` con mensaje ⚔️
+  (distancia 1) o 🏹 (distancia 2+) (página [04](04-combate.md)).
+- **CASO B — casilla vacía**: el caminar sigue siendo paso a paso (`distancia ==
+  1`; el rango abre el ataque, no el movimiento): ¿PA ≥ 1? → escribe
+  `PosicionHex`, resta 1 PA y registra 🏃; si no es adyacente, ⚠️ y descarta.
+- **CASO C — aliado** (mismo bando): 🛡️ bloquea, sin gastar PA.
+
+Solo actúa sobre la unidad señalada por `indice_actual` (las demás no se
+enteran). Varios clics en el mismo fotograma se procesan en orden (el
+`MessageReader` tiene cursor propio y no repite eventos).
+
+### `detectar_input_fin_turno` (`:320`) y `gestionar_avance_turno` (`:332`)
 
 Espacio → `EventoFinTurno` → el puntero de la cola avanza (`idx + 1`). Al
 agotarse la cola: reinicio a 0 y emisión de `EventoFinRondaGlobal` (🔄). Cola
 vacía: guarda `is_empty()` y devuelve sin panicar.
 
-### `sistema_economia_ronda` (`:260`)
+### `sistema_economia_ronda` (`:281`)
 
 Al recibir `EventoFinRondaGlobal`: suma ingresos, cobra mantenimiento (los
 héroes quedan exentos), recorta la tesorería a 0 si queda negativa (⚠️ bancarrota
 / hambruna) y **recarga los PA** de todas las unidades a su máximo.
 
 **Cifra del código actual**: los ingresos son **30 de oro simulados**
-(`game_systems.rs:275`, «3 casas × 10»), con el comentario de que luego vendrán
+(`game_systems.rs:297`, «3 casas × 10»), con el comentario de que luego vendrán
 del tablero; el GDD los ata a las casas reales (`doc/gdd/05-economia.md`). En la
 escena de prueba el soldado paga 10 de mantenimiento y el héroe 0.
 
-### `limpiar_cola_iniciativa` (`:354`, Update)
+### `limpiar_cola_iniciativa` (`:375`, Update)
 
 Cuando `procesar_combate` mata a una unidad emite `EventoUnidadEliminada`; este
 sistema (doc 011, plan 049) **retira a la víctima de `ColaIniciativa`** y reajusta
@@ -93,9 +102,11 @@ fotograma la baja sale del tablero **y** de la cola.
 ## Verificación
 
 33 tests en [la batería de game-systems](../tests/bateria-tests-game-systems.md):
-orden por velocidad, las puertas del movimiento (destino fuera, no adyacente,
-sin PA), ocupación del destino por bando (aliado bloquea / enemigo emite
-`EventoAtaque`), unidad activa vs. inactiva, dos órdenes por frame, cursor del
-reader, economía (cobro, bancarrota, dos rondas en un frame, contrato negativo
-sin evento), los 5 tests de avance de turno y los 5 de la purga de cola (los 3
-casos del doc 011 + víctima ajena + cola vacía).
+orden por velocidad, las puertas del movimiento (destino fuera, sin posición,
+sin PA), ocupación del destino por bando (aliado bloquea / enemigo ≤
+`rango_ataque` emite `EventoAtaque`), unidad activa vs. inactiva, dos órdenes
+por frame, cursor del reader, economía (cobro, bancarrota, dos rondas en un
+frame, contrato negativo sin evento), los 5 tests de avance de turno, los 5 de
+la purga de cola (los 3 casos del doc 011 + víctima ajena + cola vacía) y el
+**bloque 8 del alcance de ataque** del doc 013 (arquero dispara a distancia 2,
+no dispara fuera de rango y también a distancia 1).

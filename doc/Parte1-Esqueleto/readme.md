@@ -152,11 +152,11 @@ Después del paso 019, el juego debe:
 
 ---
 
-## 📊 Estado de implementación (recuento 2026-12-08)
+## 📊 Estado de implementación (recuento 2026-12-10)
 
 Cruce de los 19 pasos de esta guía contra el código real: módulos de `src/`, registros de
-`src/main.rs`, baterías de `doc/tests/` (117 tests en verde) y `TODO.md`.
-**Implementados: 11 (001–011). Pendientes: 8 (012–019).**
+`src/main.rs`, baterías de `doc/tests/` (137 tests en verde) y `TODO.md`.
+**Implementados: 12 (001–012). En curso: 1 (013, parcial). Pendientes: 6 (014–019).**
 
 | Paso | Tema | Estado | Dónde está / dónde hay que hacerlo |
 |:----:|------|:------:|------------------------------------|
@@ -169,10 +169,10 @@ Cruce de los 19 pasos de esta guía contra el código real: módulos de `src/`, 
 | 007 | Movimiento con ratón | ✅ | `src/render_system.rs` + `src/game_systems.rs` + `main.rs` |
 | 008 | Anillos cian de rango | ✅ | `src/render_system.rs` — `actualizar_indicadores_rango` + `IndicadorRango` (plan 037), batería de render bloque 4 |
 | 009 | Fin de turno y ciclo de rondas | ✅ | `src/game_systems.rs` — `detectar_input_fin_turno` / `gestionar_avance_turno` (plan 038, baterías bloques 4-5); la economía consume `EventoFinRondaGlobal` (plan 040) |
-| 010 | Colisiones, bloqueo y combate contextual | ✅ | `src/game_systems.rs` (CASO B aliado bloquea / CASO C `EventoAtaque`, plan 044) + `src/render_system.rs` (anillos rojos, plan 045); el enemigo de la escena muere end-to-end en 2 clics (planes 046/047). Matiz pendiente: sin registro de ocupación *por casilla* (se deduce de `PosicionHex`) |
-| 011 | Limpieza de cola de iniciativa | ✅ | `src/game_systems.rs` — `limpiar_cola_iniciativa` (`:354`, plan 049), batería de game-systems bloque 7 + integración en la batería de main |
-| 012 | Contraataques | ❌ | `src/combat_system.rs` |
-| 013 | Combate a distancia | ❌ | `src/combat_system.rs` + anillos en `render_system.rs` |
+| 010 | Colisiones, bloqueo y combate contextual | ✅ | `src/game_systems.rs` (CASO C aliado bloquea / CASO A `EventoAtaque`, planes 044/056) + `src/render_system.rs` (anillos rojos, planes 045/057); el enemigo de la escena muere end-to-end en 2 clics (planes 046/047). Matiz pendiente: sin registro de ocupación *por casilla* (se deduce de `PosicionHex`) |
+| 011 | Limpieza de cola de iniciativa | ✅ | `src/game_systems.rs` — `limpiar_cola_iniciativa` (`:375`, plan 049), batería de game-systems bloque 7 + integración en la batería de main |
+| 012 | Contraataques | ✅ | `src/combat_system.rs` — la víctima supervivente a distancia 1 contraataca con `es_contraataque: true` (×0.75, sin flanqueo, hereda la ventaja de rasgos; plan 054), batería de combate bloque 5. Vive dentro de `procesar_combate`, no como sistema propio |
+| 013 | Combate a distancia | 🚧 | `src/game_systems.rs` + `src/render_system.rs` — la puerta (clicar un enemigo a distancia ≤ `rango_ataque` dispara `EventoAtaque` con mensaje ⚔️/🏹) y el anillo rojo del disco de alcance (doc 013 §4) están implementados y testados (bloques 8 de `game_systems`, 3 de `main` y 4.c de render); falta la resolución del combate a distancia (depende de 012 + 017) |
 | 014 | Terreno, día/noche y clima | ❌ | `src/environment_system.rs` (módulo por crear) |
 | 015 | Persistencia de campaña (RON) | ❌ | `src/save_system.rs` (módulo por crear) |
 | 016 | Despliegue desde la reserva | ❌ | `src/save_system.rs` |
@@ -182,6 +182,9 @@ Cruce de los 19 pasos de esta guía contra el código real: módulos de `src/`, 
 
 Notas del recuento:
 
+* 🚧 = paso **parcialmente hecho**: una parte está implementada y testada, el resto
+  espera a pasos posteriores (hoy solo el 013: puerta y anillos del rango ya están;
+  la resolución del combate a distancia depende de 012 + 017).
 * Faltan tres módulos frente al mapa de módulos de «Resultado final»:
   `environment_system.rs`, `save_system.rs` y `ui_system.rs`; los demás pasos pendientes
   entran en los cinco módulos existentes.

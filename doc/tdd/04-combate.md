@@ -3,11 +3,13 @@
 `src/combat_system.rs` implementa la resolución de ataques: triángulo de rasgos,
 bono de altura, flanqueo colectivo, suelo de daño y reparto de XP. Está
 **montado en el `App`, testado (27 tests) y conectado al juego real**: desde el
-plan 044 el clic sobre un enemigo **adyacente** hace que
-`sistema_movimiento_tactico` emita `EventoAtaque`, y desde el 046 la cadena
-completa ocurre en la app real — el enemigo de prueba del doc 010 (50 HP) muere
-en 2 clics del héroe y `gestionar_bajas` borra su ficha (verificado en ejecución y
-cubierto end-to-end por `el_enemigo_de_la_escena_muere_en_dos_golpes`, plan 047).
+plan 044 el clic sobre un enemigo hace que `sistema_movimiento_tactico` emita
+`EventoAtaque` — desde el 056 (doc 013) también a distancia 2+ mientras quepa en
+`rango_ataque` — y desde el 054 (doc 012) la víctima supervivente a distancia 1
+**contraataca**; desde el 046 la cadena completa ocurre en la app real — el
+enemigo de prueba del doc 010 (50 HP) muere en 2 clics del héroe y
+`gestionar_bajas` borra su ficha (verificado en ejecución y cubierto end-to-end
+por `el_enemigo_de_la_escena_muere_en_dos_golpes`, plan 047).
 Las reglas canónicas viven en [GDD 03](../gdd/readme.md) y la teoría en
 [`doc/conceptos/sistema_combate/`](../conceptos/sistema_combate/readme.md).
 
@@ -18,32 +20,43 @@ Las reglas canónicas viven en [GDD 03](../gdd/readme.md) y la teoría en
 | Pieza | Línea | Qué es |
 |---|---|---|
 | `RasgoCombate` | `:15` | enum `Copy` de 1 byte: `InfanteriaLigera`, `Distancia`, `Cabelleria` |
-| `PerfilCombate` | `:25` | `dano_base`, `defensa_base`, `rasgos: Vec<RasgoCombate>` (híbridos), `bando_jugador` — inmutable durante la partida |
-| `Experiencia` | `:35` | `xp_actual` + `nivel` (con `Default`; la subida de nivel aún no existe) |
-| `Elevacion` | `:44` | `Llanura=0`, `Colina=1`, `Montana=2` con `nivel()` (`:54`) |
-| `EventoAtaque` | `:66` | `{ atacante, defensor }` — desacopla la decisión de ataque de su cálculo |
-| `EventoUnidadEliminada` | `:75` | `{ victima, asesino }` — lo emite `procesar_combate` al matar |
+| `PerfilCombate` | `:25` | `dano_base`, `defensa_base`, `rasgos: Vec<RasgoCombate>` (híbridos), `bando_jugador` y `rango_ataque` (doc 013) — inmutable durante la partida |
+| `Experiencia` | `:36` | `xp_actual` + `nivel` (con `Default`; la subida de nivel aún no existe) |
+| `Elevacion` | `:45` | `Llanura=0`, `Colina=1`, `Montana=2` con `nivel()` (`:55`) |
+| `EventoAtaque` | `:67` | `{ atacante, defensor, es_contraataque }` — desacopla la decisión de ataque de su cálculo; la bandera evita cadenas infinitas de respuesta (doc 012) |
+| `EventoUnidadEliminada` | `:77` | `{ victima, asesino }` — lo emite `procesar_combate` al matar |
 
-## El pipeline de `procesar_combate` (`:90`)
+## El pipeline de `procesar_combate` (`:92`)
 
-Por cada `EventoAtaque` pendiente (cursor propio del `MessageReader`):
+Por cada `EventoAtaque` pendiente (cursor propio del `MessageReader`): si el
+atacante o el defensor ya no existen (despawn el mismo fotograma, p. ej. por un
+contraataque previo), el golpe se descarta con `let Ok(..) else continue`.
 
-1. **Ventaja de rasgo** — `tiene_ventaja_rasgo` (`:177`): Infantería Ligera >
+1. **Ventaja de rasgo** — `tiene_ventaja_rasgo` (`:221`): Infantería Ligera >
    Distancia > Caballería > Infantería Ligera. Basta un par con ventaja entre los
    rasgos de atacante y defensor (híbridos incluidos): **multiplicador +0.25**.
+   Se aplica también al contraataque (lo hereda).
 2. **Altura** — si `elev_atk.nivel() > elev_def.nivel()`: **+0.15** (GDD Sección 2).
-3. **Flanqueo colectivo** — `verificar_flanqueo_colectivo` (`:196`): si algún
+3. **Penalización de contraataque** — si `evento.es_contraataque`: el
+   multiplicador se **multiplica por ×0.75** (defenderse resta potencia, GDD 03).
+4. **Flanqueo colectivo** — `verificar_flanqueo_colectivo` (`:240`): si algún
    aliado del atacante ocupa una casilla vecina al objetivo con un rasgo que el
    atacante **no** tiene, la defensa del objetivo pasa a **0** (GDD Sección 6).
-4. **Daño final**: `(dano_base × multiplicador).round() − defensa`, con **mínimo
+   **Los contraataques no flaquean** (la guarda se salta la comprobación).
+5. **Daño final**: `(dano_base × multiplicador).round() − defensa`, con **mínimo
    1** (`.max(1)`, el suelo de daño: un defensor muy tanque no puede curarse).
-5. **Vida y XP**: `vida_actual −= daño`; el atacante gana **+50 XP** si fue el
+6. **Vida y XP**: `vida_actual −= daño`; el atacante gana **+50 XP** si fue el
    golpe de gracia (y se emite `EventoUnidadEliminada`) o **+10 XP** por combatir.
+7. **Contraataque** (doc 012): si la víctima **sobrevivió**, el golpe **no era ya
+   un contraataque** y la distancia entre ambos es **1**, se encola con
+   `commands.queue` un `EventoAtaque` invertido con `es_contraataque: true` (🔄) —
+   lo lee el cursor en el **fotograma siguiente**, así que la bandera corta
+   cualquier tercer golpe.
 
 Las trazas ⚔️/⛰️ de los bonos están a nivel `trace` a propósito (visibles solo
 con `RUST_LOG = "hex_tactics=trace"`).
 
-## `gestionar_bajas` (`:226`)
+## `gestionar_bajas` (`:270`)
 
 Consume `EventoUnidadEliminada` y despawna a la víctima con `commands` (aplicado
 en `ApplyDeferred`). Separado a propósito: otros consumidores del mensaje
@@ -54,14 +67,21 @@ doc 011, plan 049) retira a la víctima de `ColaIniciativa` y reajusta
 
 ## Qué falta (diseñado, no implementado)
 
-Contraataque como sistema propio (doc 012), combate a distancia con rango y
-proyección de línea (doc 013), bonos de terreno (doc 014) y subida de nivel con
-desbloqueo de rasgos (docs 017–018) — todos pendientes en `TODO.md` y marcados
-📝 en el GDD.
+El contraataque (doc 012) **ya está**: vive dentro de `procesar_combate` con su
+bandera `es_contraataque`, no como sistema propio — extraerlo a
+`sistema_contraataques` queda como refactor eventual (`TODO.md`). El combate a
+distancia está **a medio** (doc 013): la puerta (`distancia ≤ rango_ataque`) y
+los anillos rojos del disco ya están (planes 056/057), pero la resolución del
+daño no distingue alcance y falta la proyección de línea. Siguen pendientes:
+bonos de terreno (doc 014) y subida de nivel con desbloqueo de rasgos (docs
+017–018) — en `TODO.md` y marcados 📝 en el GDD.
 
 ## Verificación
 
 27 tests en [la batería de combate](../tests/bateria-tests-combat-system.md):
 rasgos (ventaja, simetría inversa, híbridos), altura, flanqueo (activación y
 deduplicación de rasgos), suelo de daño, last-hit con XP y mensaje de muerte,
-cursor del reader y el despawn de `gestionar_bajas`.
+cursor del reader, el despawn de `gestionar_bajas` y el **bloque 5 del
+contraataque** (doc 012, plan 054): llega en el update siguiente, no encadena un
+segundo golpe, no hay respuesta a distancia 2 (inmunidad del arquero, GDD 03),
+no flaquea, se descarta si su atacante muere y hereda la ventaja de rasgos.

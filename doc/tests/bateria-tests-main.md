@@ -1,6 +1,6 @@
 # Batería de tests de `main.rs` (arranque)
 
-> **Estado: ✅ implementada — 9 tests** en `main::tests` (de 118 totales del crate). Cubren el
+> **Estado: ✅ implementada — 9 tests** en `main::tests` (de 137 totales del crate). Cubren el
 > sistema `configurar_escena` del schedule `Startup`: cámara, las tres unidades iniciales
 > (héroe, soldado y el enemigo de prueba del doc 010) con sus números de diseño, los assets de
 > malla/materiales que hacen las fichas visibles, la integración con `calcular_linea_de_tiempo`

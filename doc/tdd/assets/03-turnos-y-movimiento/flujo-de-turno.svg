@@ -20,34 +20,34 @@
   <text x="540" y="112" font-size="10.5" fill="#94a3b8">ColaIniciativa.orden_unidades: las más rápidas</text>
   <text x="540" y="128" font-size="10.5" fill="#94a3b8">actúan antes; Espacio pasa el turno a la siguiente</text>
 
-  <!-- Panel 2: las 3 puertas del movimiento -->
+  <!-- Panel 2: existencia y desenlace por ocupante -->
   <rect x="20" y="202" width="960" height="180" rx="10" fill="none" stroke="#334155"/>
-  <text x="40" y="224" font-size="11.5" fill="#94a3b8">Update · sistema_movimiento_tactico: tres puertas antes de gastar PA</text>
-  <ellipse cx="140" cy="290" rx="105" ry="24" fill="#1e293b" stroke="#60a5fa"/>
-  <text x="140" y="287" text-anchor="middle" font-size="10" fill="#60a5fa">EventoOrden-</text>
-  <text x="140" y="300" text-anchor="middle" font-size="10" fill="#60a5fa">Movimiento</text>
-  <line x1="245" y1="290" x2="275" y2="290" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
-  <rect x="277" y="258" width="160" height="64" rx="8" fill="#1e293b" stroke="#f59e0b"/>
-  <text x="357" y="284" text-anchor="middle" font-size="10.5" fill="#e2e8f0">1. ¿destino existe?</text>
-  <text x="357" y="302" text-anchor="middle" font-size="8.5" fill="#94a3b8">está en TableroTactico</text>
-  <line x1="357" y1="322" x2="357" y2="336" stroke="#f87171" stroke-width="1.2" marker-end="url(#flecha)"/>
-  <text x="357" y="352" text-anchor="middle" font-size="9" fill="#f87171">✗ clic fuera del mapa</text>
-  <line x1="437" y1="290" x2="462" y2="290" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
-  <rect x="464" y="258" width="150" height="64" rx="8" fill="#1e293b" stroke="#f59e0b"/>
-  <text x="539" y="284" text-anchor="middle" font-size="10.5" fill="#e2e8f0">2. ¿distancia = 1?</text>
-  <text x="539" y="302" text-anchor="middle" font-size="8.5" fill="#94a3b8">solo casillas vecinas</text>
-  <line x1="539" y1="322" x2="539" y2="336" stroke="#f87171" stroke-width="1.2" marker-end="url(#flecha)"/>
-  <text x="539" y="352" text-anchor="middle" font-size="9" fill="#f87171">✗ no es adyacente</text>
-  <line x1="614" y1="290" x2="639" y2="290" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
-  <rect x="641" y="258" width="130" height="64" rx="8" fill="#1e293b" stroke="#f59e0b"/>
-  <text x="706" y="284" text-anchor="middle" font-size="10.5" fill="#e2e8f0">3. ¿PA ≥ 1?</text>
-  <text x="706" y="302" text-anchor="middle" font-size="8.5" fill="#94a3b8">quedan puntos</text>
-  <line x1="706" y1="322" x2="706" y2="336" stroke="#f87171" stroke-width="1.2" marker-end="url(#flecha)"/>
-  <text x="706" y="352" text-anchor="middle" font-size="9" fill="#f87171">✗ sin PA</text>
-  <line x1="771" y1="290" x2="796" y2="290" stroke="#4ade80" stroke-width="1.5" marker-end="url(#flecha)"/>
-  <rect x="798" y="262" width="160" height="56" rx="8" fill="#1e293b" stroke="#4ade80"/>
-  <text x="878" y="284" text-anchor="middle" font-size="11" fill="#e2e8f0">mueve · −1 PA</text>
-  <text x="878" y="302" text-anchor="middle" font-size="8.5" fill="#94a3b8">PosicionHex = destino</text>
+  <text x="40" y="224" font-size="11.5" fill="#94a3b8">Update · sistema_movimiento_tactico: ¿existe el destino? y ¿quién lo ocupa? (el desenlace lo decide el ocupante, plan 056)</text>
+  <ellipse cx="105" cy="300" rx="80" ry="24" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="105" y="297" text-anchor="middle" font-size="10" fill="#60a5fa">EventoOrden-</text>
+  <text x="105" y="310" text-anchor="middle" font-size="10" fill="#60a5fa">Movimiento</text>
+  <line x1="185" y1="300" x2="213" y2="300" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <rect x="215" y="268" width="150" height="64" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="290" y="294" text-anchor="middle" font-size="10.5" fill="#e2e8f0">1. ¿destino existe?</text>
+  <text x="290" y="312" text-anchor="middle" font-size="8.5" fill="#94a3b8">está en TableroTactico</text>
+  <line x1="290" y1="332" x2="290" y2="346" stroke="#f87171" stroke-width="1.2" marker-end="url(#flecha)"/>
+  <text x="290" y="362" text-anchor="middle" font-size="9" fill="#f87171">✗ clic fuera del mapa</text>
+  <line x1="365" y1="300" x2="393" y2="300" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <rect x="395" y="268" width="140" height="64" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="465" y="294" text-anchor="middle" font-size="10.5" fill="#e2e8f0">2. ¿quién ocupa?</text>
+  <text x="465" y="312" text-anchor="middle" font-size="8.5" fill="#94a3b8">enemigo · vacío · aliado</text>
+  <line x1="535" y1="286" x2="581" y2="252" stroke="#f87171" stroke-width="1.2" marker-end="url(#flecha)"/>
+  <line x1="535" y1="300" x2="581" y2="306" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#flecha)"/>
+  <line x1="535" y1="314" x2="581" y2="354" stroke="#38bdf8" stroke-width="1.2" marker-end="url(#flecha)"/>
+  <rect x="583" y="230" width="377" height="44" rx="8" fill="#1e293b" stroke="#f87171"/>
+  <text x="771" y="248" text-anchor="middle" font-size="10" fill="#e2e8f0">enemigo ≤ rango_ataque → ⚔️/🏹 ataca · −1 PA · EventoAtaque</text>
+  <text x="771" y="264" text-anchor="middle" font-size="8.5" fill="#94a3b8">fuera de rango: 🏹 «objetivo fuera de alcance», sin gastar PA</text>
+  <rect x="583" y="284" width="377" height="44" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="771" y="302" text-anchor="middle" font-size="10" fill="#e2e8f0">vacía a distancia 1 → 🏃 mueve · −1 PA</text>
+  <text x="771" y="318" text-anchor="middle" font-size="8.5" fill="#94a3b8">a distancia 2+: ⚠️ «solo casillas adyacentes» (el rango no extiende el caminar)</text>
+  <rect x="583" y="338" width="377" height="36" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="771" y="353" text-anchor="middle" font-size="10" fill="#e2e8f0">aliado → 🛡️ bloquea</text>
+  <text x="771" y="367" text-anchor="middle" font-size="8.5" fill="#94a3b8">sin gastar PA (CASO C, hermanado con los anillos de render)</text>
 
   <!-- Panel 3: fin de turno y ronda -->
   <rect x="20" y="402" width="960" height="170" rx="10" fill="none" stroke="#334155"/>
@@ -71,5 +71,5 @@
   <text x="755" y="543" text-anchor="middle" font-size="9" fill="#94a3b8">+30 − mantenimiento · PA a máx</text>
   <text x="640" y="568" font-size="9" fill="#94a3b8">bancarrota: la tesorería se recorta a 0</text>
 
-  <text x="500" y="600" text-anchor="middle" font-size="10" fill="#94a3b8">óvalo = Message · rectángulo = sistema · si una puerta falla, la orden se descarta sin gastar PA</text>
+  <text x="500" y="600" text-anchor="middle" font-size="10" fill="#94a3b8">óvalo = Message · rectángulo = sistema · el rango abre el ataque, no el caminar: cada desenlace gasta PA o descarta la orden</text>
 </svg>

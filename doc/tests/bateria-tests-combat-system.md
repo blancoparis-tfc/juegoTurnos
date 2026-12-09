@@ -1,6 +1,6 @@
 # Batería de tests del sistema de combate (`combat_system.rs`)
 
-> **Estado: ✅ implementada — 27 tests** en `combat_system::tests` (de 125 totales del crate). Cubren el paso [004](../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md): triángulo de rasgos, flanqueo colectivo, fórmula de daño, XP/last-hit y bajas; y el paso [012](../Parte1-Esqueleto/012-sistema-contrataques.md): contraataques. Los números canónicos viven en el [GDD 03 — Combate](../gdd/03-combate.md); aquí se enlazan.
+> **Estado: ✅ implementada — 27 tests** en `combat_system::tests` (de 137 totales del crate). Cubren el paso [004](../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md): triángulo de rasgos, flanqueo colectivo, fórmula de daño, XP/last-hit y bajas; y el paso [012](../Parte1-Esqueleto/012-sistema-contrataques.md): contraataques. Los números canónicos viven en el [GDD 03 — Combate](../gdd/03-combate.md); aquí se enlazan.
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)). Tres figuras son explicativas del andamiaje y quedan exentas: [`combate-andamiaje.svg`](bateria-tests/combate-andamiaje.svg), [`combate-escenario-dorado.svg`](bateria-tests/combate-escenario-dorado.svg) y [`combate-suelo-y-cuesta.svg`](bateria-tests/combate-suelo-y-cuesta.svg).
 
