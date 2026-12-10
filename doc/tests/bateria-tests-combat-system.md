@@ -1,6 +1,6 @@
 # Batería de tests del sistema de combate (`combat_system.rs`)
 
-> **Estado: ✅ implementada — 27 tests** en `combat_system::tests` (de 137 totales del crate). Cubren el paso [004](../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md): triángulo de rasgos, flanqueo colectivo, fórmula de daño, XP/last-hit y bajas; y el paso [012](../Parte1-Esqueleto/012-sistema-contrataques.md): contraataques. Los números canónicos viven en el [GDD 03 — Combate](../gdd/03-combate.md); aquí se enlazan.
+> **Estado: ✅ implementada — 35 tests** en `combat_system::tests` (de 170 totales del crate). Cubren el paso [004](../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md): triángulo de rasgos, flanqueo colectivo, fórmula de daño, XP/last-hit y bajas; el paso [012](../Parte1-Esqueleto/012-sistema-contrataques.md): contraataques; y el paso [014](../Parte1-Esqueleto/014-bono-terreno-ciclo-dia-noche-clima.md) §2: clima y terreno en combate (bloque 6). Los números canónicos viven en el [GDD 03 — Combate](../gdd/03-combate.md) y el [GDD 06 — Entorno](../gdd/06-entorno.md); aquí se enlazan.
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)). Tres figuras son explicativas del andamiaje y quedan exentas: [`combate-andamiaje.svg`](bateria-tests/combate-andamiaje.svg), [`combate-escenario-dorado.svg`](bateria-tests/combate-escenario-dorado.svg) y [`combate-suelo-y-cuesta.svg`](bateria-tests/combate-suelo-y-cuesta.svg).
 
@@ -39,6 +39,8 @@ fn app_combate() -> App {
         .add_message::<EventoAtaque>()
         .add_message::<EventoUnidadEliminada>()
         .init_resource::<MuertesDetectadas>()
+        .init_resource::<TableroTactico>()
+        .init_resource::<EntornoBatalla>()
         .add_systems(Update, (gatillo_ataque, procesar_combate, gestionar_bajas, contador_muertes).chain());
     app
 }
@@ -48,6 +50,7 @@ fn app_combate() -> App {
 - `add_message` registra los dos mensajes; sin eso `MessageReader` panicaría.
 - **`.chain()` es obligatorio**: `procesar_combate` emite `EventoUnidadEliminada` *durante* el mismo frame y `gestionar_bajas` debe consumirlo justo después. Sin orden explícito Bevy elegiría el orden libremente y el despawn dependería de la fortuna.
 - Un App **nuevo por test**: cero filtraciones de estado entre tests.
+- `init_resource::<TableroTactico>()` + `init_resource::<EntornoBatalla>()`: los dos recursos que `procesar_combate` lee desde el doc 014 §2. Arrancan en estado «inocuos» — tablero vacío (todo hex cae al fallback `Llanura`, bono 0) y Despejado (×1.0) — así que las cifras históricas de los bloques 2-5 no cambian; el bloque 6 los pisa a mano con `insertar_terreno`/`fijar_clima`.
 
 ### 2 · El gatillo: el mensaje nace como en el juego
 
@@ -90,13 +93,13 @@ Un segundo lector de `EventoUnidadEliminada` que solo cuenta. Así los tests pue
 
 ### 4 · Helpers de escenario
 
-`spawn_unidad(app, q, r, bando, rasgos, vida, defensa, dano, elevacion)` crea la unidad completa de los 6 componentes que exigen las dos queries de `procesar_combate`; `vida(app, e)` y `xp(app, e)` leen el estado tras el `update()`. La escena de flanqueo es una función compartida (`escena_flanqueo`) para que los 6 tests del bloque 2 solo varíen **el aliado**.
+`spawn_unidad(app, q, r, bando, rasgos, vida, defensa, dano, elevacion)` crea la unidad completa de los 6 componentes que exigen las dos queries de `procesar_combate`; `vida(app, e)` y `xp(app, e)` leen el estado tras el `update()`. La escena de flanqueo es una función compartida (`escena_flanqueo`) para que los 6 tests del bloque 2 solo varíen **el aliado**. El bloque 6 añade tres más: `insertar_terreno(app, q, r, terreno)` escribe la cobertura del defensor en `TableroTactico`, `fijar_clima(app, clima)` fija el clima de `EntornoBatalla` y `escena_duelo(app, rasgo, defensa)` monta el duelo básico (atacante con 25 de daño, defensor con 50 de vida, mismo rasgo en ambos lados → sin ventaja).
 
 Ojo con los 6: `query_info` pide `(&PosicionHex, &PerfilCombate, &Elevacion)` y `query_estado` pide `(&mut Estadisticas, &mut Experiencia)`, ambas `With<Unidad>`. Si falta cualquiera, `get()` falla y el `let Ok(..) else continue` del sistema **descarta el ataque en silencio**: un componente olvidado se manifiesta como «no pasó nada», no como un panic.
 
 ![Escenario dorado del test de ventaja de rasgo: Infantería ataca a Distancia y resta 26 de 50](bateria-tests/combate-escenario-dorado.svg)
 
-## Los 27 tests, por bloque
+## Los 35 tests, por bloque
 
 ### Bloque 1 — Triángulo de rasgos (función pura, sin App)
 
@@ -171,6 +174,21 @@ Escala común (`escena_contraataque`): A en (1,0) `[Distancia]` 25 daño/def 5 y
 | `el_contraataque_no_flanquea` | el aliado de D toca a A pero la defensa de A NO se anula: daño 5 (sería 15 con flanqueo) | [combate-el-contraataque-no-flanquea.svg](bateria-tests/combate-el-contraataque-no-flanquea.svg) |
 | `el_contraataque_se_descarta_si_su_atacante_muere` | baja ajena entre frames: D muere tras encolar y su evento encolado se descarta por la guarda `let Ok(..) else continue` | [combate-el-contraataque-se-descarta-si-su-atacante-muere.svg](bateria-tests/combate-el-contraataque-se-descarta-si-su-atacante-muere.svg) |
 | `el_contraataque_hereda_la_ventaja_de_rasgos` | el triángulo se aplica a la respuesta: round(20×1.25×0.75)−5 = 14 | [combate-el-contraataque-hereda-la-ventaja-de-rasgos.svg](bateria-tests/combate-el-contraataque-hereda-la-ventaja-de-rasgos.svg) |
+
+### Bloque 6 — Entorno en combate (doc 014 §2)
+
+El clima y el terreno entran en `procesar_combate` por dos recursos: `EntornoBatalla` (la lluvia ×0.80 solo muerde a los atacantes con rasgo `[Distancia]`) y `TableroTactico` (bono de cobertura del defensor: Bosque +5, Montana +8, Agua −3; una casilla fuera del tablero cae al fallback `Llanura` con bono 0 — eso ya lo fijan los tests con tablero vacío). Escala común (`escena_duelo`): atacante con 25 de daño en (1,0), defensor con 50 de vida en (0,0), mismo rasgo en ambos lados (sin ventaja) y elevación Llanura; base con Despejado y tablero vacío: daño = 25 − defensa.
+
+| Test | Qué comprueba | Números | Figura |
+|---|---|---|---|
+| `la_lluvia_resta_el_veinte_por_ciento_al_arco` | atacante `[Distancia]` + `Lluvia`: el −20 % del GDD 06 entra en combate | round(25×0.80)−0 = 20 → vida 30 | [combate-la_lluvia_resta_el_veinte_por_ciento_al_arco.svg](bateria-tests/combate-la_lluvia_resta_el_veinte_por_ciento_al_arco.svg) |
+| `la_lluvia_no_toca_el_dano_cuerpo_a_cuerpo` | la rama climática exige `[Distancia]`: el melee pega entero | 25×1.00−0 = 25 → vida 25 | [combate-la_lluvia_no_toca_el_dano_cuerpo_a_cuerpo.svg](bateria-tests/combate-la_lluvia_no_toca_el_dano_cuerpo_a_cuerpo.svg) |
+| `niebla_y_noche_no_tocan_el_dano_en_combate` | la niebla solo recorta alcance (bloque 2 del entorno) y la noche no entra en la fórmula | 25×1.00−0 = 25 → vida 25 | [combate-niebla_y_noche_no_tocan_el_dano_en_combate.svg](bateria-tests/combate-niebla_y_noche_no_tocan_el_dano_en_combate.svg) |
+| `el_bosque_del_defensor_suma_cinco_a_su_defensa` | la cobertura arborea entra en `defensa_efectiva` | 25−(5+5) = 15 → vida 35 | [combate-el_bosque_del_defensor_suma_cinco_a_su_defensa.svg](bateria-tests/combate-el_bosque_del_defensor_suma_cinco_a_su_defensa.svg) |
+| `la_montana_del_defensor_suma_ocho_a_su_defensa` | la roca fortificada: el bono mayor del GDD 06 | 25−(5+8) = 12 → vida 38 | [combate-la_montana_del_defensor_suma_ocho_a_su_defensa.svg](bateria-tests/combate-la_montana_del_defensor_suma_ocho_a_su_defensa.svg) |
+| `el_agua_resta_tres_a_la_defensa_del_defensor` | el vado expuesto penaliza al defensor | 25−(5−3) = 23 → vida 27 | [combate-el_agua_resta_tres_a_la_defensa_del_defensor.svg](bateria-tests/combate-el_agua_resta_tres_a_la_defensa_del_defensor.svg) |
+| `la_defensa_no_baja_de_cero_con_agua` | el `.max(0)` evita defensa negativa: el agua no cura | (2−3).max(0) = 0 → 25 daño → vida 25 | [combate-la_defensa_no_baja_de_cero_con_agua.svg](bateria-tests/combate-la_defensa_no_baja_de_cero_con_agua.svg) |
+| `el_flanqueo_anula_la_cobertura_del_bosque` | el ataque combinado anula armadura **y** terreno (GDD 03/06) | 25−0 = 25 → vida 25 (sin flanqueo serían 35) | [combate-el_flanqueo_anula_la_cobertura_del_bosque.svg](bateria-tests/combate-el_flanqueo_anula_la_cobertura_del_bosque.svg) |
 
 ![El contraataque encola en el update 1 y el cursor lo lee en el update 2: ×0.75 exacto y XP del contraatacante](bateria-tests/combate-contraataque-llega-en-el-update-siguiente.svg)
 
@@ -285,7 +303,6 @@ assert!(app.world().get::<Estadisticas>(atk).is_some());  // y el asesino sí
 
 ## Qué NO cubre todavía
 
-- Lluvia ×0.80 y bonos de terreno defensivo (014): no existen en el código; sus tests llegarán con esos pasos.
 - Arista `Anticaballeria → Caballería`: el [GDD 03](../gdd/03-combate.md) la da por buena pero `tiene_ventaja_rasgo` aún no la implementa (inconsistencia registrada allí mismo).
 - El despawn de la víctima **no** limpia la `ColaIniciativa`: eso es del doc 011 y su test pertenecerá a la batería de `game_systems`.
 - Reparto de XP por contribución: el GDD fija last-hit +50 / impacto +10 y el andamiaje lo prueba tal cual, sin reparto entre los que participaron.
@@ -298,4 +315,5 @@ assert!(app.world().get::<Estadisticas>(atk).is_some());  // y el asesino sí
 
 - Fórmula, triángulo, flanqueo y XP: [GDD 03 — Combate](../gdd/03-combate.md); niveles: [GDD 04](../gdd/04-progresion.md).
 - Geometría del anillo de vecinos que usa el flanqueo: [batería de `hex_grid`](bateria-tests-hex-grid.md) (bloque 3) y [conceptos/hex_grid](../conceptos/hex_grid/readme.md).
-- Pasos implementados: [004 — Sistema de combate y eventos](../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md) y [012 — Sistema de contraataques](../Parte1-Esqueleto/012-sistema-contrataques.md) (bloque 5).
+- Pasos implementados: [004 — Sistema de combate y eventos](../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md), [012 — Sistema de contraataques](../Parte1-Esqueleto/012-sistema-contrataques.md) (bloque 5) y [014 — Bonos de terreno, ciclo día/noche y clima](../Parte1-Esqueleto/014-bono-terreno-ciclo-dia-noche-clima.md) §2 (bloque 6).
+- El estado ambiental que combate lee nace en la [batería de `environment_system`](bateria-tests-environment-system.md) (×0.80 y la tabla de terrenos) y se fija en el [GDD 06 — Entorno](../gdd/06-entorno.md).

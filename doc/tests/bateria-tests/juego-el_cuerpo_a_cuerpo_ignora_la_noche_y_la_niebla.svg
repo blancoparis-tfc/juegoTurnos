@@ -1,0 +1,29 @@
+<svg viewBox="0 0 460 296" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="296" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El cuerpo a cuerpo ignora la noche y la niebla</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">la guarda rango_base &lt;= 1 devuelve el alcance intacto (GDD 06)</text>
+<circle cx="70" cy="118" r="27" fill="none" stroke="#4ade80" stroke-width="2"/>
+<polygon transform="translate(70,118)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<circle cx="70" cy="118" r="6" fill="#38bdf8"/>
+<polygon transform="translate(96,118)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<circle cx="96" cy="118" r="6" fill="#f87171"/>
+<line x1="76" y1="98" x2="88" y2="98" stroke="#f59e0b" stroke-width="2"/>
+<polygon points="96,98 86,93 86,103" fill="#f59e0b"/>
+<text x="104" y="102" font-size="9" fill="#f59e0b">EventoAtaque</text>
+<text x="70" y="152" font-size="8" fill="#38bdf8" text-anchor="middle">soldado</text>
+<text x="112" y="152" font-size="8" fill="#f87171" text-anchor="middle">enemiga</text>
+<text x="24" y="188" font-size="9" fill="#4ade80">rango_efectivo(1) = 1 · distancia 1 &lt;= 1 -&gt; golpea</text>
+<text x="24" y="201" font-size="9" fill="#94a3b8">el melee no depende del clima: su alcance ya es 1</text>
+<rect x="300" y="70" width="135" height="50" rx="8" fill="#0f172a" stroke="#60a5fa" stroke-width="2"/>
+<text x="367" y="92" font-size="11" fill="#60a5fa" text-anchor="middle" font-weight="bold">Noche + Niebla</text>
+<text x="367" y="110" font-size="10" fill="#94a3b8" text-anchor="middle">guarda: rango 1 -&gt; 1</text>
+<text x="300" y="145" font-size="9" fill="#94a3b8">la primera rama del</text>
+<text x="300" y="158" font-size="9" fill="#94a3b8">metodo lo blindaja:</text>
+<text x="300" y="171" font-size="9" fill="#94a3b8">no se recorta lo que ya es 1</text>
+<rect x="20" y="214" width="420" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="226" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="242" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">PA == 1 · Ataques == 1</text>
+<text x="34" y="256" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">ultimo == (activa, enemiga) · sin mover</text>
+<text x="16" y="277" font-size="9" fill="#94a3b8">test: el_cuerpo_a_cuerpo_ignora_la_noche_y_la_niebla</text>
+<text x="16" y="289" font-size="9" fill="#64748b">game_systems.rs · bloque 9 (alcance efectivo)</text>
+</svg>

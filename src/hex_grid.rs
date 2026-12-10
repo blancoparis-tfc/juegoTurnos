@@ -242,6 +242,7 @@ pub enum TipoTerreno {
     Bosque,
     Montana,
     Casa,
+    Agua,
 }
 
 #[cfg(test)]
@@ -755,9 +756,11 @@ mod tests {
         let origen = HexCoord::new(1, 1);
         let por_rango: HashSet<HexCoord> =
             origen.obtener_casillas_en_rango(1).into_iter().collect();
-        let vecinos: HashSet<HexCoord> =
-            origen.obtener_todos_los_vecinos().into_iter().collect();
-        assert_eq!(por_rango, vecinos, "N=1 debe coincidir con obtener_todos_los_vecinos");
+        let vecinos: HashSet<HexCoord> = origen.obtener_todos_los_vecinos().into_iter().collect();
+        assert_eq!(
+            por_rango, vecinos,
+            "N=1 debe coincidir con obtener_todos_los_vecinos"
+        );
     }
 
     /// La fórmula del concepto (discos-y-anillos-de-rango.md) sin centro: 3N(N+1)
@@ -766,7 +769,11 @@ mod tests {
     #[test]
     fn rango_cuenta_las_casillas_del_disco_sin_centro() {
         let origen = HexCoord::new(1, 1);
-        assert_eq!(origen.obtener_casillas_en_rango(0).len(), 0, "alcance 0: disco vacío");
+        assert_eq!(
+            origen.obtener_casillas_en_rango(0).len(),
+            0,
+            "alcance 0: disco vacío"
+        );
         for (n, esperado) in [(1, 6usize), (2, 18), (3, 36), (4, 60)] {
             assert_eq!(
                 origen.obtener_casillas_en_rango(n).len(),
@@ -781,7 +788,11 @@ mod tests {
     /// devuelta está a distancia ≥ 1 (ni el centro ni casillas fuera del radio).
     #[test]
     fn rango_nunca_incluye_el_centro() {
-        for origen in [HexCoord::new(0, 0), HexCoord::new(1, 1), HexCoord::new(-2, 3)] {
+        for origen in [
+            HexCoord::new(0, 0),
+            HexCoord::new(1, 1),
+            HexCoord::new(-2, 3),
+        ] {
             for n in 1..=4u32 {
                 let casillas = origen.obtener_casillas_en_rango(n);
                 assert!(
@@ -808,9 +819,14 @@ mod tests {
                 .into_iter()
                 .filter(|c| *c != origen)
                 .collect();
-            let obtenido: HashSet<HexCoord> =
-                origen.obtener_casillas_en_rango(n as u32).into_iter().collect();
-            assert_eq!(obtenido, esperado, "el bucle y el predicado difieren en N={n}");
+            let obtenido: HashSet<HexCoord> = origen
+                .obtener_casillas_en_rango(n as u32)
+                .into_iter()
+                .collect();
+            assert_eq!(
+                obtenido, esperado,
+                "el bucle y el predicado difieren en N={n}"
+            );
         }
     }
 
@@ -826,7 +842,10 @@ mod tests {
             .map(|c| base + c)
             .collect();
         let obtenido: HashSet<HexCoord> = base.obtener_casillas_en_rango(2).into_iter().collect();
-        assert_eq!(obtenido, trasladado, "el disco debe trasladarse rígidamente con la base");
+        assert_eq!(
+            obtenido, trasladado,
+            "el disco debe trasladarse rígidamente con la base"
+        );
         assert!(
             obtenido.iter().all(|c| c.q + c.r + c.s == 0),
             "alguna casilla del rango rompe el invariante q + r + s = 0"

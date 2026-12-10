@@ -4,6 +4,7 @@
 //   * `dibujar_tablero_inicial` (Startup) pinta el suelo una sola vez.
 //   * `sincronizar_visuales_unidades` (Update) recoloca las unidades cuando se mueven.
 use crate::combat_system::PerfilCombate;
+use crate::environment_system::EntornoBatalla;
 use crate::game_systems::{
     ColaIniciativa, EventoOrdenMovimiento, PosicionHex, PuntosAccion, TableroTactico, Unidad,
 }; // la posición real vive ahí, no en este archivo
@@ -202,9 +203,10 @@ pub fn actualizar_indicadores_rango(
     >,
     cola: Res<ColaIniciativa>,
     tablero: Res<TableroTactico>,
+    entorno: Res<EntornoBatalla>,
 ) {
     // Optimización: si ninguna unidad se movió ni gastó PA, y la cola no cambió, no hacemos nada
-    if q_cambios.is_empty() && !cola.is_changed() {
+    if q_cambios.is_empty() && !cola.is_changed() && !entorno.is_changed() {
         // Traz: deja rastro en el log cada vez que el sistema se salta el trabajo.
         // Útil al depurar por qué los anillos de movimiento no se refrescan:
         // si esta línea aparece constantemente, es que nadie movió unidades,
@@ -304,6 +306,7 @@ pub fn actualizar_indicadores_rango(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::environment_system::MomentoDia;
     use bevy::MinimalPlugins;
 
     // ---- Andamiaje de test ----------------------------------------------------
@@ -907,10 +910,15 @@ mod tests {
     // disco rojo por rango se fija en el bloque 4.c.
 
     /// App con el sistema de indicadores montado: el Startup de `tablero_listo`
-    /// rellena el mapa logico 3x3, y aqui se suma la cola de iniciativa vacia.
+    /// rellena el mapa logico 3x3, aqui se suma la cola de iniciativa vacia y
+    /// `EntornoBatalla` — el sistema lo firma desde el plan 062 (la guarda pasa a
+    /// `q_cambios.is_empty() && !cola.is_changed() && !entorno.is_changed()`).
+    /// Arranca en Día·Despejado y los anillos pintan el rango **crudo**, así que
+    /// las cifras de los bloques 4/4.b/4.c no cambian con este recurso.
     fn app_indicadores() -> App {
         let mut app = tablero_listo();
         app.init_resource::<ColaIniciativa>()
+            .init_resource::<EntornoBatalla>()
             .add_systems(Update, actualizar_indicadores_rango);
         app
     }
@@ -1019,6 +1027,16 @@ mod tests {
             .iter(app.world())
             .map(|(_, t)| t.translation)
             .collect()
+    }
+
+    /// Las **entidades** de todos los anillos (bloque 4.d): la reconstrucción por
+    /// cambio de entorno se prueba por identidad, no por posición — los anillos
+    /// viejos se despawnean y nacen otros nuevos en las mismas casillas, así que
+    /// contar no basta. `Entity` lleva generación, por eso compararlas es estable
+    /// aunque Bevy recicle el slot de un despawn.
+    fn entidades_anillos(app: &mut App) -> Vec<Entity> {
+        let mut query = app.world_mut().query::<(Entity, &IndicadorRango)>();
+        query.iter(app.world()).map(|(e, _)| e).collect()
     }
 
     /// Ruta rapida: si nada cambio (posiciones, PA ni cola), el sistema sale sin
@@ -1437,6 +1455,97 @@ mod tests {
                 .iter()
                 .any(|t| casi_iguales(t.x, aliada.x) && casi_iguales(t.y, aliada.y)),
             "la casilla de la aliada queda sin anillo"
+        );
+    }
+
+    // ---- Bloque 4.d: el indicador reacciona al entorno (doc 014 §3, plan 062) ----
+    // Desde el 062 `actualizar_indicadores_rango` firma `Res<EntornoBatalla>` y su
+    // guarda pasa a `q_cambios.is_empty() && !cola.is_changed() && !entorno.is_changed()`:
+    // mutar el entorno — lo que hace `actualizar_entorno_ronda` cuando cae la noche —
+    // reconstruye los anillos aunque ninguna unidad se haya movido. El disco rojo
+    // **aún no** lee `calcular_rango_efectivo`: sigue pintando el `rango_ataque` crudo
+    // (mitad visual pendiente del doc 014 §3); el segundo test de este bloque
+    // fotografía ese estado y fallará a propósito cuando alguien lo cable.
+
+    /// La rama nueva de la guarda: entorno mutado sin que nada más cambie → los 6
+    /// anillos se despawnean y nacen 6 nuevos en las mismas posiciones. Se observa
+    /// por identidad de `Entity` (con generación: inmune al reciclado de Bevy),
+    /// porque la geometría no cambia — si solo se contaran los anillos, una ruta
+    /// rápida que se saltara el redibujado pasaría el test.
+    #[test]
+    fn el_cambio_de_entorno_reconstruye_los_anillos() {
+        let mut app = app_indicadores();
+        unidad_en(&mut app, HexCoord::new(0, 1), 2);
+        app.update(); // fotograma 1: nacen los 6 anillos de la vecindad
+
+        let antes = entidades_anillos(&mut app);
+        let antes_pos = posiciones_anillos(&mut app);
+        assert_eq!(antes.len(), 6, "la unidad activa rodea sus 6 vecinos");
+
+        // El disparador del test: SOLO cambia el entorno (ni unidades, ni cola).
+        app.world_mut()
+            .resource_mut::<EntornoBatalla>()
+            .momento = MomentoDia::Noche;
+        app.update(); // fotograma 2: la guarda se dispara por `entorno.is_changed()`
+
+        let despues = entidades_anillos(&mut app);
+        let despues_pos = posiciones_anillos(&mut app);
+        assert_eq!(
+            despues.len(),
+            6,
+            "la reconstrucción deja los mismos 6 anillos"
+        );
+        assert!(
+            despues.iter().all(|e| !antes.contains(e)),
+            "los 6 viejos se despawnean: nacen entidades nuevas"
+        );
+        // La geometría no cambia: el anillo aún pinta el rango crudo (el recorte
+        // nocturno visual es la mitad pendiente del doc 014 §3).
+        assert_eq!(
+            antes_pos.len(),
+            despues_pos.len(),
+            "mismos anillos redibujados"
+        );
+        for t in &antes_pos {
+            assert!(
+                despues_pos.iter().any(|o| casi_iguales(o.x, t.x)
+                    && casi_iguales(o.y, t.y)
+                    && casi_iguales(o.z, t.z)),
+                "cada anillo redibujado cae donde estaba el viejo"
+            );
+        }
+    }
+
+    /// Fotografía del estado pendiente (mitad visual del doc 014 §3): de noche el
+    /// anillo rojo **todavía no** se recorta — sigue pintando el `rango_ataque`
+    /// crudo del perfil. Este test falla a propósito cuando alguien cable
+    /// `calcular_rango_efectivo` en el sistema de indicadores: habrá que
+    /// invertirlo a «el anillo se recorta» (precedente:
+    /// `la_casa_no_otorga_bono_plano_de_defensa` de la batería de entorno).
+    #[test]
+    fn de_noche_el_anillo_rojo_sigue_el_rango_crudo() {
+        let mut app = app_indicadores();
+        // Noche ANTES del primer update: el sistema pinta con el entorno ya caído.
+        app.world_mut()
+            .resource_mut::<EntornoBatalla>()
+            .momento = MomentoDia::Noche;
+        unidad_en_con_rango(&mut app, HexCoord::new(0, 1), 2, 2); // arquero: rango 2
+        ficha_en(&mut app, HexCoord::new(2, 0), 2, false); // enemiga a distancia 2
+
+        app.update();
+
+        let (cian, rojo) = anillos_por_color(&mut app);
+        assert_eq!(cian.len(), 6, "el cian sigue siendo solo la vecindad");
+        assert_eq!(
+            rojo.len(),
+            1,
+            "de noche el anillo rojo aún no se recorta: sigue el rango crudo 2"
+        );
+        let enemiga = HexCoord::new(2, 0).a_pixel(RADIO_HEXAGONO);
+        assert!(
+            rojo.iter()
+                .any(|t| casi_iguales(t.x, enemiga.x) && casi_iguales(t.y, enemiga.y)),
+            "el rojo cae sobre (2,0), a distancia 2: la lógica recorta, el disco aún no"
         );
     }
 }

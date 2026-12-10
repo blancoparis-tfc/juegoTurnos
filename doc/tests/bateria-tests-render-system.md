@@ -1,6 +1,6 @@
 # Batería de tests de `render_system.rs`
 
-> **Estado: ✅ implementada — 31 tests** en `render_system::tests` (de 137 totales del crate), en 4 bloques: el nacimiento del mapa de prueba (`dibujar_tablero_inicial`, Startup, 6 tests), la sincronización de fichas (`sincronizar_visuales_unidades`, Update, 4 tests), el *mouse picking* (`detectar_clic_tablero`, 8 tests reescritos el 2026-12-05 sobre el contrato del 007) y los indicadores de rango (`actualizar_indicadores_rango`, Update: 6 tests del plan 037 + 4 tests por bando del plan 045 + **3 tests del disco rojo del 013**, 2026-12-10: el anillo rojo ya no es solo vecindad — alcanza a todo enemigo con `distancia ≤ rango_ataque`). Qué es exactamente el «sprite» que se sincroniza está en [`el-sprite.md`](../conceptos/ecs/el-sprite.md).
+> **Estado: ✅ implementada — 33 tests** en `render_system::tests` (de 170 totales del crate), en 4 bloques: el nacimiento del mapa de prueba (`dibujar_tablero_inicial`, Startup, 6 tests), la sincronización de fichas (`sincronizar_visuales_unidades`, Update, 4 tests), el *mouse picking* (`detectar_clic_tablero`, 8 tests reescritos el 2026-12-05 sobre el contrato del 007) y los indicadores de rango (`actualizar_indicadores_rango`, Update: 6 tests del plan 037 + 4 tests por bando del plan 045 + **3 tests del disco rojo del 013**, 2026-12-10: el anillo rojo ya no es solo vecindad — alcanza a todo enemigo con `distancia ≤ rango_ataque` + **2 tests del 062**, 2026-12-11: la guarda reacciona al cambio de `EntornoBatalla` y el anillo rojo fotografía que aún no lee el alcance efectivo). Qué es exactamente el «sprite» que se sincroniza está en [`el-sprite.md`](../conceptos/ecs/el-sprite.md).
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)).
 >
@@ -257,11 +257,37 @@ mapa a distancia 2 y sirve de testigo vacía. El andamiaje suma `unidad_en_con_r
 > solo se cumple en el hex central (0,1); los tests que usan (0,0) y (1,1) assertion sus
 > conteos exactos (3 y 4) a propósito: fijan el filtro del mapa.
 
+### Bloque 4.d — El indicador reacciona al entorno (guarda, doc 014 §3, plan 062)
+
+Desde el 062 `actualizar_indicadores_rango` firma `Res<EntornoBatalla>` y su guarda pasa a
+`q_cambios.is_empty() && !cola.is_changed() && !entorno.is_changed()`: mutar el entorno —
+lo que hace `actualizar_entorno_ronda` cuando cae la noche — reconstruye los anillos
+aunque ninguna unidad se haya movido. **Ojo**: el disco rojo **aún no** lee
+`calcular_rango_efectivo`; sigue pintando el `rango_ataque` crudo. La mitad visual del
+doc 014 §3 (anillos que se recortan de noche) es el paso pendiente que este bloque
+fotografía. Escala común: activa en **(0,1)** —el centro del 3×3— y el helper nuevo
+`entidades_anillos()` compara identidades de `Entity` (con generación, inmune al
+reciclado de Bevy) porque la geometría no cambia.
+
+| Test | Qué comprueba | Por qué importa | Figura |
+|---|---|---|---|
+| `el_cambio_de_entorno_reconstruye_los_anillos` | Entorno mutado (Día→Noche) sin mover nada: los 6 anillos se despawnean y nacen 6 nuevos en las mismas posiciones | Fija la rama nueva de la guarda: si `!entorno.is_changed()` faltara, la caída de la noche no redibujaría nada y el cableado futuro del alcance efectivo no se dispararía; se observa por identidad de entidades porque la geometría aún no cambia | [render-el_cambio_de_entorno_reconstruye_los_anillos.svg](bateria-tests/render-el_cambio_de_entorno_reconstruye_los_anillos.svg) |
+| `de_noche_el_anillo_rojo_sigue_el_rango_crudo` | Arquero rango 2 + enemiga en (2,0) a distancia 2 + Noche: siguen 6 cian y 1 rojo sobre (2,0) | Fotografía del estado pendiente: el anillo aún no lee el alcance efectivo. Fallará **a propósito** cuando alguien cable `calcular_rango_efectivo` — entonces se invierte a «el anillo se recorta» (precedente: `la_casa_no_otorga_bono_plano_de_defensa`) | [render-de_noche_el_anillo_rojo_sigue_el_rango_crudo.svg](bateria-tests/render-de_noche_el_anillo_rojo_sigue_el_rango_crudo.svg) |
+
+![El cambio de entorno reconstruye los anillos](bateria-tests/render-el_cambio_de_entorno_reconstruye_los_anillos.svg)
+
+*`el_cambio_de_entorno_reconstruye_los_anillos`: al mutar `EntornoBatalla` sin mover ninguna unidad, los 6 anillos viejos se despawnean y nacen 6 nuevos en las mismas casillas — la guarda `!entorno.is_changed()` es la que dispara el redibujado; la identidad de entidades es la prueba.*
+
+![De noche el anillo rojo aún pinta el rango crudo](bateria-tests/render-de_noche_el_anillo_rojo_sigue_el_rango_crudo.svg)
+
+*`de_noche_el_anillo_rojo_sigue_el_rango_crudo`: de noche el anillo rojo cae igual sobre la enemiga a distancia 2 — el disco aún no lee `calcular_rango_efectivo`; el anillo verde punteado marca el recorte que el doc 014 §3 pide y que este test fotografía como pendiente.*
+
 ## Qué NO cubre todavía
 
 - **El factor `0.94` de `RegularPolygon`** (el hueco entre hexágonos de 005): es detalle visual de la malla; se valida en ventana, no por handle equality. El doc 048 lo eliminará al pasar a losetas Kenney texturizadas.
 - **`Without<RutaMovimientoVisual>`** (doc 042): la consulta del sistema tendrá que excluir fichas en animación cuando ese componente exista; hoy no existe y no hay nada que assertion.
 - **Materiales con textura** (doc 048), **niebla de guerra** (doc 043) y **minimapa** (docs 044-047) no existen todavía en `render_system.rs`; cuando se implementen, heredará bloque propio en esta batería. Los **indicadores de rango** (docs 008/013) ya tienen su bloque 4 y el sistema está registrado en `Update` de `main.rs` (plan 037); lo que falta del doc 008 es la selección visual de unidad (resaltado de la ficha, no de sus casillas).
+- **El alcance efectivo en los anillos** (doc 014 §3, mitad visual): el anillo rojo pinta el `rango_ataque` **crudo** — de noche o con niebla no se recorta al alcance efectivo de `EntornoBatalla`. `de_noche_el_anillo_rojo_sigue_el_rango_crudo` fotografía ese estado y fallará cuando se cable `calcular_rango_efectivo` (habrá que invertirlo a propósito). La mitad lógica ya está: bloque 9 de la batería de `game_systems` (plan 061) — la orden nocturna del arquero a distancia 2 se descarta ahí.
 - **Zoom de la cámara en el picking**: `viewport_to_world_2d` lo aplica solo, pero forzar un zoom headless depende de cómo `Projection` rellena `clip_from_view` sin render world; no vale la pena simular el resto antes de tener cámara real (doc 024).
 - **Ratón derecho, arrastrar selección o clic mantenido**: `detectar_clic_tablero` solo escucha el flanco de `MouseButton::Left`; la UI contextual llegará con documentos propios.
 - **Lo que hace el consumidor de la orden**: los 8 tests del bloque 3 afirman la *emisión* del mensaje; que `sistema_movimiento_tactico` lo valide (existe, es vecino, hay PA) se testea en la [batería de `game_systems`](bateria-tests-game-systems.md).
@@ -274,6 +300,7 @@ mapa a distancia 2 y sirve de testigo vacía. El andamiaje suma `unidad_en_con_r
 - **Doc 024 (cámara)**: `camara_desplazada_cambia_la_orden_emitida` prueba que el picking sigue a la cámara; cuando exista la cámara real de la app, estos tests siguen valiendo porque montan la suya propia.
 - **Doc 042 (animación de desplazamiento)**: `sin_cambio_no_vuelve_a_mover` deja probado el contrato `Changed<>` sobre el que se apoyará `animar_desplazamiento_unidades`; el bloque 4 depende del mismo disparador para redibujar los anillos tras un movimiento.
 - **Docs 008/013 (anillos de rango)**: el bloque 4 fija el contrato completo de `actualizar_indicadores_rango` — ruta rápida, cola vacía, sin PA, filtrado por el mapa lógico y, desde el 045, el color por ocupante (cian mover / rojo atacar / aliado bloqueado); desde el 013 el rojo recorre todo el disco `rango_ataque` (bloque 4.c). Está registrado en la cadena `Update` de `main.rs` desde el plan 037. Pendiente del doc 008: la selección visual de la unidad activa.
+- **Doc 014 §3 (alcance efectivo, plan 062)**: el bloque 4.d fija que la guarda del indicador reacciona al cambio de `EntornoBatalla` (`el_cambio_de_entorno_reconstruye_los_anillos`) y fotografía que el disco rojo **aún no** lee el alcance efectivo (`de_noche_el_anillo_rojo_sigue_el_rango_crudo`). La mitad lógica del 014 §3 vive en el bloque 9 de la [batería de `game_systems`](bateria-tests-game-systems.md); la mitad visual (anillos que se recortan de noche) es el paso pendiente que estos dos tests marcan.
 - **Planes 044/045 (ocupación por bando)**: el anillo rojo es el espejo visual del `EventoAtaque` que emite `sistema_movimiento_tactico` al clicar un enemigo alcanzable (adyacente o dentro de `rango_ataque`, bloque 8 de `game_systems`) — la misma decisión (comparar `PerfilCombate.bando_jugador`) testada en los bloques 6 y 8 de `game_systems` y 4.b/4.c de aquí.
 - **Docs 044-047 (minimapa)**: consumen `RADIO_HEXAGONO` y `a_pixel` exportados desde este módulo; los asserts de posiciones garantizan que la escala del minimapa no puede divergir del tablero. La segunda cámara ya tiene test: `dos_camaras_no_emite_orden` documenta hoy el `.single()` que habrá que resolver cuando el minimapa exista.
 - **Doc 048 (Kenney hex pack)**: cambiará los `ColorMaterial` por texturas; los tests de handles compartidos y componentes seguirán valiendo, los de color exacto se actualizarán a propósito (como se documentó con `obtener_vecino_envuelve_la_direccion` en la batería de `hex_grid`).

@@ -1,0 +1,35 @@
+<svg viewBox="0 0 460 296" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="296" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El cambio de entorno reconstruye los anillos</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">la guarda !entorno.is_changed() dispara el redibujado sin mover unidades</text>
+<polygon transform="translate(150,118)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<circle cx="150" cy="118" r="6" fill="#38bdf8"/>
+<circle cx="196" cy="118" r="15" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(196,118)" points="0,-11 9.5,-5.5 9.5,5.5 0,11 -9.5,5.5 -9.5,-5.5" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+<circle cx="173" cy="78" r="15" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(173,78)" points="0,-11 9.5,-5.5 9.5,5.5 0,11 -9.5,5.5 -9.5,-5.5" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+<circle cx="127" cy="78" r="15" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(127,78)" points="0,-11 9.5,-5.5 9.5,5.5 0,11 -9.5,5.5 -9.5,-5.5" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+<circle cx="104" cy="118" r="15" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(104,118)" points="0,-11 9.5,-5.5 9.5,5.5 0,11 -9.5,5.5 -9.5,-5.5" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+<circle cx="127" cy="158" r="15" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(127,158)" points="0,-11 9.5,-5.5 9.5,5.5 0,11 -9.5,5.5 -9.5,-5.5" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+<circle cx="173" cy="158" r="15" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(173,158)" points="0,-11 9.5,-5.5 9.5,5.5 0,11 -9.5,5.5 -9.5,-5.5" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+<text x="150" y="186" font-size="9" fill="#38bdf8" text-anchor="middle">6 anillos cian: las 6 vecinas del centro</text>
+<rect x="300" y="70" width="130" height="56" rx="8" fill="#0f172a" stroke="#60a5fa" stroke-width="2"/>
+<text x="365" y="90" font-size="12" fill="#60a5fa" text-anchor="middle" font-weight="bold">Dia -&gt; Noche</text>
+<text x="365" y="106" font-size="9" fill="#94a3b8" text-anchor="middle">solo cambia el entorno:</text>
+<text x="365" y="119" font-size="9" fill="#94a3b8" text-anchor="middle">ni unidades ni cola</text>
+<text x="300" y="150" font-size="9" fill="#94a3b8">los 6 viejos se despawnean</text>
+<text x="300" y="163" font-size="9" fill="#94a3b8">y nacen 6 nuevos en las</text>
+<text x="300" y="176" font-size="9" fill="#94a3b8">mismas casillas</text>
+<text x="24" y="196" font-size="9" fill="#4ade80">identidad de entidades: la prueba de que redibuja</text>
+<text x="24" y="209" font-size="9" fill="#94a3b8">la geometria no cambia: el disco aun pinta el rango crudo</text>
+<rect x="20" y="218" width="420" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="230" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="244" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">entidades(anillos): 6 nuevas · 0 viejas · mismas posiciones</text>
+<text x="34" y="256" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">PA == 2 · sin mover</text>
+<text x="16" y="277" font-size="9" fill="#94a3b8">test: el_cambio_de_entorno_reconstruye_los_anillos</text>
+<text x="16" y="289" font-size="9" fill="#64748b">render_system.rs · bloque 4.d (plan 062)</text>
+</svg>

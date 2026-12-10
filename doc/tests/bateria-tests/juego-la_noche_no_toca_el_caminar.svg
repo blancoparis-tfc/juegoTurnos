@@ -1,0 +1,26 @@
+<svg viewBox="0 0 460 296" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="296" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La noche no toca el caminar</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">CASO B: el movimiento es paso a paso y no lee EntornoBatalla</text>
+<polygon transform="translate(70,118)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<circle cx="70" cy="118" r="6" fill="#38bdf8"/>
+<polygon transform="translate(96,118)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="74" y1="98" x2="88" y2="98" stroke="#f59e0b" stroke-width="2"/>
+<polygon points="96,98 86,93 86,103" fill="#f59e0b"/>
+<text x="104" y="102" font-size="9" fill="#f59e0b">paso (1 PA)</text>
+<text x="83" y="152" font-size="8" fill="#94a3b8" text-anchor="middle">unidad -&gt; casilla vacia</text>
+<text x="24" y="188" font-size="9" fill="#4ade80">distancia 1 == 1 -&gt; mueve · PA 2 -&gt; 1</text>
+<text x="24" y="201" font-size="9" fill="#94a3b8">el alcance efectivo abre/cierra el ataque, no el caminar</text>
+<rect x="300" y="70" width="130" height="50" rx="8" fill="#0f172a" stroke="#60a5fa" stroke-width="2"/>
+<text x="365" y="92" font-size="13" fill="#60a5fa" text-anchor="middle" font-weight="bold">Noche</text>
+<text x="365" y="110" font-size="10" fill="#94a3b8" text-anchor="middle">sin efecto en CASO B</text>
+<text x="300" y="145" font-size="9" fill="#94a3b8">de noche tambien</text>
+<text x="300" y="158" font-size="9" fill="#94a3b8">se camina al vecino:</text>
+<text x="300" y="171" font-size="9" fill="#94a3b8">el tablero no se congela</text>
+<rect x="20" y="214" width="420" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="226" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="242" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">pos(activa) == destino · PA == 1</text>
+<text x="34" y="256" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">AtaquesDetectados.cantidad == 0</text>
+<text x="16" y="277" font-size="9" fill="#94a3b8">test: la_noche_no_toca_el_caminar</text>
+<text x="16" y="289" font-size="9" fill="#64748b">game_systems.rs · bloque 9 (alcance efectivo)</text>
+</svg>

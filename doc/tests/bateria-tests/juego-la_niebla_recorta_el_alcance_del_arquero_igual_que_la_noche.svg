@@ -1,0 +1,28 @@
+<svg viewBox="0 0 460 296" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="296" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="12" fill="#f8fafc" font-weight="bold">La niebla recorta el alcance del arquero igual que la noche</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">Dia + Niebla: el mismo recorte de alcance (GDD 06), la orden cae</text>
+<circle cx="70" cy="118" r="56" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4"/>
+<circle cx="70" cy="118" r="27" fill="none" stroke="#4ade80" stroke-width="2"/>
+<polygon transform="translate(70,118)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<circle cx="70" cy="118" r="6" fill="#38bdf8"/>
+<polygon transform="translate(188,118)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<circle cx="188" cy="118" r="6" fill="#f87171"/>
+<text x="70" y="152" font-size="8" fill="#38bdf8" text-anchor="middle">arquero</text>
+<text x="188" y="152" font-size="8" fill="#f87171" text-anchor="middle">enemiga</text>
+<text x="188" y="92" font-size="8" fill="#f87171" text-anchor="middle">distancia 2</text>
+<text x="24" y="188" font-size="9" fill="#4ade80">anillo verde: alcance efectivo (1)</text>
+<text x="24" y="201" font-size="9" fill="#94a3b8">anillo gris: rango base 2, recortado por la niebla</text>
+<rect x="300" y="70" width="130" height="50" rx="8" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+<text x="365" y="92" font-size="13" fill="#94a3b8" text-anchor="middle" font-weight="bold">Niebla</text>
+<text x="365" y="110" font-size="10" fill="#94a3b8" text-anchor="middle">rango 2 -&gt; 1</text>
+<text x="300" y="145" font-size="9" fill="#94a3b8">la niebla densa</text>
+<text x="300" y="158" font-size="9" fill="#94a3b8">aplica el mismo recorte</text>
+<text x="300" y="171" font-size="9" fill="#94a3b8">que la noche</text>
+<rect x="20" y="214" width="420" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="226" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="242" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">pos(activa) == origen · PA == 2</text>
+<text x="34" y="256" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">AtaquesDetectados.cantidad == 0</text>
+<text x="16" y="277" font-size="9" fill="#94a3b8">test: la_niebla_recorta_el_alcance_del_arquero_igual_que_la_noche</text>
+<text x="16" y="289" font-size="9" fill="#64748b">game_systems.rs · bloque 9 (alcance efectivo)</text>
+</svg>

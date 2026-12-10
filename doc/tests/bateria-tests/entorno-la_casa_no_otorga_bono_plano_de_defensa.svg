@@ -1,0 +1,20 @@
+<svg viewBox="0 0 460 276" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="276" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La casa no otorga bono plano de defensa</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">obtener_bono_defensa_terreno(Casa) == 0 — fotografia del estado actual</text>
+<polygon transform="translate(90,120)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#78350f" stroke="#f59e0b" stroke-width="1.5"/>
+<rect x="84" y="118" width="12" height="10" fill="#f59e0b"/>
+<polygon points="90,110 82,118 98,118" fill="#f59e0b"/>
+<text x="90" y="152" font-size="9" fill="#f59e0b" text-anchor="middle">Casa</text>
+<text x="170" y="132" font-size="30" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace" font-weight="bold">0</text>
+<text x="230" y="96" font-size="10" fill="#f59e0b" font-weight="bold">NO es cifra del GDD</text>
+<text x="230" y="116" font-size="10" fill="#94a3b8">el GDD 01 solo le da renta (10 oro/ronda)</text>
+<text x="230" y="136" font-size="10" fill="#94a3b8">«+20 % defensa a Inf. Ligera guarnecida»</text>
+<text x="230" y="152" font-size="10" fill="#94a3b8">es concepto futuro (GDD 12) y la auditoria</text>
+<text x="230" y="168" font-size="10" fill="#94a3b8">del diseno la marco como arista abandonada</text>
+<rect x="20" y="188" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="200" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="216" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">obtener_bono_defensa_terreno(Casa) == 0</text>
+<text x="16" y="238" font-size="9" fill="#94a3b8">test: la_casa_no_otorga_bono_plano_de_defensa</text>
+<text x="16" y="251" font-size="9" fill="#64748b">environment_system.rs · bloque 4 (bono de terreno)</text>
+</svg>

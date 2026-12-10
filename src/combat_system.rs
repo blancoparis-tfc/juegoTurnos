@@ -1,4 +1,5 @@
-use crate::game_systems::{Estadisticas, PosicionHex, Unidad};
+use crate::environment_system::{EntornoBatalla, obtener_bono_defensa_terreno};
+use crate::game_systems::{Estadisticas, PosicionHex, TableroTactico, Unidad};
 use crate::hex_grid::HexCoord;
 use bevy::prelude::*;
 use std::collections::HashSet;
@@ -97,6 +98,8 @@ pub fn procesar_combate(
     query_info: Query<(&PosicionHex, &PerfilCombate, &Elevacion), With<Unidad>>,
     // Consultamos datos mutables para aplica daño y xp
     mut query_estado: Query<(&mut Estadisticas, &mut Experiencia), With<Unidad>>,
+    tablero: Res<TableroTactico>, // <- Para consultar el terreno del defensor
+    entorno: Res<EntornoBatalla>, // <- Para consulta lluvia/ noche
 ) {
     // .read() entrega solo los eventos no consumidos por este sistema (cursor propio)
     for evento in eventos_ataque.read() {
@@ -133,13 +136,27 @@ pub fn procesar_combate(
             tracing::trace!("⛰️ ¡Bono de altura aplicado! (+15%)")
         }
 
-        // 3. Penalización por Contraataque (-25% de potencia por defenderse)
+        // 3. Penalización climática para ataques a distancia (Lluvia = -20%)
+        if perfil_atk.rasgos.contains(&RasgoCombate::Distancia) {
+            multiplicador_dano *= entorno.multiplicador_dano_distancia();
+        }
+        // 4. Penalización por Contraataque (-25% de potencia por defenderse)
 
         if evento.es_contraataque {
             multiplicador_dano *= 0.75
         }
 
-        // 4. Flanqueo Colectivo (Sección 6 del GDD: aliados con distinto rasgo rodeando al objetivo)
+        // 5. Cálculo de Defensa: Defensa Base + Bono de Terreno (Bosque/Montaña/Agua)
+
+        let terreno_defensor = tablero
+            .casillas
+            .get(&pos_def.0)
+            .copied()
+            .unwrap_or(crate::hex_grid::TipoTerreno::Llanura);
+
+        let bono_terreno = obtener_bono_defensa_terreno(terreno_defensor);
+
+        // 6. Flanqueo Colectivo (Sección 6 del GDD: aliados con distinto rasgo rodeando al objetivo)
         // pos_def.0 extrae el HexCoord dentro de la tuple struct PosicionHex
         let flanqueado = if !evento.es_contraataque {
             verificar_flanqueo_colectivo(
@@ -153,10 +170,13 @@ pub fn procesar_combate(
         };
 
         let defensa_efectiva = if flanqueado {
-            tracing::info!("🛡️💥 ¡Ataque Combinado! Defensa del enemigo anulada.");
-            0 // Anula los bonos defensivos
+            tracing::info!(
+                "🛡️💥 ¡Ataque Combinado! Anula defensa base y cobertura de {:?}.",
+                terreno_defensor
+            );
+            0 // El flanqueo anula tanto la armadura como la cobertura del bosque
         } else {
-            perfil_def.defensa_base
+            (perfil_def.defensa_base + bono_terreno).max(0)
         };
 
         // Cálculo final determinista: (base × bonos) redondeado − defensa.
@@ -287,6 +307,8 @@ pub fn gestionar_bajas(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::environment_system::{ClimaActual, MomentoDia};
+    use crate::hex_grid::TipoTerreno;
     use bevy::MinimalPlugins;
 
     // ---- Andamiaje de test ----------------------------------------------------
@@ -331,14 +353,23 @@ mod tests {
         contador.cantidad += lector.read().count() as u32;
     }
 
-    /// App mínima de test (sin ventana ni audio): registra los dos mensajes y la
-    /// cadena real de sistemas, con el gatillo delante y el espía de muertes detrás.
+    /// App mínima de test (sin ventana ni audio): registra los dos mensajes, los dos
+    /// recursos que lee `procesar_combate` (tablero y entorno) y la cadena real de
+    /// sistemas, con el gatillo delante y el espía de muertes detrás.
+    ///
+    /// Los recursos arrancan «inocuos»: `TableroTactico::default()` es un tablero
+    /// vacío (todo hex cae al fallback Llanura, bono 0) y `EntornoBatalla::default()`
+    /// es Día + Despejado (multiplicador ×1.0), así que las cifras históricas de los
+    /// tests no cambian; los tests del bloque 6 las pisan a mano con
+    /// `insertar_terreno`/`fijar_clima`.
     fn app_combate() -> App {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .add_message::<EventoAtaque>()
             .add_message::<EventoUnidadEliminada>()
             .init_resource::<MuertesDetectadas>()
+            .init_resource::<TableroTactico>()
+            .init_resource::<EntornoBatalla>()
             .add_systems(
                 Update,
                 (
@@ -1121,5 +1152,161 @@ mod tests {
         app.update(); // golpe 1: A [Distancia] vs D [Infantería] sin ventaja → 25−5 = 20
         app.update(); // contraataque con ventaja: 19−5 = 14
         assert_eq!(vida(&app, atk), 36);
+    }
+
+    // ---- Bloque 6: entorno en combate (doc 014 §2) -----------------------------
+    // El clima y el terreno entran en `procesar_combate` por dos recursos:
+    // `EntornoBatalla` (la lluvia ×0.80 solo muerde a los atacantes con rasgo
+    // [Distancia]) y `TableroTactico` (bono de cobertura del defensor: Bosque +5,
+    // Montana +8, Agua −3, Casa/Llanura 0; una casilla fuera del tablero cae al
+    // fallback Llanura — eso ya lo fijan los tests con tablero vacío).
+    //
+    // Escala común: atacante con 25 de daño, defensor con 50 de vida, ambos con el
+    // mismo rasgo (sin ventaja) y elevación Llanura. Base (Despejado, tablero
+    // vacío): daño = 25 − defensa del defensor.
+
+    /// Escribe el terreno de una casilla en `TableroTactico`: la cobertura que
+    /// `procesar_combate` lee para el defensor.
+    fn insertar_terreno(app: &mut App, q: i32, r: i32, terreno: TipoTerreno) {
+        app.world_mut()
+            .resource_mut::<TableroTactico>()
+            .casillas
+            .insert(HexCoord::new(q, r), terreno);
+    }
+
+    /// Fija el clima de `EntornoBatalla` antes del ataque.
+    fn fijar_clima(app: &mut App, clima: ClimaActual) {
+        app.world_mut().resource_mut::<EntornoBatalla>().clima = clima;
+    }
+
+    /// Duelo básico: atacante en (1,0) con 25 de daño y defensor en (0,0) con 50 de
+    /// vida y la defensa indicada. Mismo rasgo en ambos lados → sin ventaja.
+    fn escena_duelo(app: &mut App, rasgo: RasgoCombate, defensa_def: i32) -> (Entity, Entity) {
+        let defensor = spawn_unidad(
+            app,
+            0,
+            0,
+            false,
+            vec![rasgo],
+            50,
+            defensa_def,
+            0,
+            Elevacion::Llanura,
+        );
+        let atacante = spawn_unidad(
+            app,
+            1,
+            0,
+            true,
+            vec![rasgo],
+            50,
+            0,
+            25,
+            Elevacion::Llanura,
+        );
+        (atacante, defensor)
+    }
+
+    #[test]
+    fn la_lluvia_resta_el_veinte_por_ciento_al_arco() {
+        let mut app = app_combate();
+        let (atk, def) = escena_duelo(&mut app, RasgoCombate::Distancia, 0);
+        fijar_clima(&mut app, ClimaActual::Lluvia);
+        atacar(&mut app, atk, def);
+        app.update();
+        // round(25 × 0.80) − 0 = 20 → vida 30: el −20 % del GDD 06 entra en combate
+        assert_eq!(vida(&app, def), 30);
+    }
+
+    #[test]
+    fn la_lluvia_no_toca_el_dano_cuerpo_a_cuerpo() {
+        let mut app = app_combate();
+        let (atk, def) = escena_duelo(&mut app, RasgoCombate::InfanteriaLigera, 0);
+        fijar_clima(&mut app, ClimaActual::Lluvia);
+        atacar(&mut app, atk, def);
+        app.update();
+        // La rama climática exige el rasgo [Distancia]: el melee pega entero, 25 − 0 = 25.
+        assert_eq!(vida(&app, def), 25);
+    }
+
+    #[test]
+    fn niebla_y_noche_no_tocan_el_dano_en_combate() {
+        let mut app = app_combate();
+        let (atk, def) = escena_duelo(&mut app, RasgoCombate::Distancia, 0);
+        app.world_mut().resource_mut::<EntornoBatalla>().momento = MomentoDia::Noche;
+        fijar_clima(&mut app, ClimaActual::Niebla);
+        atacar(&mut app, atk, def);
+        app.update();
+        // La niebla solo recorta alcance (bloque 2 de environment_system) y la noche
+        // no toca el daño: ×1.0 → 25 − 0 = 25.
+        assert_eq!(vida(&app, def), 25);
+    }
+
+    #[test]
+    fn el_bosque_del_defensor_suma_cinco_a_su_defensa() {
+        let mut app = app_combate();
+        let (atk, def) = escena_duelo(&mut app, RasgoCombate::Distancia, 5);
+        insertar_terreno(&mut app, 0, 0, TipoTerreno::Bosque);
+        atacar(&mut app, atk, def);
+        app.update();
+        // 25 − (5 + 5) = 15 → vida 35: la cobertura arborea del GDD 06 muerde.
+        assert_eq!(vida(&app, def), 35);
+    }
+
+    #[test]
+    fn la_montana_del_defensor_suma_ocho_a_su_defensa() {
+        let mut app = app_combate();
+        let (atk, def) = escena_duelo(&mut app, RasgoCombate::Distancia, 5);
+        insertar_terreno(&mut app, 0, 0, TipoTerreno::Montana);
+        atacar(&mut app, atk, def);
+        app.update();
+        // 25 − (5 + 8) = 12 → vida 38: la roca fortificada es el mejor bunker.
+        assert_eq!(vida(&app, def), 38);
+    }
+
+    #[test]
+    fn el_agua_resta_tres_a_la_defensa_del_defensor() {
+        let mut app = app_combate();
+        let (atk, def) = escena_duelo(&mut app, RasgoCombate::Distancia, 5);
+        insertar_terreno(&mut app, 0, 0, TipoTerreno::Agua);
+        atacar(&mut app, atk, def);
+        app.update();
+        // 25 − (5 − 3) = 23 → vida 27: el vado expuesto penaliza al defensor.
+        assert_eq!(vida(&app, def), 27);
+    }
+
+    #[test]
+    fn la_defensa_no_baja_de_cero_con_agua() {
+        let mut app = app_combate();
+        let (atk, def) = escena_duelo(&mut app, RasgoCombate::Distancia, 2);
+        insertar_terreno(&mut app, 0, 0, TipoTerreno::Agua);
+        atacar(&mut app, atk, def);
+        app.update();
+        // (2 − 3).max(0) = 0: el suelo evita defensa negativa. Sin el .max(0) el
+        // daño sería 26 (vida 24) y el agua «curaría» al defensor.
+        assert_eq!(vida(&app, def), 25);
+    }
+
+    #[test]
+    fn el_flanqueo_anula_la_cobertura_del_bosque() {
+        let mut app = app_combate();
+        let (atk, def) = escena_flanqueo(&mut app);
+        insertar_terreno(&mut app, 0, 0, TipoTerreno::Bosque);
+        spawn_unidad(
+            &mut app,
+            -1,
+            0,
+            true,
+            vec![RasgoCombate::Cabelleria],
+            50,
+            0,
+            0,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        // Sin flanqueo serían 25 − (5 + 5) = 15 → vida 35. El flanqueo anula la
+        // armadura Y la cobertura: 25 − 0 = 25 → vida 25 (GDD 03/06).
+        assert_eq!(vida(&app, def), 25);
     }
 }

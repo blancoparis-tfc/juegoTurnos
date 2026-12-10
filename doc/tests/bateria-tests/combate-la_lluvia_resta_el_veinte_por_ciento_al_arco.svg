@@ -1,0 +1,25 @@
+<svg viewBox="0 0 460 284" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="284" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La lluvia resta el 20 % al disparo a distancia</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">procesar_combate paso 3: atacante [Distancia] + Clima Lluvia (GDD 06)</text>
+<polygon transform="translate(80,115)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<circle cx="80" cy="115" r="6" fill="#38bdf8"/>
+<polygon transform="translate(150,115)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<circle cx="150" cy="115" r="6" fill="#f87171"/>
+<text x="80" y="148" font-size="8" fill="#38bdf8" text-anchor="middle">arquero</text>
+<text x="150" y="148" font-size="8" fill="#f87171" text-anchor="middle">enemigo</text>
+<line x1="96" y1="115" x2="128" y2="115" stroke="#f59e0b" stroke-width="2"/>
+<polygon points="136,115 126,110 126,120" fill="#f59e0b"/>
+<rect x="230" y="80" width="100" height="40" rx="8" fill="#0f172a" stroke="#60a5fa" stroke-width="2"/>
+<text x="280" y="105" font-size="12" fill="#60a5fa" text-anchor="middle" font-weight="bold">Lluvia</text>
+<text x="352" y="107" font-size="20" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace" font-weight="bold">x0.80</text>
+<text x="230" y="145" font-size="10" fill="#94a3b8">la penalizacion solo muerde</text>
+<text x="230" y="160" font-size="10" fill="#94a3b8">al que lleva el rasgo [Distancia]</text>
+<text x="30" y="185" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">round(25 x 0.80) - 0 = 20</text>
+<text x="30" y="200" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">vida 50 - 20 = 30</text>
+<rect x="20" y="212" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="224" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="240" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vida(defensor) == 30</text>
+<text x="16" y="260" font-size="9" fill="#94a3b8">test: la_lluvia_resta_el_veinte_por_ciento_al_arco</text>
+<text x="16" y="273" font-size="9" fill="#64748b">combat_system.rs · bloque 6 (entorno en combate)</text>
+</svg>

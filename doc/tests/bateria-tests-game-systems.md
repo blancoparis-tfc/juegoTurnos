@@ -1,10 +1,10 @@
 # Batería de tests de `game_systems.rs`
 
-> **Estado: ✅ implementada — 33 tests** en `game_systems::tests` (de 137 totales del crate). Cubren la línea de tiempo por velocidad, el movimiento táctico con sus puertas (casilla existe → la activa tiene posición → alcance: `rango_ataque` para atacar, distancia 1 para caminar → hay PA) y sus **tres desenlaces** según quién ocupe el destino (enemigo en alcance → atacar; casilla vacía → mover; aliado → bloquear), el **rango de ataque** del CASO A (`rango_ataque`, doc 013, bloque 8), el consumo del mensaje `EventoOrdenMovimiento`, la economía de fin de ronda **dirigida por `EventoFinRondaGlobal`**, el avance del turno (Espacio → `EventoFinTurno` → `EventoFinRondaGlobal`) y la **limpieza de la cola tras una baja** (`limpiar_cola_iniciativa`, doc 011, plan 049). Números canónicos: [GDD 02 — Turnos](../gdd/02-turnos.md), [GDD 03 — Combate](../gdd/03-combate.md) y [GDD 05 — Economía](../gdd/05-economia.md).
+> **Estado: ✅ implementada — 39 tests** en `game_systems::tests` (de 170 totales del crate). Cubren la línea de tiempo por velocidad, el movimiento táctico con sus puertas (casilla existe → la activa tiene posición → alcance: `rango_ataque` para atacar, distancia 1 para caminar → hay PA) y sus **tres desenlaces** según quién ocupe el destino (enemigo en alcance → atacar; casilla vacía → mover; aliado → bloquear), el **rango de ataque** del CASO A (`rango_ataque`, doc 013, bloque 8), el **alcance efectivo modulado por el entorno** (Noche/Niebla recortan al arquero a 1 casilla, doc 014 §3, bloque 9), el consumo del mensaje `EventoOrdenMovimiento`, la economía de fin de ronda **dirigida por `EventoFinRondaGlobal`**, el avance del turno (Espacio → `EventoFinTurno` → `EventoFinRondaGlobal`) y la **limpieza de la cola tras una baja** (`limpiar_cola_iniciativa`, doc 011, plan 049). Números canónicos: [GDD 02 — Turnos](../gdd/02-turnos.md), [GDD 03 — Combate](../gdd/03-combate.md), [GDD 05 — Economía](../gdd/05-economia.md) y [GDD 06 — Entorno](../gdd/06-entorno.md).
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)).
 
-Esta es la batería que documenta el **turnado y el movimiento del paso 007** ([`007-movimiento-unidades-con-raton.md`](../Parte1-Esqueleto/007-movimiento-unidades-con-raton.md)): desde que nace una orden como mensaje (`detectar_clic_tablero`, batería de `render_system`) hasta que la unidad activa se gasta un punto de acción moviéndose una casilla. El **Bloque 5** documenta el avance del turno con Espacio (`detectar_input_fin_turno` / `gestionar_avance_turno`, plan 038), el **Bloque 6** la ocupación del destino con `PerfilCombate` y `EventoAtaque` (WIP del movimiento con combate contextual, plan 044), el **Bloque 7** la purga de la cola de iniciativa al morir una unidad (`limpiar_cola_iniciativa`, doc 011, plan 049) y el **Bloque 8** el alcance de ataque del CASO A (`rango_ataque`, doc 013, plan 056): el rango abre el disparo a distancia sin abrir el caminar.
+Esta es la batería que documenta el **turnado y el movimiento del paso 007** ([`007-movimiento-unidades-con-raton.md`](../Parte1-Esqueleto/007-movimiento-unidades-con-raton.md)): desde que nace una orden como mensaje (`detectar_clic_tablero`, batería de `render_system`) hasta que la unidad activa se gasta un punto de acción moviéndose una casilla. El **Bloque 5** documenta el avance del turno con Espacio (`detectar_input_fin_turno` / `gestionar_avance_turno`, plan 038), el **Bloque 6** la ocupación del destino con `PerfilCombate` y `EventoAtaque` (WIP del movimiento con combate contextual, plan 044), el **Bloque 7** la purga de la cola de iniciativa al morir una unidad (`limpiar_cola_iniciativa`, doc 011, plan 049) el **Bloque 8** el alcance de ataque del CASO A (`rango_ataque`, doc 013, plan 056): el rango abre el disparo a distancia sin abrir el caminar, y el **Bloque 9** el alcance efectivo modulado por el entorno (Noche/Niebla recortan al arquero a 1 casilla, doc 014 §3, plan 061).
 
 ## Cómo ejecutarlos
 
@@ -21,24 +21,25 @@ Los tests montan un `World` aislado con `MinimalPlugins` (regla del repo: **nunc
 
 | Pieza | Qué es | Por qué |
 |---|---|---|
-| `app_base()` | `App::new() + MinimalPlugins` + los 3 recursos (`ColaIniciativa`, `TesoreriaJugador`, `TableroTactico`) + `add_message` de los 5 mensajes (`EventoOrdenMovimiento`, `EventoFinTurno`, `EventoFinRondaGlobal`, `EventoAtaque`, `EventoUnidadEliminada`) | Sin `init_resource` los `Res`/`ResMut` fallan la validación; sin `add_message` el `MessageReader`/`MessageWriter` panicaría con «Message not initialized» — `EventoAtaque` es obligatorio desde que el movimiento lo escribe en el CASO A y `EventoUnidadEliminada` desde que el Bloque 7 lo consume. App **nueva por test**: cero filtraciones de estado. |
+| `app_base()` | `App::new() + MinimalPlugins` + los 4 recursos (`ColaIniciativa`, `TesoreriaJugador`, `TableroTactico`, `EntornoBatalla`) + `add_message` de los 5 mensajes (`EventoOrdenMovimiento`, `EventoFinTurno`, `EventoFinRondaGlobal`, `EventoAtaque`, `EventoUnidadEliminada`) | Sin `init_resource` los `Res`/`ResMut` fallan la validación; sin `add_message` el `MessageReader`/`MessageWriter` panicaría con «Message not initialized» — `EventoAtaque` es obligatorio desde que el movimiento lo escribe en el CASO A, `EventoUnidadEliminada` desde que el Bloque 7 lo consume y `EntornoBatalla` desde que el sistema táctico firma `Res` para el alcance efectivo (bloque 9, doc 014 §3); arranca en Día·Despejado, así que `calcular_rango_efectivo` devuelve el rango base y las cifras históricas no cambian. App **nueva por test**: cero filtraciones de estado. |
 | `OrdenPendiente` + `emisor_orden` | Un recurso marcador con el destino; un sistema que emite **una** `EventoOrdenMovimiento` y se quita de en medio | El mismo patrón gatillo que el `gatillo_ataque` de la batería de combate: el mensaje nace **dentro del frame y con productor**, no inyectado desde el test. |
 | `OrdenesPendientes` + `emisor_ordenes` | Variante que emite **varias** órdenes de golpe | Ejercita el bucle `for evento in eventos_movimiento.read()` del sistema (varios clics en un fotograma). |
 | `con_casilla(app, casilla)` | Inserta la casilla en `TableroTactico.casillas` como `Llanura` | Da de alta el destino para que exista en el mapa; los tests de la rama 🚫 lo omiten a propósito. |
 | `perfil(bando_jugador)` | Construye un `PerfilCombate` de test de **cuerpo a cuerpo** (`dano_base: 10`, `defensa_base: 5`, `rango_ataque: 1`, sin rasgos) con el bando indicado; delega en `perfil_con_rango` | La Query del movimiento exige `&PerfilCombate` en **todas** las unidades (lee el bando del ocupante y el alcance de la activa) y no deriva `Default`: sin él, las fichas caen fuera de la Query y nada se mueve. |
 | `perfil_con_rango(bando, rango)` | Variante con `rango_ataque` a mano | La usan los 3 tests del **bloque 8** para levantar arqueros (rango 2) y probar la puerta de alcance del CASO A sin tocar los demás tests. |
+| `fijar_entorno(app, momento, clima)` | Escribe momento y clima en `EntornoBatalla` antes de la orden | La usan los 6 tests del **bloque 9** para fijar Noche/Niebla/Lluvia sin montar el ciclo día/noche (`actualizar_entorno_ronda` sigue sin registrarse, deuda del plan 059). |
 | `FinsDeTurnoPendientes` + `emisor_fin_turno` | Recurso marcador con cuántos fins de turno pedir; emite esa cantidad de `EventoFinTurno` y se quita de en medio | Mismo patrón gatillo: `veces = 2` ejercita el bucle `read()` de `gestionar_avance_turno` (dos pulsaciones en un frame). |
 | `FinsDeTurnoDetectados` / `FinsDeRondaDetectados` + sus contadores | Dos espías: cuentan los `EventoFinTurno` y `EventoFinRondaGlobal` que llegan al correo | Pareja del `MuertesDetectadas` de la batería de combate: aserciones por estado, no por logs. |
 | `AtaquesDetectados` + `contador_ataques` | Espía de `EventoAtaque`: cuenta los ataques del frame y guarda el **último par** `(atacante, defensor)` | El CASO A emite el mensaje con las entidades concretas; el espía permite asertar *quién ataca a quién*, no solo que hubo ataque. Se encadena **después** del sistema para leerlo en el mismo frame. |
 | `cola_con_n_unidades(app, n)` + `app_avance()` | Spawnea n `Unidad` y fija `ColaIniciativa`; `app_avance` suma los dos espías inicializados | `gestionar_avance_turno` solo toca la cola (no consulta componentes), así que basta el marcador `Unidad`. |
-| `app_movimiento()` | `app_base()` + el espía `AtaquesDetectados` inicializado | Lo usan los 8 tests de los bloques 6 y 8 (mismo patrón que `app_avance()` para sus espías). |
+| `app_movimiento()` | `app_base()` + el espía `AtaquesDetectados` inicializado | Lo usan los 14 tests de los bloques 6, 8 y 9 (mismo patrón que `app_avance()` para sus espías). |
 | `MuertesPendientes` + `emisor_muerte` | Recurso marcador con las parejas `(víctima, asesino)`; emite esa cantidad de `EventoUnidadEliminada` y se quita de en medio | Mismo patrón gatillo para la purga de cola (Bloque 7): la muerte nace del frame, no se inyecta a medias. |
 | `unidad_de_cola(app)` + `app_limpieza()` | Spawnea una unidad mínima (la limpieza solo necesita identidades en la cola); `app_limpieza` encadena `emisor_muerte → limpiar_cola_iniciativa → contador_fins_de_ronda` | El espía de fin de ronda ve en el **mismo frame** lo que emita la limpieza; inicializa `FinsDeRondaDetectados` (el de la pareja del Bloque 5). |
 | `ButtonInput<KeyCode>` insertado a mano | El recurso de teclado se inserta y `press(KeyCode::Space)` simula la pulsación | En tests headless no hay teclado real; API `ButtonInput::press` verificada contra Bevy 0.20.1. |
 
 El orden de sistemas se fija con `.chain()`: `(emisor_orden, sistema_movimiento_tactico)` — la orden debe existir antes de que el sistema la lea. En el juego real ese orden lo garantiza el schedule (`calcular_linea_de_tiempo` antes que `sistema_movimiento_tactico`, ver `main.rs`).
 
-## Los 30 tests, por bloque
+## Los 39 tests, por bloque
 
 ### Bloque 1 — Línea de tiempo (`calcular_linea_de_tiempo`)
 
@@ -151,6 +152,27 @@ dirección 0) o adyacente (dirección 1) y el espía `AtaquesDetectados`.
 | `arquero_dispara_a_distancia_dos` | Arquero (rango 2) y enemiga a distancia 2: PA 2 → 1, la activa **no se mueve** y nace 1 `EventoAtaque` con `(activa, enemiga)` | Es el contrato nuevo del 013: si la cota se invertiera o faltara el gasto de PA, el arquero no podría picar a distancia o lo haría gratis | [juego-arquero_dispara_a_distancia_dos.svg](bateria-tests/juego-arquero_dispara_a_distancia_dos.svg) |
 | `arquero_no_dispara_fuera_de_rango` | Enemiga a distancia 3 (rango 2): 0 ataques, PA intactos y sin mover | Fija la cota superior `≤`: con un `<` o un `>=` de más, el arquero picaría a cualquier distancia y el tablero entero sería alcance infinito | [juego-arquero_no_dispara_fuera_de_rango.svg](bateria-tests/juego-arquero_no_dispara_fuera_de_rango.svg) |
 | `arquero_ataca_tambien_a_distancia_uno` | Enemiga **adyacente** (distancia 1): sí dispara — 1 PA y 1 `EventoAtaque` | Fija que el rango cubre 1..=N (no solo el borde): el arquero no es un melee ciego; el contraataque a distancia 1 lo fija `procesar_combate` (doc 012) | [juego-arquero_ataca_tambien_a_distancia_uno.svg](bateria-tests/juego-arquero_ataca_tambien_a_distancia_uno.svg) |
+
+### Bloque 9 — Alcance efectivo en el turno (doc 014 §3, GDD 06)
+
+El CASO A ya no compara contra el `rango_ataque` crudo del perfil: la puerta es
+`entorno.calcular_rango_efectivo(rango_activo)`. **Noche o Niebla** recortan al arquero
+(rango 2) a **1 casilla**; el melee (rango base 1) se devuelve intacto por la guarda
+`rango_base <= 1`; la **lluvia no toca el alcance** (sí el daño: bloque 6 de la batería de
+combate). El **CASO B no lee entorno**: el caminar sigue siendo paso a paso. Escala común:
+activa con 2 PA, enemiga a distancia 1-2 (cadena de la dirección 0 o dirección 1), el espía
+`AtaquesDetectados` y el entorno fijado con `fijar_entorno`. Ataque «sí» = espía a 1 con
+`ultimo == (activa, enemiga)` y 1 PA gastado; descarte = espía a 0, PA intactos y posición
+original.
+
+| Test | Qué comprueba | Por qué importa | Figura |
+|---|---|---|---|
+| `la_noche_recorta_el_alcance_del_arquero_a_un_hexagono` | Noche + enemiga a distancia 2: 0 ataques, PA intactos y sin mover | La mitad negativa del doc 014 §3 en el turno: si el recorte no se aplicara, los arqueros seguirían disparando a plena noche como si no cayeran los ojos | [juego-la_noche_recorta_el_alcance_del_arquero_a_un_hexagono.svg](bateria-tests/juego-la_noche_recorta_el_alcance_del_arquero_a_un_hexagono.svg) |
+| `la_niebla_recorta_el_alcance_del_arquero_igual_que_la_noche` | Día + Niebla + distancia 2: la misma orden se descarta | La niebla aplica el mismo recorte que la noche; sin este test podría quedarse fuera de la condición del sistema y el clima dejaría de morder el alcance | [juego-la_niebla_recorta_el_alcance_del_arquero_igual_que_la_noche.svg](bateria-tests/juego-la_niebla_recorta_el_alcance_del_arquero_igual_que_la_noche.svg) |
+| `de_noche_el_arquero_ataca_a_distancia_uno` | Noche + enemiga **adyacente**: sí dispara (PA 1 y 1 `EventoAtaque` con `(activa, enemiga)`) | Control positivo del recorte: el rango efectivo 1 no silencia al arquero; un `continue` de más en la rama climática lo dejaría mudo y nadie lo notaría | [juego-de_noche_el_arquero_ataca_a_distancia_uno.svg](bateria-tests/juego-de_noche_el_arquero_ataca_a_distancia_uno.svg) |
+| `el_cuerpo_a_cuerpo_ignora_la_noche_y_la_niebla` | Noche + Niebla + melee adyacente: sí ataca (PA 1 y 1 `EventoAtaque`) | La guarda `rango_base <= 1` de `calcular_rango_efectivo` también vale en el sistema: el cuerpo a cuerpo no depende del clima (GDD 06) | [juego-el_cuerpo_a_cuerpo_ignora_la_noche_y_la_niebla.svg](bateria-tests/juego-el_cuerpo_a_cuerpo_ignora_la_noche_y_la_niebla.svg) |
+| `la_lluvia_no_recorta_el_alcance_del_arquero` | Día + Lluvia + distancia 2: dispara entero (PA 1 y 1 `EventoAtaque`) | Separa los dos modificadores del clima en el turno: la lluvia resta daño (bloque 6 de combate), **no** visión; si alguien uniera las ramas, este test salta | [juego-la_lluvia_no_recorta_el_alcance_del_arquero.svg](bateria-tests/juego-la_lluvia_no_recorta_el_alcance_del_arquero.svg) |
+| `la_noche_no_toca_el_caminar` | Noche + casilla **vacía** adyacente: se mueve (PA 1, 0 ataques) | Fija que el alcance efectivo solo abre/cierra el CASO A; sin esto, un refactor que metiera el rango efectivo en el movimiento congelaría el tablero nocturno sin que salta nada | [juego-la_noche_no_toca_el_caminar.svg](bateria-tests/juego-la_noche_no_toca_el_caminar.svg) |
 
 ![linea_de_tiempo_ordena_por_velocidad_descendente](bateria-tests/juego-linea_de_tiempo_ordena_por_velocidad_descendente.svg)
 
@@ -284,6 +306,30 @@ dirección 0) o adyacente (dirección 1) y el espía `AtaquesDetectados`.
 
 *`arquero_ataca_tambien_a_distancia_uno`: Enemiga adyacente: el arquero también dispara — el rango cubre 1..=N, no solo el borde.*
 
+![la_noche_recorta_el_alcance_del_arquero_a_un_hexagono](bateria-tests/juego-la_noche_recorta_el_alcance_del_arquero_a_un_hexagono.svg)
+
+*`la_noche_recorta_el_alcance_del_arquero_a_un_hexagono`: De noche el arquero (rango 2) no puede picar a distancia 2: 0 ataques, PA intactos y sin mover — el anillo verde marca el alcance efectivo 1 y el gris, el rango base que se pierde.*
+
+![la_niebla_recorta_el_alcance_del_arquero_igual_que_la_noche](bateria-tests/juego-la_niebla_recorta_el_alcance_del_arquero_igual_que_la_noche.svg)
+
+*`la_niebla_recorta_el_alcance_del_arquero_igual_que_la_noche`: De día con niebla la orden cae igual: el mismo recorte a 1 casilla que la noche.*
+
+![de_noche_el_arquero_ataca_a_distancia_uno](bateria-tests/juego-de_noche_el_arquero_ataca_a_distancia_uno.svg)
+
+*`de_noche_el_arquero_ataca_a_distancia_uno`: De noche el arquero sí dispara al vecino (distancia 1): el recorte no lo silencia, solo le quita el largo alcance.*
+
+![el_cuerpo_a_cuerpo_ignora_la_noche_y_la_niebla](bateria-tests/juego-el_cuerpo_a_cuerpo_ignora_la_noche_y_la_niebla.svg)
+
+*`el_cuerpo_a_cuerpo_ignora_la_noche_y_la_niebla`: Noche + niebla y aun así el melee golpea al vecino: la guarda `rango_base <= 1` devuelve su alcance intacto.*
+
+![la_lluvia_no_recorta_el_alcance_del_arquero](bateria-tests/juego-la_lluvia_no_recorta_el_alcance_del_arquero.svg)
+
+*`la_lluvia_no_recorta_el_alcance_del_arquero`: Con lluvia el arquero dispara a distancia 2 entero: la lluvia toca el daño (×0.80), no la visión.*
+
+![la_noche_no_toca_el_caminar](bateria-tests/juego-la_noche_no_toca_el_caminar.svg)
+
+*`la_noche_no_toca_el_caminar`: De noche la unidad se mueve a la casilla vacía adyacente con normalidad: el alcance efectivo no abre ni cierra el CASO B.*
+
 
 ## Decisiones de andamiaje
 
@@ -310,11 +356,14 @@ dirección 0) o adyacente (dirección 1) y el espía `AtaquesDetectados`.
   un enemigo dispara `EventoAtaque` y el de un aliado bloquea). Matiz: la ocupación se **deduce**
   de las `PosicionHex` de las unidades (no hay un registro por casilla) y la resolución del ataque
   la hace `procesar_combate` ([batería de combate](bateria-tests-combat-system.md)).
-- **El alcance rige el ataque, no el movimiento** (Bloque 8, doc 013): el caminar sigue siendo
-  paso a paso (`distancia == 1`); el rango **no** abre el movimiento. Los anillos rojos por
-  rango (la mitad visual del 013 con `obtener_casillas_en_rango`) **no existen todavía** —
-  ningún sistema los pinta aún, y `procesar_combate` tampoco distingue la distancia del daño
-  (el contraataque solo existe a distancia 1, doc 012).
+- **El alcance rige el ataque, no el movimiento** (Bloques 8 y 9, docs 013 y 014 §3): el
+  caminar sigue siendo paso a paso (`distancia == 1`) y **no lee entorno**; el ataque sí,
+  con el alcance efectivo de `EntornoBatalla` (Noche/Niebla recortan al arquero a 1,
+  Bloque 9). Los anillos rojos por rango **ya existen** — los pinta `render_system`
+  (bloque 3 de su batería, con `obtener_casillas_en_rango`) — pero pintan el `rango_ataque`
+  **crudo**: sincronizar el anillo visual con el alcance efectivo nocturno es la mitad
+  visual pendiente del doc 014 §3. `procesar_combate` tampoco distingue la distancia del
+  daño (el contraataque solo existe a distancia 1, doc 012).
 - **`EstadoGuardia`**: el componente existe pero ningún sistema lo lee ni lo escribe todavía (deuda apuntada en [`doc/arquitectura/readme.md`](../arquitectura/readme.md)).
 - **La mitad ventana → mundo del clic**: `detectar_clic_tablero` (cámara, `viewport_to_world_2d`, emisión del mensaje) se testea en la [batería de `render_system`](bateria-tests-render-system.md) (bloque 3); aquí el emisor es el gatillo de prueba.
 
@@ -327,8 +376,12 @@ dirección 0) o adyacente (dirección 1) y el espía `AtaquesDetectados`.
   `procesar_combate` (daño, rasgos y XP) — [batería de combate](bateria-tests-combat-system.md).
 - Alcance del ataque (`rango_ataque`, doc 013, bloque 8): el campo y sus valores del roster los
   fija [013 — Sistema de combate a distancia](../Parte1-Esqueleto/013-Sistema-combate-distancia.md);
-  el consumidor futuro de los anillos rojos es `obtener_casillas_en_rango` (bloque 8 de la
+  los anillos rojos lo pintan `render_system` con `obtener_casillas_en_rango` (bloque 3 de la
   [batería de `hex_grid`](bateria-tests-hex-grid.md)).
+- Alcance efectivo por entorno (doc 014 §3, Bloque 9, plan 061): lo produce
+  `calcular_rango_efectivo` ([batería de `environment_system`](bateria-tests-environment-system.md),
+  bloque 2) y lo consume el CASO A de `sistema_movimiento_tactico`; contrato de diseño:
+  [GDD 06 — Entorno](../gdd/06-entorno.md).
 - Purga de cola tras la baja (Bloque 7): la consume el `EventoUnidadEliminada` que emite
   `procesar_combate` y que también dispara el despawn de `gestionar_bajas` — regresión
   end-to-end en la [batería de `main`](bateria-tests-main.md).

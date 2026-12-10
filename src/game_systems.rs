@@ -1,4 +1,5 @@
 use crate::combat_system::{EventoAtaque, EventoUnidadEliminada, PerfilCombate};
+use crate::environment_system::EntornoBatalla;
 use crate::hex_grid::{HexCoord, TipoTerreno}; // crate:: empieza desde la raíz del proyecto; hex_grid es el módulo donde definimos HexCoord y TipoTerreno
 use bevy::{platform::collections::HashMap, prelude::*};
 
@@ -152,6 +153,7 @@ pub fn sistema_movimiento_tactico(
     cola: Res<ColaIniciativa>,
     // Solo lectura: fuente de verdad de qué casillas existen en el mapa.
     tablero: Res<TableroTactico>,
+    entorno: Res<EntornoBatalla>,
 ) {
     // Leemos todos los clics ocurridos en este fotograma
     for evento in eventos_movimiento.read() {
@@ -210,11 +212,12 @@ pub fn sistema_movimiento_tactico(
         match ocupante_destino {
             // CASO A: Hay un ENEMIGO en el destino -> comprobamos rango_ataque (doc 013)
             Some((entidad_enemiga, bando_ocupante)) if bando_ocupante != bando_activo => {
-                if distancia > rango_activo {
+                let rango_efectivo = entorno.calcular_rango_efectivo(rango_activo);
+                if distancia > rango_efectivo {
                     tracing::info!(
-                        "🏹 Objetivo fuera de alcance (Distancia: {}, Rango máximo: {})",
+                        "🌙 Objetivo fuera de visión/alcance actual (distancia: {}, Rango efectivo: {})",
                         distancia,
-                        rango_activo
+                        rango_efectivo
                     );
                     continue;
                 }
@@ -417,6 +420,7 @@ pub fn limpiar_cola_iniciativa(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::environment_system::{ClimaActual, MomentoDia};
     use bevy::MinimalPlugins;
 
     /// Crea una App mínima de test (sin ventana ni audio) con los recursos globales.
@@ -427,6 +431,11 @@ mod tests {
             .init_resource::<ColaIniciativa>()
             .init_resource::<TesoreriaJugador>()
             .init_resource::<TableroTactico>()
+            // `sistema_movimiento_tactico` firma `Res<EntornoBatalla>` (doc 014 §3):
+            // sin este init la validación de parámetros paniquea. Arranca en
+            // Día·Despejado → `calcular_rango_efectivo` devuelve el rango base y las
+            // cifras históricas de los bloques 2-8 no cambian; el bloque 9 lo pisa a mano.
+            .init_resource::<EntornoBatalla>()
             .add_message::<EventoOrdenMovimiento>()
             .add_message::<EventoFinTurno>()
             .add_message::<EventoFinRondaGlobal>()
@@ -2084,6 +2093,396 @@ mod tests {
             ataques.ultimo,
             Some((activa, enemiga)),
             "atacante = el arquero, defensora = la enemiga"
+        );
+    }
+
+    // ---- Bloque 9: alcance efectivo en el turno (doc 014 §3, GDD 06) ------------
+    // El CASO A ya no compara contra el `rango_ataque` crudo del perfil: la puerta es
+    // `entorno.calcular_rango_efectivo(rango_activo)`. Noche o Niebla recortan al
+    // arquero (rango 2) a 1 casilla; el melee (rango base 1) se devuelve intacto por la
+    // guarda `rango_base <= 1`; la lluvia **no** toca el alcance (sí el daño, batería de
+    // combate bloque 6). El CASO B (caminar) no lee entorno: sigue siendo paso a paso.
+    //
+    // Escala común: el patrón del bloque 8 — `app_movimiento()` + cadena
+    // `(emisor_orden, sistema_movimiento_tactico, contador_ataques)`, `OrdenPendiente`,
+    // `con_casilla` en cada casilla de la ruta y cola con una sola activa. Ataque «sí» =
+    // espía a 1 con `ultimo == (activa, enemiga)` y 1 PA gastado; descarte = espía a 0,
+    // PA intactos y posición original.
+
+    /// Fija el entorno de batalla antes de la orden: el sistema táctico lee
+    /// `calcular_rango_efectivo` en el CASO A (doc 014 §3).
+    fn fijar_entorno(app: &mut App, momento: MomentoDia, clima: ClimaActual) {
+        let mut entorno = app.world_mut().resource_mut::<EntornoBatalla>();
+        entorno.momento = momento;
+        entorno.clima = clima;
+    }
+
+    /// La mitad negativa del doc 014 §3 en el turno: de noche la visibilidad cae y el
+    /// arquero (rango 2) **no puede** picar a distancia 2 — sin ataque, sin PA gastado y
+    /// sin mover. Sin este test, el recorte por `EntornoBatalla` podría no aplicarse y
+    /// los arqueros seguirían disparando a plena noche como si no pasaran los ojos.
+    #[test]
+    fn la_noche_recorta_el_alcance_del_arquero_a_un_hexagono() {
+        let mut app = app_movimiento();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico, contador_ataques).chain(),
+        );
+        fijar_entorno(&mut app, MomentoDia::Noche, ClimaActual::Despejado);
+        let origen = HexCoord::new(-1, 2);
+        let paso = origen.obtener_vecino(0);
+        let destino = paso.obtener_vecino(0); // dos pasos: distancia 2
+        con_casilla(&mut app, paso);
+        con_casilla(&mut app, destino); // la puerta que se prueba es el alcance, no la existencia
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil_con_rango(true, 2), // arquero: rango base 2
+            ))
+            .id();
+        let enemiga = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(destino),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(false), // bando enemigo, a distancia 2
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![activa];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(activa)
+            .expect("PosicionHex de la activa");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(activa)
+            .expect("PA de la activa");
+        assert_eq!(pos.0, origen, "sin mover: la orden cae por alcance efectivo");
+        assert_eq!(pa.actuales, 2, "y sin gastar PA");
+        assert_eq!(
+            app.world().resource::<AtaquesDetectados>().cantidad,
+            0,
+            "de noche el rango efectivo 1 no alcanza la distancia 2"
+        );
+        assert!(app.world().get::<PosicionHex>(enemiga).is_some());
+    }
+
+    /// La niebla aplica el mismo recorte que la noche (GDD 06): arquero a distancia 2
+    /// con Día·Niebla → orden descartada. Sin este test, `Niebla` podría quedarse fuera
+    /// de la condición del sistema y el clima dejaría de morder el alcance.
+    #[test]
+    fn la_niebla_recorta_el_alcance_del_arquero_igual_que_la_noche() {
+        let mut app = app_movimiento();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico, contador_ataques).chain(),
+        );
+        fijar_entorno(&mut app, MomentoDia::Dia, ClimaActual::Niebla);
+        let origen = HexCoord::new(2, -2);
+        let paso = origen.obtener_vecino(0);
+        let destino = paso.obtener_vecino(0); // dos pasos: distancia 2
+        con_casilla(&mut app, paso);
+        con_casilla(&mut app, destino);
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil_con_rango(true, 2),
+            ))
+            .id();
+        // La enemiga existe como blanco del disparo que la niebla debe recortar;
+        // este test no la inspecciona (afirma sobre la activa y el contador),
+        // así que se spawn-ea sin guardar `Entity` (Bevy: omitir `.id()`).
+        app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(destino),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(false),
+            ));
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![activa];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(activa)
+            .expect("PosicionHex de la activa");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(activa)
+            .expect("PA de la activa");
+        assert_eq!(pos.0, origen, "sin mover: la niebla recorta el alcance");
+        assert_eq!(pa.actuales, 2, "y sin gastar PA");
+        assert_eq!(
+            app.world().resource::<AtaquesDetectados>().cantidad,
+            0,
+            "la niebla deja el rango efectivo en 1"
+        );
+    }
+
+    /// Control positivo del recorte: de noche el rango efectivo es 1, así que el
+    /// arquero **sí** dispara a un enemigo adyacente — 1 PA y 1 `EventoAtaque`. Sin
+    /// este test, un `continue` de más en la rama climática dejaría al arquero mudo
+    /// por completo y nadie lo notaría.
+    #[test]
+    fn de_noche_el_arquero_ataca_a_distancia_uno() {
+        let mut app = app_movimiento();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico, contador_ataques).chain(),
+        );
+        fijar_entorno(&mut app, MomentoDia::Noche, ClimaActual::Despejado);
+        let origen = HexCoord::new(0, 3);
+        let destino = origen.obtener_vecino(1); // adyacente: distancia 1
+        con_casilla(&mut app, destino);
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil_con_rango(true, 2),
+            ))
+            .id();
+        let enemiga = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(destino),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(false), // bando enemigo, adyacente
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![activa];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(activa)
+            .expect("PosicionHex de la activa");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(activa)
+            .expect("PA de la activa");
+        assert_eq!(pos.0, origen, "el arquero no se mueve para disparar");
+        assert_eq!(pa.actuales, 1, "el disparo nocturno gasta 1 PA");
+        let ataques = app.world().resource::<AtaquesDetectados>();
+        assert_eq!(ataques.cantidad, 1, "exactamente un EventoAtaque");
+        assert_eq!(
+            ataques.ultimo,
+            Some((activa, enemiga)),
+            "atacante = el arquero, defensora = la enemiga"
+        );
+    }
+
+    /// La guarda `rango_base <= 1` de `calcular_rango_efectivo` también vale en el
+    /// sistema: con Noche + Niebla, el melee **no** se recorta (ya mide 1) y sigue
+    /// atacando al vecino. El cuerpo a cuerpo no depende del clima (GDD 06).
+    #[test]
+    fn el_cuerpo_a_cuerpo_ignora_la_noche_y_la_niebla() {
+        let mut app = app_movimiento();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico, contador_ataques).chain(),
+        );
+        fijar_entorno(&mut app, MomentoDia::Noche, ClimaActual::Niebla);
+        let origen = HexCoord::new(3, 0);
+        let destino = origen.obtener_vecino(0); // adyacente: distancia 1
+        con_casilla(&mut app, destino);
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(true), // melee: rango base 1
+            ))
+            .id();
+        let enemiga = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(destino),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(false),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![activa];
+
+        app.update();
+
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(activa)
+            .expect("PA de la activa");
+        assert_eq!(pa.actuales, 1, "el melee ataca igual de noche y con niebla");
+        let ataques = app.world().resource::<AtaquesDetectados>();
+        assert_eq!(ataques.cantidad, 1, "exactamente un EventoAtaque");
+        assert_eq!(
+            ataques.ultimo,
+            Some((activa, enemiga)),
+            "el melee sigue golpeando al vecino"
+        );
+    }
+
+    /// La lluvia resta **daño** (bloque 6 de la batería de combate), no alcance: de día
+    /// con Lluvia el arquero (rango 2) dispara a distancia 2 como siempre. Si alguien
+    /// metiera `Lluvia` en la condición del recorte, este test salta y obliga a
+    /// justificarlo contra el GDD antes que el código.
+    #[test]
+    fn la_lluvia_no_recorta_el_alcance_del_arquero() {
+        let mut app = app_movimiento();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico, contador_ataques).chain(),
+        );
+        fijar_entorno(&mut app, MomentoDia::Dia, ClimaActual::Lluvia);
+        let origen = HexCoord::new(-2, 1);
+        let paso = origen.obtener_vecino(0);
+        let destino = paso.obtener_vecino(0); // dos pasos: distancia 2
+        con_casilla(&mut app, paso);
+        con_casilla(&mut app, destino);
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil_con_rango(true, 2),
+            ))
+            .id();
+        // La enemiga es el blanco que la lluvia SÍ alcanza (no toca el alcance);
+        // este test no la inspecciona (afirma sobre la activa y el contador),
+        // así que se spawn-ea sin guardar `Entity` (Bevy: omitir `.id()`).
+        app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(destino),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(false),
+            ));
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![activa];
+
+        app.update();
+
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(activa)
+            .expect("PA de la activa");
+        assert_eq!(pa.actuales, 1, "la lluvia no toca el alcance: dispara entero");
+        assert_eq!(
+            app.world().resource::<AtaquesDetectados>().cantidad,
+            1,
+            "exactamente un EventoAtaque"
+        );
+    }
+
+    /// El alcance efectivo solo abre/cierra el **ataque** (CASO A): el caminar (CASO B)
+    /// no lee `EntornoBatalla` — de noche la unidad se mueve a la casilla vacía
+    /// adyacente con normalidad. Sin este test, un refactor que metiera el rango
+    /// efectivo en el movimiento congelaría el tablero nocturno sin que salta nada.
+    #[test]
+    fn la_noche_no_toca_el_caminar() {
+        let mut app = app_movimiento();
+        app.add_systems(
+            Update,
+            (emisor_orden, sistema_movimiento_tactico, contador_ataques).chain(),
+        );
+        fijar_entorno(&mut app, MomentoDia::Noche, ClimaActual::Despejado);
+        let origen = HexCoord::new(0, -3);
+        let destino = origen.obtener_vecino(1); // casilla vacía adyacente
+        con_casilla(&mut app, destino);
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(true),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![activa];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(activa)
+            .expect("PosicionHex de la activa");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(activa)
+            .expect("PA de la activa");
+        assert_eq!(pos.0, destino, "de noche también se camina al vecino");
+        assert_eq!(pa.actuales, 1, "el paso cuesta 1 PA");
+        assert_eq!(
+            app.world().resource::<AtaquesDetectados>().cantidad,
+            0,
+            "mover no genera ataques"
         );
     }
 }

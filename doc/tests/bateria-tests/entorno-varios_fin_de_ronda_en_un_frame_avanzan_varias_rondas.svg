@@ -1,0 +1,28 @@
+<svg viewBox="0 0 460 298" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="298" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Varios cierres en un frame avanzan varias rondas</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">el bucle read() aplica todos los eventos del correo en un solo update()</text>
+<rect x="30" y="85" width="120" height="58" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+<text x="90" y="109" font-size="11" fill="#4ade80" text-anchor="middle" font-weight="bold">Ronda 3</text>
+<text x="90" y="127" font-size="9" fill="#94a3b8" text-anchor="middle">Dia · a mano</text>
+<line x1="152" y1="114" x2="176" y2="114" stroke="#4ade80" stroke-width="2"/>
+<polygon points="183,114 174,109.5 174,118.5" fill="#4ade80"/>
+<rect x="185" y="70" width="252" height="88" rx="8" fill="none" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="311" y="63" font-size="9" fill="#4ade80" text-anchor="middle">mismo frame · 2 eventos</text>
+<rect x="200" y="85" width="100" height="58" rx="8" fill="#0f172a" stroke="#60a5fa" stroke-width="2"/>
+<text x="250" y="109" font-size="10" fill="#f8fafc" text-anchor="middle" font-weight="bold">Ronda 4</text>
+<text x="250" y="127" font-size="9" fill="#60a5fa" text-anchor="middle">Noche</text>
+<line x1="302" y1="114" x2="312" y2="114" stroke="#4ade80" stroke-width="2"/>
+<polygon points="317,114 310,110.5 310,117.5" fill="#4ade80"/>
+<rect x="320" y="85" width="100" height="58" rx="8" fill="#0f172a" stroke="#60a5fa" stroke-width="2"/>
+<text x="370" y="109" font-size="10" fill="#f8fafc" text-anchor="middle" font-weight="bold">Ronda 5</text>
+<text x="370" y="127" font-size="9" fill="#60a5fa" text-anchor="middle">Noche</text>
+<text x="230" y="180" font-size="10" fill="#94a3b8" text-anchor="middle">el primer evento cruza el limite (ronda 4) y cae la noche;</text>
+<text x="230" y="196" font-size="10" fill="#94a3b8" text-anchor="middle">el segundo avanza a la ronda 5 sin alternar de vuelta</text>
+<rect x="20" y="208" width="420" height="46" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="220" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="238" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">ronda_actual == 5 (los dos eventos cuentan)</text>
+<text x="34" y="252" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">momento == Noche (solo el primero alterno)</text>
+<text x="16" y="270" font-size="9" fill="#94a3b8">test: varios_fin_de_ronda_en_un_frame_avanzan_varias_rondas</text>
+<text x="16" y="283" font-size="9" fill="#64748b">environment_system.rs · bloque 5 (ciclo dia/noche)</text>
+</svg>

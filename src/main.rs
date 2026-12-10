@@ -1,4 +1,5 @@
 mod combat_system;
+mod environment_system;
 mod game_systems;
 mod hex_grid;
 mod render_system; // el archivo hex_grid.rs existe, pero Rust no lo conoce si no lo declaras
@@ -8,6 +9,8 @@ use crate::combat_system::RasgoCombate;
 use crate::combat_system::gestionar_bajas;
 use crate::combat_system::procesar_combate;
 use crate::combat_system::{Elevacion, Experiencia, PerfilCombate};
+use crate::environment_system::EntornoBatalla;
+use crate::environment_system::actualizar_entorno_ronda;
 use crate::game_systems::ColaIniciativa;
 use crate::game_systems::EventoFinRondaGlobal;
 use crate::game_systems::EventoFinTurno;
@@ -55,6 +58,7 @@ fn main() {
         .init_resource::<TesoreriaJugador>()
         .init_resource::<ColaIniciativa>()
         .init_resource::<TableroTactico>() // <-- Nuevo recurso del mapa
+        .init_resource::<EntornoBatalla>() // <-- Estado ambiental que lee procesar_combate (lluvia/terreno)
         .add_message::<EventoAtaque>()
         .add_message::<EventoUnidadEliminada>()
         .add_message::<EventoOrdenMovimiento>() // <-- Nuevo evento de movimiento
@@ -82,6 +86,7 @@ fn main() {
                 gestionar_bajas,
                 sincronizar_visuales_unidades,
                 actualizar_indicadores_rango,
+                actualizar_entorno_ronda,
             ),
         )
         .run();
@@ -302,6 +307,7 @@ mod tests {
             .add_message::<EventoUnidadEliminada>()
             .add_message::<EventoFinRondaGlobal>()
             .init_resource::<FinsDeRondaDetectados>()
+            .init_resource::<EntornoBatalla>()
             .add_systems(
                 Update,
                 (
@@ -532,7 +538,10 @@ mod tests {
         // La línea de tiempo se calcula en Startup detrás del spawn de la escena
         // (igual que en `main.rs`): sin esto la cola quedaría vacía y la purga no
         // tendría nada que limpiar.
-        app.add_systems(Startup, (configurar_escena, calcular_linea_de_tiempo).chain());
+        app.add_systems(
+            Startup,
+            (configurar_escena, calcular_linea_de_tiempo).chain(),
+        );
         app.update();
 
         let heroe = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 1));
@@ -621,7 +630,10 @@ mod tests {
         let mut app = app_escena_con_combate();
         // Igual que en `main.rs`: la línea de tiempo se calcula en Startup detrás
         // del spawn de la escena, para que la purga tenga cola que limpiar.
-        app.add_systems(Startup, (configurar_escena, calcular_linea_de_tiempo).chain());
+        app.add_systems(
+            Startup,
+            (configurar_escena, calcular_linea_de_tiempo).chain(),
+        );
         app.update();
 
         let heroe = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 1));

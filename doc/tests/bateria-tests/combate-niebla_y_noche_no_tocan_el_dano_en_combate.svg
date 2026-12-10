@@ -1,0 +1,26 @@
+<svg viewBox="0 0 460 284" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="284" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Niebla y noche no tocan el dano en combate</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">la niebla recorta alcance en el entorno; la noche no entra en la formula</text>
+<polygon transform="translate(80,115)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<circle cx="80" cy="115" r="6" fill="#38bdf8"/>
+<polygon transform="translate(150,115)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<circle cx="150" cy="115" r="6" fill="#f87171"/>
+<text x="80" y="148" font-size="8" fill="#38bdf8" text-anchor="middle">arquero</text>
+<text x="150" y="148" font-size="8" fill="#f87171" text-anchor="middle">enemigo</text>
+<line x1="96" y1="115" x2="128" y2="115" stroke="#4ade80" stroke-width="2"/>
+<polygon points="136,115 126,110 126,120" fill="#4ade80"/>
+<rect x="230" y="76" width="80" height="30" rx="8" fill="#0f172a" stroke="#60a5fa" stroke-width="2"/>
+<text x="270" y="96" font-size="11" fill="#60a5fa" text-anchor="middle" font-weight="bold">Noche</text>
+<rect x="320" y="76" width="80" height="30" rx="8" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+<text x="360" y="96" font-size="11" fill="#94a3b8" text-anchor="middle" font-weight="bold">Niebla</text>
+<text x="352" y="135" font-size="20" fill="#4ade80" font-family="ui-monospace, Consolas, monospace" font-weight="bold">x1.00</text>
+<text x="230" y="160" font-size="10" fill="#94a3b8">el dano solo lo recorta la lluvia</text>
+<text x="30" y="185" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">25 x 1.00 - 0 = 25</text>
+<text x="30" y="200" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">vida 50 - 25 = 25</text>
+<rect x="20" y="212" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="224" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="240" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vida(defensor) == 25 (Noche + Niebla)</text>
+<text x="16" y="260" font-size="9" fill="#94a3b8">test: niebla_y_noche_no_tocan_el_dano_en_combate</text>
+<text x="16" y="273" font-size="9" fill="#64748b">combat_system.rs · bloque 6 (entorno en combate)</text>
+</svg>

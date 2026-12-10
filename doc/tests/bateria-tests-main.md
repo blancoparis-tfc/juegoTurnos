@@ -1,6 +1,6 @@
 # Batería de tests de `main.rs` (arranque)
 
-> **Estado: ✅ implementada — 9 tests** en `main::tests` (de 137 totales del crate). Cubren el
+> **Estado: ✅ implementada — 9 tests** en `main::tests` (de 170 totales del crate). Cubren el
 > sistema `configurar_escena` del schedule `Startup`: cámara, las tres unidades iniciales
 > (héroe, soldado y el enemigo de prueba del doc 010) con sus números de diseño, los assets de
 > malla/materiales que hacen las fichas visibles, la integración con `calcular_linea_de_tiempo`
@@ -47,7 +47,7 @@ bevy-manual: `ApplyDeferred` corre entre sistemas con dependencia directa), así
 `calcular_linea_de_tiempo` ya ve las unidades spawnadas. En el juego real ese orden lo
 garantiza la cadena de `Startup` en `main.rs`.
 
-## Los 8 tests
+## Los 9 tests
 
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
@@ -149,4 +149,5 @@ garantiza la cadena de `Startup` en `main.rs`.
 - Paso implementado: [001 — Configuración y ventana](../Parte1-Esqueleto/001-guia-configuracion.md) (arranque de la app) y el esqueleto ECS del [003](../Parte1-Esqueleto/003-Arquitectura-ecs.md).
 - Sistemas hermanos de la cadena de `Startup`: [batería de `render_system`](bateria-tests-render-system.md) (`dibujar_tablero_inicial`) y [batería de `game_systems`](bateria-tests-game-systems.md) (`calcular_linea_de_tiempo`, Bloque 1).
 - Purga de cola (`limpiar_cola_iniciativa`, doc 011): sus 5 casos unitarios están en el [Bloque 7 de `game_systems`](bateria-tests-game-systems.md); esta batería aporta los end-to-end sobre la escena real (planes 049 y 050).
+- Ciclo día/noche (`actualizar_entorno_ronda`, doc 014): **registrado en la cadena `Update` de `main.rs` desde el plan 062** (deuda del 059 pagada; no requiere test aquí — el sistema tiene batería propia). Sus tests unitarios viven en la [batería de `environment_system`](bateria-tests-environment-system.md) (bloque 5) y su cara visual en el bloque 4.d de la batería de `render_system`.
 - Mapa de quién registra qué: [`doc/arquitectura/readme.md`](../arquitectura/readme.md).

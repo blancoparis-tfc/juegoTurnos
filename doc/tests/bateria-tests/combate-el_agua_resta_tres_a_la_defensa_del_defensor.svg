@@ -1,0 +1,23 @@
+<svg viewBox="0 0 460 284" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="284" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El agua resta -3 a la defensa del defensor</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">paso 5: defensa_efectiva = (defensa base + bono terreno).max(0)</text>
+<polygon transform="translate(70,115)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<circle cx="70" cy="115" r="6" fill="#38bdf8"/>
+<polygon transform="translate(150,115)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.5"/>
+<text x="150" y="120" font-size="11" fill="#f87171" text-anchor="middle" font-weight="bold">-3</text>
+<text x="70" y="148" font-size="8" fill="#38bdf8" text-anchor="middle">arquero</text>
+<text x="150" y="148" font-size="8" fill="#60a5fa" text-anchor="middle">Agua -3</text>
+<line x1="86" y1="115" x2="128" y2="115" stroke="#f59e0b" stroke-width="2"/>
+<polygon points="136,115 126,110 126,120" fill="#f59e0b"/>
+<text x="250" y="95" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">defensa = 5 - 3 = 2</text>
+<text x="250" y="115" font-size="10" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">dano = 25 - 2 = 23</text>
+<text x="250" y="135" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">vida = 50 - 23 = 27</text>
+<text x="250" y="165" font-size="10" fill="#94a3b8">el vado expuesto penaliza</text>
+<text x="250" y="180" font-size="10" fill="#94a3b8">al que pelea en el agua</text>
+<rect x="20" y="212" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="224" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="240" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vida(defensor) == 27</text>
+<text x="16" y="260" font-size="9" fill="#94a3b8">test: el_agua_resta_tres_a_la_defensa_del_defensor</text>
+<text x="16" y="273" font-size="9" fill="#64748b">combat_system.rs · bloque 6 (entorno en combate)</text>
+</svg>

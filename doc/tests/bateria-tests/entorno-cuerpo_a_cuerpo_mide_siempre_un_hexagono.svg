@@ -1,0 +1,24 @@
+<svg viewBox="0 0 460 292" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="292" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El cuerpo a cuerpo mide siempre 1 hexagono</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">la guarda rango_base &lt;= 1 devuelve 1: lo que ya mide 1 no se recorta mas</text>
+<circle cx="92" cy="118" r="39" fill="none" stroke="#f59e0b" stroke-width="2"/>
+<polygon transform="translate(92,118)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(118,118)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<circle cx="92" cy="118" r="6" fill="#38bdf8"/>
+<circle cx="118" cy="118" r="6" fill="#f87171"/>
+<text x="92" y="152" font-size="8" fill="#38bdf8" text-anchor="middle">soldado</text>
+<text x="122" y="166" font-size="8" fill="#f87171" text-anchor="middle">enemigo</text>
+<line x1="100" y1="118" x2="104" y2="118" stroke="#f59e0b" stroke-width="2"/>
+<text x="92" y="197" font-size="9" fill="#f59e0b" text-anchor="middle">alcance 1 · siempre</text>
+<text x="210" y="100" font-size="10" fill="#60a5fa">Peor caso: Noche + Niebla</text>
+<text x="210" y="120" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">rango efectivo = 1 (de 1)</text>
+<text x="210" y="140" font-size="10" fill="#94a3b8">de dia y de noche el melee</text>
+<text x="210" y="156" font-size="10" fill="#94a3b8">mide lo mismo: 1 hexagono</text>
+<rect x="20" y="206" width="420" height="46" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="218" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="236" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">de_dia.calcular_rango_efectivo(1) == 1</text>
+<text x="34" y="250" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">de_noche.calcular_rango_efectivo(1) == 1</text>
+<text x="16" y="268" font-size="9" fill="#94a3b8">test: cuerpo_a_cuerpo_mide_siempre_un_hexagono</text>
+<text x="16" y="281" font-size="9" fill="#64748b">environment_system.rs · bloque 2 (alcance efectivo)</text>
+</svg>

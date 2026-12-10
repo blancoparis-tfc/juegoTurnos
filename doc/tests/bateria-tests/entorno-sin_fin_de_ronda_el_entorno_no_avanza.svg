@@ -1,0 +1,23 @@
+<svg viewBox="0 0 460 284" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="284" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Sin fin de ronda global, el entorno no avanza</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">actualizar_entorno_ronda: el bucle read() no itera si el correo esta vacio</text>
+<rect x="40" y="86" width="150" height="58" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+<text x="115" y="110" font-size="11" fill="#4ade80" text-anchor="middle" font-weight="bold">Ronda 1</text>
+<text x="115" y="128" font-size="9" fill="#94a3b8" text-anchor="middle">Dia · Despejado</text>
+<line x1="196" y1="115" x2="254" y2="115" stroke="#64748b" stroke-width="2"/>
+<polygon points="262,115 252,110 252,120" fill="#64748b"/>
+<text x="229" y="103" font-size="9" fill="#64748b" text-anchor="middle">update()</text>
+<text x="229" y="88" font-size="9" fill="#64748b" text-anchor="middle">sin eventos</text>
+<rect x="270" y="86" width="150" height="58" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+<text x="345" y="110" font-size="11" fill="#4ade80" text-anchor="middle" font-weight="bold">Ronda 1</text>
+<text x="345" y="128" font-size="9" fill="#94a3b8" text-anchor="middle">Dia · Despejado</text>
+<text x="230" y="172" font-size="10" fill="#94a3b8" text-anchor="middle">ningun EventoFinRondaGlobal en el correo:</text>
+<text x="230" y="188" font-size="10" fill="#94a3b8" text-anchor="middle">la ronda y el momento del dia se quedan intactos</text>
+<rect x="20" y="200" width="420" height="46" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="212" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="230" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">ronda_actual == 1 (no avanza)</text>
+<text x="34" y="244" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">momento == Dia (el ciclo tampoco se mueve)</text>
+<text x="16" y="260" font-size="9" fill="#94a3b8">test: sin_fin_de_ronda_el_entorno_no_avanza</text>
+<text x="16" y="273" font-size="9" fill="#64748b">environment_system.rs · bloque 5 (ciclo dia/noche)</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg viewBox="0 0 460 292" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="292" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El flanqueo anula la cobertura del bosque</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">GDD 03/06: el ataque combinado anula armadura Y terreno</text>
+<circle cx="110" cy="120" r="34" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4"/>
+<polygon transform="translate(60,120)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<circle cx="60" cy="120" r="6" fill="#38bdf8"/>
+<polygon transform="translate(110,120)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#166534" stroke="#f87171" stroke-width="1.5"/>
+<text x="110" y="124" font-size="10" fill="#4ade80" text-anchor="middle" font-weight="bold">+5</text>
+<polygon transform="translate(160,120)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<circle cx="160" cy="120" r="6" fill="#38bdf8"/>
+<text x="60" y="152" font-size="8" fill="#38bdf8" text-anchor="middle">aliado [Cab]</text>
+<text x="110" y="164" font-size="8" fill="#4ade80" text-anchor="middle">Bosque +5</text>
+<text x="160" y="152" font-size="8" fill="#38bdf8" text-anchor="middle">arquero</text>
+<line x1="150" y1="120" x2="130" y2="120" stroke="#f59e0b" stroke-width="2"/>
+<polygon points="122,120 132,115 132,125" fill="#f59e0b"/>
+<text x="240" y="95" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">sin flanqueo: 25 - (5+5) = 15</text>
+<text x="240" y="115" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">con flanqueo: 25 - 0 = 25</text>
+<text x="240" y="135" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">vida = 50 - 25 = 25</text>
+<text x="240" y="165" font-size="10" fill="#94a3b8">el anillo dorado marca el</text>
+<text x="240" y="180" font-size="10" fill="#94a3b8">flanqueo que anula la cobertura</text>
+<rect x="20" y="200" width="420" height="46" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="212" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="230" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vida(defensor) == 25</text>
+<text x="34" y="244" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">defensa_efectiva = 0 (cobertura anulada)</text>
+<text x="16" y="262" font-size="9" fill="#94a3b8">test: el_flanqueo_anula_la_cobertura_del_bosque</text>
+<text x="16" y="275" font-size="9" fill="#64748b">combat_system.rs · bloque 6 (entorno en combate)</text>
+</svg>
