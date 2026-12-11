@@ -104,6 +104,9 @@ Huecos detectados:
       bajó a y=1076 con el lienzo a 1096). — 2026-12-12
 - [x] Firma de este archivo con fecha. — 2026-12-12
 - [x] Commit único (código + tests + docs + mapa), sin push salvo petición. — 2026-12-12
+- [x] Post-commit: pase de formato (rustfmt) sobre las llamadas largas de `veterano_con_xp`
+      y el `assert_eq!` colapsable del bloque 8 — solo formato, sin cambios de lógica;
+      `cargo test` sigue en verde (200). — 2026-12-12
 
 ## Detectado y fuera de alcance (para sesiones futuras)
 

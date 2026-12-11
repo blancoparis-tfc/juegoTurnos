@@ -1489,17 +1489,7 @@ mod tests {
         es_heroe: bool,
         rasgos: Vec<RasgoCombate>,
     ) -> Entity {
-        let e = spawn_unidad(
-            app,
-            q,
-            r,
-            true,
-            rasgos,
-            vida,
-            5,
-            20,
-            Elevacion::Llanura,
-        );
+        let e = spawn_unidad(app, q, r, true, rasgos, vida, 5, 20, Elevacion::Llanura);
         app.world_mut().entity_mut(e).insert((
             EconomiaUnidad {
                 costo_mantenimiento: 0,
@@ -1533,7 +1523,16 @@ mod tests {
     fn un_regular_subde_nivel_con_sus_bonus() {
         let mut app = app_nivel();
         // Herida a 20/50: la curación tiene que verse, no quedar tapada por el tope.
-        let e = veterano_con_xp(&mut app, 0, 0, 50, 100, 0, false, vec![RasgoCombate::InfanteriaLigera]);
+        let e = veterano_con_xp(
+            &mut app,
+            0,
+            0,
+            50,
+            100,
+            0,
+            false,
+            vec![RasgoCombate::InfanteriaLigera],
+        );
         app.world_mut()
             .get_mut::<Estadisticas>(e)
             .unwrap()
@@ -1556,7 +1555,16 @@ mod tests {
     #[test]
     fn un_heroe_subde_nivel_con_bonus_mayores() {
         let mut app = app_nivel();
-        let e = veterano_con_xp(&mut app, 0, 0, 50, 100, 0, true, vec![RasgoCombate::InfanteriaLigera]);
+        let e = veterano_con_xp(
+            &mut app,
+            0,
+            0,
+            50,
+            100,
+            0,
+            true,
+            vec![RasgoCombate::InfanteriaLigera],
+        );
         app.world_mut()
             .get_mut::<Estadisticas>(e)
             .unwrap()
@@ -1577,7 +1585,16 @@ mod tests {
     #[test]
     fn trescientos_xp_suben_dos_niveles_de_un_golpe() {
         let mut app = app_nivel();
-        let e = veterano_con_xp(&mut app, 0, 0, 50, 300, 0, false, vec![RasgoCombate::InfanteriaLigera]);
+        let e = veterano_con_xp(
+            &mut app,
+            0,
+            0,
+            50,
+            300,
+            0,
+            false,
+            vec![RasgoCombate::InfanteriaLigera],
+        );
         app.world_mut()
             .get_mut::<Estadisticas>(e)
             .unwrap()
@@ -1607,7 +1624,16 @@ mod tests {
     fn la_adrenalina_no_supera_la_vida_maxima() {
         let mut app = app_nivel();
         // A PV llenos (50/50): la curación «+bono+10» debe chocar con el tope.
-        let e = veterano_con_xp(&mut app, 0, 0, 50, 100, 0, false, vec![RasgoCombate::InfanteriaLigera]);
+        let e = veterano_con_xp(
+            &mut app,
+            0,
+            0,
+            50,
+            100,
+            0,
+            false,
+            vec![RasgoCombate::InfanteriaLigera],
+        );
         app.update();
         let stats = app.world().get::<Estadisticas>(e).unwrap();
         assert_eq!(stats.vida_maxima, 60);
@@ -1618,7 +1644,16 @@ mod tests {
     #[test]
     fn sin_cambio_o_sin_unidad_no_hay_subida() {
         let mut app = app_nivel();
-        let e = veterano_con_xp(&mut app, 0, 0, 50, 50, 0, false, vec![RasgoCombate::InfanteriaLigera]); // bajo el umbral
+        let e = veterano_con_xp(
+            &mut app,
+            0,
+            0,
+            50,
+            50,
+            0,
+            false,
+            vec![RasgoCombate::InfanteriaLigera],
+        ); // bajo el umbral
         // Entidad con XP de sobra pero sin `Unidad`: el query la ignora.
         let suelta = app
             .world_mut()
@@ -1742,10 +1777,7 @@ mod tests {
         assert_eq!(nivel(&app, vacia), 2);
         assert_eq!(nivel(&app, sola), 2);
         assert_eq!(rasgos_de(&app, vacia), vec![]);
-        assert_eq!(
-            rasgos_de(&app, sola),
-            vec![RasgoCombate::Anticaballeria]
-        );
+        assert_eq!(rasgos_de(&app, sola), vec![RasgoCombate::Anticaballeria]);
     }
 
     #[test]
