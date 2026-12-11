@@ -2,13 +2,13 @@
 
 > Pasos de origen: 015 (guardado RON), 016 (despliegue de veteranos), 017 (niveles), 018 (rasgos por nivel), 004 (XP base), 028 (curación entre batallas)
 
-Todo 📝 salvo la dependencia serde/ron ✅ y XP y niveles (004 + 017) ✅ (`src/combat_system.rs`,
-plan 067); el desbloqueo de rasgos por nivel (018) sigue 📝.
+Todo 📝 salvo la dependencia serde/ron ✅, XP y niveles (004 + 017) ✅ y desbloqueo de
+rasgos por nivel (018) ✅ (`src/combat_system.rs`, planes 067 y 068).
 
 ## 📈 XP y niveles (004 + 017) ✅
 
-- XP: **+50** por eliminación (golpe de gracia), **+10** por impacto (004). ✅ `procesar_combate` (`src/combat_system.rs:94`).
-- **Umbral de nivel: `100 × (nivel + 1)`** → 100 XP para nivel 1, 200 para nivel 2… El excedente se conserva; bucle `while` para subir varios niveles de un golpe. ✅ `Experiencia::xp_para_siguiente_nivel` (`src/combat_system.rs:64`) y el bucle de `procesar_subida_nivel` (`:319`).
+- XP: **+50** por eliminación (golpe de gracia), **+10** por impacto (004). ✅ `procesar_combate` (`src/combat_system.rs:110`).
+- **Umbral de nivel: `100 × (nivel + 1)`** → 100 XP para nivel 1, 200 para nivel 2… El excedente se conserva; bucle `while` para subir varios niveles de un golpe. ✅ `Experiencia::xp_para_siguiente_nivel` (`src/combat_system.rs:66`) y el bucle de `procesar_subida_nivel` (`:323`).
 - Mejoras **permanentes** por nivel (vida/daño/defensa): **héroes (15, 4, 2)**, **regulares (10, 3, 1)** — los héroes crecen más. ✅ `procesar_subida_nivel` (rama por `EconomiaUnidad.es_heroe`).
 - **Curación táctica al subir**: `vida_actual += bono_vida + 10` («adrenalina en combate»), tope en vida máxima. ✅ `procesar_subida_nivel`.
 - Todo reactivo por `Changed<Experiencia>`, evaluado en el mismo fotograma del golpe mortal; `EventoSubidaNivel` alimenta textos flotantes dorados (025). ✅ el gate `Changed<Experiencia>` y el `.after(procesar_combate)` en `main.rs` (plan 067) garantizan el mismo fotograma; 📝 el lector de `EventoSubidaNivel` (textos flotantes) es del 025 — deuda 15 del mapa de arquitectura.
@@ -17,14 +17,14 @@ plan 067); el desbloqueo de rasgos por nivel (018) sigue 📝.
 - Teoría detallada del reparto (quién cobra qué en cada desenlace, el verdugo único y qué parte de la máquina XP aún no está montada): [concepto de reparto de XP](../conceptos/sistema_combate/reparto-de-xp.md).
 - 📐 La **etiqueta visible** del nivel es decisión abierta: el predecesor usaba rangos con nombre (Recluta/Veterano/Élite) frente al número puro de 017 — ver [12-futuro.md](12-futuro.md) § Decisiones abiertas.
 
-## 🎖️ Desbloqueo de rasgos por nivel (018)
+## 🎖️ Desbloqueo de rasgos por nivel (018) ✅
 
 | Hito | Efecto |
 |---|---|
 | **Nivel 2** (todas las tropas) | segunda especialización según rasgo primario: `InfanteriaLigera → Anticaballeria`, `Distancia → Caballeria`, `Caballeria → InfanteriaLigera` |
 | **Nivel 4** (solo héroes) | rasgo maestro `Caballeria` |
 
-Sin duplicados (`contains` antes de `push`). Con multi-rasgo: más aristas de ventaja (+25 % por par que cumpla) y el doble de posibilidades de activar el **Ataque Combinado** de flanqueo (ver 03). Ver nota de inconsistencia de `Anticaballeria` en 03.
+Sin duplicados (`contains` antes de `push`). ✅ `evaluar_desbloqueo_rasgos` (`src/combat_system.rs:384`, plan 068): el bucle `while` de `procesar_subida_nivel` la llama **una vez por nivel pasado** — el hito 2 vale para todas las tropas y el 4 solo para héroes; traza 🌟/👑 por rasgo aprendido. Con multi-rasgo: más aristas de ventaja (+25 % por par que cumpla) y el doble de posibilidades de activar el **Ataque Combinado** de flanqueo (ver 03). La arista Anticaballería→Caballería ya está codificada en `tiene_ventaja_rasgo` (ver 03).
 
 ## 💾 Campaña persistente (015)
 

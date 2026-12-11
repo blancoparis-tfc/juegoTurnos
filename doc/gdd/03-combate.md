@@ -40,15 +40,16 @@ Bonos de terreno defensivo (014): Llanura **0**, Bosque **+5**, Montaña **+8**,
 
 ## 🔺 Triángulo de rasgos (004, 018)
 
-`RasgoCombate { InfanteriaLigera, Distancia, Caballeria }` (+ `Anticaballeria`, ver abajo), guardados como `Vec` → **unidades híbridas** (Jinete Arquero). Ventaja = **+25 % de daño**:
+`RasgoCombate { InfanteriaLigera, Distancia, Caballeria, Anticaballeria }` (el código deletrea Caballería como `Cabelleria`), guardados como `Vec` → **unidades híbridas** (Jinete Arquero). Ventaja = **+25 % de daño**:
 
 - **Infantería Ligera** vence a **Distancia**
 - **Distancia** vence a **Caballería**
 - **Caballería** vence a **Infantería Ligera**
+- **Anticaballería** vence a **Caballería** (arista ampliada del 018, plan 068)
 
 Multi-rasgo: basta que cualquier par ( atacante×defensor ) cumpla la ventaja.
 
-> ⚠️ Inconsistencia registrada: 018 añade `Anticaballeria` (aprendida por Infantería Ligera al nivel 2) y le atribuye +25 % contra Caballería, pero esa arista **no está codificada** en `tiene_ventaja_rasgo` (004). Decisión GDD: la arista Anticaballería→Caballería **entra en el triángulo ampliado**; el código deberá implementarla así. Teoría detallada (por qué el ciclo, álgebra de híbridos y estado de la arista pendiente): [concepto de triángulo de rasgos](../conceptos/sistema_combate/triangulo-de-rasgos.md).
+> ✅ Arista implementada (plan 068): 018 añade `Anticaballeria` (la aprende la Infantería Ligera al nivel 2) y la decisión de este GDD — la arista **Anticaballería→Caballería** entra en el triángulo ampliado — está codificada en `tiene_ventaja_rasgo` (`src/combat_system.rs:259`) con su propio test (`la_arista_anticaballeria_contra_caballeria_da_ventaja`). Teoría detallada (por qué el ciclo, álgebra de híbridos y estado de la arista): [concepto de triángulo de rasgos](../conceptos/sistema_combate/triangulo-de-rasgos.md).
 
 **Flanqueo colectivo / Ataque Combinado** (004): si al objetivo le rodea un aliado con **algún rasgo distinto** del atacante principal → `defensa_efectiva = 0`. Solo en ataques directos, nunca en contraataques. Se señaliza en pantalla con «¡FLANQUEO!» (025). Teoría detallada (geometría del anillo, conjuntos de rasgos y casos frontera): [concepto de flanqueo colectivo](../conceptos/sistema_combate/flanqueo-colectivo.md).
 

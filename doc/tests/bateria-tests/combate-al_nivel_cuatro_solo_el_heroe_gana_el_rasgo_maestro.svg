@@ -1,0 +1,18 @@
+<svg viewBox="0 0 460 300" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="300" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Nivel 4: solo el héroe gana el rasgo maestro Caballería</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">dos unidades con xp 400/nivel 3 (400 ≥ 400 → nivel 4): héroe y regular</text>
+<rect x="20" y="58" width="420" height="76" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="78" font-size="9" fill="#64748b" font-weight="bold">PUERTA DEL HITO 4</text>
+<text x="32" y="98" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">héroe (es_heroe) → push maestro Cabelleria + traza 👑</text>
+<text x="32" y="116" font-size="10" fill="#f87171" font-family="ui-monospace, Consolas, monospace">regular → el hito 4 ni mira: se queda con su rasgo de origen</text>
+<text x="32" y="130" font-size="9" fill="#64748b">el hito 2 ya pasó en vueltas anteriores; aquí solo actúa la puerta 4</text>
+<rect x="20" y="148" width="420" height="46" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="32" y="166" font-size="9" fill="#4ade80" font-weight="bold">ESTADO FINAL</text>
+<text x="32" y="184" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">héroe [IL, Cabelleria] · regular [IL] · ambos nivel 4</text>
+<rect x="20" y="206" width="420" height="46" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="222" font-size="8" fill="#64748b" font-weight="bold">GDD</text>
+<text x="34" y="240" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">04/018: nivel 4 solo héroes, rasgo maestro Caballeria</text>
+<text x="16" y="272" font-size="9" fill="#94a3b8">test: al_nivel_cuatro_solo_el_heroe_gana_el_rasgo_maestro</text>
+<text x="16" y="286" font-size="9" fill="#64748b">combat_system.rs · bloque 8 (desbloqueo de rasgos, GDD 04/018)</text>
+</svg>

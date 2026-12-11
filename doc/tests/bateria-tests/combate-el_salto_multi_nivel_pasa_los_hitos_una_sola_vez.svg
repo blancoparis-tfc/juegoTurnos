@@ -1,0 +1,19 @@
+<svg viewBox="0 0 460 320" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="320" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Salto 0→4 de un golpe: los hitos pasan una sola vez</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">héroe [Distancia] con xp 1000 (100+200+300+400) — un solo update()</text>
+<rect x="20" y="58" width="420" height="96" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="78" font-size="9" fill="#64748b" font-weight="bold">VUELTAS DEL BUCLE</text>
+<text x="32" y="98" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vuelta 1: → nivel 1, xp 900 · vuelta 2: → nivel 2, xp 700 (+Cabelleria)</text>
+<text x="32" y="116" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vuelta 3: → nivel 3, xp 400 · vuelta 4: → nivel 4, xp 0 (maestro ya puesto)</text>
+<text x="32" y="134" font-size="9" fill="#64748b">el hito 2 corre en la vuelta 2; en la vuelta 4 el contains lo frena</text>
+<text x="32" y="148" font-size="9" fill="#64748b">un solo push de Cabelleria en todo el salto (ni duplicado ni perdido)</text>
+<rect x="20" y="168" width="420" height="46" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="32" y="186" font-size="9" fill="#4ade80" font-weight="bold">ESTADO FINAL</text>
+<text x="32" y="204" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">nivel 4 · xp 0 · rasgos [Distancia, Cabelleria]</text>
+<rect x="20" y="226" width="420" height="46" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="242" font-size="8" fill="#64748b" font-weight="bold">EVENTOS</text>
+<text x="34" y="260" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">espia == 4 (uno por nivel) · ultimo_nivel == 4</text>
+<text x="16" y="292" font-size="9" fill="#94a3b8">test: el_salto_multi_nivel_pasa_los_hitos_una_sola_vez</text>
+<text x="16" y="306" font-size="9" fill="#64748b">combat_system.rs · bloque 8 (desbloqueo de rasgos, GDD 04/018)</text>
+</svg>

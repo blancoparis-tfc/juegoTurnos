@@ -12,12 +12,14 @@ use std::collections::HashSet;
 /// Rasgos de combate de una unidad (triángulo de ventajas del GDD).
 /// Sin datos payload: el enum ocupa 1 byte y se copia gratis (Copy),
 /// lo que lo hace ideal para compararlo y guardarlo en HashSet/Vec.
-/// Los rasgos nuevos que añadas exigen decidir su pareja en `tiene_ventaja_rasgo`.
+/// Los rasgos nuevos que añadas exigen decidir su pareja en `tiene_ventaja_rasgo`
+/// (la arista Anticaballería→Caballería ya está codificada: decisión del GDD 03).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum RasgoCombate {
     InfanteriaLigera,
     Distancia,
     Cabelleria,
+    Anticaballeria,
 }
 
 /// Componente con la identidad militar de la unidad: cómo golpea, cómo se
@@ -250,8 +252,9 @@ pub fn procesar_combate(
     }
 }
 
-/// Regla del triángulo (GDD Sección 1): Infantería > Distancia > Caballería > Infantería.
-/// Devuelve true si ALGÚN rasgo del atacante tiene ventaja sobre ALGÚN rasgo del
+/// Regla del triángulo (GDD Sección 1): Infantería > Distancia > Caballería > Infantería,
+/// más la arista ampliada Anticaballería > Caballería (decisión del GDD 03, codificada en el
+/// plan 068). Devuelve true si ALGÚN rasgo del atacante tiene ventaja sobre ALGÚN rasgo del
 /// defensor (híbridos incluidos). No es simétrica: el primer argumento es el atacante.
 fn tiene_ventaja_rasgo(atacante: &[RasgoCombate], defensor: &[RasgoCombate]) -> bool {
     // `for &atk` desestructura la &RasgoCombate del Vec y copia el enum (es Copy)
@@ -262,6 +265,7 @@ fn tiene_ventaja_rasgo(atacante: &[RasgoCombate], defensor: &[RasgoCombate]) -> 
                 (RasgoCombate::InfanteriaLigera, RasgoCombate::Distancia) => return true,
                 (RasgoCombate::Distancia, RasgoCombate::Cabelleria) => return true,
                 (RasgoCombate::Cabelleria, RasgoCombate::InfanteriaLigera) => return true,
+                (RasgoCombate::Anticaballeria, RasgoCombate::Cabelleria) => return true,
                 _ => {} // sin ventaja para este par: prueba la siguiente combinación
             }
         }
@@ -362,6 +366,9 @@ pub fn procesar_subida_nivel(
                 bono_defensa
             );
 
+            // Evaluamos si este nivel desbloquea un nuevo rasgo de combate
+            evaluar_desbloqueo_rasgos(&mut perfil, xp.nivel, econ.es_heroe);
+
             // Emitimos el evento por si la interfaz gráfica quiere mostrar un texto flotante
             eventos_nivel.write(EventoSubidaNivel {
                 entidad,
@@ -369,6 +376,47 @@ pub fn procesar_subida_nivel(
             });
             // Recalculamos el umbral para el nuevo nivel
             umbral = xp.xp_para_siguiente_nivel();
+        }
+    }
+}
+
+/// Asigna un nuevo rasgo táctico al alcanzar hitos de nivel (Nivel 2 y Nivel 4)
+fn evaluar_desbloqueo_rasgos(perfil: &mut PerfilCombate, nuevo_nivel: u32, es_heroe: bool) {
+    // Hito 1: Al llegar al Nivel 2, todas las tropas ganan su segunda especialización
+    if nuevo_nivel == 2 {
+        let nuevo_rasgo = if perfil.rasgos.contains(&RasgoCombate::InfanteriaLigera) {
+            // La Infantería Ligera aprende tácticas de piquero (Anticaballería)
+            Some(RasgoCombate::Anticaballeria)
+        } else if perfil.rasgos.contains(&RasgoCombate::Distancia) {
+            // Los arqueros ganan movilidad montada (jinete arquero; el GDD 04 lo llama «Caballería»)
+            Some(RasgoCombate::Cabelleria)
+        } else if perfil.rasgos.contains(&RasgoCombate::Cabelleria) {
+            // La Caballería aprende combate cerrado (Infantería Ligera)
+            Some(RasgoCombate::InfanteriaLigera)
+        } else {
+            None
+        };
+
+        if let Some(rasgo) = nuevo_rasgo {
+            if !perfil.rasgos.contains(&rasgo) {
+                perfil.rasgos.push(rasgo.clone());
+                tracing::info!(
+                    "🌟 ¡Especialización desbloqueada! Nuevo rasgo aprendido: {:?}.",
+                    rasgo
+                )
+            }
+        }
+    }
+
+    // Hito 2: Al llegar al Nivel 4, solo los Héroes desbloquean un tercer rasgo maestro
+    if nuevo_nivel == 4 && es_heroe {
+        let rasgo_maestro = RasgoCombate::Cabelleria;
+        if !perfil.rasgos.contains(&rasgo_maestro) {
+            perfil.rasgos.push(rasgo_maestro.clone());
+            tracing::info!(
+                "👑 ¡Maestría de héroe! Nuevo rasgo aprendido: {:?}.",
+                rasgo_maestro,
+            )
         }
     }
 }
@@ -572,6 +620,29 @@ mod tests {
         assert!(!tiene_ventaja_rasgo(&[], &[RasgoCombate::Distancia]));
         assert!(!tiene_ventaja_rasgo(&[RasgoCombate::Distancia], &[]));
         assert!(!tiene_ventaja_rasgo(&[], &[]));
+    }
+
+    #[test]
+    fn la_arista_anticaballeria_contra_caballeria_da_ventaja() {
+        // GDD 03 (decisión registrada): la arista ampliada Anticaballería → Caballería
+        // entra en el triángulo; el inverso y el par consigo mismo no dan ventaja.
+        assert!(tiene_ventaja_rasgo(
+            &[RasgoCombate::Anticaballeria],
+            &[RasgoCombate::Cabelleria]
+        ));
+        assert!(!tiene_ventaja_rasgo(
+            &[RasgoCombate::Cabelleria],
+            &[RasgoCombate::Anticaballeria]
+        ));
+        assert!(!tiene_ventaja_rasgo(
+            &[RasgoCombate::Anticaballeria],
+            &[RasgoCombate::Anticaballeria]
+        ));
+        // La arista basta dentro de una lista híbrida: ALGÚN rasgo del atacante pega.
+        assert!(tiene_ventaja_rasgo(
+            &[RasgoCombate::Cabelleria, RasgoCombate::Anticaballeria],
+            &[RasgoCombate::Cabelleria]
+        ));
     }
 
     // ---- Bloque 2: flanqueo colectivo (indirecto vía procesar_combate) --------
@@ -1406,7 +1477,8 @@ mod tests {
 
     /// Une `spawn_unidad` con la `EconomiaUnidad` que el query de subida exige y con una
     /// `Experiencia` concreta. El `insert` marca el tick de cambio, así que el
-    /// `Changed<Experiencia>` del sistema la ve en el siguiente `update()`.
+    /// `Changed<Experiencia>` del sistema la ve en el siguiente `update()`. Los `rasgos`
+    /// llegan tal cual al `PerfilCombate` (el bloque 8 del 018 los transforma al subir).
     fn veterano_con_xp(
         app: &mut App,
         q: i32,
@@ -1415,13 +1487,14 @@ mod tests {
         xp: u32,
         nivel: u32,
         es_heroe: bool,
+        rasgos: Vec<RasgoCombate>,
     ) -> Entity {
         let e = spawn_unidad(
             app,
             q,
             r,
             true,
-            vec![RasgoCombate::InfanteriaLigera],
+            rasgos,
             vida,
             5,
             20,
@@ -1432,7 +1505,10 @@ mod tests {
                 costo_mantenimiento: 0,
                 es_heroe,
             },
-            Experiencia { xp_actual: xp, nivel },
+            Experiencia {
+                xp_actual: xp,
+                nivel,
+            },
         ));
         e
     }
@@ -1457,8 +1533,11 @@ mod tests {
     fn un_regular_subde_nivel_con_sus_bonus() {
         let mut app = app_nivel();
         // Herida a 20/50: la curación tiene que verse, no quedar tapada por el tope.
-        let e = veterano_con_xp(&mut app, 0, 0, 50, 100, 0, false);
-        app.world_mut().get_mut::<Estadisticas>(e).unwrap().vida_actual = 20;
+        let e = veterano_con_xp(&mut app, 0, 0, 50, 100, 0, false, vec![RasgoCombate::InfanteriaLigera]);
+        app.world_mut()
+            .get_mut::<Estadisticas>(e)
+            .unwrap()
+            .vida_actual = 20;
         app.update();
         let xp = app.world().get::<Experiencia>(e).unwrap();
         assert_eq!(xp.nivel, 1);
@@ -1477,8 +1556,11 @@ mod tests {
     #[test]
     fn un_heroe_subde_nivel_con_bonus_mayores() {
         let mut app = app_nivel();
-        let e = veterano_con_xp(&mut app, 0, 0, 50, 100, 0, true);
-        app.world_mut().get_mut::<Estadisticas>(e).unwrap().vida_actual = 20;
+        let e = veterano_con_xp(&mut app, 0, 0, 50, 100, 0, true, vec![RasgoCombate::InfanteriaLigera]);
+        app.world_mut()
+            .get_mut::<Estadisticas>(e)
+            .unwrap()
+            .vida_actual = 20;
         app.update();
         let xp = app.world().get::<Experiencia>(e).unwrap();
         assert_eq!(xp.nivel, 1);
@@ -1495,8 +1577,11 @@ mod tests {
     #[test]
     fn trescientos_xp_suben_dos_niveles_de_un_golpe() {
         let mut app = app_nivel();
-        let e = veterano_con_xp(&mut app, 0, 0, 50, 300, 0, false);
-        app.world_mut().get_mut::<Estadisticas>(e).unwrap().vida_actual = 20;
+        let e = veterano_con_xp(&mut app, 0, 0, 50, 300, 0, false, vec![RasgoCombate::InfanteriaLigera]);
+        app.world_mut()
+            .get_mut::<Estadisticas>(e)
+            .unwrap()
+            .vida_actual = 20;
         app.update();
         let xp = app.world().get::<Experiencia>(e).unwrap();
         assert_eq!(xp.nivel, 2); // 300 − 100 − 200, el bucle `while` multi-nivel
@@ -1507,6 +1592,12 @@ mod tests {
         let perfil = app.world().get::<PerfilCombate>(e).unwrap();
         assert_eq!(perfil.dano_base, 26); // 20 + 3 + 3
         assert_eq!(perfil.defensa_base, 7); // 5 + 1 + 1
+        // El salto a nivel 2 dispara el hito del 018: la infantería añade su
+        // segunda especialización (Anticaballería) de paso por el camino.
+        assert_eq!(
+            perfil.rasgos,
+            vec![RasgoCombate::InfanteriaLigera, RasgoCombate::Anticaballeria]
+        );
         let espia = app.world().resource::<SubidasDetectadas>();
         assert_eq!(espia.cantidad, 2); // un evento por nivel
         assert_eq!(espia.ultimo_nivel, 2);
@@ -1516,7 +1607,7 @@ mod tests {
     fn la_adrenalina_no_supera_la_vida_maxima() {
         let mut app = app_nivel();
         // A PV llenos (50/50): la curación «+bono+10» debe chocar con el tope.
-        let e = veterano_con_xp(&mut app, 0, 0, 50, 100, 0, false);
+        let e = veterano_con_xp(&mut app, 0, 0, 50, 100, 0, false, vec![RasgoCombate::InfanteriaLigera]);
         app.update();
         let stats = app.world().get::<Estadisticas>(e).unwrap();
         assert_eq!(stats.vida_maxima, 60);
@@ -1527,7 +1618,7 @@ mod tests {
     #[test]
     fn sin_cambio_o_sin_unidad_no_hay_subida() {
         let mut app = app_nivel();
-        let e = veterano_con_xp(&mut app, 0, 0, 50, 50, 0, false); // bajo el umbral
+        let e = veterano_con_xp(&mut app, 0, 0, 50, 50, 0, false, vec![RasgoCombate::InfanteriaLigera]); // bajo el umbral
         // Entidad con XP de sobra pero sin `Unidad`: el query la ignora.
         let suelta = app
             .world_mut()
@@ -1548,17 +1639,196 @@ mod tests {
         app.update(); // segundo update sin cambio: la puerta `Changed` la bloquea
         assert_eq!(app.world().resource::<SubidasDetectadas>().cantidad, 0);
         // Re-insertar la XP marca el tick de cambio: ahora sí se procesa.
-        app.world_mut()
-            .entity_mut(e)
-            .insert(Experiencia {
-                xp_actual: 120,
-                nivel: 0,
-            });
+        app.world_mut().entity_mut(e).insert(Experiencia {
+            xp_actual: 120,
+            nivel: 0,
+        });
         app.update();
         assert_eq!(nivel(&app, e), 1);
         assert_eq!(xp(&app, e), 20); // 120 − 100: excedente conservado
         assert_eq!(app.world().resource::<SubidasDetectadas>().cantidad, 1);
         // La entidad suelta sigue intacta: `With<Unidad>` no es negociable.
         assert_eq!(app.world().get::<Experiencia>(suelta).unwrap().nivel, 0);
+    }
+
+    // ---- Bloque 8: desbloqueo de rasgos por hito de nivel (doc 018) -------------
+    // Todo vía `procesar_subida_nivel`: la XP se fija a mano y el hito se exercise
+    // en su contexto real (dentro del bucle `while`, una llamada por nivel subido).
+
+    /// Rasgos del `PerfilCombate` de la entidad, para asertos legibles del bloque 8.
+    fn rasgos_de(app: &App, e: Entity) -> Vec<RasgoCombate> {
+        app.world().get::<PerfilCombate>(e).unwrap().rasgos.clone()
+    }
+
+    #[test]
+    fn al_nivel_dos_la_infanteria_aprende_anticaballeria() {
+        let mut app = app_nivel();
+        let e = veterano_con_xp(
+            &mut app,
+            0,
+            0,
+            50,
+            300,
+            0,
+            false,
+            vec![RasgoCombate::InfanteriaLigera],
+        );
+        app.update();
+        assert_eq!(nivel(&app, e), 2); // el salto pasa por el hito de nivel 2
+        assert_eq!(
+            rasgos_de(&app, e),
+            vec![RasgoCombate::InfanteriaLigera, RasgoCombate::Anticaballeria]
+        );
+    }
+
+    #[test]
+    fn al_nivel_dos_la_distancia_aprende_caballeria() {
+        let mut app = app_nivel();
+        let e = veterano_con_xp(
+            &mut app,
+            0,
+            0,
+            50,
+            300,
+            0,
+            false,
+            vec![RasgoCombate::Distancia],
+        );
+        app.update();
+        assert_eq!(nivel(&app, e), 2);
+        assert_eq!(
+            rasgos_de(&app, e),
+            vec![RasgoCombate::Distancia, RasgoCombate::Cabelleria]
+        );
+    }
+
+    #[test]
+    fn al_nivel_dos_la_caballeria_aprende_infanteria() {
+        let mut app = app_nivel();
+        let e = veterano_con_xp(
+            &mut app,
+            0,
+            0,
+            50,
+            300,
+            0,
+            false,
+            vec![RasgoCombate::Cabelleria],
+        );
+        app.update();
+        assert_eq!(nivel(&app, e), 2);
+        assert_eq!(
+            rasgos_de(&app, e),
+            vec![RasgoCombate::Cabelleria, RasgoCombate::InfanteriaLigera]
+        );
+    }
+
+    #[test]
+    fn sin_rasgo_reconocido_el_nivel_dos_no_aprende_nada() {
+        let mut app = app_nivel();
+        // Sin rasgos y con un único rasgo fuera del mapa de hitos: la rama `None`.
+        let vacia = veterano_con_xp(&mut app, 0, 0, 50, 300, 0, false, vec![]);
+        let sola = veterano_con_xp(
+            &mut app,
+            1,
+            0,
+            50,
+            300,
+            0,
+            false,
+            vec![RasgoCombate::Anticaballeria],
+        );
+        app.update();
+        assert_eq!(nivel(&app, vacia), 2);
+        assert_eq!(nivel(&app, sola), 2);
+        assert_eq!(rasgos_de(&app, vacia), vec![]);
+        assert_eq!(
+            rasgos_de(&app, sola),
+            vec![RasgoCombate::Anticaballeria]
+        );
+    }
+
+    #[test]
+    fn el_nivel_dos_no_duplica_rasgos_ya_aprendidos() {
+        let mut app = app_nivel();
+        // Híbrida que ya trae el rasgo que le tocaría aprender: la guarda `contains`.
+        let e = veterano_con_xp(
+            &mut app,
+            0,
+            0,
+            50,
+            300,
+            0,
+            false,
+            vec![RasgoCombate::Distancia, RasgoCombate::Cabelleria],
+        );
+        app.update();
+        assert_eq!(nivel(&app, e), 2);
+        assert_eq!(
+            rasgos_de(&app, e),
+            vec![RasgoCombate::Distancia, RasgoCombate::Cabelleria]
+        );
+    }
+
+    #[test]
+    fn al_nivel_cuatro_solo_el_heroe_gana_el_rasgo_maestro() {
+        let mut app = app_nivel();
+        let hereje = veterano_con_xp(
+            &mut app,
+            0,
+            0,
+            50,
+            400,
+            3,
+            true,
+            vec![RasgoCombate::InfanteriaLigera],
+        );
+        let regular = veterano_con_xp(
+            &mut app,
+            1,
+            0,
+            50,
+            400,
+            3,
+            false,
+            vec![RasgoCombate::InfanteriaLigera],
+        );
+        app.update();
+        assert_eq!(nivel(&app, hereje), 4);
+        assert_eq!(nivel(&app, regular), 4);
+        assert_eq!(
+            rasgos_de(&app, hereje),
+            vec![RasgoCombate::InfanteriaLigera, RasgoCombate::Cabelleria]
+        );
+        // El regular del mismo salto se queda con su rasgo de origen.
+        assert_eq!(
+            rasgos_de(&app, regular),
+            vec![RasgoCombate::InfanteriaLigera]
+        );
+    }
+
+    #[test]
+    fn el_salto_multi_nivel_pasa_los_hitos_una_sola_vez() {
+        let mut app = app_nivel();
+        // Héroe de 0 a 4 de un golpe (100+200+300+400): el hito 2 suma Caballería una
+        // vez y el maestro del 4 no duplica porque ya lo trajo el hito 2.
+        let e = veterano_con_xp(
+            &mut app,
+            0,
+            0,
+            50,
+            1000,
+            0,
+            true,
+            vec![RasgoCombate::Distancia],
+        );
+        app.update();
+        assert_eq!(nivel(&app, e), 4);
+        assert_eq!(xp(&app, e), 0);
+        assert_eq!(
+            rasgos_de(&app, e),
+            vec![RasgoCombate::Distancia, RasgoCombate::Cabelleria]
+        );
+        assert_eq!(app.world().resource::<SubidasDetectadas>().cantidad, 4);
     }
 }

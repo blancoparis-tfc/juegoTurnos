@@ -1,10 +1,9 @@
 <svg viewBox="0 0 560 340" width="100%" style="max-width: 560px; font-family: system-ui, -apple-system, sans-serif; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
   <rect width="560" height="340" rx="12" fill="#0f172a" />
-  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">El triángulo ampliado: 4 rasgos, 4 aristas — 3 vivas en el código, 1 pendiente</text>
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">El triángulo ampliado: 4 rasgos, 4 aristas — las 4 vivas en el código (plan 068)</text>
 
   <defs>
     <marker id="ca" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4ade80" /></marker>
-    <marker id="cp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f59e0b" /></marker>
   </defs>
 
   <!-- los tres rasgos del ciclo base -->
@@ -28,17 +27,18 @@
   <text x="280" y="53" text-anchor="middle" fill="#4ade80" font-size="8">✅ en el match (004)</text>
   <text x="460" y="53" text-anchor="middle" fill="#4ade80" font-size="8">✅ en el match (004)</text>
 
-  <!-- el cuarto rasgo, pendiente -->
+  <!-- el cuarto rasgo, ya codificado (plan 068) -->
+  <text x="115" y="203" text-anchor="middle" fill="#4ade80" font-size="8">✅ en el match (068)</text>
   <g>
-    <rect x="30" y="210" width="170" height="34" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" />
-    <text x="115" y="231" text-anchor="middle" fill="#f59e0b" font-size="9.5" font-weight="bold">Anticaballería 📝</text>
-    <text x="115" y="262" text-anchor="middle" fill="#f59e0b" font-size="8">018: la aprende Inf. Ligera al nivel 2</text>
-    <text x="115" y="276" text-anchor="middle" fill="#94a3b8" font-size="8">no está en el enum RasgoCombate</text>
+    <rect x="30" y="210" width="170" height="34" rx="8" fill="#14532d" fill-opacity="0.4" stroke="#4ade80" stroke-width="2" />
+    <text x="115" y="231" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="bold">Anticaballería ✅</text>
+    <text x="115" y="262" text-anchor="middle" fill="#4ade80" font-size="8">018: la aprende Inf. Ligera al nivel 2</text>
+    <text x="115" y="276" text-anchor="middle" fill="#94a3b8" font-size="8">en el enum RasgoCombate y en el match</text>
   </g>
-  <path d="M 204 227 L 440 227 Q 460 227 460 207 L 460 102" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#cp)" />
-  <text x="330" y="220" text-anchor="middle" fill="#f59e0b" font-size="8.5" font-weight="bold">arista decidida en el GDD, no codificada: 📝 018</text>
+  <path d="M 204 227 L 440 227 Q 460 227 460 207 L 460 102" fill="none" stroke="#4ade80" stroke-width="2" marker-end="url(#ca)" />
+  <text x="330" y="220" text-anchor="middle" fill="#4ade80" font-size="8.5" font-weight="bold">arista codificada en el match (plan 068)</text>
 
   <line x1="14" y1="296" x2="546" y2="296" stroke="#334155" stroke-width="1" />
-  <text x="14" y="314" fill="#94a3b8" font-size="9">Código hoy: enum RasgoCombate { InfanteriaLigera, Distancia, Cabelleria } y match de 3 aristas.</text>
-  <text x="14" y="328" fill="#64748b" font-size="8.5">Cuando 018 llegue cambian dos puntos del mismo módulo: la variante nueva del enum y una rama más en el match.</text>
+  <text x="14" y="314" fill="#94a3b8" font-size="9">Código hoy: enum RasgoCombate { InfanteriaLigera, Distancia, Cabelleria, Anticaballeria } y match de 4 aristas.</text>
+  <text x="14" y="328" fill="#64748b" font-size="8.5">La arista Anticaballería→Caballería cierra el triángulo del 018 (decisión del GDD 03, plan 068).</text>
 </svg>

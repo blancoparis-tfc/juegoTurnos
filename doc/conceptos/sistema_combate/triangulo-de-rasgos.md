@@ -22,11 +22,11 @@ Tres propiedades deliberadas:
 
 *El ciclo en juego, con los números que el código aplica hoy: el mismo atacante hace **31** brutos a un `[Distancia]` (arista ✓) y solo **25** a un `[Caballería]` (arista ✗ — de hecho el Caballería lo comería a él si atacase primero). La diferencia no está en las estadísticas: está en la arista.*
 
-## El triángulo ampliado y la arista pendiente
+## El triángulo ampliado y la arista Anticaballería
 
 El paso [018](../../Parte1-Esqueleto/018-desbloqueo-rasgos-por-nivel.md) desbloquea un cuarto rasgo, **Anticaballería** (la aprende la Infantería Ligera al nivel 2), y el GDD decidió que entre al ciclo como arista dedicada: **Anticaballería vence a Caballería**. El triángulo pasa a ser un *triángulo ampliado*: cuatro rasgos, cuatro aristas.
 
-![El ciclo ampliado: 3 aristas vivas en el código y 1 pendiente](assets/triangulo-de-rasgos/ciclo-ampliado.svg)
+![El ciclo ampliado: las 4 aristas vivas en el código (plan 068)](assets/triangulo-de-rasgos/ciclo-ampliado.svg)
 
 El estado real de cada arista:
 
@@ -35,9 +35,9 @@ El estado real de cada arista:
 | Infantería Ligera → Distancia | ✅ vigente | ✅ en el `match` | 004 |
 | Distancia → Caballería | ✅ vigente | ✅ en el `match` | 004 |
 | Caballería → Infantería Ligera | ✅ vigente | ✅ en el `match` | 004 |
-| **Anticaballería → Caballería** | ✅ decidida (entra en el ampliado) | 📝 **no existe**: ni la arista ni la variante `Anticaballeria` están en el enum `RasgoCombate` | 018 |
+| **Anticaballería → Caballería** | ✅ decidida (entra en el ampliado) | ✅ en el `match` (plan 068): la variante `Anticaballeria` está en el enum `RasgoCombate` y la arista en `tiene_ventaja_rasgo` | 018 |
 
-Conviene ser exactos con el hueco: no es que el código "tenga la arista mal calculada" — **el cuarto rasgo no existe todavía en `RasgoCombate`**. Cuando 018 llegue, el cambio es en dos puntos del mismo módulo: la variante del enum y una rama más en el `match`.
+El hueco que describía este documento se cerró en el **plan 068**: el cambio fue justo en los dos puntos anunciados — la variante del enum y una rama más en el `match` — con su test (`la_arista_anticaballeria_contra_caballeria_da_ventaja`).
 
 ## Álgebra de híbridos: basta una arista
 
@@ -53,18 +53,16 @@ Ejemplo de la figura, `[Distancia, Caballería]` atacando a `[Infantería Ligera
 
 No confundir con la otra regla que mira los mismos `Vec`: el [flanqueo colectivo](flanqueo-colectivo.md) también recorre rasgos de varios unidades, pero su pregunta es distinta — ahí se busca un rasgo **que falte al atacante** entre los aliados del anillo, y su premio es anular la defensa, no multiplicar el daño.
 
-## Qué fija el código hoy (y qué cambiará con 018)
+## Qué fija el código hoy
 
-- El `match` de `tiene_ventaja_rasgo` cubre **3 aristas**; con `Vec` vacíos o espejos devuelve `false`.
-- La batería [bateria-tests-combat-system.md](../../tests/bateria-tests-combat-system.md) fija ese contrato: su bloque 1 (5 tests) y el diagrama [combate-triangulo-seis-pares.svg](../../tests/bateria-tests/combate-triangulo-seis-pares.svg) muestran los 6 pares que el `match` evalúa hoy.
-- Al implementarse 018, esos tests **deben crecer a propósito**: variante nueva en el enum, arista nueva en el `match`, y tests de la arista Anticaballería→Caballería (y su inversa, que debe seguir dando `false`).
-
-Hasta entonces, la arista ampliada es diseño decidido pero no ejecución: si una partida de prueba muestra una Caballería campando a sus anchas ante una Infantería "anticanallera", el motivo es este hueco, no las estadísticas.
+- El `match` de `tiene_ventaja_rasgo` cubre **4 aristas** (las 3 clásicas del ciclo + Anticaballería→Caballería, plan 068); con `Vec` vacíos o espejos devuelve `false`.
+- La batería [bateria-tests-combat-system.md](../../tests/bateria-tests-combat-system.md) fija ese contrato: su bloque 1 (6 tests) y las figuras [combate-triangulo-seis-pares.svg](../../tests/bateria-tests/combate-triangulo-seis-pares.svg) y [combate-la_arista_anticaballeria_contra_caballeria_da_ventaja.svg](../../tests/bateria-tests/combate-la_arista_anticaballeria_contra_caballeria_da_ventaja.svg) pinchan los 6 pares clásicos y la arista ampliada (su inversa da `false`).
+- Al implementarse 018 esos tests crecieron tal como se había previsto: variante nueva en el enum, arista nueva en el `match` y tests de la arista Anticaballería→Caballería (y su inversa, que sigue dando `false`); el desbloqueo por hito de nivel tiene su propio bloque 8 (7 tests, plan 068).
 
 ## Referencias
 
 - **[GDD 03 — Combate](../../gdd/03-combate.md)**: contrato y números canónicos (+25 %, las aristas, la decisión `Anticaballeria`) y el triángulo de diseño con la arista ampliada.
 - **[readme del módulo](readme.md)**: `RasgoCombate` y `tiene_ventaja_rasgo` como código (enum `Copy`, tupla del `match`, doble bucle).
 - **[flanqueo-colectivo.md](flanqueo-colectivo.md)**: la otra regla multi-rasgo (anula defensa, no multiplica daño).
-- **[Batería de tests del combate](../../tests/bateria-tests-combat-system.md)**: los 5 tests del bloque triángulo y su diagrama de 6 pares.
+- **[Batería de tests del combate](../../tests/bateria-tests-combat-system.md)**: los 6 tests del bloque triángulo y sus diagramas (6 pares clásicos + arista ampliada).
 - Pasos de origen: [004](../../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md) (triángulo base) y [018](../../Parte1-Esqueleto/018-desbloqueo-rasgos-por-nivel.md) (desbloqueo por nivel y `Anticaballeria`).

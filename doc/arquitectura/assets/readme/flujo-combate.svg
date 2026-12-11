@@ -48,6 +48,7 @@
 <polygon points="958.0,363.0 948.8,366.0 949.2,359.0" fill="#4ade80"/>
 <text x="860.0" y="348.0" font-size="10" fill="#4ade80" text-anchor="start">emite (067)</text>
 <text x="705.0" y="292.0" font-size="11" fill="#4ade80" text-anchor="start">si vida_actual &lt;= 0</text>
+<text x="452.0" y="376.0" font-size="10" fill="#4ade80" text-anchor="start">además: rasgos en hitos 2/4 (018)</text>
 <path d="M20,0 L164,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(450.0,432.0)" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
 <text x="545.0" y="449.0" font-size="13" fill="#4ade80" text-anchor="middle">gestionar_bajas</text>
 <line x1="838.0" y1="330.0" x2="610.0" y2="435.0" stroke="#4ade80" stroke-width="1.6"/>
@@ -74,5 +75,5 @@
 <rect x="20.0" y="640.0" width="1140.0" height="70.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <text x="28.0" y="666.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">los mensajes con MessageReader/MessageWriter: EventoAtaque lo emite movimiento_tactico (044); EventoSubidaNivel lo emite procesar_subida_nivel (067); los tests usan gatillos</text>
 <text x="28.0" y="688.0" font-family="Consolas,monospace" font-size="12" fill="#94a3b8">la formula (base 1.25 ventaja de rasgo 1.5 flanqueo) es del combat_system actual, no del GDD: divergencia anotada en su bateria</text>
-<text x="16.0" y="730.0" font-size="12" fill="#94a3b8" text-anchor="start">figura derivada de src/combat_system.rs:94 y :319 (procesar_combate y procesar_subida_nivel, plan 067) y src/game_systems.rs:354, verificada con grep el 2026-12-11.</text>
+<text x="16.0" y="730.0" font-size="12" fill="#94a3b8" text-anchor="start">figura derivada de src/combat_system.rs:110 y :323 (procesar_combate y procesar_subida_nivel, planes 067/068) y src/game_systems.rs:354, verificada con grep el 2026-12-12.</text>
 </svg>

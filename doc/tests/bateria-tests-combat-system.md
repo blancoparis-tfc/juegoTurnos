@@ -1,6 +1,6 @@
 # Batería de tests del sistema de combate (`combat_system.rs`)
 
-> **Estado: ✅ implementada — 41 tests** en `combat_system::tests` (de 192 totales del crate). Cubren el paso [004](../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md): triángulo de rasgos, flanqueo colectivo, fórmula de daño, XP/last-hit y bajas; el paso [012](../Parte1-Esqueleto/012-sistema-contrataques.md): contraataques; el paso [014](../Parte1-Esqueleto/014-bono-terreno-ciclo-dia-noche-clima.md) §2: clima y terreno en combate (bloque 6); y el paso [017](../gdd/04-progresion.md): subida de nivel con bonos y curación (bloque 7). Los números canónicos viven en el [GDD 03 — Combate](../gdd/03-combate.md), el [GDD 06 — Entorno](../gdd/06-entorno.md) y el [GDD 04 — Progresión](../gdd/04-progresion.md); aquí se enlazan.
+> **Estado: ✅ implementada — 49 tests** en `combat_system::tests` (de 200 totales del crate). Cubren el paso [004](../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md): triángulo de rasgos, flanqueo colectivo, fórmula de daño, XP/last-hit y bajas; el paso [012](../Parte1-Esqueleto/012-sistema-contrataques.md): contraataques; el paso [014](../Parte1-Esqueleto/014-bono-terreno-ciclo-dia-noche-clima.md) §2: clima y terreno en combate (bloque 6); el paso [017](../gdd/04-progresion.md): subida de nivel con bonos y curación (bloque 7); y el paso 018: desbloqueo de rasgos por hito de nivel (bloque 8). Los números canónicos viven en el [GDD 03 — Combate](../gdd/03-combate.md), el [GDD 06 — Entorno](../gdd/06-entorno.md) y el [GDD 04 — Progresión](../gdd/04-progresion.md); aquí se enlazan.
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)). Tres figuras son explicativas del andamiaje y quedan exentas: [`combate-andamiaje.svg`](bateria-tests/combate-andamiaje.svg), [`combate-escenario-dorado.svg`](bateria-tests/combate-escenario-dorado.svg) y [`combate-suelo-y-cuesta.svg`](bateria-tests/combate-suelo-y-cuesta.svg).
 
@@ -95,13 +95,13 @@ Un segundo lector de `EventoUnidadEliminada` que solo cuenta. Así los tests pue
 
 `spawn_unidad(app, q, r, bando, rasgos, vida, defensa, dano, elevacion)` crea la unidad completa de los 6 componentes que exigen las dos queries de `procesar_combate`; `vida(app, e)` y `xp(app, e)` leen el estado tras el `update()`. La escena de flanqueo es una función compartida (`escena_flanqueo`) para que los 6 tests del bloque 2 solo varíen **el aliado**. El bloque 6 añade tres más: `insertar_terreno(app, q, r, terreno)` escribe la cobertura del defensor en `TableroTactico`, `fijar_clima(app, clima)` fija el clima de `EntornoBatalla` y `escena_duelo(app, rasgo, defensa)` monta el duelo básico (atacante con 25 de daño, defensor con 50 de vida, mismo rasgo en ambos lados → sin ventaja).
 
-El **bloque 7** (subida de nivel) usa un andamiaje más simple: `app_nivel()` monta solo `MinimalPlugins` + `add_message::<EventoSubidaNivel>()` + la cadena `(procesar_subida_nivel, contador_subidas).chain()` — sin combate ni mensajes de ataque, porque la XP se fija a mano. `veterano_con_xp(app, q, r, vida, xp, nivel, es_heroe)` spawnea la unidad con `spawn_unidad` e inserta encima la `EconomiaUnidad` (que el query de subida exige) y la `Experiencia` concreta; el `insert` marca el tick de cambio, así que el `Changed<Experiencia>` del sistema la ve en el siguiente `update()`. El espía `SubidasDetectadas` cuenta los eventos y guarda el último `nuevo_nivel`.
+El **bloque 7** (subida de nivel) usa un andamiaje más simple: `app_nivel()` monta solo `MinimalPlugins` + `add_message::<EventoSubidaNivel>()` + la cadena `(procesar_subida_nivel, contador_subidas).chain()` — sin combate ni mensajes de ataque, porque la XP se fija a mano. `veterano_con_xp(app, q, r, vida, xp, nivel, es_heroe, rasgos)` spawnea la unidad con `spawn_unidad` e inserta encima la `EconomiaUnidad` (que el query de subida exige) y la `Experiencia` concreta; el `insert` marca el tick de cambio, así que el `Changed<Experiencia>` del sistema la ve en el siguiente `update()`. El espía `SubidasDetectadas` cuenta los eventos y guarda el último `nuevo_nivel`. El **bloque 8** reutiliza el mismo andamiaje: los hitos de rasgo (doc 018) se exercise subiendo nivel de verdad, con `rasgos` parametrizado en el helper y el lector `rasgos_de(app, e)` para asertar la lista final.
 
 Ojo con los 6: `query_info` pide `(&PosicionHex, &PerfilCombate, &Elevacion)` y `query_estado` pide `(&mut Estadisticas, &mut Experiencia)`, ambas `With<Unidad>`. Si falta cualquiera, `get()` falla y el `let Ok(..) else continue` del sistema **descarta el ataque en silencio**: un componente olvidado se manifiesta como «no pasó nada», no como un panic.
 
 ![Escenario dorado del test de ventaja de rasgo: Infantería ataca a Distancia y resta 26 de 50](bateria-tests/combate-escenario-dorado.svg)
 
-## Los 41 tests, por bloque
+## Los 49 tests, por bloque
 
 ### Bloque 1 — Triángulo de rasgos (función pura, sin App)
 
@@ -114,10 +114,13 @@ Ojo con los 6: `query_info` pide `(&PosicionHex, &PerfilCombate, &Elevacion)` y 
 | `mismo_rasgo_enfrentados_no_da_ventaja` | Espejos (X⚔X): las 3 parejas iguales | [combate-mismo_rasgo_enfrentados_no_da_ventaja.svg](bateria-tests/combate-mismo_rasgo_enfrentados_no_da_ventaja.svg) |
 | `hibrido_gana_por_cualquiera_de_sus_aristas` | Atacante híbrido gana si ALGÚN rasgo pega; y defensor híbrido no se protege si algún par del atacante cumple | [combate-hibridos-y-vacios.svg](bateria-tests/combate-hibridos-y-vacios.svg) |
 | `sin_rasgos_no_hay_ventaja` | Listas vacías: `[]⚔[X]`, `[X]⚔[]`, `[]⚔[]` | [combate-sin_rasgos_no_hay_ventaja.svg](bateria-tests/combate-sin_rasgos_no_hay_ventaja.svg) |
+| `la_arista_anticaballeria_contra_caballeria_da_ventaja` | La arista ampliada del GDD 03: AC>Cab verdadero, el inverso y el espejo falsos, híbrido con AC dentro verdadero | [combate-la_arista_anticaballeria_contra_caballeria_da_ventaja.svg](bateria-tests/combate-la_arista_anticaballeria_contra_caballeria_da_ventaja.svg) |
 
 ![Los 6 pares que recorre el match: 3 aristas ✓, 3 inversas ✗ (los espejos se prueban aparte)](bateria-tests/combate-triangulo-seis-pares.svg)
 
 ![Los Vec reales de los tests de híbridos y vacíos, con su true/false](bateria-tests/combate-hibridos-y-vacios.svg)
+
+![El triángulo clásico más la arista Anticaballería→Caballería: pares probados y sentido de la arista](bateria-tests/combate-la_arista_anticaballeria_contra_caballeria_da_ventaja.svg)
 
 ### Bloque 2 — Flanqueo colectivo (indirecto vía `procesar_combate`)
 
@@ -194,14 +197,14 @@ El clima y el terreno entran en `procesar_combate` por dos recursos: `EntornoBat
 
 ### Bloque 7 — Subida de nivel (`procesar_subida_nivel`, doc 017 / GDD 04)
 
-La XP llega de `procesar_combate` (+10 por impacto, +50 por last-hit); cuando supera el umbral `100 × (nivel + 1)` el sistema la convierte en **bonos permanentes** (vida/daño/defensa: héroes `(15, 4, 2)`, regulares `(10, 3, 1)`), cura «adrenalina» (`+bono_vida + 10`, con tope en la vida máxima) y emite un `EventoSubidaNivel` **por nivel** — el bucle `while` permite subir varios niveles de un golpe. El andamiaje de este bloque es más simple que el de combate: `app_nivel()` no registra ataques ni muertes, solo el mensaje de subida, el sistema y su espía `SubidasDetectadas` (cuenta mensajes y guarda el último `nuevo_nivel`); la XP se fija a mano con `veterano_con_xp(app, q, r, vida, xp, nivel, es_heroe)`, que además inserta la `EconomiaUnidad` que el query exige (el `insert` marca el tick de cambio, así que el `Changed<Experiencia>` la ve en el siguiente `update()`).
+La XP llega de `procesar_combate` (+10 por impacto, +50 por last-hit); cuando supera el umbral `100 × (nivel + 1)` el sistema la convierte en **bonos permanentes** (vida/daño/defensa: héroes `(15, 4, 2)`, regulares `(10, 3, 1)`), cura «adrenalina» (`+bono_vida + 10`, con tope en la vida máxima) y emite un `EventoSubidaNivel` **por nivel** — el bucle `while` permite subir varios niveles de un golpe. El andamiaje de este bloque es más simple que el de combate: `app_nivel()` no registra ataques ni muertes, solo el mensaje de subida, el sistema y su espía `SubidasDetectadas` (cuenta mensajes y guarda el último `nuevo_nivel`); la XP se fija a mano con `veterano_con_xp(app, q, r, vida, xp, nivel, es_heroe, rasgos)`, que además inserta la `EconomiaUnidad` que el query exige (el `insert` marca el tick de cambio, así que el `Changed<Experiencia>` la ve en el siguiente `update()`). Desde el plan 068 el bucle llama también a `evaluar_desbloqueo_rasgos` en cada nivel subido: los hitos de rasgo se prueban en el [bloque 8](#bloque-8--desbloqueo-de-rasgos-evaluar_desbloqueo_rasgos-doc-018--gdd-04).
 
 | Test | Qué comprueba | Números | Figura |
 |---|---|---|---|
 | `el_umbral_de_xp_suba_cien_por_nivel` | el método puro `xp_para_siguiente_nivel` (sin App) | nivel 0/1/2/3 → 100/200/300/400 | [combate-el_umbral_de_xp_suba_cien_por_nivel.svg](bateria-tests/combate-el_umbral_de_xp_suba_cien_por_nivel.svg) |
 | `un_regular_subde_nivel_con_sus_bonus` | la rama regular: bonos, curación con tope y un evento | xp 100 → nivel 1, xp 0; vida 20/50 → 40/60; dano 23, defensa 6 | [combate-un_regular_subde_nivel_con_sus_bonus.svg](bateria-tests/combate-un_regular_subde_nivel_con_sus_bonus.svg) |
 | `un_heroe_subde_nivel_con_bonus_mayores` | la rama héroe: bonos `(15, 4, 2)` | vida 20/50 → 45/65; dano 24, defensa 7 | [combate-un_heroe_subde_nivel_con_bonus_mayores.svg](bateria-tests/combate-un_heroe_subde_nivel_con_bonus_mayores.svg) |
-| `trescientos_xp_suben_dos_niveles_de_un_golpe` | el bucle `while` multi-nivel: dos curaciones y dos eventos | xp 300 → nivel 2, xp 0; vida 20 → 60/70; dano 26, defensa 7; espía = 2 | [combate-trescientos_xp_suben_dos_niveles_de_un_golpe.svg](bateria-tests/combate-trescientos_xp_suben_dos_niveles_de_un_golpe.svg) |
+| `trescientos_xp_suben_dos_niveles_de_un_golpe` | el bucle `while` multi-nivel: dos curaciones, dos eventos y el hito 2 de paso | xp 300 → nivel 2, xp 0; vida 20 → 60/70; dano 26, defensa 7; rasgos [IL, Anticaballeria]; espía = 2 | [combate-trescientos_xp_suben_dos_niveles_de_un_golpe.svg](bateria-tests/combate-trescientos_xp_suben_dos_niveles_de_un_golpe.svg) |
 | `la_adrenalina_no_supera_la_vida_maxima` | el tope de la curación: a PV llenos no se cura de más | 50/50 → 60/60 (no 70) | [combate-la_adrenalina_no_supera_la_vida_maxima.svg](bateria-tests/combate-la_adrenalina_no_supera_la_vida_maxima.svg) |
 | `sin_cambio_o_sin_unidad_no_hay_subida` | las dos puertas del query: `Changed<Experiencia>` y `With<Unidad>` | sin cambio: espía 0 en dos updates; re-insert xp 120 → nivel 1, xp 20; entidad sin `Unidad` intacta | [combate-sin_cambio_o_sin_unidad_no_hay_subida.svg](bateria-tests/combate-sin_cambio_o_sin_unidad_no_hay_subida.svg) |
 
@@ -291,6 +294,28 @@ La XP llega de `procesar_combate` (+10 por impacto, +50 por last-hit); cuando su
 
 *`el_contraataque_hereda_la_ventaja_de_rasgos`: Infantería > Distancia se apila con ×0.75: round(20×1.25×0.75)−5 = 14.*
 
+### Bloque 8 — Desbloqueo de rasgos (`evaluar_desbloqueo_rasgos`, doc 018 / GDD 04)
+
+Cada vuelta del bucle de subida llama a `evaluar_desbloqueo_rasgos` con el nivel recién alcanzado:
+el **hito 2** da a todas las tropas su segunda especialización según el rasgo de origen
+(`InfanteriaLigera → Anticaballeria`, `Distancia → Cabelleria`, `Cabelleria → InfanteriaLigera`,
+rama `None` si ninguno casa) y el **hito 4** solo a los héroes el rasgo maestro `Cabelleria`.
+Ambos hitos llevan guarda `contains` antes del `push` («sin duplicados», GDD 04). Todo se exercise
+vía el sistema, con el andamiaje del bloque 7 y el helper parametrizado por `rasgos`.
+
+| Test | Qué comprueba | Números | Figura |
+|---|---|---|---|
+| `al_nivel_dos_la_infanteria_aprende_anticaballeria` | el hito 2 para el rasgo de origen Infantería Ligera | xp 300/nivel 0 → nivel 2; rasgos [IL, Anticaballeria] | [combate-al_nivel_dos_la_infanteria_aprende_anticaballeria.svg](bateria-tests/combate-al_nivel_dos_la_infanteria_aprende_anticaballeria.svg) |
+| `al_nivel_dos_la_distancia_aprende_caballeria` | el hito 2 para Distancia (jinete arquero) | rasgos [Distancia, Cabelleria] | [combate-al_nivel_dos_la_distancia_aprende_caballeria.svg](bateria-tests/combate-al_nivel_dos_la_distancia_aprende_caballeria.svg) |
+| `al_nivel_dos_la_caballeria_aprende_infanteria` | el hito 2 para Caballería (combate cerrado) | rasgos [Cabelleria, InfanteriaLigera] | [combate-al_nivel_dos_la_caballeria_aprende_infanteria.svg](bateria-tests/combate-al_nivel_dos_la_caballeria_aprende_infanteria.svg) |
+| `sin_rasgo_reconocido_el_nivel_dos_no_aprende_nada` | la rama `None`: sin rasgo de origen no hay push | [] y [Anticaballeria] intactos al nivel 2 | [combate-sin_rasgo_reconocido_el_nivel_dos_no_aprende_nada.svg](bateria-tests/combate-sin_rasgo_reconocido_el_nivel_dos_no_aprende_nada.svg) |
+| `el_nivel_dos_no_duplica_rasgos_ya_aprendidos` | la guarda `contains` contra duplicados | [Distancia, Cabelleria] sin cambios al nivel 2 | [combate-el_nivel_dos_no_duplica_rasgos_ya_aprendidos.svg](bateria-tests/combate-el_nivel_dos_no_duplica_rasgos_ya_aprendidos.svg) |
+| `al_nivel_cuatro_solo_el_heroe_gana_el_rasgo_maestro` | la puerta `es_heroe` del hito 4 | héroe [IL, Cabelleria]; regular [IL] | [combate-al_nivel_cuatro_solo_el_heroe_gana_el_rasgo_maestro.svg](bateria-tests/combate-al_nivel_cuatro_solo_el_heroe_gana_el_rasgo_maestro.svg) |
+| `el_salto_multi_nivel_pasa_los_hitos_una_sola_vez` | el bucle `while` pasa cada hito una sola vez | héroe [Distancia] xp 1000 → nivel 4, rasgos [Distancia, Cabelleria], espía 4 | [combate-el_salto_multi_nivel_pasa_los_hitos_una_sola_vez.svg](bateria-tests/combate-el_salto_multi_nivel_pasa_los_hitos_una_sola_vez.svg) |
+
+![El hito 2 para Infantería Ligera: las vueltas del bucle y la lista final de rasgos](bateria-tests/combate-al_nivel_dos_la_infanteria_aprende_anticaballeria.svg)
+
+![El salto 0→4 de un golpe: el hito 2 suma Cabelleria y el maestro 4 no duplica](bateria-tests/combate-el_salto_multi_nivel_pasa_los_hitos_una_sola_vez.svg)
 
 ## La muerte: dos sistemas, un frame (el caso delicado)
 
@@ -310,7 +335,7 @@ assert!(app.world().get::<Estadisticas>(atk).is_some());  // y el asesino sí
 
 ## Decisiones de andamiaje
 
-- **Función pura primero**: el triángulo (bloque 1) no necesita App ni entidades — 5 tests a coste casi nulo que pinzan la lógica antes de tocar el mundo.
+- **Función pura primero**: el triángulo (bloque 1) no necesita App ni entidades — 6 tests a coste casi nulo que pinzan la lógica antes de tocar el mundo.
 - **Privados se prueban de rebote**: `verificar_flanqueo_colectivo` no se expone; se verifica por su efecto observable (la defensa anulada) a través del sistema público.
 - **Escala de números redondos en bloque 2/3** (50 PV, def 5, daño 25): todas las aserciones salen por uno y son legibles; los multiplicadores del GDD se ven sin ruido.
 - **El espía separa responsabilidades**: «se emitió el mensaje» y «la víctima fue despawneada» se afirman por separado; un bug en `gestionar_bajas` no enmascara un bug en `procesar_combate`.
@@ -322,11 +347,9 @@ assert!(app.world().get::<Estadisticas>(atk).is_some());  // y el asesino sí
 
 ## Qué NO cubre todavía
 
-- Arista `Anticaballeria → Caballería`: el [GDD 03](../gdd/03-combate.md) la da por buena pero `tiene_ventaja_rasgo` aún no la implementa (inconsistencia registrada allí mismo).
 - El despawn de la víctima **no** limpia la `ColaIniciativa`: eso es del doc 011 y su test pertenecerá a la batería de `game_systems`.
 - Reparto de XP por contribución: el GDD fija last-hit +50 / impacto +10 y el andamiaje lo prueba tal cual, sin reparto entre los que participaron.
 - **`EventoSubidaNivel` sin lector**: el bloque 7 verifica la emisión (espía), pero nadie consume el evento en el juego — los textos flotantes dorados son del doc 025 (deuda 15 del mapa de arquitectura).
-- **Rasgos por nivel (doc 018)**: el GDD 04 los apunta como mejora pendiente; `procesar_subida_nivel` solo toca vida/daño/defensa, ningún rasgo se gana al subir.
 - Apuntados en la revisión del plan 034 (2026-12-06), sin test todavía:
   - la rama «**defensor** ya despawneado» de `procesar_combate` (`query_info.get(defensor)` falla → `continue`): hoy solo se testea la del atacante (`atacante_ya_muerto_no_produce_nada`);
   - la **deduplicación `HashSet`** de rasgos cuando hay varios aliados adyacentes con el mismo rasgo (el comentario del código lo afirma, nadie lo verifica — el resultado observable es el mismo, por eso es de baja prioridad);
