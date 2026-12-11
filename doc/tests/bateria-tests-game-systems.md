@@ -359,11 +359,11 @@ original.
 - **El alcance rige el ataque, no el movimiento** (Bloques 8 y 9, docs 013 y 014 §3): el
   caminar sigue siendo paso a paso (`distancia == 1`) y **no lee entorno**; el ataque sí,
   con el alcance efectivo de `EntornoBatalla` (Noche/Niebla recortan al arquero a 1,
-  Bloque 9). Los anillos rojos por rango **ya existen** — los pinta `render_system`
-  (bloque 3 de su batería, con `obtener_casillas_en_rango`) — pero pintan el `rango_ataque`
-  **crudo**: sincronizar el anillo visual con el alcance efectivo nocturno es la mitad
-  visual pendiente del doc 014 §3. `procesar_combate` tampoco distingue la distancia del
-  daño (el contraataque solo existe a distancia 1, doc 012).
+  Bloque 9). Los anillos rojos por rango los pinta `render_system` (bloque 4 de su
+  batería, con `obtener_casillas_en_rango`) y **desde el plan 063 pintan el alcance
+  efectivo**: la mitad visual del doc 014 §3 está cableada (bloque 4.d de su batería).
+  `procesar_combate` tampoco distingue la distancia del daño (el contraataque solo
+  existe a distancia 1, doc 012).
 - **`EstadoGuardia`**: el componente existe pero ningún sistema lo lee ni lo escribe todavía (deuda apuntada en [`doc/arquitectura/readme.md`](../arquitectura/readme.md)).
 - **La mitad ventana → mundo del clic**: `detectar_clic_tablero` (cámara, `viewport_to_world_2d`, emisión del mensaje) se testea en la [batería de `render_system`](bateria-tests-render-system.md) (bloque 3); aquí el emisor es el gatillo de prueba.
 

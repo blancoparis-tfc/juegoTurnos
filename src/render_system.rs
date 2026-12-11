@@ -274,14 +274,15 @@ pub fn actualizar_indicadores_rango(
                 ));
             }
         }
-        // 2. Anillos ROJOS de ataque: todo enemigo dentro del rango_ataque de la
-        //    activa (doc 013 §4). obtener_casillas_en_rango excluye el centro, así
-        //    que la casilla propia nunca se pinta. Con rango 1 el comportamiento
-        //    degenera al viejo (solo el enemigo adyacente).
-        for casilla_alcance in pos_actual
-            .0
-            .obtener_casillas_en_rango(perfil_activo.rango_ataque)
-        {
+        // 2. Anillos ROJOS de ataque: todo enemigo dentro del ALCANCE EFECTIVO de la
+        //    activa (doc 014 §3: la lógica y la UX nunca discrepan — de noche o con
+        //    Niebla los arqueros recortan a 1 casilla, igual que valida
+        //    `sistema_movimiento_tactico`; cableado en el plan 063).
+        //    obtener_casillas_en_rango excluye el centro, así que la casilla propia
+        //    nunca se pinta. Con rango 1 —o de día— el recorte es inocuo y el
+        //    comportamiento degenera al viejo (solo el enemigo adyacente).
+        let rango_efectivo = entorno.calcular_rango_efectivo(perfil_activo.rango_ataque);
+        for casilla_alcance in pos_actual.0.obtener_casillas_en_rango(rango_efectivo) {
             if !tablero.casillas.contains_key(&casilla_alcance) {
                 continue;
             }
@@ -904,17 +905,19 @@ mod tests {
     // `IndicadorRango` del paso anterior y, si hubo trabajo que hacer
     // (`Changed<PosicionHex>`/`Changed<PuntosAccion>` o la cola cambio), dibuja
     // dos capas: anillos CIAN en los vecinos vacios (caminar, radio 1) y anillos
-    // ROJOS en todo enemigo dentro del `rango_ataque` de la activa (bucle 2 del
-    // sistema, doc 013). Las cuatro salidas limpias (ruta rapida, cola vacia,
-    // sin PA y casillas fuera del mapa) son el contrato que fija este bloque; el
-    // disco rojo por rango se fija en el bloque 4.c.
+    // ROJOS en todo enemigo dentro del ALCANCE EFECTIVO de la activa (bucle 2 del
+    // sistema: disco por rango del doc 013, recorte nocturno del 014 §3 cableado
+    // en el plan 063). Las cuatro salidas limpias (ruta rapida, cola vacia, sin PA
+    // y casillas fuera del mapa) son el contrato que fija este bloque; el disco
+    // rojo por rango se fija en el bloque 4.c.
 
     /// App con el sistema de indicadores montado: el Startup de `tablero_listo`
     /// rellena el mapa logico 3x3, aqui se suma la cola de iniciativa vacia y
     /// `EntornoBatalla` — el sistema lo firma desde el plan 062 (la guarda pasa a
     /// `q_cambios.is_empty() && !cola.is_changed() && !entorno.is_changed()`).
-    /// Arranca en Día·Despejado y los anillos pintan el rango **crudo**, así que
-    /// las cifras de los bloques 4/4.b/4.c no cambian con este recurso.
+    /// Arranca en Día·Despejado, donde el alcance efectivo coincide con el rango
+    /// crudo, así que las cifras de los bloques 4/4.b/4.c no cambian con este
+    /// recurso (desde el 063 los anillos pintan el alcance efectivo).
     fn app_indicadores() -> App {
         let mut app = tablero_listo();
         app.init_resource::<ColaIniciativa>()
@@ -1458,14 +1461,16 @@ mod tests {
         );
     }
 
-    // ---- Bloque 4.d: el indicador reacciona al entorno (doc 014 §3, plan 062) ----
+    // ---- Bloque 4.d: el indicador reacciona al entorno (doc 014 §3, planes 062/063) ----
     // Desde el 062 `actualizar_indicadores_rango` firma `Res<EntornoBatalla>` y su
     // guarda pasa a `q_cambios.is_empty() && !cola.is_changed() && !entorno.is_changed()`:
     // mutar el entorno — lo que hace `actualizar_entorno_ronda` cuando cae la noche —
-    // reconstruye los anillos aunque ninguna unidad se haya movido. El disco rojo
-    // **aún no** lee `calcular_rango_efectivo`: sigue pintando el `rango_ataque` crudo
-    // (mitad visual pendiente del doc 014 §3); el segundo test de este bloque
-    // fotografía ese estado y fallará a propósito cuando alguien lo cable.
+    // reconstruye los anillos aunque ninguna unidad se haya movido. Desde el 063 el
+    // disco rojo **sí** lee `calcular_rango_efectivo` (mitad visual del 014 §3
+    // cableada): de noche o con Niebla los anillos se recortan al alcance efectivo,
+    // igual que valida la lógica. El test trampa del 062
+    // (`de_noche_el_anillo_rojo_sigue_el_rango_crudo`) falló a propósito al cablearse
+    // y se invirtió a `de_noche_el_anillo_rojo_se_recorta_al_rango_efectivo`.
 
     /// La rama nueva de la guarda: entorno mutado sin que nada más cambie → los 6
     /// anillos se despawnean y nacen 6 nuevos en las mismas posiciones. Se observa
@@ -1499,8 +1504,8 @@ mod tests {
             despues.iter().all(|e| !antes.contains(e)),
             "los 6 viejos se despawnean: nacen entidades nuevas"
         );
-        // La geometría no cambia: el anillo aún pinta el rango crudo (el recorte
-        // nocturno visual es la mitad pendiente del doc 014 §3).
+        // La geometría no cambia: la activa es de rango 1 (cuerpo a cuerpo) y el
+        // recorte del alcance efectivo no la afecta (doc 014 §3, cableado en el 063).
         assert_eq!(
             antes_pos.len(),
             despues_pos.len(),
@@ -1516,14 +1521,15 @@ mod tests {
         }
     }
 
-    /// Fotografía del estado pendiente (mitad visual del doc 014 §3): de noche el
-    /// anillo rojo **todavía no** se recorta — sigue pintando el `rango_ataque`
-    /// crudo del perfil. Este test falla a propósito cuando alguien cable
-    /// `calcular_rango_efectivo` en el sistema de indicadores: habrá que
-    /// invertirlo a «el anillo se recorta» (precedente:
-    /// `la_casa_no_otorga_bono_plano_de_defensa` de la batería de entorno).
+    /// La mitad visual del doc 014 §3, cableada en el plan 063: de noche el anillo
+    /// rojo **sí** se recorta. La enemiga a distancia 2 queda sin marca porque el
+    /// sistema pinta con `calcular_rango_efectivo`, no con el rango crudo del
+    /// perfil. Es la inversión del test trampa del 062
+    /// (`de_noche_el_anillo_rojo_sigue_el_rango_crudo`), que fotografió el estado
+    /// pendiente y falló a propósito en cuanto se cableó el recorte. El contraste
+    /// de día lo fija `enemigo_a_distancia_dos_recibe_anillo_rojo` (bloque 4.c).
     #[test]
-    fn de_noche_el_anillo_rojo_sigue_el_rango_crudo() {
+    fn de_noche_el_anillo_rojo_se_recorta_al_rango_efectivo() {
         let mut app = app_indicadores();
         // Noche ANTES del primer update: el sistema pinta con el entorno ya caído.
         app.world_mut()
@@ -1536,16 +1542,16 @@ mod tests {
 
         let (cian, rojo) = anillos_por_color(&mut app);
         assert_eq!(cian.len(), 6, "el cian sigue siendo solo la vecindad");
-        assert_eq!(
-            rojo.len(),
-            1,
-            "de noche el anillo rojo aún no se recorta: sigue el rango crudo 2"
+        assert!(
+            rojo.is_empty(),
+            "de noche el disco se recorta al alcance efectivo 1: la enemiga no se marca"
         );
         let enemiga = HexCoord::new(2, 0).a_pixel(RADIO_HEXAGONO);
         assert!(
-            rojo.iter()
+            !posiciones_anillos(&mut app)
+                .iter()
                 .any(|t| casi_iguales(t.x, enemiga.x) && casi_iguales(t.y, enemiga.y)),
-            "el rojo cae sobre (2,0), a distancia 2: la lógica recorta, el disco aún no"
+            "la casilla de la enemiga queda sin anillo: fuera del alcance efectivo"
         );
     }
 }

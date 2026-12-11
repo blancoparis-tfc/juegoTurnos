@@ -25,7 +25,7 @@
 <text x="300" y="163" font-size="9" fill="#94a3b8">y nacen 6 nuevos en las</text>
 <text x="300" y="176" font-size="9" fill="#94a3b8">mismas casillas</text>
 <text x="24" y="196" font-size="9" fill="#4ade80">identidad de entidades: la prueba de que redibuja</text>
-<text x="24" y="209" font-size="9" fill="#94a3b8">la geometria no cambia: el disco aun pinta el rango crudo</text>
+<text x="24" y="209" font-size="9" fill="#94a3b8">la geometria no cambia: activa de rango 1, el recorte no la afecta</text>
 <rect x="20" y="218" width="420" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <text x="26" y="230" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
 <text x="34" y="244" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">entidades(anillos): 6 nuevas · 0 viejas · mismas posiciones</text>
