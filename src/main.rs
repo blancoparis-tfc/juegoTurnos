@@ -2,7 +2,8 @@ mod combat_system;
 mod environment_system;
 mod game_systems;
 mod hex_grid;
-mod render_system; // el archivo hex_grid.rs existe, pero Rust no lo conoce si no lo declaras
+mod render_system;
+mod save_system; // el archivo hex_grid.rs existe, pero Rust no lo conoce si no lo declaras
 use crate::combat_system::EventoAtaque;
 use crate::combat_system::EventoUnidadEliminada;
 use crate::combat_system::RasgoCombate;
@@ -32,7 +33,7 @@ use crate::render_system::dibujar_tablero_inicial;
 use crate::render_system::sincronizar_visuales_unidades;
 use bevy::log::{Level, LogPlugin};
 use bevy::prelude::*;
-
+use save_system::*;
 fn main() {
     App::new()
         // Carga los plugins básicos (Ventana, renderizado,inputs) y fija el canal de trazas.
@@ -59,6 +60,9 @@ fn main() {
         .init_resource::<ColaIniciativa>()
         .init_resource::<TableroTactico>() // <-- Nuevo recurso del mapa
         .init_resource::<EntornoBatalla>() // <-- Estado ambiental que lee procesar_combate (lluvia/terreno)
+        .init_resource::<DatosCampana>()
+        .add_message::<EventoGuardarCampana>()
+        .add_message::<EventoCargarCampana>()
         .add_message::<EventoAtaque>()
         .add_message::<EventoUnidadEliminada>()
         .add_message::<EventoOrdenMovimiento>() // <-- Nuevo evento de movimiento
@@ -87,6 +91,9 @@ fn main() {
                 sincronizar_visuales_unidades,
                 actualizar_indicadores_rango,
                 actualizar_entorno_ronda,
+                detectar_input_guardado,
+                sistema_guardar_campana,
+                sistema_cargar_campana,
             ),
         )
         .run();

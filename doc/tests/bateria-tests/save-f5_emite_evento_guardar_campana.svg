@@ -1,0 +1,24 @@
+<svg viewBox="0 0 480 236" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="480" height="236" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">F5 pide guardar la campana</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">detectar_input_guardado: el teclado se convierte en un EventoGuardarCampana</text>
+<rect x="24" y="66" width="100" height="54" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<text x="74" y="88" font-size="11" fill="#38bdf8" text-anchor="middle" font-weight="bold">Tecla</text>
+<text x="74" y="106" font-size="9" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">[F5]</text>
+<line x1="128" y1="93" x2="152" y2="93" stroke="#4ade80" stroke-width="2"/>
+<polygon points="156,93 149,89.5 149,96.5" fill="#4ade80"/>
+<rect x="160" y="66" width="160" height="54" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+<text x="240" y="88" font-size="9" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">detectar_input_guardado</text>
+<text x="240" y="106" font-size="8" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Res&lt;ButtonInput&lt;KeyCode&gt;&gt;</text>
+<line x1="324" y1="93" x2="348" y2="93" stroke="#f59e0b" stroke-width="2"/>
+<polygon points="352,93 345,89.5 345,96.5" fill="#f59e0b"/>
+<rect x="356" y="66" width="100" height="54" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+<text x="406" y="88" font-size="9" fill="#f59e0b" text-anchor="middle" font-weight="bold">Mensaje</text>
+<text x="406" y="106" font-size="8" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">EventoGuardar</text>
+<text x="24" y="140" font-size="9" fill="#94a3b8">Los espias (contador_guardados / contador_cargas) cuentan lo que llega al correo</text>
+<rect x="20" y="152" width="440" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="164" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="184" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">GuardadosDetectados.cantidad == 1 · CargasDetectadas.cantidad == 0</text>
+<text x="16" y="212" font-size="9" fill="#94a3b8">test: f5_emite_evento_guardar_campana</text>
+<text x="16" y="226" font-size="9" fill="#64748b">save_system.rs · input F5/F9 (Bloque 1)</text>
+</svg>

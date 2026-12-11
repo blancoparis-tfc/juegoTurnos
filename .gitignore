@@ -6,3 +6,6 @@ target/
 
 # Artefactos de sesión (logs de playwright MCP)
 .playwright-mcp/
+
+# Artefacto de runtime: partida guardada por F5 / tests de save_system
+campana_guardad.ron

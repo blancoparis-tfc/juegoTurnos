@@ -94,10 +94,10 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 ## 💾 Persistencia y Configuración
 
 ### Guardado/Carga
-- [x] Añadir dependencias `serde` y `ron` (declaradas en `Cargo.toml`; aún sin usar en `src/`) → 2026-11-30
-- [ ] Implementar serialización para `HexCoord` — ningún tipo tiene `#[derive(Serialize/Deserialize)]` todavía (doc 015) → 2026-11-30
-- [ ] Crear sistema de guardado de partidas
-- [ ] Implementar carga de partidas guardadas
+- [x] Añadir dependencias `serde` y `ron` (declaradas en `Cargo.toml`; ya en uso: `DatosCampana` y `VeteranoGuardado` serializan con ellas) → 2026-11-30
+- [ ] Implementar serialización para `HexCoord` — `DatosCampana`/`VeteranoGuardado` ya llevan `#[derive(Serialize/Deserialize)]` (plan 065), pero `HexCoord` en sí sigue sin derivar (doc 015) → 2026-11-30
+- [x] Crear sistema de guardado de partidas → `sistema_guardar_campana` (`save_system.rs:65`, F5) montado en `main.rs`; cubre 10 tests y batería `doc/tests/bateria-tests-save-system.md` (plan 065). Nota: la ruta en código es `campana_guardad.ron` (`save_system.rs:7`) mientras el doc 015 y el GDD 04 escriben `campana_guardada.ron` — la discrepancia se deja apuntada (deuda 14 del mapa de arquitectura) — 2026-12-11
+- [x] Implementar carga de partidas guardadas → `sistema_cargar_campana` (`save_system.rs:135`, F9); archivo ausente o corrupto → `tracing::error!` sin panic — 2026-12-11
 
 ### Configuración
 - [ ] Crear archivo `config.ron` con opciones por defecto
@@ -120,7 +120,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [ ] Crear tests para pathfinding básico
 - [x] Testear sistema de turnos simple → **25 tests en `game_systems::tests`** (iniciativa, movimiento/PA con sus 4 puertas del 007, ocupación del destino por bando — aliado bloquea / enemigo `EventoAtaque` — plan 044, cola vacía, unidad activa, dos órdenes por frame, cursor del reader, economía y avance de turno) con `App` + `MinimalPlugins`, documentados en `doc/tests/bateria-tests-game-systems.md` — 2026-12-08
 - [ ] Verificar renderizado de tablero pequeño
-- [ ] Testear carga/guardado de partidas
+- [x] Testear carga/guardado de partidas → **10 tests en `save_system::tests`** (F5/F9 emiten sus mensajes, otra tecla no emite, solo el bando jugador guarda, nombra al héroe y numera veteranos, copia la tesorería y fatiga, escribe el `.ron` en disco, ida y vuelta restaura el estado, corrupto/ausente no rompe, sin eventos no toca disco), con serialización de disco por mutex global y limpieza del `.ron`; documentados en `doc/tests/bateria-tests-save-system.md` con 10 SVGs — 2026-12-11
 
 ## 📦 Documentación
 

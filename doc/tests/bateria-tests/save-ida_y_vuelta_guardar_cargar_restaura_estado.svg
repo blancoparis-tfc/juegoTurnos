@@ -1,0 +1,35 @@
+<svg viewBox="0 0 560 280" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="560" height="280" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Ida y vuelta: guardar → destrozar → cargar</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">sistema_guardar_campana y sistema_cargar_campana en dos fotogramas encadenados</text>
+<rect x="20" y="60" width="120" height="58" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<text x="80" y="78" font-size="9" fill="#38bdf8" text-anchor="middle" font-weight="bold">Fotograma 1</text>
+<text x="80" y="92" font-size="8" fill="#f8fafc" text-anchor="middle">Guardar (F5)</text>
+<text x="80" y="106" font-size="8" fill="#94a3b8" text-anchor="middle">tesoreria = 200</text>
+<line x1="144" y1="89" x2="168" y2="89" stroke="#4ade80" stroke-width="2"/>
+<polygon points="172,89 165,85.5 165,92.5" fill="#4ade80"/>
+<rect x="176" y="60" width="110" height="58" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+<text x="231" y="78" font-size="9" fill="#f59e0b" text-anchor="middle" font-weight="bold"> disco</text>
+<text x="231" y="92" font-size="8" fill="#f8fafc" text-anchor="middle">campana_guardad</text>
+<text x="231" y="106" font-size="8" fill="#f8fafc" text-anchor="middle">.ron · oro 200</text>
+<line x1="290" y1="89" x2="314" y2="89" stroke="#f87171" stroke-width="2"/>
+<polygon points="318,89 311,85.5 311,92.5" fill="#f87171"/>
+<rect x="322" y="60" width="120" height="58" rx="8" fill="#0f172a" stroke="#f87171" stroke-width="2"/>
+<text x="382" y="78" font-size="9" fill="#f87171" text-anchor="middle" font-weight="bold">Fotograma 1.5</text>
+<text x="382" y="92" font-size="8" fill="#f8fafc" text-anchor="middle">estado destrozado:</text>
+<text x="382" y="106" font-size="8" fill="#f8fafc" text-anchor="middle">oro = 0, reserva = []</text>
+<line x1="446" y1="89" x2="470" y2="89" stroke="#4ade80" stroke-width="2"/>
+<polygon points="474,89 467,85.5 467,92.5" fill="#4ade80"/>
+<rect x="478" y="60" width="64" height="58" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+<text x="510" y="82" font-size="9" fill="#4ade80" text-anchor="middle" font-weight="bold">F9</text>
+<text x="510" y="96" font-size="8" fill="#94a3b8" text-anchor="middle">Cargar</text>
+<rect x="20" y="136" width="522" height="70" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="150" font-size="8" fill="#64748b" font-weight="bold">ESTADO RESTAURADO TRAS LA CARGA</text>
+<text x="28" y="166" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">oro_tesoreria == 200 · reserva.len() == 2 · heroe: "Comandante (Heroe)", XP 30, nivel 1, fatiga 1</text>
+<text x="28" y="182" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">TesoreriaJugador.dinero == 200 (el carga sincroniza la tesoreria con el oro del archivo)</text>
+<text x="28" y="198" font-size="8" fill="#94a3b8">sin esto el guardado no serviria para nada: la partida viviria solo en la RAM</text>
+<rect x="20" y="216" width="522" height="30" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+<text x="28" y="228" font-size="8" fill="#64748b" font-weight="bold">PATRON DE TEST</text>
+<text x="36" y="241" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">chain: gatillo_guardar → sistema_guardar_campana → gatillo_cargar → sistema_cargar_campana</text>
+<text x="16" y="264" font-size="8" fill="#64748b">test: ida_y_vuelta_guardar_cargar_restaura_estado · save_system.rs (Bloque 3) · mutex global + limpieza del .ron</text>
+</svg>

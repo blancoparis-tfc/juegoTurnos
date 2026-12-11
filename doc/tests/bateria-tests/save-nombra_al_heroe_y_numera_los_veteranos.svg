@@ -1,0 +1,33 @@
+<svg viewBox="0 0 520 250" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="520" height="250" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Nombres de la reserva: heroe y veteranos numerados</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">el contador avanza tambien con el heroe: con heroe + 2 soldados salen #2 y #3</text>
+<rect x="24" y="62" width="150" height="36" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<text x="99" y="78" font-size="9" fill="#38bdf8" text-anchor="middle" font-weight="bold">Unidad (heroe)</text>
+<text x="99" y="92" font-size="8" fill="#94a3b8" text-anchor="middle">es_heroe = true</text>
+<rect x="24" y="106" width="150" height="36" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+<text x="99" y="122" font-size="9" fill="#4ade80" text-anchor="middle" font-weight="bold">Unidad (soldado 1)</text>
+<text x="99" y="136" font-size="8" fill="#94a3b8" text-anchor="middle">es_heroe = false</text>
+<rect x="24" y="150" width="150" height="36" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+<text x="99" y="166" font-size="9" fill="#4ade80" text-anchor="middle" font-weight="bold">Unidad (soldado 2)</text>
+<text x="99" y="180" font-size="8" fill="#94a3b8" text-anchor="middle">es_heroe = false</text>
+<line x1="178" y1="80" x2="248" y2="80" stroke="#38bdf8" stroke-width="2"/>
+<polygon points="252,80 245,76.5 245,83.5" fill="#38bdf8"/>
+<line x1="178" y1="124" x2="248" y2="124" stroke="#4ade80" stroke-width="2"/>
+<polygon points="252,124 245,120.5 245,127.5" fill="#4ade80"/>
+<line x1="178" y1="168" x2="248" y2="168" stroke="#4ade80" stroke-width="2"/>
+<polygon points="252,168 245,164.5 245,171.5" fill="#4ade80"/>
+<rect x="256" y="62" width="240" height="36" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="268" y="78" font-size="9" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">"Comandante (Heroe)"</text>
+<text x="268" y="92" font-size="8" fill="#64748b">nombre fijo del heroe (contador ya vale 2)</text>
+<rect x="256" y="106" width="240" height="36" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="268" y="122" font-size="9" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">"Veterano #2"</text>
+<text x="268" y="136" font-size="8" fill="#64748b">format!("Veterano #{}", contador)</text>
+<rect x="256" y="150" width="240" height="36" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="268" y="166" font-size="9" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">"Veterano #3"</text>
+<text x="268" y="180" font-size="8" fill="#64748b">la numeracion actual consume un numero con el heroe</text>
+<rect x="20" y="198" width="480" height="30" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="210" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="223" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">1 heroe «Comandante (Heroe)» · veteranos ordenados == ["Veterano #2", "Veterano #3"]</text>
+<text x="16" y="242" font-size="8" fill="#64748b">test: nombra_al_heroe_y_numera_los_veteranos · save_system.rs (Bloque 2)</text>
+</svg>

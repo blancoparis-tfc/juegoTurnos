@@ -1,0 +1,26 @@
+<svg viewBox="0 0 520 240" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="520" height="240" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Sin eventos, la persistencia no toca nada</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">contrato de responsabilidad: los sistemas de guardado solo actuan sobre mensaje</text>
+<rect x="24" y="66" width="130" height="54" rx="8" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+<text x="89" y="88" font-size="10" fill="#64748b" text-anchor="middle" font-weight="bold">Correo</text>
+<text x="89" y="106" font-size="8" fill="#64748b" text-anchor="middle">sin mensajes</text>
+<line x1="158" y1="93" x2="182" y2="93" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4"/>
+<polygon points="186,93 179,89.5 179,96.5" fill="#64748b"/>
+<rect x="190" y="60" width="150" height="66" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+<text x="265" y="80" font-size="9" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">sistema_guardar_campana</text>
+<text x="265" y="94" font-size="9" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">sistema_cargar_campana</text>
+<text x="265" y="112" font-size="8" fill="#94a3b8" text-anchor="middle">eventos.read() → vacio</text>
+<line x1="344" y1="93" x2="368" y2="93" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4"/>
+<polygon points="372,93 365,89.5 365,96.5" fill="#64748b"/>
+<rect x="376" y="60" width="120" height="66" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="436" y="80" font-size="9" fill="#f8fafc" text-anchor="middle">ni disco ni</text>
+<text x="436" y="94" font-size="9" fill="#f8fafc" text-anchor="middle">recursos</text>
+<text x="436" y="112" font-size="8" fill="#94a3b8" text-anchor="middle">tocados</text>
+<rect x="20" y="142" width="480" height="56" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="156" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="36" y="172" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">!Path::new(RUTA_GUARDADO).exists() — no se crea el archivo</text>
+<text x="36" y="188" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">DatosCampana.reserva_veteranos.len() == 0 · TesoreriaJugador.dinero == 0</text>
+<text x="16" y="216" font-size="8" fill="#64748b">test: sin_eventos_no_toca_disco_ni_recursos · save_system.rs (Bloque 3)</text>
+<text x="16" y="230" font-size="8" fill="#64748b">mismo patron de contrato que la_escena_no_toca_tesoreria_ni_tablero (bateria de main)</text>
+</svg>

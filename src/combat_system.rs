@@ -2,6 +2,7 @@ use crate::environment_system::{EntornoBatalla, obtener_bono_defensa_terreno};
 use crate::game_systems::{Estadisticas, PosicionHex, TableroTactico, Unidad};
 use crate::hex_grid::HexCoord;
 use bevy::prelude::*;
+use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
 //
@@ -12,7 +13,7 @@ use std::collections::HashSet;
 /// Sin datos payload: el enum ocupa 1 byte y se copia gratis (Copy),
 /// lo que lo hace ideal para compararlo y guardarlo en HashSet/Vec.
 /// Los rasgos nuevos que añadas exigen decidir su pareja en `tiene_ventaja_rasgo`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum RasgoCombate {
     InfanteriaLigera,
     Distancia,
@@ -1193,17 +1194,7 @@ mod tests {
             0,
             Elevacion::Llanura,
         );
-        let atacante = spawn_unidad(
-            app,
-            1,
-            0,
-            true,
-            vec![rasgo],
-            50,
-            0,
-            25,
-            Elevacion::Llanura,
-        );
+        let atacante = spawn_unidad(app, 1, 0, true, vec![rasgo], 50, 0, 25, Elevacion::Llanura);
         (atacante, defensor)
     }
 

@@ -1,0 +1,35 @@
+<svg viewBox="0 0 520 240" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="520" height="240" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El guardado copia la tesoreria y marca fatiga</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">sistema_guardar_campana: oro de TesoreriaJugador → DatosCampana · fatiga = 1 a todos</text>
+<rect x="24" y="66" width="140" height="50" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+<text x="94" y="86" font-size="10" fill="#f59e0b" text-anchor="middle" font-weight="bold">TesoreriaJugador</text>
+<text x="94" y="104" font-size="9" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">dinero = 120</text>
+<line x1="168" y1="91" x2="212" y2="91" stroke="#f59e0b" stroke-width="2"/>
+<polygon points="216,91 209,87.5 209,94.5" fill="#f59e0b"/>
+<rect x="220" y="60" width="160" height="62" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<text x="300" y="78" font-size="10" fill="#38bdf8" text-anchor="middle" font-weight="bold">DatosCampana</text>
+<text x="300" y="94" font-size="9" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">oro_tesoreria = 120</text>
+<text x="300" y="110" font-size="8" fill="#94a3b8" text-anchor="middle">campana.oro_tesoreria = tesoreria.dinero</text>
+<rect x="24" y="136" width="140" height="50" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+<text x="94" y="156" font-size="10" fill="#4ade80" text-anchor="middle" font-weight="bold">VeteranoGuardado</text>
+<text x="94" y="174" font-size="9" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">fatiga: 1</text>
+<line x1="168" y1="161" x2="212" y2="161" stroke="#4ade80" stroke-width="2"/>
+<polygon points="216,161 209,157.5 209,164.5" fill="#4ade80"/>
+<rect x="220" y="136" width="160" height="50" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="300" y="156" font-size="9" fill="#f8fafc" text-anchor="middle">al terminar la batalla,</text>
+<text x="300" y="172" font-size="9" fill="#f8fafc" text-anchor="middle">cada veterano gana 1 de fatiga</text>
+<rect x="400" y="60" width="100" height="126" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="450" y="76" font-size="8" fill="#64748b" text-anchor="middle" font-weight="bold">REGLA</text>
+<text x="450" y="94" font-size="8" fill="#94a3b8" text-anchor="middle">fatiga 0 =</text>
+<text x="450" y="106" font-size="8" fill="#94a3b8" text-anchor="middle">Fresco</text>
+<text x="450" y="124" font-size="8" fill="#94a3b8" text-anchor="middle">fatiga &gt; 0 =</text>
+<text x="450" y="136" font-size="8" fill="#94a3b8" text-anchor="middle">penalizacion si</text>
+<text x="450" y="148" font-size="8" fill="#94a3b8" text-anchor="middle">despliega sin</text>
+<text x="450" y="160" font-size="8" fill="#94a3b8" text-anchor="middle">descansar</text>
+<text x="450" y="178" font-size="8" fill="#64748b" text-anchor="middle">(doc 015)</text>
+<rect x="20" y="198" width="480" height="26" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="210" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="220" font-size="8" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">oro_tesoreria == 120 · todos los veteranos con fatiga == 1</text>
+<text x="16" y="236" font-size="8" fill="#64748b">test: copia_la_tesoreria_y_asigna_fatiga · save_system.rs (Bloque 2)</text>
+</svg>

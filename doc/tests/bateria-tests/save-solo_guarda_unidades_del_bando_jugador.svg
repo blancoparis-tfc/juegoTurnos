@@ -1,0 +1,33 @@
+<svg viewBox="0 0 520 260" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="520" height="260" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Solo el bando del jugador entra en la reserva</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">sistema_guardar_campana: el enemigo se salta con «if !perfil.bando_jugador { continue }»</text>
+<rect x="24" y="62" width="130" height="44" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<text x="89" y="80" font-size="10" fill="#38bdf8" text-anchor="middle" font-weight="bold">Heroe</text>
+<text x="89" y="96" font-size="8" fill="#94a3b8" text-anchor="middle">bando_jugador = true</text>
+<rect x="24" y="114" width="130" height="44" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+<text x="89" y="132" font-size="10" fill="#4ade80" text-anchor="middle" font-weight="bold">Soldado</text>
+<text x="89" y="148" font-size="8" fill="#94a3b8" text-anchor="middle">bando_jugador = true</text>
+<rect x="24" y="166" width="130" height="44" rx="8" fill="#0f172a" stroke="#f87171" stroke-width="2"/>
+<text x="89" y="184" font-size="10" fill="#f87171" text-anchor="middle" font-weight="bold">Enemigo</text>
+<text x="89" y="200" font-size="8" fill="#94a3b8" text-anchor="middle">bando_jugador = false</text>
+<line x1="158" y1="84" x2="222" y2="128" stroke="#4ade80" stroke-width="2"/>
+<polygon points="226,131 217,129.5 221.5,122.5" fill="#4ade80"/>
+<line x1="158" y1="136" x2="222" y2="136" stroke="#4ade80" stroke-width="2"/>
+<polygon points="226,136 219,132.5 219,139.5" fill="#4ade80"/>
+<line x1="158" y1="188" x2="222" y2="146" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="196" y="182" font-size="9" fill="#f87171" text-anchor="middle" font-weight="bold">descartado</text>
+<rect x="230" y="106" width="150" height="60" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+<text x="305" y="126" font-size="10" fill="#f59e0b" text-anchor="middle" font-weight="bold">DatosCampana</text>
+<text x="305" y="142" font-size="8" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">reserva_veteranos</text>
+<text x="305" y="156" font-size="8" fill="#94a3b8" text-anchor="middle">clear() + push por tropa</text>
+<line x1="384" y1="136" x2="428" y2="136" stroke="#f59e0b" stroke-width="2"/>
+<polygon points="432,136 425,132.5 425,139.5" fill="#f59e0b"/>
+<rect x="436" y="112" width="64" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="468" y="132" font-size="10" fill="#f8fafc" text-anchor="middle" font-weight="bold">2</text>
+<text x="468" y="148" font-size="8" fill="#94a3b8" text-anchor="middle">veteranos</text>
+<rect x="20" y="216" width="480" height="30" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="228" font-size="8" fill="#64748b" font-weight="bold">ASERCION</text>
+<text x="34" y="241" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">reserva_veteranos.len() == 2 (el enemigo queda fuera)</text>
+<text x="16" y="256" font-size="8" fill="#64748b">test: solo_guarda_unidades_del_bando_jugador · save_system.rs (Bloque 2)</text>
+</svg>
