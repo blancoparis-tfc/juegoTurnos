@@ -1,6 +1,6 @@
 # Batería de tests de `main.rs` (arranque)
 
-> **Estado: ✅ implementada — 9 tests** en `main::tests` (de 185 totales del crate). Cubren la
+> **Estado: ✅ implementada — 10 tests** en `main::tests` (de 192 totales del crate). Cubren la
 > cadena real de `Startup` (`configurar_escena → dibujar_tablero_inicial →
 > desplegar_desde_reserva → calcular_linea_de_tiempo`): la cámara y el enemigo de prueba del doc
 > 010 que spawna `configurar_escena`, **la escuadra de la reserva** (héroe + arquero) que despliega
@@ -10,7 +10,9 @@
 > `Experiencia`** que evita el descarte silencioso de daño, la **integración de muerte end-to-end**
 > con su contrato de purga completo: el enemigo de la escena real muere en dos golpes
 > (`procesar_combate` + `gestionar_bajas`, plan 047; índice, orden superviviente y sin cierre de
-> ronda, plan 050) y **la muerte de la unidad activa** pasa el turno al enemigo (plan 050).
+> ronda, plan 050), **la muerte de la unidad activa** pasa el turno al enemigo (plan 050) y el
+> **last-hit sube de nivel en el mismo fotograma** (`procesar_subida_nivel.after(procesar_combate)`,
+> plan 067 / GDD 04).
 
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con
 > [`verificar-1a1.py`](verificar-1a1.py)).
@@ -27,7 +29,7 @@ enemigo), sino **la reserva de campaña** que materializa `desplegar_desde_reser
 ```bash
 # desde la raíz del repo
 cargo test --bin hex_tactics            # solo la batería de main.rs
-cargo test                             # el crate entero (185 tests)
+cargo test                             # el crate entero (192 tests)
 ```
 
 ## El andamiaje: qué es y por qué existe
@@ -43,8 +45,9 @@ Los tests montan un `App` aislado con `MinimalPlugins` (regla del repo: **nunca
 | `disco_aislado()` (compartido) | El `GuardiánDisco` de `save_system::andamiaje_disco` (`pub(crate)`): mutex global que serializa el acceso al `.ron` y lo limpia al soltar | `desplegar_desde_reserva` lee `campana_guardad.ron`; `cargo test` corre los tests en paralelo, así que los de `main` que montan la cadena comparten el mismo guardián que la batería de `save_system` (ningún test pisa el archivo del otro). |
 | `entidad_unidad_en(app, coord)` | Devuelve la `Entity` con `Unidad` + `PosicionHex == coord`, afirmando que hay una sola | Las tres fichas de la escena están en `(0,1)`, `(0,2)` (reserva) y `(1,0)` (enemigo), así que la coordenada identifica una unidad sin depender del orden de spawn (los `Entity` de Bevy no son predecibles). |
 | `GolpePendiente` + `gatillo_golpe` | Recurso con la orden de ataque y sistema que escribe el `EventoAtaque` delante de `procesar_combate` y se elimina a sí mismo | Mismo patrón que `OrdenPrueba` en la [batería de combate](bateria-tests-combat-system.md): el golpe no se repite en fotogramas siguientes. Los mensajes escritos por un sistema anterior de la misma corrida son legibles por los posteriores (cursor por sistema de `MessageReader`, verificado con bevy-manual 0.20.1). |
-| `app_escena_con_combate()` | `app_escena()` + `add_message` de `EventoAtaque`, `EventoUnidadEliminada` y `EventoFinRondaGlobal` + `init_resource` del espía + cadena `Update` `gatillo_golpe → procesar_combate → limpiar_cola_iniciativa → gestionar_bajas → contador_fins_de_ronda` | Permite golpear **las unidades reales de la escena**: es la primera vez que la cadena de combate se ejercita sobre lo que produce la cadena de `Startup`, no sobre un andamiaje propio. |
+| `app_escena_con_combate()` | `app_escena()` + `add_message` de `EventoAtaque`, `EventoUnidadEliminada`, `EventoFinRondaGlobal` y `EventoSubidaNivel` + `init_resource` de los dos espías + cadena `Update` `gatillo_golpe → procesar_combate → procesar_subida_nivel → limpiar_cola_iniciativa → gestionar_bajas → contador_fins_de_ronda → contador_subidas` | Permite golpear **las unidades reales de la escena**: es la primera vez que la cadena de combate se ejercita sobre lo que produce la cadena de `Startup`, no sobre un andamiaje propio. Desde el plan 067 espeja también el `.after(procesar_combate)` de la subida de nivel en producción: la XP del golpe se procesa **en el mismo fotograma** (GDD 04). |
 | `FinsDeRondaDetectados` + `contador_fins_de_ronda` | Recurso contador (`cantidad`) + sistema espía al final de la cadena: acumula los `EventoFinRondaGlobal` de la corrida | Mismo patrón que el `FinsDeRondaDetectados` del Bloque 7 de `game_systems`: permite afirmar que la purga de la cola **no** cierra ronda cuando la víctima no era la última (doc 011 §3). Los ve en el mismo fotograma (cursor por sistema de `MessageReader`). |
+| `NivelesDetectados` + `contador_subidas` | Recurso contador (`cantidad` + `ultimo_nivel`) + sistema espía tras la purga: acumula los `EventoSubidaNivel` de la corrida | Mismo patrón que `SubidasDetectadas` en la [batería de combate](bateria-tests-combat-system.md) (bloque 7): afirma «un evento por nivel» sin acoplarse a quien emite. |
 
 El orden de los sistemas se fija con `.chain()` en `cadena_startup`: los `Commands` se aplican
 entre sistemas encadenados (verificado contra Bevy 0.20.1 con bevy-manual: `ApplyDeferred` corre
@@ -52,7 +55,7 @@ entre sistemas con dependencia directa), así que `desplegar_desde_reserva` ve e
 `calcular_linea_de_tiempo` ya ve a las unidades spawnadas. En el juego real ese orden lo garantiza
 la cadena de `Startup` en `main.rs`.
 
-## Los 9 tests
+## Los 10 tests
 
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
@@ -64,6 +67,7 @@ la cadena de `Startup` en `main.rs`.
 | `toda_unidad_de_la_escena_lleva_experiencia` | Las 3 unidades (reserva + enemigo) llevan `Estadisticas` **y** `Experiencia`, con `xp_actual == 0` y `nivel == 0` | Guarda contra el descarte silencioso de daño: `procesar_combate` aplica el golpe con `(&mut Estadisticas, &mut Experiencia)`; a una unidad sin `Experiencia` el `get_mut` devuelve `Err` y el `if let Ok` se lo traga **sin traza** — fue el bug del enemigo del doc 010. El despliegue de la reserva (plan 066) también da `Experiencia` a cada veterano, así que la guarda se cumple para las tres. | [main-toda_unidad_de_la_escena_lleva_experiencia.svg](bateria-tests/main-toda_unidad_de_la_escena_lleva_experiencia.svg) |
 | `el_enemigo_de_la_escena_muere_en_dos_golpes` | **Integración end-to-end**: la cadena real `gatillo_golpe → procesar_combate → limpiar_cola_iniciativa → gestionar_bajas` sobre las unidades de la escena — golpe 1 deja al enemigo en 20 HP (+10 XP al héroe), golpe 2 lo mata: sale de la cola de iniciativa (purga del doc 011), despawn y 60 XP | Regresión de **raíz** del bug del doc 010: la guarda comprueba que el componente *existe*, este test comprueba que el daño **fluza**. Fija los números del doc 010 §4: 30 de daño por golpe (25 × 1.40 — +25 % rasgo Infantería>Ligera vs Distancia y +15 % altura Colina>Llanura — − 5 de defensa), muerte en 2 clics y cola sin la víctima (doc 011). El héroe despliega en la colina `(0,1)`, así que el +15 % de altura vuelve y las cifras históricas se mantienen. Fija el contrato completo de la purga (plan 050): `indice_actual == 0`, orden `[héroe, soldado]` y 0 cierres de ronda. | [main-el_enemigo_de_la_escena_muere_en_dos_golpes.svg](bateria-tests/main-el_enemigo_de_la_escena_muere_en_dos_golpes.svg) |
 | `el_heroe_activo_muere_y_el_turno_pasa_al_enemigo` | **Integración**: el enemigo abate al héroe **activo** (vida puesta a 1; daño real `max(18 − 18, 1) = 1` — sin ventaja de rasgo, Distancia no vence a Infantería, y sin altura, pero la colina `(0,1)` da **+8 de defensa por terreno Montana**) → despawn de la ficha azul, cola `[enemigo, soldado]`, `indice_actual == 0` apuntando al enemigo, 0 cierres de ronda y +50 XP de last-hit al enemigo | Fija la rama de `limpiar_cola_iniciativa` que ningún test tocaba: víctima == activa y **no** última → **ninguna** rama de reajuste dispara y el turno pasa implícitamente al siguiente de la cola (doc 011 §3). Con el tablero relleno (plan 066) el héroe nace en la colina, que suma +8 a su defensa: el golpe baja de 8 a 1 y la herida previa se pone a 1 HP para que siga siendo letal. A nivel unitario esa rama sigue sin test en el Bloque 7 de `game_systems`, así que esta batería es quien la fija. | [main-el_heroe_activo_muere_y_el_turno_pasa_al_enemigo.svg](bateria-tests/main-el_heroe_activo_muere_y_el_turno_pasa_al_enemigo.svg) |
+| `el_last_hit_subde_nivel_en_el_mismo_frame` | **Integración de la subida de nivel** (plan 067 / GDD 04): héroe con XP pre-fijada a 90 → golpe 1 (+10 = 100) **sube a nivel 1 en el mismo fotograma** (bonos de héroe +15/+4/+2, curación topada en 115/115, un `EventoSubidaNivel`); golpe 2 mata (+50 XP → 50, sin segundo nivel) con su purga de cola y despawn | Fija el contrato «mismo fotograma del golpe mortal» que exige el GDD 04: en producción el orden lo garantiza `procesar_subida_nivel.after(procesar_combate)` y la cadena espejada del test. Sin el orden explícito la subida podría llegar un frame tarde (deuda 2 del mapa). Los números unitarios de la subida (ramas héroe/regular, bucle multi-nivel, tope, puertas del query) viven en el [bloque 7 de la batería de combate](bateria-tests-combat-system.md); este test aporta la cadena real sobre las unidades de la escena. | [main-el_last_hit_subde_nivel_en_el_mismo_frame.svg](bateria-tests/main-el_last_hit_subde_nivel_en_el_mismo_frame.svg) |
 | `el_enemigo_tiene_sus_estadisticas` | El enemigo de `(1,0)`: vida 50/50, velocidad 12, PA 2/2, `PerfilCombate { 18, 5, [Distancia], bando: false }`, `Elevacion::Llanura` y `Transform` sobre el píxel de `(1,0)` con Z=10 | Fija los números de diseño del único enemigo de la escena (el resto de la batería cubre héroe y soldado). Sin este test, cambiar su vida o su bando altersaría la promesa del doc 010 («dos clics») sin que ningún test lo note. | [main-el_enemigo_tiene_sus_estadisticas.svg](bateria-tests/main-el_enemigo_tiene_sus_estadisticas.svg) |
 
 ![la_escena_crea_camara_y_tres_unidades](bateria-tests/main-la_escena_crea_camara_y_tres_unidades.svg)
@@ -98,6 +102,10 @@ la cadena de `Startup` en `main.rs`.
 
 *`el_heroe_activo_muere_y_el_turno_pasa_al_enemigo`: el enemigo abate al héroe **activo** con 1 de daño real (`max(18 − 18, 1)`: la colina `(0,1)` suma +8 a la defensa del héroe) → la purga lo saca de la cola, el índice no se toca y el turno pasa implícitamente al enemigo; sin cierre de ronda (doc 011 §3).*
 
+![el_last_hit_subde_nivel_en_el_mismo_frame](bateria-tests/main-el_last_hit_subde_nivel_en_el_mismo_frame.svg)
+
+*`el_last_hit_subde_nivel_en_el_mismo_frame`: con 90 XP pre-fijadas, el golpe 1 (+10) cierra el umbral 100 y el héroe sube **en el mismo fotograma** — nivel 1, xp 0, vida 115/115, dano 29, defensa 12 y un `EventoSubidaNivel`; el golpe 2 mata (+50 XP → 50, sin segundo nivel) con su purga de cola y despawn.*
+
 ![el_enemigo_tiene_sus_estadisticas](bateria-tests/main-el_enemigo_tiene_sus_estadisticas.svg)
 
 *`el_enemigo_tiene_sus_estadisticas`: la ficha roja de `(1,0)` nace con 50/50 HP, velocidad 12, PA 2/2, perfil de Distancia 18/5 sin bando jugador, llanura y `Transform` con Z=10.*
@@ -121,8 +129,9 @@ la cadena de `Startup` en `main.rs`.
   las spawnea `configurar_escena` sino `desplegar_desde_reserva`. La excepción es
   `la_escena_no_toca_tesoreria_ni_tablero`, que registra `configurar_escena` **sola** para probar
   su contrato de responsabilidad aislado; la cadena de combate
-  (`gatillo_golpe → procesar_combate → limpiar_cola_iniciativa → gestionar_bajas →
-  contador_fins_de_ronda`) se añade encima con `app_escena_con_combate()`.
+  (`gatillo_golpe → procesar_combate → procesar_subida_nivel → limpiar_cola_iniciativa →
+  gestionar_bajas → contador_fins_de_ronda → contador_subidas`) se añade encima con
+  `app_escena_con_combate()`.
 - **Aserciones por estado, no por logs**: `configurar_escena` no traza; los tests comprueban
   componentes y recursos directamente.
 

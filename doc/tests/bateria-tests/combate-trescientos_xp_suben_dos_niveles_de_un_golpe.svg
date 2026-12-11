@@ -1,0 +1,18 @@
+<svg viewBox="0 0 460 300" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="300" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">300 XP de un golpe: el bucle while sube DOS niveles</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">xp 300, nivel 0, herida a 20/50, regular — un solo update()</text>
+<rect x="20" y="58" width="420" height="76" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="78" font-size="9" fill="#64748b" font-weight="bold">ITERACIONES DEL BUCLE</text>
+<text x="32" y="98" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vuelta 1: 300 ≥ 100 → nivel 1, xp 200, curacion 20→40 (tope 60), +10/+3/+1</text>
+<text x="32" y="116" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vuelta 2: 200 ≥ 200 → nivel 2, xp 0, curacion 40→60 (tope 60), +10/+3/+1</text>
+<text x="32" y="130" font-size="9" fill="#64748b">vuelta 3: 0 ≥ 300? no → bucle termina</text>
+<rect x="20" y="148" width="420" height="46" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="32" y="166" font-size="9" fill="#4ade80" font-weight="bold">ESTADO FINAL</text>
+<text x="32" y="184" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">nivel 2 · xp 0 · vida 60/70 · dano 26 · defensa 7</text>
+<rect x="20" y="206" width="420" height="46" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="222" font-size="8" fill="#64748b" font-weight="bold">EVENTOS</text>
+<text x="34" y="240" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">espia == 2 (uno por nivel) · ultimo_nivel == 2</text>
+<text x="16" y="272" font-size="9" fill="#94a3b8">test: trescientos_xp_suben_dos_niveles_de_un_golpe</text>
+<text x="16" y="286" font-size="9" fill="#64748b">combat_system.rs · bloque 7 (subida de nivel, GDD 04)</text>
+</svg>

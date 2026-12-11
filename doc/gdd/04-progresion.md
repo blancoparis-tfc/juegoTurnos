@@ -2,15 +2,16 @@
 
 > Pasos de origen: 015 (guardado RON), 016 (despliegue de veteranos), 017 (niveles), 018 (rasgos por nivel), 004 (XP base), 028 (curación entre batallas)
 
-Todo 📝 excepto la dependencia serde/ron ya añadida ✅.
+Todo 📝 salvo la dependencia serde/ron ✅ y XP y niveles (004 + 017) ✅ (`src/combat_system.rs`,
+plan 067); el desbloqueo de rasgos por nivel (018) sigue 📝.
 
-## 📈 XP y niveles (004 + 017)
+## 📈 XP y niveles (004 + 017) ✅
 
-- XP: **+50** por eliminación (golpe de gracia), **+10** por impacto (004).
-- **Umbral de nivel: `100 × (nivel + 1)`** → 100 XP para nivel 1, 200 para nivel 2… El excedente se conserva; bucle `while` para subir varios niveles de un golpe.
-- Mejoras **permanentes** por nivel (vida/daño/defensa): **héroes (15, 4, 2)**, **regulares (10, 3, 1)** — los héroes crecen más.
-- **Curación táctica al subir**: `vida_actual += bono_vida + 10` («adrenalina en combate»), tope en vida máxima.
-- Todo reactivo por `Changed<Experiencia>`, evaluado en el mismo fotograma del golpe mortal; `EventoSubidaNivel` alimenta textos flotantes dorados (025).
+- XP: **+50** por eliminación (golpe de gracia), **+10** por impacto (004). ✅ `procesar_combate` (`src/combat_system.rs:94`).
+- **Umbral de nivel: `100 × (nivel + 1)`** → 100 XP para nivel 1, 200 para nivel 2… El excedente se conserva; bucle `while` para subir varios niveles de un golpe. ✅ `Experiencia::xp_para_siguiente_nivel` (`src/combat_system.rs:64`) y el bucle de `procesar_subida_nivel` (`:319`).
+- Mejoras **permanentes** por nivel (vida/daño/defensa): **héroes (15, 4, 2)**, **regulares (10, 3, 1)** — los héroes crecen más. ✅ `procesar_subida_nivel` (rama por `EconomiaUnidad.es_heroe`).
+- **Curación táctica al subir**: `vida_actual += bono_vida + 10` («adrenalina en combate»), tope en vida máxima. ✅ `procesar_subida_nivel`.
+- Todo reactivo por `Changed<Experiencia>`, evaluado en el mismo fotograma del golpe mortal; `EventoSubidaNivel` alimenta textos flotantes dorados (025). ✅ el gate `Changed<Experiencia>` y el `.after(procesar_combate)` en `main.rs` (plan 067) garantizan el mismo fotograma; 📝 el lector de `EventoSubidaNivel` (textos flotantes) es del 025 — deuda 15 del mapa de arquitectura.
 
 ![umbrales de nivel y fuentes de XP](assets/04-progresion/curva-niveles.svg)
 - Teoría detallada del reparto (quién cobra qué en cada desenlace, el verdugo único y qué parte de la máquina XP aún no está montada): [concepto de reparto de XP](../conceptos/sistema_combate/reparto-de-xp.md).

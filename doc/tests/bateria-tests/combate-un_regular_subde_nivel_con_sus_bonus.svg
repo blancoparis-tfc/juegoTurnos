@@ -1,0 +1,27 @@
+<svg viewBox="0 0 460 300" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="300" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Tropa regular sube a nivel 1: bonos (10, 3, 1)</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">xp 100, nivel 0, herida a 20/50 — un solo update() con app_nivel()</text>
+<rect x="20" y="58" width="200" height="118" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="78" font-size="9" fill="#64748b" font-weight="bold">ANTES</text>
+<text x="32" y="98" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">nivel 0 · xp 100 / 100</text>
+<text x="32" y="116" font-size="10" fill="#f87171" font-family="ui-monospace, Consolas, monospace">vida 20 / 50</text>
+<text x="32" y="134" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">dano 20 · defensa 5</text>
+<text x="32" y="152" font-size="9" fill="#64748b">es_heroe = false</text>
+<text x="32" y="168" font-size="9" fill="#64748b">umbral = 100 x (0+1) = 100</text>
+<rect x="240" y="58" width="200" height="118" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="252" y="78" font-size="9" fill="#4ade80" font-weight="bold">DESPUES</text>
+<text x="252" y="98" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">nivel 1 · xp 0  (excedente)</text>
+<text x="252" y="116" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">vida 40 / 60  (+10 max)</text>
+<text x="252" y="134" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">dano 23 · defensa 6</text>
+<text x="252" y="152" font-size="9" fill="#60a5fa">curacion: 20 + 10 + 10 adrenalina</text>
+<text x="252" y="168" font-size="9" fill="#60a5fa">= 40, con tope en 60</text>
+<line x1="222" y1="117" x2="238" y2="117" stroke="#4ade80" stroke-width="2"/>
+<polygon points="238,117 231,113 231,121" fill="#4ade80"/>
+<rect x="20" y="192" width="420" height="60" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="208" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="226" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">nivel == 1 · xp == 0 · vida_max == 60 · vida == 40</text>
+<text x="34" y="242" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">dano == 23 · defensa == 6 · espia == 1 · ultimo_nivel == 1</text>
+<text x="16" y="272" font-size="9" fill="#94a3b8">test: un_regular_subde_nivel_con_sus_bonus</text>
+<text x="16" y="286" font-size="9" fill="#64748b">combat_system.rs · bloque 7 (subida de nivel, GDD 04)</text>
+</svg>

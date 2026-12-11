@@ -5,10 +5,12 @@ mod hex_grid;
 mod render_system;
 mod save_system; // el archivo hex_grid.rs existe, pero Rust no lo conoce si no lo declaras
 use crate::combat_system::EventoAtaque;
+use crate::combat_system::EventoSubidaNivel;
 use crate::combat_system::EventoUnidadEliminada;
 use crate::combat_system::RasgoCombate;
 use crate::combat_system::gestionar_bajas;
 use crate::combat_system::procesar_combate;
+use crate::combat_system::procesar_subida_nivel;
 use crate::combat_system::{Elevacion, Experiencia, PerfilCombate};
 use crate::environment_system::EntornoBatalla;
 use crate::environment_system::actualizar_entorno_ronda;
@@ -68,6 +70,7 @@ fn main() {
         .add_message::<EventoOrdenMovimiento>() // <-- Nuevo evento de movimiento
         .add_message::<EventoFinTurno>() // <-- Fin de la activación de una unidad (Espacio)
         .add_message::<EventoFinRondaGlobal>() // <-- Toda la cola ha actuado (la lee sistema_economia_ronda)
+        .add_message::<EventoSubidaNivel>()
         .add_systems(
             Startup,
             (
@@ -97,6 +100,9 @@ fn main() {
                 sistema_cargar_campana,
             ),
         )
+        // La subida de nivel se resuelve en el mismo fotograma del golpe que dio la XP
+        // (GDD 04); `.after` fija ese orden sin encadenar el `Update` entero (deuda 2).
+        .add_systems(Update, procesar_subida_nivel.after(procesar_combate))
         .run();
 }
 
@@ -249,9 +255,29 @@ mod tests {
         contador.cantidad += eventos.read().count();
     }
 
+    /// Espía de subidas de nivel: cuenta los `EventoSubidaNivel` y guarda el último
+    /// `nuevo_nivel`, igual que `SubidasDetectadas` en la batería de combate.
+    #[derive(Resource, Default)]
+    struct NivelesDetectados {
+        cantidad: u32,
+        ultimo_nivel: u32,
+    }
+
+    fn contador_subidas(
+        mut eventos: MessageReader<EventoSubidaNivel>,
+        mut contador: ResMut<NivelesDetectados>,
+    ) {
+        for evento in eventos.read() {
+            contador.cantidad += 1;
+            contador.ultimo_nivel = evento.nuevo_nivel;
+        }
+    }
+
     /// App de la **escena real** + la cadena de combate registrada en `main.rs`:
-    /// las unidades de `configurar_escena` pueden recibir daño, morir de verdad y
-    /// **salir de la cola de iniciativa** (`limpiar_cola_iniciativa`, doc 011).
+    /// las unidades de `configurar_escena` pueden recibir daño, morir de verdad,
+    /// **salir de la cola de iniciativa** (`limpiar_cola_iniciativa`, doc 011) y
+    /// **subir de nivel en el mismo fotograma** que dio la XP
+    /// (`procesar_subida_nivel.after(procesar_combate)`, plan 067 / GDD 04).
     /// Los mensajes escritos por un sistema anterior de la misma corrida son
     /// legibles por los posteriores (cursor por sistema de `MessageReader`): el
     /// espía `contador_fins_de_ronda` cierra la cadena y cuenta en el mismo
@@ -261,16 +287,20 @@ mod tests {
         app.add_message::<EventoAtaque>()
             .add_message::<EventoUnidadEliminada>()
             .add_message::<EventoFinRondaGlobal>()
+            .add_message::<EventoSubidaNivel>()
             .init_resource::<FinsDeRondaDetectados>()
+            .init_resource::<NivelesDetectados>()
             .init_resource::<EntornoBatalla>()
             .add_systems(
                 Update,
                 (
                     gatillo_golpe,
                     procesar_combate,
+                    procesar_subida_nivel,
                     limpiar_cola_iniciativa,
                     gestionar_bajas,
                     contador_fins_de_ronda,
+                    contador_subidas,
                 )
                     .chain(),
             );
@@ -596,6 +626,84 @@ mod tests {
         assert_eq!(
             xp.xp_actual, 60,
             "+50 XP del last-hit sobre los +10 del primer golpe"
+        );
+    }
+
+    /// Integración de la subida de nivel con la escena real (plan 067 / GDD 04):
+    /// el «mismo fotograma del golpe mortal» exige que `procesar_subida_nivel`
+    /// corra detrás de `procesar_combate` — aquí la cadena de `Update` la espeja.
+    /// Con 90 XP pre-fijadas, el primer golpe (+10 por combatir) cierra el umbral
+    /// 100 × (0 + 1) y el héroe **sube en el mismo fotograma**: nivel 1, XP 0 y
+    /// bonos de héroe (vida +15, daño +4, defensa +2) con la curación «adrenalina»
+    /// (+15 + 10) topada en la vida máxima. El segundo golpe mata (+50 XP de
+    /// last-hit → 50, sin segundo nivel: 50 < 200) y la purga retira al enemigo.
+    #[test]
+    fn el_last_hit_subde_nivel_en_el_mismo_frame() {
+        let mut app = app_escena_con_combate();
+        let _disco = disco_aislado();
+        cadena_startup(&mut app);
+        app.update();
+
+        let heroe = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 1));
+        let enemigo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
+        let soldado = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 2));
+
+        // XP pre-fijada a 90: un solo +10 cierra el umbral del nivel 1.
+        app.world_mut().entity_mut(heroe).insert(Experiencia {
+            xp_actual: 90,
+            nivel: 0,
+        });
+
+        // Golpe 1: 30 de daño (25 × 1.40 − 5) con las stats PRE-subida; el héroe
+        // llega a 100 XP y sube en el mismo fotograma.
+        app.insert_resource(GolpePendiente {
+            atacante: heroe,
+            defensor: enemigo,
+        });
+        app.update();
+
+        let stats_enemigo = app
+            .world()
+            .get::<Estadisticas>(enemigo)
+            .expect("el enemigo sobrevive al primer golpe");
+        assert_eq!(stats_enemigo.vida_actual, 20, "50 − 30");
+        let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
+        assert_eq!(xp.nivel, 1, "90 + 10 cierra el umbral 100 × (0 + 1)");
+        assert_eq!(xp.xp_actual, 0, "el excedente se conserva: 100 − 100");
+        let stats = app.world().get::<Estadisticas>(heroe).expect("stats del héroe");
+        assert_eq!(stats.vida_maxima, 115, "+15 de héroe sobre 100");
+        assert_eq!(
+            stats.vida_actual, 115,
+            "curación +15 +10 topada en la vida máxima (el héroe estaba lleno)"
+        );
+        let perfil = app.world().get::<PerfilCombate>(heroe).expect("perfil del héroe");
+        assert_eq!(perfil.dano_base, 29, "+4 de héroe sobre 25");
+        assert_eq!(perfil.defensa_base, 12, "+2 de héroe sobre 10");
+        let espia = app.world().resource::<NivelesDetectados>();
+        assert_eq!(espia.cantidad, 1, "un evento por nivel");
+        assert_eq!(espia.ultimo_nivel, 1);
+
+        // Golpe 2: la vida llega a 0 → muerte → despawn, purga de la cola y
+        // +50 XP de last-hit (50 < 200: sin segundo nivel).
+        app.insert_resource(GolpePendiente {
+            atacante: heroe,
+            defensor: enemigo,
+        });
+        app.update();
+
+        assert!(
+            app.world().get::<Estadisticas>(enemigo).is_none(),
+            "gestionar_bajas borra la ficha roja del tablero"
+        );
+        let cola = app.world().resource::<ColaIniciativa>();
+        assert_eq!(cola.orden_unidades, vec![heroe, soldado], "purga de la cola");
+        let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
+        assert_eq!(xp.xp_actual, 50, "+50 del last-hit sobre 0");
+        assert_eq!(xp.nivel, 1, "50 < 200: el nivel 2 exige otros 200 XP");
+        assert_eq!(
+            app.world().resource::<NivelesDetectados>().cantidad,
+            1,
+            "el last-hit no dispara una segunda subida"
         );
     }
 

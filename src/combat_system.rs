@@ -1,5 +1,5 @@
 use crate::environment_system::{EntornoBatalla, obtener_bono_defensa_terreno};
-use crate::game_systems::{Estadisticas, PosicionHex, TableroTactico, Unidad};
+use crate::game_systems::{EconomiaUnidad, Estadisticas, PosicionHex, TableroTactico, Unidad};
 use crate::hex_grid::HexCoord;
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -59,6 +59,13 @@ impl Elevacion {
     }
 }
 
+impl Experiencia {
+    /// Calcula la experiencia necesaria para alcanzar el siguiente nivel
+    pub fn xp_para_siguiente_nivel(&self) -> u32 {
+        100 * (self.nivel + 1)
+    }
+}
+
 //
 // 2. MENSAJES (Comunicación entre Sistemas — Bevy 0.20: Message/MessageReader/MessageWriter)
 //
@@ -79,6 +86,13 @@ pub struct EventoAtaque {
 pub struct EventoUnidadEliminada {
     pub victima: Entity,
     pub asesino: Entity,
+}
+
+/// Evento que se dispara cuando una unidad sube de nivel (útil para efectos visuales o UI)
+#[derive(Message, Debug)]
+pub struct EventoSubidaNivel {
+    pub entidad: Entity,
+    pub nuevo_nivel: u32,
 }
 
 /// Sistema A: resuelve los ataques encolados durante el frame.
@@ -298,6 +312,64 @@ pub fn gestionar_bajas(
         // Ojo: despawn NO borra de la ColaIniciativa — doc 011 (limpiar_cola_iniciativa) se encarga.
         commands.entity(evento.victima).despawn();
         tracing::info!("💀 Entidad {:?} eliminada del tablero.", evento.victima);
+    }
+}
+
+/// Sistema Update: Comprueba si alguna unidad superó su umbral de XP y aplica mejoras permanentes
+pub fn procesar_subida_nivel(
+    mut query: Query<
+        (
+            Entity,
+            &mut Experiencia,
+            &mut Estadisticas,
+            &mut PerfilCombate,
+            &EconomiaUnidad,
+        ),
+        (With<Unidad>, Changed<Experiencia>),
+    >,
+    mut eventos_nivel: MessageWriter<EventoSubidaNivel>,
+) {
+    for (entidad, mut xp, mut stats, mut perfil, econ) in query.iter_mut() {
+        let mut umbral = xp.xp_para_siguiente_nivel();
+
+        // Usamos un bucle 'while' por si una unidad gana tanta XP de golpe que sube 2 niveles
+        while xp.xp_actual >= umbral {
+            xp.xp_actual -= umbral;
+            xp.nivel += 1;
+
+            // Calculamos las mejoras permanentes según si es héroe o tropa regular
+            let (bono_vida, bono_dano, bono_defensa) = if econ.es_heroe {
+                (15, 4, 2) // Los héroes crecen más rápido
+            } else {
+                (10, 3, 1) // Los veteranos regulares tienen un crecimiento más lento
+            };
+
+            // Aplicamos las mejoras a las estadísticas base
+            stats.vida_maxima += bono_vida;
+
+            // Curamos la vida ganada más un extra de adrenalina en combate (+ 10 PV)
+            stats.vida_actual = (stats.vida_actual + bono_vida + 10).min(stats.vida_maxima);
+
+            perfil.dano_base += bono_dano;
+            perfil.defensa_base += bono_defensa;
+
+            tracing::info!(
+                "🎉 ¡SUBIDA DE NIVEL! Unidad {:?} alcanza el Nivel {}! (+{} Vida Máx, +{} Daño, +{} Defensa)",
+                entidad,
+                xp.nivel,
+                bono_vida,
+                bono_dano,
+                bono_defensa
+            );
+
+            // Emitimos el evento por si la interfaz gráfica quiere mostrar un texto flotante
+            eventos_nivel.write(EventoSubidaNivel {
+                entidad,
+                nuevo_nivel: xp.nivel,
+            });
+            // Recalculamos el umbral para el nuevo nivel
+            umbral = xp.xp_para_siguiente_nivel();
+        }
     }
 }
 
@@ -1299,5 +1371,194 @@ mod tests {
         // Sin flanqueo serían 25 − (5 + 5) = 15 → vida 35. El flanqueo anula la
         // armadura Y la cobertura: 25 − 0 = 25 → vida 25 (GDD 03/06).
         assert_eq!(vida(&app, def), 25);
+    }
+
+    // ---- Bloque 7: subida de nivel (`procesar_subida_nivel`, doc 017 / GDD 04) ----
+
+    /// Espía de `EventoSubidaNivel`: cuenta los mensajes de subida y guarda el último
+    /// `nuevo_nivel` para afirmar sobre la carga del evento, no solo sobre su cantidad.
+    #[derive(Resource, Default)]
+    struct SubidasDetectadas {
+        cantidad: u32,
+        ultimo_nivel: u32,
+    }
+
+    fn contador_subidas(
+        mut contador: ResMut<SubidasDetectadas>,
+        mut lector: MessageReader<EventoSubidaNivel>,
+    ) {
+        for evento in lector.read() {
+            contador.cantidad += 1;
+            contador.ultimo_nivel = evento.nuevo_nivel;
+        }
+    }
+
+    /// App mínima de test de subida de nivel: sin combate ni mensajes de ataque — la XP
+    /// se fija a mano y solo corren `procesar_subida_nivel` con su espía detrás.
+    fn app_nivel() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_message::<EventoSubidaNivel>()
+            .init_resource::<SubidasDetectadas>()
+            .add_systems(Update, (procesar_subida_nivel, contador_subidas).chain());
+        app
+    }
+
+    /// Une `spawn_unidad` con la `EconomiaUnidad` que el query de subida exige y con una
+    /// `Experiencia` concreta. El `insert` marca el tick de cambio, así que el
+    /// `Changed<Experiencia>` del sistema la ve en el siguiente `update()`.
+    fn veterano_con_xp(
+        app: &mut App,
+        q: i32,
+        r: i32,
+        vida: i32,
+        xp: u32,
+        nivel: u32,
+        es_heroe: bool,
+    ) -> Entity {
+        let e = spawn_unidad(
+            app,
+            q,
+            r,
+            true,
+            vec![RasgoCombate::InfanteriaLigera],
+            vida,
+            5,
+            20,
+            Elevacion::Llanura,
+        );
+        app.world_mut().entity_mut(e).insert((
+            EconomiaUnidad {
+                costo_mantenimiento: 0,
+                es_heroe,
+            },
+            Experiencia { xp_actual: xp, nivel },
+        ));
+        e
+    }
+
+    fn nivel(app: &App, e: Entity) -> u32 {
+        app.world().get::<Experiencia>(e).unwrap().nivel
+    }
+
+    #[test]
+    fn el_umbral_de_xp_suba_cien_por_nivel() {
+        // GDD 04: umbral = 100 × (nivel + 1), con el excedente conservado.
+        for (nivel, umbral) in [(0, 100), (1, 200), (2, 300), (3, 400)] {
+            let xp = Experiencia {
+                xp_actual: 0,
+                nivel,
+            };
+            assert_eq!(xp.xp_para_siguiente_nivel(), umbral);
+        }
+    }
+
+    #[test]
+    fn un_regular_subde_nivel_con_sus_bonus() {
+        let mut app = app_nivel();
+        // Herida a 20/50: la curación tiene que verse, no quedar tapada por el tope.
+        let e = veterano_con_xp(&mut app, 0, 0, 50, 100, 0, false);
+        app.world_mut().get_mut::<Estadisticas>(e).unwrap().vida_actual = 20;
+        app.update();
+        let xp = app.world().get::<Experiencia>(e).unwrap();
+        assert_eq!(xp.nivel, 1);
+        assert_eq!(xp.xp_actual, 0); // el excedente se conserva: 100 − 100
+        let stats = app.world().get::<Estadisticas>(e).unwrap();
+        assert_eq!(stats.vida_maxima, 60); // +10 de tropa regular
+        assert_eq!(stats.vida_actual, 40); // 20 + 10 + 10 de adrenalina, con tope
+        let perfil = app.world().get::<PerfilCombate>(e).unwrap();
+        assert_eq!(perfil.dano_base, 23); // 20 + 3
+        assert_eq!(perfil.defensa_base, 6); // 5 + 1
+        let espia = app.world().resource::<SubidasDetectadas>();
+        assert_eq!(espia.cantidad, 1);
+        assert_eq!(espia.ultimo_nivel, 1);
+    }
+
+    #[test]
+    fn un_heroe_subde_nivel_con_bonus_mayores() {
+        let mut app = app_nivel();
+        let e = veterano_con_xp(&mut app, 0, 0, 50, 100, 0, true);
+        app.world_mut().get_mut::<Estadisticas>(e).unwrap().vida_actual = 20;
+        app.update();
+        let xp = app.world().get::<Experiencia>(e).unwrap();
+        assert_eq!(xp.nivel, 1);
+        assert_eq!(xp.xp_actual, 0);
+        let stats = app.world().get::<Estadisticas>(e).unwrap();
+        assert_eq!(stats.vida_maxima, 65); // +15 de héroe
+        assert_eq!(stats.vida_actual, 45); // 20 + 15 + 10 de adrenalina, con tope
+        let perfil = app.world().get::<PerfilCombate>(e).unwrap();
+        assert_eq!(perfil.dano_base, 24); // 20 + 4
+        assert_eq!(perfil.defensa_base, 7); // 5 + 2
+        assert_eq!(app.world().resource::<SubidasDetectadas>().cantidad, 1);
+    }
+
+    #[test]
+    fn trescientos_xp_suben_dos_niveles_de_un_golpe() {
+        let mut app = app_nivel();
+        let e = veterano_con_xp(&mut app, 0, 0, 50, 300, 0, false);
+        app.world_mut().get_mut::<Estadisticas>(e).unwrap().vida_actual = 20;
+        app.update();
+        let xp = app.world().get::<Experiencia>(e).unwrap();
+        assert_eq!(xp.nivel, 2); // 300 − 100 − 200, el bucle `while` multi-nivel
+        assert_eq!(xp.xp_actual, 0);
+        let stats = app.world().get::<Estadisticas>(e).unwrap();
+        assert_eq!(stats.vida_maxima, 70); // 50 + 10 + 10
+        assert_eq!(stats.vida_actual, 60); // 20 → 40 → 60: dos curaciones, tope en 70
+        let perfil = app.world().get::<PerfilCombate>(e).unwrap();
+        assert_eq!(perfil.dano_base, 26); // 20 + 3 + 3
+        assert_eq!(perfil.defensa_base, 7); // 5 + 1 + 1
+        let espia = app.world().resource::<SubidasDetectadas>();
+        assert_eq!(espia.cantidad, 2); // un evento por nivel
+        assert_eq!(espia.ultimo_nivel, 2);
+    }
+
+    #[test]
+    fn la_adrenalina_no_supera_la_vida_maxima() {
+        let mut app = app_nivel();
+        // A PV llenos (50/50): la curación «+bono+10» debe chocar con el tope.
+        let e = veterano_con_xp(&mut app, 0, 0, 50, 100, 0, false);
+        app.update();
+        let stats = app.world().get::<Estadisticas>(e).unwrap();
+        assert_eq!(stats.vida_maxima, 60);
+        assert_eq!(stats.vida_actual, 60); // min(50 + 10 + 10, 60), no 70
+        assert_eq!(stats.vida_actual, stats.vida_maxima);
+    }
+
+    #[test]
+    fn sin_cambio_o_sin_unidad_no_hay_subida() {
+        let mut app = app_nivel();
+        let e = veterano_con_xp(&mut app, 0, 0, 50, 50, 0, false); // bajo el umbral
+        // Entidad con XP de sobra pero sin `Unidad`: el query la ignora.
+        let suelta = app
+            .world_mut()
+            .spawn((
+                Experiencia {
+                    xp_actual: 120,
+                    nivel: 0,
+                },
+                EconomiaUnidad {
+                    costo_mantenimiento: 0,
+                    es_heroe: false,
+                },
+            ))
+            .id();
+        app.update();
+        assert_eq!(nivel(&app, e), 0); // 50 < 100: nada que hacer
+        assert_eq!(app.world().resource::<SubidasDetectadas>().cantidad, 0);
+        app.update(); // segundo update sin cambio: la puerta `Changed` la bloquea
+        assert_eq!(app.world().resource::<SubidasDetectadas>().cantidad, 0);
+        // Re-insertar la XP marca el tick de cambio: ahora sí se procesa.
+        app.world_mut()
+            .entity_mut(e)
+            .insert(Experiencia {
+                xp_actual: 120,
+                nivel: 0,
+            });
+        app.update();
+        assert_eq!(nivel(&app, e), 1);
+        assert_eq!(xp(&app, e), 20); // 120 − 100: excedente conservado
+        assert_eq!(app.world().resource::<SubidasDetectadas>().cantidad, 1);
+        // La entidad suelta sigue intacta: `With<Unidad>` no es negociable.
+        assert_eq!(app.world().get::<Experiencia>(suelta).unwrap().nivel, 0);
     }
 }

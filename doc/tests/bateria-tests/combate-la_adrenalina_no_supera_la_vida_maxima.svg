@@ -1,0 +1,18 @@
+<svg viewBox="0 0 460 280" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="280" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La adrenalina choca con el tope de vida maxima</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">unidad a PV llenos (50/50) sube a nivel 1 — la curacion no puede curar de mas</text>
+<rect x="20" y="60" width="420" height="34" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="81" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">antes:  vida 50 / 50   (llena)</text>
+<rect x="20" y="102" width="420" height="34" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="123" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">curacion bruta: 50 + 10 (bono) + 10 (adrenalina) = 70</text>
+<rect x="20" y="144" width="420" height="34" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="32" y="165" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">tope: min(70, 60) = 60  →  vida 60 / 60</text>
+<line x1="230" y1="136" x2="230" y2="144" stroke="#4ade80" stroke-width="2"/>
+<polygon points="230,144 226,137 234,137" fill="#4ade80"/>
+<rect x="20" y="192" width="420" height="42" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="208" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="226" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vida_max == 60 · vida == 60 · vida == vida_max (no 70)</text>
+<text x="16" y="256" font-size="9" fill="#94a3b8">test: la_adrenalina_no_supera_la_vida_maxima</text>
+<text x="16" y="270" font-size="9" fill="#64748b">combat_system.rs · bloque 7 (subida de nivel, GDD 04)</text>
+</svg>

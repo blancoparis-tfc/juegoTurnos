@@ -1,0 +1,24 @@
+<svg viewBox="0 0 460 300" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="300" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Héroe sube a nivel 1: bonos mayores (15, 4, 2)</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">xp 100, nivel 0, herida a 20/50, es_heroe = true — mismo update()</text>
+<rect x="20" y="58" width="200" height="100" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="78" font-size="9" fill="#64748b" font-weight="bold">ANTES</text>
+<text x="32" y="98" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">nivel 0 · xp 100</text>
+<text x="32" y="116" font-size="10" fill="#f87171" font-family="ui-monospace, Consolas, monospace">vida 20 / 50</text>
+<text x="32" y="134" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">dano 20 · defensa 5</text>
+<rect x="240" y="58" width="200" height="100" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="252" y="78" font-size="9" fill="#f59e0b" font-weight="bold">DESPUES (ramo heroe)</text>
+<text x="252" y="98" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">nivel 1 · xp 0</text>
+<text x="252" y="116" font-size="10" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">vida 45 / 65  (+15 max)</text>
+<text x="252" y="134" font-size="10" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">dano 24 · defensa 7</text>
+<line x1="222" y1="108" x2="238" y2="108" stroke="#f59e0b" stroke-width="2"/>
+<polygon points="238,108 231,104 231,112" fill="#f59e0b"/>
+<rect x="20" y="174" width="420" height="46" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="190" font-size="8" fill="#64748b" font-weight="bold">COMPARACION CON EL REGULAR</text>
+<text x="34" y="208" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">heroe +15/+4/+2 vs regular +10/+3/+1 — los heroes crecen mas</text>
+<rect x="20" y="232" width="420" height="42" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="248" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="266" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vida_max == 65 · vida == 45 · dano == 24 · defensa == 7 · espia == 1</text>
+<text x="16" y="290" font-size="9" fill="#94a3b8">test: un_heroe_subde_nivel_con_bonus_mayores · combat_system.rs bloque 7</text>
+</svg>

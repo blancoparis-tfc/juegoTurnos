@@ -1,0 +1,25 @@
+<svg viewBox="0 0 460 300" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="300" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Las dos puertas del query: Changed&lt;Experiencia&gt; y With&lt;Unidad&gt;</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">sin cambio de XP no hay procesamiento; sin Unidad la entidad se ignora</text>
+<rect x="20" y="58" width="205" height="120" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="78" font-size="9" fill="#64748b" font-weight="bold">PUERTA 1 · Changed</text>
+<text x="32" y="98" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">update 1: xp 50 &lt; 100 → nada</text>
+<text x="32" y="116" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">update 2: sin cambio →</text>
+<text x="32" y="132" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">Changed bloquea, espia 0</text>
+<text x="32" y="152" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">re-insert xp 120 → tick</text>
+<text x="32" y="168" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">update 3: nivel 1, xp 20</text>
+<rect x="235" y="58" width="205" height="120" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="247" y="78" font-size="9" fill="#64748b" font-weight="bold">PUERTA 2 · With&lt;Unidad&gt;</text>
+<text x="247" y="98" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">entidad suelta con</text>
+<text x="247" y="114" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">xp 120 y EconomiaUnidad</text>
+<text x="247" y="130" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">pero SIN Unidad:</text>
+<text x="247" y="150" font-size="10" fill="#f87171" font-family="ui-monospace, Consolas, monospace">el query la ignora →</text>
+<text x="247" y="166" font-size="10" fill="#f87171" font-family="ui-monospace, Consolas, monospace">nivel 0 intacto</text>
+<rect x="20" y="192" width="420" height="60" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="208" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="226" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">espia == 0 tras dos updates sin cambio · == 1 tras el re-insert</text>
+<text x="34" y="242" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">nivel(suelta) == 0 — With&lt;Unidad&gt; no es negociable</text>
+<text x="16" y="272" font-size="9" fill="#94a3b8">test: sin_cambio_o_sin_unidad_no_hay_subida</text>
+<text x="16" y="286" font-size="9" fill="#64748b">combat_system.rs · bloque 7 (subida de nivel, GDD 04)</text>
+</svg>

@@ -1,6 +1,6 @@
 # Batería de tests del sistema de combate (`combat_system.rs`)
 
-> **Estado: ✅ implementada — 35 tests** en `combat_system::tests` (de 170 totales del crate). Cubren el paso [004](../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md): triángulo de rasgos, flanqueo colectivo, fórmula de daño, XP/last-hit y bajas; el paso [012](../Parte1-Esqueleto/012-sistema-contrataques.md): contraataques; y el paso [014](../Parte1-Esqueleto/014-bono-terreno-ciclo-dia-noche-clima.md) §2: clima y terreno en combate (bloque 6). Los números canónicos viven en el [GDD 03 — Combate](../gdd/03-combate.md) y el [GDD 06 — Entorno](../gdd/06-entorno.md); aquí se enlazan.
+> **Estado: ✅ implementada — 41 tests** en `combat_system::tests` (de 192 totales del crate). Cubren el paso [004](../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md): triángulo de rasgos, flanqueo colectivo, fórmula de daño, XP/last-hit y bajas; el paso [012](../Parte1-Esqueleto/012-sistema-contrataques.md): contraataques; el paso [014](../Parte1-Esqueleto/014-bono-terreno-ciclo-dia-noche-clima.md) §2: clima y terreno en combate (bloque 6); y el paso [017](../gdd/04-progresion.md): subida de nivel con bonos y curación (bloque 7). Los números canónicos viven en el [GDD 03 — Combate](../gdd/03-combate.md), el [GDD 06 — Entorno](../gdd/06-entorno.md) y el [GDD 04 — Progresión](../gdd/04-progresion.md); aquí se enlazan.
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)). Tres figuras son explicativas del andamiaje y quedan exentas: [`combate-andamiaje.svg`](bateria-tests/combate-andamiaje.svg), [`combate-escenario-dorado.svg`](bateria-tests/combate-escenario-dorado.svg) y [`combate-suelo-y-cuesta.svg`](bateria-tests/combate-suelo-y-cuesta.svg).
 
@@ -95,11 +95,13 @@ Un segundo lector de `EventoUnidadEliminada` que solo cuenta. Así los tests pue
 
 `spawn_unidad(app, q, r, bando, rasgos, vida, defensa, dano, elevacion)` crea la unidad completa de los 6 componentes que exigen las dos queries de `procesar_combate`; `vida(app, e)` y `xp(app, e)` leen el estado tras el `update()`. La escena de flanqueo es una función compartida (`escena_flanqueo`) para que los 6 tests del bloque 2 solo varíen **el aliado**. El bloque 6 añade tres más: `insertar_terreno(app, q, r, terreno)` escribe la cobertura del defensor en `TableroTactico`, `fijar_clima(app, clima)` fija el clima de `EntornoBatalla` y `escena_duelo(app, rasgo, defensa)` monta el duelo básico (atacante con 25 de daño, defensor con 50 de vida, mismo rasgo en ambos lados → sin ventaja).
 
+El **bloque 7** (subida de nivel) usa un andamiaje más simple: `app_nivel()` monta solo `MinimalPlugins` + `add_message::<EventoSubidaNivel>()` + la cadena `(procesar_subida_nivel, contador_subidas).chain()` — sin combate ni mensajes de ataque, porque la XP se fija a mano. `veterano_con_xp(app, q, r, vida, xp, nivel, es_heroe)` spawnea la unidad con `spawn_unidad` e inserta encima la `EconomiaUnidad` (que el query de subida exige) y la `Experiencia` concreta; el `insert` marca el tick de cambio, así que el `Changed<Experiencia>` del sistema la ve en el siguiente `update()`. El espía `SubidasDetectadas` cuenta los eventos y guarda el último `nuevo_nivel`.
+
 Ojo con los 6: `query_info` pide `(&PosicionHex, &PerfilCombate, &Elevacion)` y `query_estado` pide `(&mut Estadisticas, &mut Experiencia)`, ambas `With<Unidad>`. Si falta cualquiera, `get()` falla y el `let Ok(..) else continue` del sistema **descarta el ataque en silencio**: un componente olvidado se manifiesta como «no pasó nada», no como un panic.
 
 ![Escenario dorado del test de ventaja de rasgo: Infantería ataca a Distancia y resta 26 de 50](bateria-tests/combate-escenario-dorado.svg)
 
-## Los 35 tests, por bloque
+## Los 41 tests, por bloque
 
 ### Bloque 1 — Triángulo de rasgos (función pura, sin App)
 
@@ -189,6 +191,23 @@ El clima y el terreno entran en `procesar_combate` por dos recursos: `EntornoBat
 | `el_agua_resta_tres_a_la_defensa_del_defensor` | el vado expuesto penaliza al defensor | 25−(5−3) = 23 → vida 27 | [combate-el_agua_resta_tres_a_la_defensa_del_defensor.svg](bateria-tests/combate-el_agua_resta_tres_a_la_defensa_del_defensor.svg) |
 | `la_defensa_no_baja_de_cero_con_agua` | el `.max(0)` evita defensa negativa: el agua no cura | (2−3).max(0) = 0 → 25 daño → vida 25 | [combate-la_defensa_no_baja_de_cero_con_agua.svg](bateria-tests/combate-la_defensa_no_baja_de_cero_con_agua.svg) |
 | `el_flanqueo_anula_la_cobertura_del_bosque` | el ataque combinado anula armadura **y** terreno (GDD 03/06) | 25−0 = 25 → vida 25 (sin flanqueo serían 35) | [combate-el_flanqueo_anula_la_cobertura_del_bosque.svg](bateria-tests/combate-el_flanqueo_anula_la_cobertura_del_bosque.svg) |
+
+### Bloque 7 — Subida de nivel (`procesar_subida_nivel`, doc 017 / GDD 04)
+
+La XP llega de `procesar_combate` (+10 por impacto, +50 por last-hit); cuando supera el umbral `100 × (nivel + 1)` el sistema la convierte en **bonos permanentes** (vida/daño/defensa: héroes `(15, 4, 2)`, regulares `(10, 3, 1)`), cura «adrenalina» (`+bono_vida + 10`, con tope en la vida máxima) y emite un `EventoSubidaNivel` **por nivel** — el bucle `while` permite subir varios niveles de un golpe. El andamiaje de este bloque es más simple que el de combate: `app_nivel()` no registra ataques ni muertes, solo el mensaje de subida, el sistema y su espía `SubidasDetectadas` (cuenta mensajes y guarda el último `nuevo_nivel`); la XP se fija a mano con `veterano_con_xp(app, q, r, vida, xp, nivel, es_heroe)`, que además inserta la `EconomiaUnidad` que el query exige (el `insert` marca el tick de cambio, así que el `Changed<Experiencia>` la ve en el siguiente `update()`).
+
+| Test | Qué comprueba | Números | Figura |
+|---|---|---|---|
+| `el_umbral_de_xp_suba_cien_por_nivel` | el método puro `xp_para_siguiente_nivel` (sin App) | nivel 0/1/2/3 → 100/200/300/400 | [combate-el_umbral_de_xp_suba_cien_por_nivel.svg](bateria-tests/combate-el_umbral_de_xp_suba_cien_por_nivel.svg) |
+| `un_regular_subde_nivel_con_sus_bonus` | la rama regular: bonos, curación con tope y un evento | xp 100 → nivel 1, xp 0; vida 20/50 → 40/60; dano 23, defensa 6 | [combate-un_regular_subde_nivel_con_sus_bonus.svg](bateria-tests/combate-un_regular_subde_nivel_con_sus_bonus.svg) |
+| `un_heroe_subde_nivel_con_bonus_mayores` | la rama héroe: bonos `(15, 4, 2)` | vida 20/50 → 45/65; dano 24, defensa 7 | [combate-un_heroe_subde_nivel_con_bonus_mayores.svg](bateria-tests/combate-un_heroe_subde_nivel_con_bonus_mayores.svg) |
+| `trescientos_xp_suben_dos_niveles_de_un_golpe` | el bucle `while` multi-nivel: dos curaciones y dos eventos | xp 300 → nivel 2, xp 0; vida 20 → 60/70; dano 26, defensa 7; espía = 2 | [combate-trescientos_xp_suben_dos_niveles_de_un_golpe.svg](bateria-tests/combate-trescientos_xp_suben_dos_niveles_de_un_golpe.svg) |
+| `la_adrenalina_no_supera_la_vida_maxima` | el tope de la curación: a PV llenos no se cura de más | 50/50 → 60/60 (no 70) | [combate-la_adrenalina_no_supera_la_vida_maxima.svg](bateria-tests/combate-la_adrenalina_no_supera_la_vida_maxima.svg) |
+| `sin_cambio_o_sin_unidad_no_hay_subida` | las dos puertas del query: `Changed<Experiencia>` y `With<Unidad>` | sin cambio: espía 0 en dos updates; re-insert xp 120 → nivel 1, xp 20; entidad sin `Unidad` intacta | [combate-sin_cambio_o_sin_unidad_no_hay_subida.svg](bateria-tests/combate-sin_cambio_o_sin_unidad_no_hay_subida.svg) |
+
+![Umbral 100 × (nivel + 1) y la XP acumulada que fija cada tramo](bateria-tests/combate-el_umbral_de_xp_suba_cien_por_nivel.svg)
+
+![El bucle while de los 300 XP: dos vueltas, dos curaciones y dos eventos](bateria-tests/combate-trescientos_xp_suben_dos_niveles_de_un_golpe.svg)
 
 ![El contraataque encola en el update 1 y el cursor lo lee en el update 2: ×0.75 exacto y XP del contraatacante](bateria-tests/combate-contraataque-llega-en-el-update-siguiente.svg)
 
@@ -306,6 +325,8 @@ assert!(app.world().get::<Estadisticas>(atk).is_some());  // y el asesino sí
 - Arista `Anticaballeria → Caballería`: el [GDD 03](../gdd/03-combate.md) la da por buena pero `tiene_ventaja_rasgo` aún no la implementa (inconsistencia registrada allí mismo).
 - El despawn de la víctima **no** limpia la `ColaIniciativa`: eso es del doc 011 y su test pertenecerá a la batería de `game_systems`.
 - Reparto de XP por contribución: el GDD fija last-hit +50 / impacto +10 y el andamiaje lo prueba tal cual, sin reparto entre los que participaron.
+- **`EventoSubidaNivel` sin lector**: el bloque 7 verifica la emisión (espía), pero nadie consume el evento en el juego — los textos flotantes dorados son del doc 025 (deuda 15 del mapa de arquitectura).
+- **Rasgos por nivel (doc 018)**: el GDD 04 los apunta como mejora pendiente; `procesar_subida_nivel` solo toca vida/daño/defensa, ningún rasgo se gana al subir.
 - Apuntados en la revisión del plan 034 (2026-12-06), sin test todavía:
   - la rama «**defensor** ya despawneado» de `procesar_combate` (`query_info.get(defensor)` falla → `continue`): hoy solo se testea la del atacante (`atacante_ya_muerto_no_produce_nada`);
   - la **deduplicación `HashSet`** de rasgos cuando hay varios aliados adyacentes con el mismo rasgo (el comentario del código lo afirma, nadie lo verifica — el resultado observable es el mismo, por eso es de baja prioridad);

@@ -36,12 +36,13 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Flanqueo colectivo (aliados con distinto rasgo rodeando al objetivo) → `verificar_flanqueo_colectivo`
 - [x] Mensajes `EventoAtaque` y `EventoUnidadEliminada` con la API de mensajes de Bevy 0.20 (`#[derive(Message)]`, `MessageReader`/`MessageWriter`, `add_message`) — migrado en el plan 018
 - [x] Sistemas `procesar_combate` (resuelve ataques, daño, last-hit, XP, guarda de contraataque del 012) y `gestionar_bajas` (limpia el tablero al morir una unidad)
-- [x] Tests de combate → 20 tests en `combat_system::tests` (rasgos, altura, flanqueo, suelo de daño, cursor del reader), documentados en `doc/tests/bateria-tests-combat-system.md`
+- [x] Tests de combate → **41 tests en `combat_system::tests`** (rasgos, altura, flanqueo, suelo de daño, cursor del reader y el bloque 7 de subida de nivel del plan 067), documentados en `doc/tests/bateria-tests-combat-system.md`
 - [x] Registrar los sistemas y mensajes de combate en `main.rs` (hoy `combat_system` está escrito y testado pero **no montado** en el `App`) → montados: `procesar_combate` + `gestionar_bajas` en `Update` y los 2 mensajes con `add_message` — 2026-12-08
 - [x] Cobertura de la muerte **en la escena real** → `el_enemigo_de_la_escena_muere_en_dos_golpes` (batería de `main`, plan 047): la cadena `gatillo → procesar_combate → gestionar_bajas` sobre las unidades de `configurar_escena` — golpe 1 deja al enemigo en 20 HP, golpe 2 lo despawnea y deja 60 XP al héroe; además `el_enemigo_tiene_sus_estadisticas` fija los números del doc 010 — 2026-12-08
 - [ ] Contraataque como sistema propio (`sistema_contraataques`, doc 012) → 2026-11-30
 - [ ] Combate a distancia (rango y proyección de línea, doc 013) y bonos de terreno (doc 014) → 2026-11-30
-- [ ] Subida de nivel y desbloqueo de rasgos (`Experiencia` ya guarda XP/nivel; docs 017–018) → 2026-11-30
+- [x] Subida de nivel (doc 017): `procesar_subida_nivel` (`src/combat_system.rs:319`) — umbral `100 × (nivel + 1)` con excedente conservado y bucle `while`, bonos permanentes héroes `(15,4,2)` / regulares `(10,3,1)`, curación «adrenalina» topada en vida máxima, gate `Changed<Experiencia>` y `.after(procesar_combate)` en `main.rs` (mismo fotograma del golpe que dio la XP); 6 tests de unidad (bloque 7 de la batería de combate) + `el_last_hit_subde_nivel_en_el_mismo_frame` en la escena real (plan 067) — 2026-12-11
+- [ ] Desbloqueo de rasgos por nivel (doc 018): sigue sin implementar (la XP y el nivel ya viajan; falta la tabla de hitos nivel 2 / nivel 4 y el `contains` antes de `push`) → 2026-11-30
 
 ### Operadores Matemáticos
 - [x] Sobrecargar operador `+` para suma vectorial
@@ -59,9 +60,9 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 
 ### Integración con Bevy (conectar lo ya escrito)
 - [x] Registrar recursos en `App`: `.init_resource::<ColaIniciativa>()` y `.init_resource::<TesoreriaJugador>()` → ya están los 3 (`main.rs:54-56`) — 2026-12-08
-- [x] Registrar sistemas en `App`: los 12 en `main.rs`: `Startup` encadenado (`configurar_escena`, `dibujar_tablero_inicial`, `calcular_linea_de_tiempo`, plan 041) + 9 en `Update` — 2026-12-08
+- [x] Registrar sistemas en `App`: los **19** en `main.rs`: `Startup` encadenado (`configurar_escena`, `dibujar_tablero_inicial`, `desplegar_desde_reserva`, `calcular_linea_de_tiempo`, planes 041/046/066) + 15 en `Update` (catorce en tupla suelta y `procesar_subida_nivel` con `.after(procesar_combate)`, plan 067) — 2026-12-11
 - [x] Crear/spawnar unidades de prueba (entidades con `Unidad`, `PosicionHex`, `Estadisticas`, `PuntosAccion`) → `configurar_escena` spawna héroe `(0,1)`, soldado `(0,2)` y enemigo `(1,0)` en la app real (planes 041/046; 8 tests en `doc/tests/bateria-tests-main.md`, incluida la muerte end-to-end del enemigo, plan 047) — 2026-12-08
-- [x] Definir el orden de ejecución de los sistemas (iniciativa antes que movimiento) → `calcular_linea_de_tiempo` en `Startup` corre antes que todo `Update`; el orden fino de los 9 de `Update` sigue siendo la deuda 2 del mapa — 2026-12-08
+- [x] Definir el orden de ejecución de los sistemas (iniciativa antes que movimiento) → `calcular_linea_de_tiempo` en `Startup` corre antes que todo `Update`; de los 15 de `Update`, catorce siguen en tupla suelta (deuda 2 del mapa), la excepción es `procesar_subida_nivel` con `.after(procesar_combate)` (plan 067) — 2026-12-11
 
 ### Componentes Gráficos
 - [x] Crear componente `HexTile` para renderizar casillas → en el roadmap se llama `CasillaVisual` (doc 005); existe en `render_system.rs:25` y lo spawnea `dibujar_tablero_inicial` — 2026-12-08
