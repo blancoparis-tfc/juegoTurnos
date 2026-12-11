@@ -96,8 +96,9 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 ### Guardado/Carga
 - [x] Añadir dependencias `serde` y `ron` (declaradas en `Cargo.toml`; ya en uso: `DatosCampana` y `VeteranoGuardado` serializan con ellas) → 2026-11-30
 - [ ] Implementar serialización para `HexCoord` — `DatosCampana`/`VeteranoGuardado` ya llevan `#[derive(Serialize/Deserialize)]` (plan 065), pero `HexCoord` en sí sigue sin derivar (doc 015) → 2026-11-30
-- [x] Crear sistema de guardado de partidas → `sistema_guardar_campana` (`save_system.rs:65`, F5) montado en `main.rs`; cubre 10 tests y batería `doc/tests/bateria-tests-save-system.md` (plan 065). Nota: la ruta en código es `campana_guardad.ron` (`save_system.rs:7`) mientras el doc 015 y el GDD 04 escriben `campana_guardada.ron` — la discrepancia se deja apuntada (deuda 14 del mapa de arquitectura) — 2026-12-11
+- [x] Crear sistema de guardado de partidas → `sistema_guardar_campana` (`save_system.rs:65`, F5) montado en `main.rs`; cubre 15 tests y batería `doc/tests/bateria-tests-save-system.md` (planes 065/066). Nota: la ruta en código es `campana_guardad.ron` (`save_system.rs:7`) mientras el doc 015 y el GDD 04 escriben `campana_guardada.ron` — la discrepancia se deja apuntada (deuda 14 del mapa de arquitectura) — 2026-12-11
 - [x] Implementar carga de partidas guardadas → `sistema_cargar_campana` (`save_system.rs:135`, F9); archivo ausente o corrupto → `tracing::error!` sin panic — 2026-12-11
+- [x] Desplegar la reserva de veteranos al empezar la batalla (doc 016) → `desplegar_desde_reserva` (`save_system.rs:181`) encadenada en `Startup`: lee el `.ron` (o crea la escuadra base con oro 50) y despliega la reserva en `(0,1)`/`(0,2)`/`(-1,2)` con fatiga (`velocidad_efectiva`, −2 con suelo 1) y elevación derivada del terreno (`Montana → Colina`); 5 tests (bloque 4 de la batería de `save_system`) + cadena real desde la batería de `main`; cierra la deuda 13 del mapa de arquitectura (plan 066). Queda para el doc 016 la **selección** de despliegue por el jugador (hoy zonas y orden van fijados) — 2026-12-11
 
 ### Configuración
 - [ ] Crear archivo `config.ron` con opciones por defecto

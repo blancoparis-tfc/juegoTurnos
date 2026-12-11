@@ -1,5 +1,11 @@
+use crate::combat_system::Elevacion;
 use crate::combat_system::{Experiencia, PerfilCombate, RasgoCombate};
-use crate::game_systems::{EconomiaUnidad, Estadisticas, TesoreriaJugador, Unidad};
+use crate::game_systems::{
+    EconomiaUnidad, Estadisticas, PosicionHex, PuntosAccion, TableroTactico, TesoreriaJugador,
+    Unidad,
+};
+use crate::hex_grid::{HexCoord, TipoTerreno};
+use crate::render_system::RADIO_HEXAGONO;
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -171,27 +177,174 @@ pub fn sistema_cargar_campana(
     }
 }
 
-//
-// 4. Tests de persistencia
+/// Sistema startup: Carga la partida guardad (Si existe) u despliega los veteranos en el tablero
+pub fn desplegar_desde_reserva(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<ColorMaterial>>,
+    mut campana: ResMut<DatosCampana>,
+    mut tesoreria: ResMut<TesoreriaJugador>,
+    tablero: Res<TableroTactico>,
+) {
+    // 1. Inengamos leer el archivo guardado en disco
+    if let Ok(contenido_texto) = fs::read_to_string(RUTA_GUARDADO) {
+        if let Ok(datos_leidos) = ron::from_str::<DatosCampana>(&contenido_texto) {
+            *campana = datos_leidos;
+            tesoreria.dinero = campana.oro_tesoreria;
+            tracing::info!(
+                "📂 Partida cargada para despliegue (Mapa {}).",
+                campana.nivel_mapa_actual
+            );
+        }
+    }
+
+    // 2. Si no hay veteranos guardados (primera partida), creamos la escuadra inicial
+    if campana.reserva_veteranos.is_empty() {
+        tracing::info!("🆕 Iniciando nueva campaña con tropas base.");
+        campana.oro_tesoreria = 50;
+        tesoreria.dinero = 50;
+        campana.reserva_veteranos = vec![
+            VeteranoGuardado {
+                nombre: "Comandante (Héroe)".to_string(),
+                es_heroe: true,
+                vida_actual: 100,
+                vida_maxima: 100,
+                velocidad: 15,
+                dano_base: 25,
+                defensa_base: 10,
+                rango_ataque: 1,
+                rasgos: vec![RasgoCombate::InfanteriaLigera],
+                xp_actual: 0,
+                nivel: 0,
+                fatiga: 0,
+            },
+            VeteranoGuardado {
+                nombre: "Arquero Recluta".to_string(),
+                es_heroe: false,
+                vida_actual: 60,
+                vida_maxima: 60,
+                velocidad: 10,
+                dano_base: 15,
+                defensa_base: 5,
+                rango_ataque: 2,
+                rasgos: vec![RasgoCombate::Distancia],
+                xp_actual: 0,
+                nivel: 0,
+                fatiga: 0,
+            },
+        ]
+    }
+
+    // 3. Definimos las casillas de despliegue disponibles en el tablero 3x3
+    let zonas_despliegue = vec![
+        HexCoord::new(0, 1),  // Centro
+        HexCoord::new(0, 2),  // Sur
+        HexCoord::new(-1, 2), // Suroeste
+    ];
+
+    let ficha_unidad = meshes.add(Circle::new(RADIO_HEXAGONO * 0.45));
+    let color_heroe = materials.add(Color::srgb(0.2, 0.6, 0.9)); // Azul brillante
+    let color_veterano = materials.add(Color::srgb(0.2, 0.85, 0.4)); // Verde
+
+    // 4. Instanciamos cada veternao de la reserva en su casilla asignada.
+    for (indice, veterano) in campana.reserva_veteranos.iter().enumerate() {
+        let Some(&coord_despliegue) = zonas_despliegue.get(indice) else {
+            tracing::info!(
+                "⚠️ No hay más espacio de despliegue para {}",
+                veterano.nombre
+            );
+            break;
+        };
+
+        // Aplicamos regla de fatiga: si fatiga > 0, pierde 2 puntos de velocidad por cansancio
+        let velocidad_efectiva = if veterano.fatiga > 0 {
+            tracing::info!("😓 {} despliega fatigado (-2 Velocidad).", veterano.nombre);
+            (veterano.velocidad - 2).max(1)
+        } else {
+            veterano.velocidad
+        };
+
+        let pixel = coord_despliegue.a_pixel(RADIO_HEXAGONO);
+        let material = if veterano.es_heroe {
+            color_heroe.clone()
+        } else {
+            color_veterano.clone()
+        };
+        let costo_mantenimiento = if veterano.es_heroe { 0 } else { 10 };
+
+        // La elevación la manda el terreno del tablero: `(0,1)` es Montana (la colina
+        // del mapa de prueba), así que el héroe desplegado allí recupera el +15 % de
+        // altura en combate (doc 010 §4). El resto de zonas del tablero son Llanura.
+        let elevacion = match tablero.casillas.get(&coord_despliegue) {
+            Some(TipoTerreno::Montana) => Elevacion::Colina,
+            _ => Elevacion::Llanura,
+        };
+
+        commands.spawn((
+            Unidad,
+            PosicionHex(coord_despliegue),
+            Estadisticas {
+                vida_actual: veterano.vida_actual,
+                vida_maxima: veterano.vida_maxima,
+                velocidad: velocidad_efectiva,
+            },
+            PuntosAccion {
+                actuales: 2,
+                maximos: 2,
+            },
+            EconomiaUnidad {
+                costo_mantenimiento,
+                es_heroe: veterano.es_heroe,
+            },
+            PerfilCombate {
+                dano_base: veterano.dano_base,
+                defensa_base: veterano.defensa_base,
+                rango_ataque: veterano.rango_ataque,
+                rasgos: veterano.rasgos.clone(),
+                bando_jugador: true,
+            },
+            Experiencia {
+                xp_actual: veterano.xp_actual,
+                nivel: veterano.nivel,
+            },
+            elevacion,
+            Mesh2d(ficha_unidad.clone()),
+            MeshMaterial2d(material),
+            Transform::from_xyz(pixel.x, pixel.y, 10.0),
+        ));
+        tracing::info!(
+            "🚩 Desplegado: {} en {:?} (PV: {}/{}, XP: {})",
+            veterano.nombre,
+            coord_despliegue,
+            veterano.vida_actual,
+            veterano.vida_maxima,
+            veterano.xp_actual
+        );
+    }
+}
+
 //
 // patrón del repo: `App` + `MinimalPlugins` (nunca `DefaultPlugins` — abriría
 // ventana y audio). El teclado sin ventana se simula insertando el recurso
 // `ButtonInput::<KeyCode>` y pulsando teclas (mismo patrón que
 // `espacio_emite_evento_fin_de_turno` en la batería de `game_systems`).
+
 //
-// Particularidad de este módulo: los sistemas tocan DISCO en la ruta fija
-// `RUTA_GUARDADO`. Los tests que escriben o leen el archivo se serializan con
-// un mutex global (los tests de Rust corren en paralelo y compartirían el
-// fichero) y borran el `.ron` al empezar y al terminar (el `Drop` del
-// guardián lo limpia incluso si un assert falla a mitad).
+// 4. Andamiaje de disco compartido entre baterías
+//
+// `desplegar_desde_reserva` (y los sistemas de guardado/carga) tocan DISCO en la
+// ruta fija `RUTA_GUARDADO`. Como `cargo test` ejecuta los tests en paralelo,
+// los tests que escriben o leen el archivo se serializan con este mutex global
+// y borran el `.ron` al empezar y al terminar (el `Drop` del guardián lo limpia
+// incluso si un assert falla a mitad). Vive fuera de `mod tests` porque
+// `main::tests` también necesita el guardián: sus tests montan la escena real,
+// y la cadena de `Startup` incluye `desplegar_desde_reserva`.
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use bevy::MinimalPlugins;
+pub(crate) mod andamiaje_disco {
+    use super::RUTA_GUARDADO;
+    use std::fs;
     use std::sync::{Mutex, MutexGuard, OnceLock};
-
-    // ---- Andamiaje ----
 
     /// Mutex global de los tests que tocan disco: serializa el acceso al fichero
     /// fijo `RUTA_GUARDADO` (cargo test ejecuta los tests en paralelo).
@@ -208,7 +361,7 @@ mod tests {
     /// Guardián de un test con disco: adquiere el mutex global (bloquea hasta
     /// que el test anterior termine), borra el `.ron` previo y lo limpia al
     /// soltar (Drop), también si el test falla.
-    struct GuardiánDisco {
+    pub(crate) struct GuardiánDisco {
         _lock: MutexGuard<'static, ()>,
     }
 
@@ -220,13 +373,28 @@ mod tests {
 
     /// Test que va a escribir o leer `RUTA_GUARDADO`: primero el mutex, luego
     /// el fichero limpio.
-    fn disco_aislado() -> GuardiánDisco {
+    pub(crate) fn disco_aislado() -> GuardiánDisco {
         let lock = mutex_disco()
             .lock()
             .unwrap_or_else(|enven| enven.into_inner());
         limpiar_archivo_guardado();
         GuardiánDisco { _lock: lock }
     }
+}
+
+//
+// 5. Tests de persistencia
+//
+// El patrón del andamiaje (apps mínimas y espías) está descrito en la sección
+// anterior; aquí vive la batería documentada en
+// `doc/tests/bateria-tests-save-system.md`.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::save_system::andamiaje_disco::disco_aislado;
+    use bevy::MinimalPlugins;
+
+    // ---- Andamiaje ----
 
     /// App mínima de persistencia: recursos de campaña y tesorería + los dos
     /// mensajes del correo. Sin ventana, audio ni render.
@@ -338,7 +506,9 @@ mod tests {
     fn pulsar(app: &mut App, tecla: KeyCode) {
         app.world_mut()
             .insert_resource(ButtonInput::<KeyCode>::default());
-        app.world_mut().resource_mut::<ButtonInput<KeyCode>>().press(tecla);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(tecla);
     }
 
     // ---- Bloque 1: input F5/F9 (detectar_input_guardado) ----
@@ -517,10 +687,7 @@ mod tests {
             "el oro de la tesorería se copia al recurso de campaña"
         );
         assert!(
-            campana
-                .reserva_veteranos
-                .iter()
-                .all(|v| v.fatiga == 1),
+            campana.reserva_veteranos.iter().all(|v| v.fatiga == 1),
             "todos los veteranos ganan 1 punto de fatiga al guardar"
         );
     }
@@ -668,7 +835,10 @@ mod tests {
             "sin EventoGuardarCampana no se escribe el archivo"
         );
         assert_eq!(
-            app.world().resource::<DatosCampana>().reserva_veteranos.len(),
+            app.world()
+                .resource::<DatosCampana>()
+                .reserva_veteranos
+                .len(),
             0,
             "sin eventos la reserva de campaña sigue vacía"
         );
@@ -677,5 +847,268 @@ mod tests {
             0,
             "sin eventos la tesorería no se copia"
         );
+    }
+
+    // ---- Bloque 4: despliegue (`desplegar_desde_reserva`) ----
+
+    /// App mínima de despliegue: añade los recursos de assets que consume
+    /// `desplegar_desde_reserva` y un `TableroTactico` relleno igual que
+    /// `dibujar_tablero_inicial` (solo `(0,1)` es Montana = colina; el resto es
+    /// Llanura), para que la elevación del desplegado sea determinista.
+    fn app_despliegue() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<ColorMaterial>>()
+            .init_resource::<DatosCampana>()
+            .init_resource::<TesoreriaJugador>();
+
+        let mut tablero = TableroTactico::default();
+        for r in 0..3 {
+            for q in (0 - r)..(3 - r) {
+                let terreno = if q == 0 && r == 1 {
+                    TipoTerreno::Montana
+                } else {
+                    TipoTerreno::Llanura
+                };
+                tablero.casillas.insert(HexCoord::new(q, r), terreno);
+            }
+        }
+        app.insert_resource(tablero);
+        app
+    }
+
+    /// Veterano de prueba con números fijos; solo varían nombre, héroe, velocidad y fatiga.
+    fn veterano(nombre: &str, es_heroe: bool, velocidad: i32, fatiga: u32) -> VeteranoGuardado {
+        VeteranoGuardado {
+            nombre: nombre.to_string(),
+            es_heroe,
+            vida_actual: 50,
+            vida_maxima: 50,
+            velocidad,
+            dano_base: 12,
+            defensa_base: 5,
+            rango_ataque: 1,
+            rasgos: vec![RasgoCombate::InfanteriaLigera],
+            xp_actual: 10,
+            nivel: 1,
+            fatiga,
+        }
+    }
+
+    /// Escribe una `DatosCampana` como RON en `RUTA_GUARDADO`, simulando un
+    /// guardado de la sesión anterior que el despliegue debe cargar.
+    fn escribir_ron_despliegue(campana: &DatosCampana) {
+        let texto = ron::to_string(campana).expect("DatosCampana serializa a RON");
+        fs::write(RUTA_GUARDADO, texto).expect("se puede escribir el RON de despliegue");
+    }
+
+    /// La entidad única de la unidad que pisa `coord` (falla si no existe o hay duplicado).
+    fn entidad_unidad_en(app: &mut App, coord: HexCoord) -> Entity {
+        let mut query = app
+            .world_mut()
+            .query_filtered::<(Entity, &PosicionHex), With<Unidad>>();
+        let mut encontrados = query.iter(app.world()).filter(|(_, pos)| pos.0 == coord);
+        let (entidad, _) = encontrados
+            .next()
+            .expect("debe haber una unidad desplegada en la casilla");
+        assert!(
+            encontrados.next().is_none(),
+            "debe haber una sola unidad en {coord:?}"
+        );
+        entidad
+    }
+
+    /// Hay alguna unidad pisando `coord` (para afirmar zonas vacías del despliegue).
+    fn hay_unidad_en(app: &mut App, coord: HexCoord) -> bool {
+        let mut query = app
+            .world_mut()
+            .query_filtered::<&PosicionHex, With<Unidad>>();
+        query
+            .iter(app.world())
+            .any(|pos| pos.0 == coord)
+    }
+
+    /// Primera partida (no hay `.ron` en disco): el sistema crea la escuadra base
+    /// (héroe + arquero), fija oro y tesorería en 50 y despliega a ambos en `(0,1)` y
+    /// `(0,2)` con los números de diseño del doc 010 (héroe velocidad 15 / mantenimiento
+    /// 0, arquero velocidad 10 / mantenimiento 10, PA 2/2). La elevación la manda el
+    /// tablero: `(0,1)` es colina (`Colina`) y `(0,2)` es llanura (`Llanura`).
+    #[test]
+    fn sin_archivo_despliega_la_escuadra_base() {
+        let _disco = disco_aislado();
+        let mut app = app_despliegue();
+        app.add_systems(Update, desplegar_desde_reserva);
+
+        app.update();
+
+        // Escuadra base: oro y tesorería a 50, dos veteranos en la reserva.
+        assert_eq!(
+            app.world().resource::<TesoreriaJugador>().dinero,
+            50,
+            "la tesorería arranca con las 50 monedas de la escuadra base"
+        );
+        let campana = app.world().resource::<DatosCampana>();
+        assert_eq!(campana.oro_tesoreria, 50);
+        assert_eq!(campana.reserva_veteranos.len(), 2, "héroe + arquero");
+
+        let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
+        assert_eq!(total, 2, "dos unidades desplegadas");
+
+        // Héroe en (0,1): velocidad 15, mantenimiento 0, colina.
+        let heroe = entidad_unidad_en(&mut app, HexCoord::new(0, 1));
+        let stats_h = app.world().get::<Estadisticas>(heroe).expect("Estadisticas del héroe");
+        assert_eq!(stats_h.velocidad, 15, "el héroe actúa primero");
+        let econ_h = app.world().get::<EconomiaUnidad>(heroe).expect("EconomiaUnidad del héroe");
+        assert!(econ_h.es_heroe, "el héroe está exento de mantenimiento");
+        assert_eq!(econ_h.costo_mantenimiento, 0);
+        let pa_h = app.world().get::<PuntosAccion>(heroe).expect("PuntosAccion del héroe");
+        assert_eq!(pa_h.actuales, 2);
+        assert_eq!(pa_h.maximos, 2);
+        let elev_h = app.world().get::<Elevacion>(heroe).expect("Elevacion del héroe");
+        assert!(
+            matches!(elev_h, Elevacion::Colina),
+            "(0,1) es la colina del tablero: el héroe nace en alto"
+        );
+
+        // Arquero en (0,2): velocidad 10, mantenimiento 10, llanura.
+        let arquero = entidad_unidad_en(&mut app, HexCoord::new(0, 2));
+        let stats_a = app.world().get::<Estadisticas>(arquero).expect("Estadisticas del arquero");
+        assert_eq!(stats_a.velocidad, 10, "el arquero actúa segundo");
+        let econ_a = app.world().get::<EconomiaUnidad>(arquero).expect("EconomiaUnidad del arquero");
+        assert!(!econ_a.es_heroe);
+        assert_eq!(econ_a.costo_mantenimiento, 10);
+        let elev_a = app.world().get::<Elevacion>(arquero).expect("Elevacion del arquero");
+        assert!(
+            matches!(elev_a, Elevacion::Llanura),
+            "(0,2) es llanura: el arquero nace en bajo"
+        );
+
+        // El Transform cae sobre el centro en píxel de la casilla, capa Z=10.
+        let t = app.world().get::<Transform>(heroe).expect("Transform del héroe");
+        let esperado = HexCoord::new(0, 1).a_pixel(RADIO_HEXAGONO);
+        assert!(
+            (t.translation.x - esperado.x).abs() < 1e-3
+                && (t.translation.y - esperado.y).abs() < 1e-3
+                && (t.translation.z - 10.0).abs() < 1e-3,
+            "la ficha se dibuja en el centro de (0,1), capa Z=10"
+        );
+    }
+
+    /// Si existe un `.ron` con reserva no vacía, el sistema sobrescribe `DatosCampana`
+    /// y la tesorería con el contenido del archivo y despliega a los veteranos guardados
+    /// en las tres zonas de despliegue, en orden.
+    #[test]
+    fn con_archivo_carga_y_despliega_la_reserva() {
+        let _disco = disco_aislado();
+        let mut app = app_despliegue();
+        let campana = DatosCampana {
+            nivel_mapa_actual: 2,
+            oro_tesoreria: 120,
+            reserva_veteranos: vec![
+                veterano("Comandante (Héroe)", true, 15, 0),
+                veterano("Veterano #2", false, 10, 1),
+                veterano("Veterano #3", false, 8, 0),
+            ],
+        };
+        escribir_ron_despliegue(&campana);
+
+        app.add_systems(Update, desplegar_desde_reserva);
+        app.update();
+
+        // Campaña y tesorería se sobrescriben con lo que había en el archivo.
+        assert_eq!(
+            app.world().resource::<TesoreriaJugador>().dinero,
+            120,
+            "la tesorería toma el oro del archivo"
+        );
+        let cargada = app.world().resource::<DatosCampana>();
+        assert_eq!(cargada.nivel_mapa_actual, 2, "el nivel de mapa viene del archivo");
+        assert_eq!(cargada.reserva_veteranos.len(), 3);
+
+        // Tres unidades, una por zona de despliegue.
+        let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
+        assert_eq!(total, 3, "los tres veteranos encuentran zona");
+        assert!(hay_unidad_en(&mut app, HexCoord::new(0, 1)), "zona centro ocupada");
+        assert!(hay_unidad_en(&mut app, HexCoord::new(0, 2)), "zona sur ocupada");
+        assert!(hay_unidad_en(&mut app, HexCoord::new(-1, 2)), "zona suroeste ocupada");
+    }
+
+    /// Regla de fatiga del despliegue: un veterano con `fatiga > 0` pierde 2 de velocidad
+    /// al desplegarse, con un suelo de 1. Aquí velocidad 3 con fatiga 1 despliega con 1.
+    #[test]
+    fn fatiga_resta_velocidad_al_desplegar() {
+        let _disco = disco_aislado();
+        let mut app = app_despliegue();
+        let campana = DatosCampana {
+            nivel_mapa_actual: 1,
+            oro_tesoreria: 0,
+            reserva_veteranos: vec![veterano("Veterano agotado", false, 3, 1)],
+        };
+        escribir_ron_despliegue(&campana);
+
+        app.add_systems(Update, desplegar_desde_reserva);
+        app.update();
+
+        let veterano_ent = entidad_unidad_en(&mut app, HexCoord::new(0, 1));
+        let stats = app
+            .world()
+            .get::<Estadisticas>(veterano_ent)
+            .expect("Estadisticas del veterano");
+        assert_eq!(
+            stats.velocidad, 1,
+            "fatiga 1 resta 2 a la velocidad 3, con suelo de 1"
+        );
+    }
+
+    /// La reserva puede ser más larga que las zonas de despliegue: con cuatro veteranos
+    /// solo se despliegan los tres que tienen casilla; el cuarto se queda en la reserva
+    /// (el bucle hace `break` al agotarse las zonas).
+    #[test]
+    fn reserva_mas_larga_que_las_zonas_despliega_solo_tres() {
+        let _disco = disco_aislado();
+        let mut app = app_despliegue();
+        let campana = DatosCampana {
+            nivel_mapa_actual: 1,
+            oro_tesoreria: 0,
+            reserva_veteranos: vec![
+                veterano("Uno", true, 15, 0),
+                veterano("Dos", false, 12, 0),
+                veterano("Tres", false, 10, 0),
+                veterano("Cuatro", false, 8, 0),
+            ],
+        };
+        escribir_ron_despliegue(&campana);
+
+        app.add_systems(Update, desplegar_desde_reserva);
+        app.update();
+
+        let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
+        assert_eq!(total, 3, "solo hay tres zonas de despliegue");
+        assert!(
+            app.world().resource::<DatosCampana>().reserva_veteranos.len() == 4,
+            "la reserva conserva a los cuatro (el cuarto no se pierde)"
+        );
+    }
+
+    /// Un archivo corrupto en disco no rompe el arranque: el RON no parsea, la reserva en
+    /// memoria sigue vacía y el sistema cae en la escuadra base (dos unidades, oro 50)
+    /// sin panic — el mismo camino que la primera partida.
+    #[test]
+    fn archivo_corrupto_despliega_escuadra_base() {
+        let _disco = disco_aislado();
+        fs::write(RUTA_GUARDADO, "esto no es ron {[[[").expect("se puede escribir basura");
+
+        let mut app = app_despliegue();
+        app.add_systems(Update, desplegar_desde_reserva);
+        app.update();
+
+        assert_eq!(
+            app.world().resource::<TesoreriaJugador>().dinero,
+            50,
+            "con archivo corrupto se crea la escuadra base (oro 50)"
+        );
+        let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
+        assert_eq!(total, 2, "la escuadra base despliega héroe + arquero");
     }
 }

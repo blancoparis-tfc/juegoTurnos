@@ -3,7 +3,7 @@
 <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El heroe activo muere y el turno pasa al enemigo</text>
 <text x="16" y="43" font-size="10" fill="#94a3b8">purga de cola (doc 011): la victima era la activa y NO la ultima</text>
 <rect x="30" y="56" width="400" height="30" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-<text x="230" y="75" font-size="10" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Startup: configurar_escena → calcular_linea_de_tiempo</text>
+<text x="230" y="75" font-size="10" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Startup: escena → tablero → reserva → línea de tiempo</text>
 <line x1="230" y1="86" x2="230" y2="96" stroke="#4ade80" stroke-width="1.6"/>
 <polygon points="230,100 226.5,92 233.5,92" fill="#4ade80"/>
 <rect x="30" y="102" width="400" height="30" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
@@ -22,13 +22,13 @@
 <polygon points="230,222 226.5,214 233.5,214" fill="#4ade80"/>
 <rect x="20" y="226" width="205" height="96" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="30" y="244" font-size="10" fill="#f59e0b" font-weight="bold">Herida + golpe enemigo</text>
-<text x="30" y="262" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">vida del heroe puesta a 5</text>
-<text x="30" y="278" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">dano: 18 - 10 = 8</text>
+<text x="30" y="262" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">vida del heroe puesta a 1</text>
+<text x="30" y="278" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">dano: max(18 - (10+8), 1) = 1</text>
 <text x="30" y="294" font-size="9" fill="#94a3b8">rasgo: Distancia ✗ Infanteria</text>
-<text x="30" y="310" font-size="9" fill="#94a3b8">altura: Llanura &lt; Colina</text>
+<text x="30" y="310" font-size="9" fill="#94a3b8">terreno Montana: +8 defensa</text>
 <rect x="235" y="226" width="205" height="96" rx="8" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
 <text x="245" y="244" font-size="10" fill="#f87171" font-weight="bold">Muerte de la activa</text>
-<text x="245" y="262" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">5 - 8 → murio = true</text>
+<text x="245" y="262" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">1 - 1 → murio = true</text>
 <text x="245" y="278" font-size="9" fill="#94a3b8">EventoUnidadEliminada emitido</text>
 <text x="245" y="294" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">limpiar_cola: sale de la cola</text>
 <text x="245" y="310" font-size="9" fill="#94a3b8">despawn · XP enemigo: 0 → 50</text>

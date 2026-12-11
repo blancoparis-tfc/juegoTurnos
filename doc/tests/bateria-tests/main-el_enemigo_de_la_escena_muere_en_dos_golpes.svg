@@ -1,9 +1,9 @@
 <svg viewBox="0 0 460 476" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
 <rect x="0" y="0" width="460" height="476" rx="12" fill="#0f172a"/>
 <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El enemigo de la escena muere en dos golpes</text>
-<text x="16" y="43" font-size="10" fill="#94a3b8">integracion end-to-end: configurar_escena + cadena real de combate</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">integracion end-to-end: cadena de Startup + cadena real de combate</text>
 <rect x="30" y="56" width="400" height="30" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-<text x="230" y="75" font-size="10" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Startup: configurar_escena · heroe(0,1) + enemigo(1,0)</text>
+<text x="230" y="75" font-size="10" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Startup: reserva despliega heroe(0,1) · configurar_escena enemigo(1,0)</text>
 <line x1="230" y1="86" x2="230" y2="96" stroke="#4ade80" stroke-width="1.6"/>
 <polygon points="230,100 226.5,92 233.5,92" fill="#4ade80"/>
 <rect x="30" y="102" width="400" height="30" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>

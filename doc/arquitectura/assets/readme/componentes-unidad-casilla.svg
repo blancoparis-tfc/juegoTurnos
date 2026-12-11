@@ -75,11 +75,11 @@
 <text x="628.0" y="512.0" font-size="12" fill="#60a5fa" text-anchor="start">detectar_clic_tablero (Update): ventana + camara + raton</text>
 <text x="644.0" y="536.0" font-size="12" fill="#94a3b8" text-anchor="start">debe ir despues de TransformSystems::Propagate</text>
 <text x="628.0" y="560.0" font-size="12" fill="#60a5fa" text-anchor="start">actualizar_indicadores_rango (Update): anillos mover/atacar de la unidad activa</text>
-<text x="628.0" y="584.0" font-size="12" fill="#94a3b8" text-anchor="start">los cuatro ya en main.rs; solo falta dibujar (Startup)</text>
+<text x="628.0" y="584.0" font-size="12" fill="#94a3b8" text-anchor="start">los cuatro ya en main.rs; dibujar va en el Startup encadenado (041)</text>
 <rect x="20.0" y="640.0" width="1140.0" height="120.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <text x="28.0" y="666.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">unidad = Unidad + PosicionHex + Estadisticas + PuntosAccion + EconomiaUnidad + EstadoGuardia</text>
 <text x="28.0" y="686.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">         + PerfilCombate + Elevacion + Experiencia  (los tres, de combat_system)</text>
 <text x="28.0" y="706.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">casilla = CasillaVisual + Mesh2d + MeshMaterial2d&lt;ColorMaterial&gt; + Transform</text>
 <text x="28.0" y="726.0" font-family="Consolas,monospace" font-size="12" fill="#94a3b8">un Bundle explicito llegara con el doc 021: hoy es una convencion entre spawns de test</text>
-<text x="20.0" y="754.0" font-size="12" fill="#94a3b8" text-anchor="start">ningun spawn en la app real todavia: los unicos existentes estan en los tests.</text>
+<text x="20.0" y="754.0" font-size="12" fill="#94a3b8" text-anchor="start">la app real spawnea camara + enemigo (configurar_escena) y la escuadra de reserva (desplegar_desde_reserva, 066).</text>
 </svg>

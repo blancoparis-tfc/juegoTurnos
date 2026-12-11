@@ -73,6 +73,7 @@ fn main() {
             (
                 configurar_escena,
                 dibujar_tablero_inicial,
+                desplegar_desde_reserva,
                 calcular_linea_de_tiempo,
             )
                 .chain(),
@@ -106,81 +107,8 @@ fn configurar_escena(
 ) {
     commands.spawn(Camera2d);
 
+    // Solo instanciamos los enemigos del escenario (las tropas del jugador vienen de la Reserva)
     let ficha_unidad = meshes.add(Circle::new(RADIO_HEXAGONO * 0.45));
-    let color_heroe = materials.add(Color::srgb(0.2, 0.6, 0.9)); // Azul
-    let color_soldado = materials.add(Color::srgb(0.2, 0.85, 0.4)); // Verde
-
-    // 1. Héroe (Velocidad 15-> Actua primero) en el centro (0,1)
-    let coord_heroe = hex_grid::HexCoord::new(0, 1);
-    let pixel_heroe = coord_heroe.a_pixel(RADIO_HEXAGONO);
-    commands.spawn((
-        Unidad,
-        PosicionHex(coord_heroe),
-        Estadisticas {
-            vida_actual: 100,
-            vida_maxima: 100,
-            velocidad: 15,
-        },
-        PuntosAccion {
-            actuales: 2,
-            maximos: 2,
-        },
-        EconomiaUnidad {
-            costo_mantenimiento: 0,
-            es_heroe: true,
-        },
-        PerfilCombate {
-            dano_base: 25,
-            defensa_base: 10,
-            rango_ataque: 1,
-            rasgos: vec![RasgoCombate::InfanteriaLigera],
-            bando_jugador: true,
-        },
-        // `procesar_combate` exige `(&mut Estadisticas, &mut Experiencia)` para
-        // aplicar daño; sin este componente el `get_mut` falla y el golpe se
-        // descarta en silencio (bug del enemigo del doc 010: dos clics y no
-        // moría). El guard está en `toda_unidad_de_la_escena_lleva_experiencia`.
-        Experiencia::default(),
-        Elevacion::Colina,
-        Mesh2d(ficha_unidad.clone()),
-        MeshMaterial2d(color_heroe),
-        Transform::from_xyz(pixel_heroe.x, pixel_heroe.y, 10.0),
-    ));
-    // 2. Soldado Regular (Velocidad 10 -> Actúa segundo) en (0,2)
-
-    let coord_soldado = hex_grid::HexCoord::new(0, 2);
-    let pixel_soldado = coord_soldado.a_pixel(RADIO_HEXAGONO);
-    commands.spawn((
-        Unidad,
-        PosicionHex(coord_soldado),
-        Estadisticas {
-            vida_actual: 60,
-            vida_maxima: 60,
-            velocidad: 10,
-        },
-        PuntosAccion {
-            actuales: 2,
-            maximos: 2,
-        },
-        EconomiaUnidad {
-            costo_mantenimiento: 10,
-            es_heroe: false,
-        },
-        PerfilCombate {
-            dano_base: 15,
-            defensa_base: 5,
-            rango_ataque: 2,
-            rasgos: vec![RasgoCombate::Distancia],
-            bando_jugador: true,
-        },
-        Experiencia::default(),
-        Elevacion::Llanura,
-        Mesh2d(ficha_unidad.clone()),
-        MeshMaterial2d(color_soldado),
-        Transform::from_xyz(pixel_soldado.x, pixel_soldado.y, 10.0),
-    ));
-
-    // 3. Enemigo de prueba (Velocidad 12 -> Actua entre el heroe y el soldado) en (1,0)
     let color_enemigo = materials.add(Color::srgb(0.9, 0.2, 0.2)); // Rojo
     let coord_enemigo = hex_grid::HexCoord::new(1, 0);
     let pixel_enemigo = coord_enemigo.a_pixel(RADIO_HEXAGONO);
@@ -226,6 +154,7 @@ fn configurar_escena(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::save_system::andamiaje_disco::disco_aislado;
     use bevy::MinimalPlugins;
 
     /// App mínima de test: sin ventana, audio ni pipeline de render. `configurar_escena`
@@ -239,8 +168,27 @@ mod tests {
             .init_resource::<Assets<ColorMaterial>>()
             .init_resource::<TesoreriaJugador>()
             .init_resource::<TableroTactico>()
-            .init_resource::<ColaIniciativa>();
+            .init_resource::<ColaIniciativa>()
+            .init_resource::<DatosCampana>();
         app
+    }
+
+    /// Cadena real de `Startup` en `main.rs` (plan 066): la escena crea cámara y
+    /// enemigo, el tablero se rellena, **la reserva despliega a las tropas del
+    /// jugador** en `(0,1)`, `(0,2)` y `(-1,2)` y la línea de tiempo las ordena.
+    /// `desplegar_desde_reserva` lee `RUTA_GUARDADO`, así que quien registre esta
+    /// cadena debe adquirir antes el guardián de disco (`disco_aislado`).
+    fn cadena_startup(app: &mut App) {
+        app.add_systems(
+            Startup,
+            (
+                configurar_escena,
+                dibujar_tablero_inicial,
+                desplegar_desde_reserva,
+                calcular_linea_de_tiempo,
+            )
+                .chain(),
+        );
     }
 
     /// Entidad de la unidad que arranca en la casilla dada (las tres fichas de la escena
@@ -329,11 +277,13 @@ mod tests {
         app
     }
 
-    /// La escena nace con una cámara y exactamente dos unidades: el héroe y el soldado.
+    /// La escena nace con una cámara y exactamente tres unidades: la escuadra de la
+    /// reserva (héroe y arquero del plan 066) más el enemigo de prueba del doc 010.
     #[test]
     fn la_escena_crea_camara_y_tres_unidades() {
         let mut app = app_escena();
-        app.add_systems(Startup, configurar_escena);
+        let _disco = disco_aislado();
+        cadena_startup(&mut app);
         app.update();
 
         let camaras = app
@@ -344,16 +294,22 @@ mod tests {
         assert_eq!(camaras, 1, "la escena necesita su Camera2d para el picking");
 
         let unidades = app.world_mut().query::<&Unidad>().iter(app.world()).count();
-        assert_eq!(unidades, 3, "héroe + soldado + enemigo de prueba (doc 010)");
+        assert_eq!(
+            unidades, 3,
+            "escuadra de la reserva (héroe + arquero) + enemigo de prueba (doc 010)"
+        );
     }
 
-    /// El héroe y el soldado conservan sus números de diseño: posiciones (0,1)/(0,2),
-    /// velocidades 15/10, héroe exento de mantenimiento, PA 2/2 y `Transform` sobre el
-    /// centro en píxel de su casilla con Z=10 (la capa de ficha).
+    /// La escuadra base de la reserva (plan 066) conserva los números de diseño del
+    /// doc 010: héroe en `(0,1)` y soldado en `(0,2)`, velocidades 15/10, héroe exento
+    /// de mantenimiento, PA 2/2 y `Transform` sobre el centro en píxel de su casilla con
+    /// Z=10 (la capa de ficha). La elevación la manda el terreno del tablero: `(0,1)` es
+    /// la colina (Montana), así que el héroe nace en alto y el soldado en llanura.
     #[test]
     fn el_heroe_y_el_soldado_tienen_sus_estadisticas() {
         let mut app = app_escena();
-        app.add_systems(Startup, configurar_escena);
+        let _disco = disco_aislado();
+        cadena_startup(&mut app);
         app.update();
 
         let heroe = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 1));
@@ -370,6 +326,14 @@ mod tests {
         assert_eq!(stats_h.velocidad, 15, "el héroe actúa primero");
         assert!(econ_h.es_heroe, "el héroe está exento de mantenimiento");
         assert_eq!(econ_h.costo_mantenimiento, 0);
+        let elev_h = app
+            .world()
+            .get::<Elevacion>(heroe)
+            .expect("Elevacion del héroe");
+        assert!(
+            matches!(elev_h, Elevacion::Colina),
+            "(0,1) es la colina del tablero: el héroe nace en alto (+15 % en combate)"
+        );
 
         let stats_s = app
             .world()
@@ -382,6 +346,14 @@ mod tests {
         assert_eq!(stats_s.velocidad, 10, "el soldado actúa segundo");
         assert!(!econ_s.es_heroe);
         assert_eq!(econ_s.costo_mantenimiento, 10);
+        let elev_s = app
+            .world()
+            .get::<Elevacion>(soldado)
+            .expect("Elevacion del soldado");
+        assert!(
+            matches!(elev_s, Elevacion::Llanura),
+            "(0,2) es llanura: el soldado nace en bajo"
+        );
 
         for (unidad, coord) in [(heroe, 0), (soldado, 1)] {
             let pa = app
@@ -402,21 +374,28 @@ mod tests {
     }
 
     /// Las fichas se ven: cada una lleva `Mesh2d` + `MeshMaterial2d` apuntando a los
-    /// assets creados por el sistema (1 malla compartida de círculo y 3 materiales:
-    /// azul héroe, verde soldado, rojo enemigo del doc 010).
+    /// assets creados por los sistemas de la cadena (plan 066): tres mallas (el
+    /// hexágono del tablero, el círculo del enemigo y el círculo de la reserva,
+    /// compartido por héroe y arquero) y cinco materiales (llanura y colina del
+    /// tablero, rojo enemigo, azul héroe y verde veterano).
     #[test]
     fn las_fichas_usan_malla_y_materiales_creados() {
         let mut app = app_escena();
-        app.add_systems(Startup, configurar_escena);
+        let _disco = disco_aislado();
+        cadena_startup(&mut app);
         app.update();
 
         let meshes = app.world().resource::<Assets<Mesh>>();
         let materials = app.world().resource::<Assets<ColorMaterial>>();
-        assert_eq!(meshes.len(), 1, "una sola malla de ficha, compartida");
+        assert_eq!(
+            meshes.len(),
+            3,
+            "hexágono del tablero + círculo del enemigo + círculo de la reserva"
+        );
         assert_eq!(
             materials.len(),
-            3,
-            "azul héroe, verde soldado y rojo enemigo"
+            5,
+            "llanura y colina del tablero + azul héroe + verde veterano + rojo enemigo"
         );
 
         for coord in [
@@ -438,17 +417,15 @@ mod tests {
         }
     }
 
-    /// Integración de la cadena real de Startup: con `calcular_linea_de_tiempo` detrás
-    /// (los `Commands` de `configurar_escena` se aplican entre sistemas encadenados),
-    /// la cola de iniciativa nace ordenada por velocidad: héroe(15) > enemigo(12) >
-    /// soldado(10), y el héroe abre la partida.
+    /// Integración de la cadena real de Startup: con `desplegar_desde_reserva` en medio
+    /// (los `Commands` se aplican entre sistemas encadenados), la cola de iniciativa nace
+    /// ordenada por velocidad: héroe(15) > enemigo(12) > soldado(10), y el héroe abre la
+    /// partida.
     #[test]
     fn la_cadena_de_startup_ordena_la_iniciativa() {
         let mut app = app_escena();
-        app.add_systems(
-            Startup,
-            (configurar_escena, calcular_linea_de_tiempo).chain(),
-        );
+        let _disco = disco_aislado();
+        cadena_startup(&mut app);
         app.update();
 
         let cola = app.world().resource::<ColaIniciativa>();
@@ -505,11 +482,15 @@ mod tests {
     #[test]
     fn toda_unidad_de_la_escena_lleva_experiencia() {
         let mut app = app_escena();
-        app.add_systems(Startup, configurar_escena);
+        let _disco = disco_aislado();
+        cadena_startup(&mut app);
         app.update();
 
         let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
-        assert_eq!(total, 3, "héroe + soldado + enemigo de prueba (doc 010)");
+        assert_eq!(
+            total, 3,
+            "escuadra de la reserva + enemigo de prueba (doc 010)"
+        );
 
         let mut query = app
             .world_mut()
@@ -542,13 +523,11 @@ mod tests {
     #[test]
     fn el_enemigo_de_la_escena_muere_en_dos_golpes() {
         let mut app = app_escena_con_combate();
-        // La línea de tiempo se calcula en Startup detrás del spawn de la escena
-        // (igual que en `main.rs`): sin esto la cola quedaría vacía y la purga no
-        // tendría nada que limpiar.
-        app.add_systems(
-            Startup,
-            (configurar_escena, calcular_linea_de_tiempo).chain(),
-        );
+        // La cadena real de Startup (plan 066) deja la escena y la línea de tiempo
+        // listas igual que en `main.rs`: sin esto la cola quedaría vacía y la purga
+        // no tendría nada que limpiar.
+        let _disco = disco_aislado();
+        cadena_startup(&mut app);
         app.update();
 
         let heroe = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 1));
@@ -628,30 +607,30 @@ mod tests {
     /// caso más habitual de una partida real (el héroe cae en su primer turno) y el
     /// que ningún test fijaba.
     ///
-    /// El golpe es real: el enemigo (18 de daño, Distancia) contra el héroe
-    /// (Infantería Ligera, defensa 10) no tiene ventaja de rasgo —la Distancia no
-    /// vence a la Infantería, al revés— ni de altura (Llanura 0 < Colina 1), así que
-    /// hacen 18 − 10 = 8. Con la vida del héroe puesta a 5, un solo golpe lo abate.
+    /// El golpe es real sobre el tablero relleno (plan 066): el enemigo (Distancia,
+    /// 18) contra el héroe de la colina no tiene ventaja de rasgo —la Distancia no
+    /// vence a la Infantería, al revés— ni de altura (Llanura 0 < Colina 1), pero la
+    /// colina da +8 de defensa por terreno (Montana): daño max(18 − (10 + 8), 1) = 1.
+    /// Con la vida del héroe puesta a 1, ese golpe único lo abate.
     #[test]
     fn el_heroe_activo_muere_y_el_turno_pasa_al_enemigo() {
         let mut app = app_escena_con_combate();
-        // Igual que en `main.rs`: la línea de tiempo se calcula en Startup detrás
-        // del spawn de la escena, para que la purga tenga cola que limpiar.
-        app.add_systems(
-            Startup,
-            (configurar_escena, calcular_linea_de_tiempo).chain(),
-        );
+        // Igual que en `main.rs`: la cadena real de Startup (plan 066) deja la escena
+        // y la línea de tiempo listas, para que la purga tenga cola que limpiar.
+        let _disco = disco_aislado();
+        cadena_startup(&mut app);
         app.update();
 
         let heroe = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 1));
         let enemigo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
         let soldado = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 2));
 
-        // Herida previa: con 5 HP, el golpe de 8 del enemigo es letal.
+        // Herida previa: con 1 HP, el golpe de 1 que deja la cobertura de la colina
+        // sigue siendo letal.
         app.world_mut()
             .get_mut::<Estadisticas>(heroe)
             .expect("el héroe existe")
-            .vida_actual = 5;
+            .vida_actual = 1;
 
         // El enemigo golpea a la unidad activa: el héroe cae.
         app.insert_resource(GolpePendiente {
@@ -755,9 +734,9 @@ mod tests {
         );
     }
 
-    /// Contrato de responsabilidad: la escena crea cámara y fichas, pero **no** toca
-    /// la tesorería ni el tablero (eso es de `dibujar_tablero_inicial`, sistema
-    /// hermano en la cadena de Startup).
+    /// Contrato de responsabilidad: la escena crea cámara y la ficha del enemigo, pero
+    /// **no** toca la tesorería ni el tablero (eso es de `dibujar_tablero_inicial` y de
+    /// `desplegar_desde_reserva`, sistemas hermanos en la cadena de Startup).
     #[test]
     fn la_escena_no_toca_tesoreria_ni_tablero() {
         let mut app = app_escena();

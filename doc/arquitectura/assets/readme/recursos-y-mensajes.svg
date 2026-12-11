@@ -7,9 +7,9 @@
 <text x="155.0" y="104.0" font-size="13" fill="#f59e0b" text-anchor="middle">TesoreriaJugador</text>
 <text x="36.0" y="135.0" font-size="11" fill="#94a3b8" text-anchor="start">game_systems.rs:48</text>
 <text x="36.0" y="165.0" font-size="12" fill="#94a3b8" text-anchor="start">escribe:</text>
-<text x="36.0" y="185.0" font-size="12" fill="#4ade80" text-anchor="start">economia_ronda y cargar_campana</text>
+<text x="36.0" y="185.0" font-size="12" fill="#4ade80" text-anchor="start">economia_ronda, cargar y desplegar (066)</text>
 <text x="36.0" y="212.0" font-size="12" fill="#94a3b8" text-anchor="start">lee:</text>
-<text x="36.0" y="232.0" font-size="12" fill="#4ade80" text-anchor="start">economia_ronda y guardar_campana</text>
+<text x="36.0" y="232.0" font-size="12" fill="#4ade80" text-anchor="start">economia_ronda, guardar y desplegar (066)</text>
 <rect x="310.0" y="60.0" width="270.0" height="200.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <path d="M20,0 L194,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(335.0,87.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="445.0" y="104.0" font-size="13" fill="#f59e0b" text-anchor="middle">ColaIniciativa</text>
@@ -25,7 +25,7 @@
 <text x="616.0" y="165.0" font-size="12" fill="#94a3b8" text-anchor="start">escribe:</text>
 <text x="616.0" y="185.0" font-size="12" fill="#4ade80" text-anchor="start">dibujar_tablero (render:94, Startup)</text>
 <text x="616.0" y="212.0" font-size="12" fill="#94a3b8" text-anchor="start">lee:</text>
-<text x="616.0" y="232.0" font-size="12" fill="#4ade80" text-anchor="start">movimiento, indicadores, bono terreno</text>
+<text x="616.0" y="232.0" font-size="12" fill="#4ade80" text-anchor="start">movimiento, indicadores, bono, despliegue</text>
 <rect x="890.0" y="60.0" width="270.0" height="200.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <path d="M20,0 L194,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(915.0,87.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="1025.0" y="104.0" font-size="13" fill="#f59e0b" text-anchor="middle">CasillaBajoCursor</text>
@@ -47,9 +47,9 @@
 <text x="445.0" y="324.0" font-size="13" fill="#f59e0b" text-anchor="middle">DatosCampana</text>
 <text x="326.0" y="355.0" font-size="11" fill="#94a3b8" text-anchor="start">save_system.rs:28</text>
 <text x="326.0" y="385.0" font-size="12" fill="#94a3b8" text-anchor="start">escribe:</text>
-<text x="326.0" y="405.0" font-size="12" fill="#4ade80" text-anchor="start">guardar_campana y cargar_campana</text>
+<text x="326.0" y="405.0" font-size="12" fill="#4ade80" text-anchor="start">guardar, cargar y desplegar (066)</text>
 <text x="326.0" y="432.0" font-size="12" fill="#94a3b8" text-anchor="start">lee:</text>
-<text x="326.0" y="452.0" font-size="12" fill="#f87171" text-anchor="start">nadie aun: reserva sin desplegar (13)</text>
+<text x="326.0" y="452.0" font-size="12" fill="#4ade80" text-anchor="start">guardar y desplegar (066)</text>
 <rect x="20.0" y="500.0" width="1140.0" height="260.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <text x="20.0" y="524.0" font-size="14" fill="#60a5fa" text-anchor="start">mensajes (Message): 7 en total; los 7 con emisor y lector (cadena completa en tests)</text>
 <path d="M20,0 L274,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(70.0,540.0)" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
@@ -84,8 +84,8 @@
 <text x="806.0" y="728.0" font-size="12" fill="#94a3b8" text-anchor="start">de la victoria GDD 08 aun no existe - deuda 14)</text>
 <text x="806.0" y="748.0" font-size="12" fill="#4ade80" text-anchor="start">lector: sistema_guardar_campana</text>
 <rect x="20.0" y="780.0" width="1140.0" height="110.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
-<text x="36.0" y="804.0" font-size="13" fill="#94a3b8" text-anchor="start">registro en la app real: main.rs inserta 5 recursos, 7 mensajes y los 17 sistemas (Startup encadenado + 14 en Update); CasillaBajoCursor ya no hace falta</text>
+<text x="36.0" y="804.0" font-size="13" fill="#94a3b8" text-anchor="start">registro en la app real: main.rs inserta 5 recursos, 7 mensajes y los 18 sistemas (Startup encadenado con 4 + 14 en Update); CasillaBajoCursor ya no hace falta</text>
 <text x="36.0" y="828.0" font-size="13" fill="#4ade80" text-anchor="start">EventoFinRondaGlobal lo leen economia_ronda (040) y actualizar_entorno_ronda (062): la ronda y el dia/noche avanzan en la partida real</text>
-<text x="36.0" y="852.0" font-size="13" fill="#4ade80" text-anchor="start">cadena de persistencia (015/065): F5/F9 → detectar_input_guardado → EventoGuardar/CargarCampana → sistema_guardar/cargar_campana ↔ disco</text>
+<text x="36.0" y="852.0" font-size="13" fill="#4ade80" text-anchor="start">cadena de persistencia (015/065/066): F5/F9 ↔ disco; en Startup, desplegar_desde_reserva consume el .ron y materializa la reserva en el tablero</text>
 <text x="36.0" y="876.0" font-size="13" fill="#94a3b8" text-anchor="start">un mensaje sin emisor ni lector es codigo muerto que no falla al compilar: por eso el mapa lo marca como deuda</text>
 </svg>

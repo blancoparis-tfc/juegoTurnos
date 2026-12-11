@@ -8,7 +8,7 @@
 <line x1="230" y1="98" x2="230" y2="110" stroke="#4ade80" stroke-width="1.6"/>
 <polygon points="230,114 226.5,106 233.5,106" fill="#4ade80"/>
 <rect x="30" y="116" width="400" height="58" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
-<text x="40" y="136" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">configurar_escena spawnea las 3 con Experiencia::default()</text>
+<text x="40" y="136" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">la cadena da Experiencia a las 3 (reserva + enemigo)</text>
 <text x="40" y="154" font-size="9" fill="#94a3b8">heroe (0,1) · soldado (0,2) · enemigo (1,0) — xp=0, nivel=0</text>
 <text x="40" y="168" font-size="9" fill="#64748b">el bug del doc 010: dos clics y el enemigo no moria</text>
 <rect x="20" y="188" width="420" height="98" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
