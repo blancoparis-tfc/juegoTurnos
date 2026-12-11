@@ -40,7 +40,7 @@
   <line x1="535" y1="300" x2="581" y2="306" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#flecha)"/>
   <line x1="535" y1="314" x2="581" y2="354" stroke="#38bdf8" stroke-width="1.2" marker-end="url(#flecha)"/>
   <rect x="583" y="230" width="377" height="44" rx="8" fill="#1e293b" stroke="#f87171"/>
-  <text x="771" y="248" text-anchor="middle" font-size="10" fill="#e2e8f0">enemigo ≤ rango_ataque → ⚔️/🏹 ataca · −1 PA · EventoAtaque</text>
+  <text x="771" y="248" text-anchor="middle" font-size="10" fill="#e2e8f0">enemigo ≤ alcance efectivo → ⚔️/🏹 ataca · −1 PA · EventoAtaque</text>
   <text x="771" y="264" text-anchor="middle" font-size="8.5" fill="#94a3b8">fuera de rango: 🏹 «objetivo fuera de alcance», sin gastar PA</text>
   <rect x="583" y="284" width="377" height="44" rx="8" fill="#1e293b" stroke="#4ade80"/>
   <text x="771" y="302" text-anchor="middle" font-size="10" fill="#e2e8f0">vacía a distancia 1 → 🏃 mueve · −1 PA</text>
@@ -51,7 +51,7 @@
 
   <!-- Panel 3: fin de turno y ronda -->
   <rect x="20" y="402" width="960" height="170" rx="10" fill="none" stroke="#334155"/>
-  <text x="40" y="424" font-size="11.5" fill="#94a3b8">Update · fin de turno (Espacio) y cierre de ronda</text>
+  <text x="40" y="424" font-size="11.5" fill="#94a3b8">Update · fin de turno (Espacio) y cierre de ronda (economía + ciclo día/noche)</text>
   <rect x="50" y="446" width="90" height="44" rx="8" fill="#1e293b" stroke="#38bdf8"/>
   <text x="95" y="472" text-anchor="middle" font-size="11.5" fill="#e2e8f0">Espacio</text>
   <line x1="140" y1="468" x2="168" y2="468" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
@@ -71,5 +71,6 @@
   <text x="755" y="543" text-anchor="middle" font-size="9" fill="#94a3b8">+30 − mantenimiento · PA a máx</text>
   <text x="640" y="568" font-size="9" fill="#94a3b8">bancarrota: la tesorería se recorta a 0</text>
 
-  <text x="500" y="600" text-anchor="middle" font-size="10" fill="#94a3b8">óvalo = Message · rectángulo = sistema · el rango abre el ataque, no el caminar: cada desenlace gasta PA o descarta la orden</text>
+  <text x="490" y="564" text-anchor="middle" font-size="9" fill="#94a3b8">lo leen también actualizar_entorno_ronda: día ↔ noche</text>
+  <text x="500" y="600" text-anchor="middle" font-size="10" fill="#94a3b8">óvalo = Message · rectángulo = sistema · el alcance (efectivo) abre el ataque, no el caminar: cada desenlace gasta PA o descarta la orden</text>
 </svg>

@@ -33,7 +33,7 @@
   <line x1="280" y1="366" x2="330" y2="366" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
   <rect x="332" y="342" width="230" height="48" rx="8" fill="#1e293b" stroke="#4ade80"/>
   <text x="447" y="362" text-anchor="middle" font-size="11" fill="#e2e8f0">sistema_movimiento_tactico</text>
-  <text x="447" y="378" text-anchor="middle" font-size="9" fill="#94a3b8">mueve o ataca · −1 PA (game_systems)</text>
+  <text x="447" y="378" text-anchor="middle" font-size="9" fill="#94a3b8">−1 PA · ataque con alcance efectivo</text>
 
   <!-- columna visuals -->
   <text x="640" y="62" font-size="12" font-weight="bold" fill="#38bdf8">Visuals (reaccionan a cambios)</text>
@@ -42,11 +42,13 @@
   <text x="775" y="112" text-anchor="middle" font-size="9" fill="#94a3b8">Changed&lt;PosicionHex&gt; → Transform</text>
   <rect x="640" y="152" width="270" height="48" rx="8" fill="#1e293b" stroke="#38bdf8"/>
   <text x="775" y="172" text-anchor="middle" font-size="11" fill="#e2e8f0">actualizar_indicadores_rango</text>
-  <text x="775" y="188" text-anchor="middle" font-size="9" fill="#94a3b8">cian en vecinos · rojo en el disco de rango</text>
-  <rect x="640" y="228" width="125" height="30" rx="15" fill="#1e293b" stroke="#60a5fa"/>
-  <text x="702" y="247" text-anchor="middle" font-size="10" fill="#60a5fa">ColaIniciativa</text>
-  <rect x="785" y="228" width="125" height="30" rx="15" fill="#1e293b" stroke="#60a5fa"/>
-  <text x="847" y="247" text-anchor="middle" font-size="10" fill="#60a5fa">TableroTactico</text>
+  <text x="775" y="188" text-anchor="middle" font-size="9" fill="#94a3b8">cian en vecinos · rojo en el alcance efectivo</text>
+  <rect x="640" y="228" width="90" height="30" rx="15" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="685" y="247" text-anchor="middle" font-size="9" fill="#60a5fa">ColaIniciativa</text>
+  <rect x="740" y="228" width="90" height="30" rx="15" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="785" y="247" text-anchor="middle" font-size="9" fill="#60a5fa">TableroTactico</text>
+  <rect x="840" y="228" width="90" height="30" rx="15" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="885" y="247" text-anchor="middle" font-size="9" fill="#60a5fa">EntornoBatalla</text>
 
   <!-- flechas movimiento -> visuals (codos por el pasillo) -->
   <path d="M 562 354 L 600 354 L 600 100 L 638 100" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>

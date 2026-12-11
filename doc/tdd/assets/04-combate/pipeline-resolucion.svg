@@ -5,12 +5,12 @@
     </marker>
   </defs>
   <rect x="0" y="0" width="900" height="740" rx="12" fill="#0f172a"/>
-  <text x="450" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#e2e8f0">Resolución de un ataque — procesar_combate (combat_system.rs:92)</text>
+  <text x="450" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#e2e8f0">Resolución de un ataque — procesar_combate (combat_system.rs:93)</text>
 
   <!-- entrada -->
   <ellipse cx="330" cy="72" rx="150" ry="24" fill="#1e293b" stroke="#60a5fa"/>
   <text x="330" y="69" text-anchor="middle" font-size="10.5" fill="#60a5fa">EventoAtaque</text>
-  <text x="330" y="83" text-anchor="middle" font-size="8.5" fill="#94a3b8">{ atacante, defensor, es_contraataque } · emisor real: clic en enemigo dentro de rango (044/056)</text>
+  <text x="330" y="83" text-anchor="middle" font-size="8.5" fill="#94a3b8">{ atacante, defensor, es_contraataque } · emisor real: clic en enemigo dentro del alcance efectivo (044/056/061)</text>
   <line x1="330" y1="96" x2="330" y2="112" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
 
   <!-- triángulo de rasgos (lateral) -->
@@ -51,7 +51,7 @@
   <line x1="330" y1="368" x2="330" y2="382" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
 
   <rect x="140" y="384" width="380" height="38" rx="8" fill="#1e293b" stroke="#4ade80"/>
-  <text x="330" y="408" text-anchor="middle" font-size="11" fill="#e2e8f0">daño = round(base × mult.) − defensa · mínimo 1</text>
+  <text x="330" y="408" text-anchor="middle" font-size="11" fill="#e2e8f0">daño = round(base × mult.) − defensa total · mínimo 1</text>
   <line x1="330" y1="422" x2="330" y2="436" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
 
   <rect x="140" y="438" width="380" height="38" rx="8" fill="#1e293b" stroke="#334155"/>
@@ -87,6 +87,12 @@
 
   <text x="620" y="330" font-size="9.5" fill="#94a3b8">Cifras del código actual: el contrato</text>
   <text x="620" y="346" font-size="9.5" fill="#94a3b8">canónico es el GDD (03-combate.md).</text>
+  <rect x="620" y="360" width="260" height="74" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="632" y="378" font-size="10" font-weight="bold" fill="#f59e0b">Entorno (doc 014, 059-062)</text>
+  <text x="632" y="394" font-size="8.5" fill="#94a3b8">Lluvia: ×0.80 al daño del rasgo Distancia</text>
+  <text x="632" y="408" font-size="8.5" fill="#94a3b8">defensa del defensor + bono de terreno:</text>
+  <text x="632" y="422" font-size="8.5" fill="#94a3b8">Bosque +5 · Montaña +8 · Agua −3</text>
+  <line x1="618" y1="397" x2="524" y2="403" stroke="#f59e0b" stroke-width="1.4" marker-end="url(#flecha)"/>
 
   <text x="450" y="716" text-anchor="middle" font-size="10" fill="#94a3b8">óvalo = mensaje de Bevy · el contraataque se encola dentro del mismo sistema y lo lee el cursor en el fotograma siguiente</text>
 </svg>

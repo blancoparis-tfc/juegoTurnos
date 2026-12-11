@@ -23,13 +23,13 @@ en [`doc/conceptos/turnos/`](../conceptos/turnos/readme.md).
 
 ### Recursos y mensajes
 
-- `ColaIniciativa` (`:54`): `orden_unidades: Vec<Entity>` + `indice_actual`.
-- `TableroTactico` (`:61`): `HashMap<HexCoord, TipoTerreno>` — lo rellena
+- `ColaIniciativa` (`:55`): `orden_unidades: Vec<Entity>` + `indice_actual`.
+- `TableroTactico` (`:62`): `HashMap<HexCoord, TipoTerreno>` — lo rellena
   `dibujar_tablero_inicial` con 9 casillas (página [05](05-render-y-picking.md)).
-- `TesoreriaJugador` (`:48`): oro global.
-- Mensajes: `EventoOrdenMovimiento { destino }` (`:66`), `EventoFinTurno` (`:72`),
-  `EventoFinRondaGlobal` (`:76`). Los 5 mensajes del crate están registrados con
-  `add_message` en `main.rs:58-62`.
+- `TesoreriaJugador` (`:49`): oro global.
+- Mensajes: `EventoOrdenMovimiento { destino }` (`:67`), `EventoFinTurno` (`:73`),
+  `EventoFinRondaGlobal` (`:77`). Los 5 mensajes del crate están registrados con
+  `add_message` en `main.rs:62-66`.
 
 ## Los sistemas
 
@@ -41,7 +41,7 @@ partida, el enemigo (vel 12) actúa en medio y el soldado (vel 10) cierra —
 testeado en [la batería de main](../tests/bateria-tests-main.md)
 (`la_cadena_de_startup_ordena_la_iniciativa`).
 
-### `sistema_movimiento_tactico` (`:138`, Update)
+### `sistema_movimiento_tactico` (`:139`, Update)
 
 Consume `EventoOrdenMovimiento` y aplica sus **puertas** antes de actuar:
 
@@ -52,10 +52,12 @@ Consume `EventoOrdenMovimiento` y aplica sus **puertas** antes de actuar:
 El **desenlace depende del ocupante del destino** (desde el plan 056, sobre el
 contrato del 044 — CASO A/B/C del doc 013):
 
-- **CASO A — enemigo** (bando distinto): puerta `distancia ≤ rango_ataque` de la
-  activa (doc 013): si queda fuera, 🏹 «objetivo fuera de alcance» y descarta sin
-  gastar PA; si no, ¿PA ≥ 1? → resta 1 PA y emite `EventoAtaque` con mensaje ⚔️
-  (distancia 1) o 🏹 (distancia 2+) (página [04](04-combate.md)).
+- **CASO A — enemigo** (bando distinto): puerta `distancia ≤ alcance efectivo` de
+  la activa — `calcular_rango_efectivo(rango_ataque)` (doc 013 + recorte del 014
+  §3: de noche o con Niebla el arquero recorta a 1 casilla): si queda fuera, 🏹
+  «objetivo fuera de alcance» y descarta sin gastar PA; si no, ¿PA ≥ 1? → resta
+  1 PA y emite `EventoAtaque` con mensaje ⚔️ (distancia 1) o 🏹 (distancia 2+)
+  (página [04](04-combate.md)).
 - **CASO B — casilla vacía**: el caminar sigue siendo paso a paso (`distancia ==
   1`; el rango abre el ataque, no el movimiento): ¿PA ≥ 1? → escribe
   `PosicionHex`, resta 1 PA y registra 🏃; si no es adyacente, ⚠️ y descarta.
@@ -82,7 +84,17 @@ héroes quedan exentos), recorta la tesorería a 0 si queda negativa (⚠️ ban
 del tablero; el GDD los ata a las casas reales (`doc/gdd/05-economia.md`). En la
 escena de prueba el soldado paga 10 de mantenimiento y el héroe 0.
 
-### `limpiar_cola_iniciativa` (`:375`, Update)
+### `actualizar_entorno_ronda` (`environment_system.rs:87`, Update)
+
+Lee `EventoFinRondaGlobal`: avanza `ronda_actual` y, en el disparo
+`(ronda − 1) % 3 == 0`, **alterna Día↔Noche** (noche desde la ronda 4, amanece en
+la 7; 🌙/☀️ en la traza). El `clima` lo lee pero **nadie lo escribe aún** (el
+generador de Lluvia/Niebla está pendiente, doc 014). Lo que produce —
+`calcular_rango_efectivo`— lo consumen el CASO A de arriba, `procesar_combate` y
+los anillos rojos de render (páginas [04](04-combate.md) y
+[05](05-render-y-picking.md)): lógica y UX nunca discrepan.
+
+### `limpiar_cola_iniciativa` (`:378`, Update)
 
 Cuando `procesar_combate` mata a una unidad emite `EventoUnidadEliminada`; este
 sistema (doc 011, plan 049) **retira a la víctima de `ColaIniciativa`** y reajusta
@@ -101,12 +113,14 @@ fotograma la baja sale del tablero **y** de la cola.
 
 ## Verificación
 
-33 tests en [la batería de game-systems](../tests/bateria-tests-game-systems.md):
+39 tests en [la batería de game-systems](../tests/bateria-tests-game-systems.md):
 orden por velocidad, las puertas del movimiento (destino fuera, sin posición,
-sin PA), ocupación del destino por bando (aliado bloquea / enemigo ≤
-`rango_ataque` emite `EventoAtaque`), unidad activa vs. inactiva, dos órdenes
+sin PA), ocupación del destino por bando (aliado bloquea / enemigo ≤ alcance
+efectivo emite `EventoAtaque`), unidad activa vs. inactiva, dos órdenes
 por frame, cursor del reader, economía (cobro, bancarrota, dos rondas en un
 frame, contrato negativo sin evento), los 5 tests de avance de turno, los 5 de
-la purga de cola (los 3 casos del doc 011 + víctima ajena + cola vacía) y el
+la purga de cola (los 3 casos del doc 011 + víctima ajena + cola vacía), el
 **bloque 8 del alcance de ataque** del doc 013 (arquero dispara a distancia 2,
-no dispara fuera de rango y también a distancia 1).
+no dispara fuera de rango y también a distancia 1) y el **bloque 9 del alcance
+efectivo** del doc 014 (Noche/Niebla recortan al arquero a 1 casilla y la orden
+a distancia 2 se descarta, plan 061).

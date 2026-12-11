@@ -6,12 +6,15 @@ figuras explicativas. No es el contrato de diseño (eso es el [GDD](../gdd/readm
 ni el inventario máquina-a-máquina del ECS (eso es [`doc/arquitectura/`](../arquitectura/readme.md)):
 es la capa intermedia que explica **cómo está construido hoy** el juego.
 
-> **Fotografía**: 2026-12-10, tras los planes 049–057 (sincronizada con la purga de cola
-> del 049, el **contraataque real** del 054 —doc 012— y el rango de ataque de los planes
-> 055–057 —doc 013: CASO A/B/C del movimiento y anillos rojos por `rango_ataque`—). El
-> código cubre los pasos 003–012 de la guía y el 013 **a medio** (puerta y anillos sí,
-> resolución a distancia pendiente); todos los sistemas están registrados en `main.rs` y
-> la batería completa vive en verde: **137 tests, 0 fallos** (`cargo test`).
+> **Fotografía**: 2026-12-11, tras los planes 049–063 (sincronizada con la purga de cola
+> del 049, el **contraataque real** del 054 —doc 012—, el rango de ataque de los planes
+> 055–057 —doc 013: CASO A/B/C del movimiento y anillos rojos por `rango_ataque`— y el
+> **entorno** de los planes 059–063 —doc 014: `EntornoBatalla`, ciclo día/noche, alcance
+> efectivo en el CASO A, bonos de terreno y lluvia en combate y anillos rojos recortados—).
+> El código cubre los pasos 003–012 de la guía, el 013 **a medio** (puerta y anillos sí,
+> resolución a distancia pendiente) y el 014 **a medio** (alcance efectivo y bonos sí,
+> generador de clima pendiente); todos los sistemas están registrados en `main.rs` y
+> la batería completa vive en verde: **170 tests, 0 fallos** (`cargo test`).
 
 ![Mapa de la carpeta TDD](assets/readme/mapa-tdd.svg)
 
@@ -29,7 +32,7 @@ es la capa intermedia que explica **cómo está construido hoy** el juego.
 
 | Archivo | Cubre | Figuras |
 |---|---|---|
-| [01-panorama-general.md](01-panorama-general.md) | Los 5 módulos del crate, qué registra `main.rs`, el bucle de un fotograma | `mapa-modulos.svg`, `bucle-sesion.svg` |
+| [01-panorama-general.md](01-panorama-general.md) | Los 6 módulos del crate, qué registra `main.rs`, el bucle de un fotograma | `mapa-modulos.svg`, `bucle-sesion.svg` |
 | [02-coordenadas-hexagonales.md](02-coordenadas-hexagonales.md) | `HexCoord`, invariante, distancia, vecinos y las dos vías píxel ↔ casilla | `flujo-coordenadas.svg` |
 | [03-turnos-y-movimiento.md](03-turnos-y-movimiento.md) | Iniciativa, PA, las puertas del movimiento según el ocupante, fin de turno/ronda y economía | `flujo-de-turno.svg` |
 | [04-combate.md](04-combate.md) | Rasgos, altura, flanqueo, contraataque, XP y el pipeline de resolución hasta la baja | `pipeline-resolucion.svg` |
@@ -42,7 +45,7 @@ es la capa intermedia que explica **cómo está construido hoy** el juego.
   para esta guía), con la hoja de estilo de
   [AGENTS.md → «Documentación visual»](../../AGENTS.md): fondo `#0f172a`,
   acentos cian/ámbar/rojo/verde/azul, hexágonos pointy-top.
-- Las referencias `archivo:línea` son de la fotografía 2026-12-10; la fuente de
+- Las referencias `archivo:línea` son de la fotografía 2026-12-11; la fuente de
   verdad es `src/` y el mapa que la verifica es
   [`doc/arquitectura/`](../arquitectura/readme.md).
 - Las cifras son las del **código actual** cuando difieren del GDD (p. ej.
