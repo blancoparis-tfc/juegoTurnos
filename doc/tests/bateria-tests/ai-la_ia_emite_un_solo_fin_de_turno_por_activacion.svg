@@ -1,0 +1,13 @@
+<svg viewBox="0 0 460 235" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="235" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">La IA emite un solo fin de turno por activación</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">regresión del doble write: cada ruta de fin de turno retorna tras emitir</text>
+<rect x="70" y="80" width="320" height="34" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="85.0" y="101.0" font-size="10" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">activación 1</text>
+<text x="200.0" y="101.0" font-size="10" fill="#4ade80" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">EventoFinTurno x1</text>
+<rect x="70" y="126" width="320" height="34" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="85.0" y="147.0" font-size="10" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">activación 2</text>
+<text x="200.0" y="147.0" font-size="10" fill="#4ade80" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">EventoFinTurno x1</text>
+<text x="230.0" y="180.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">el borrador emitía DOS por activación (write sin return + caída a P2)</text>
+<text x="16.0" y="201.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ai_system.rs · figura de la batería doc/tests/bateria-tests-ai-system.md</text>
+</svg>

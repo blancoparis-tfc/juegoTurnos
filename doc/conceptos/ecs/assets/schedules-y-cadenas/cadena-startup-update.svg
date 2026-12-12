@@ -46,7 +46,7 @@
 <line x1="590.0" y1="266.0" x2="590.0" y2="300.0" stroke="#94a3b8" stroke-width="2" marker-end="url(#flecha)"/>
 <text x="600.0" y="288.0" font-size="10.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">arranca el bucle de fotogramas</text>
 <rect x="30.0" y="306.0" width="1120.0" height="256.0" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
-<text x="50.0" y="336.0" font-size="12" fill="#f59e0b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">add_systems(Update, (…16 sistemas…)) + procesar_subida_nivel.after(procesar_combate) — tupla SUELTA</text>
+<text x="50.0" y="336.0" font-size="12" fill="#f59e0b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">add_systems(Update, (…17 sistemas…)) + procesar_subida_nivel.after(procesar_combate) — tupla SUELTA</text>
 <text x="50.0" y="358.0" font-size="10.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">orden de ejecución dentro de Update no fijado (deuda 2 del mapa ECS); hoy basta porque los eslabones se hablan por mensajes</text>
 <rect x="50.0" y="374.0" width="176.0" height="44.0" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
 <text x="138.0" y="400.0" font-size="9" fill="#e2e8f0" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">detectar_clic_tablero</text>
@@ -83,6 +83,9 @@
 <rect x="786.0" y="486.0" width="176.0" height="44.0" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="874.0" y="503.0" font-size="9" fill="#f59e0b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">procesar_subida_nivel</text>
 <text x="874.0" y="519.0" font-size="8" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">.after(procesar_combate)</text>
+<rect x="970.0" y="486.0" width="176.0" height="44.0" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="1058.0" y="504.0" font-size="9" fill="#e2e8f0" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">procesar_turno_ia</text>
+<text x="1058.0" y="520.0" font-size="8" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">último de la tupla (079)</text>
 <text x="30.0" y="594.0" font-size="11.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">la regla de AGENTS.md («calcular_linea_de_tiempo antes que sus consumidores») se cumple POR ETAPA: Startup &lt; Update.</text>
 <text x="30.0" y="614.0" font-size="11.5" fill="#f87171" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ojo: las unidades que spawnen DESPUÉS del arranque (oleadas futuras) NO entrarán en la cola — se calcula una sola vez.</text>
 </svg>

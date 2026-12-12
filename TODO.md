@@ -25,7 +25,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Definir enum `TipoTerreno` (Llanura, Bosque, Montana, Casa y, desde el generador procedural del 075, **Agua**)
 - [x] Crear estructura `TableroTactico` con HashMap
 - [ ] Implementar método `obtener_terreno(&self, coord: &HexCoord) -> Option<&TipoTerreno>` — `TableroTactico` hoy solo tiene el campo `casillas`; el paso 010 añade el acceso → 2026-11-30
-- [ ] Añadir soporte para unidades en el tablero (ocupación por casilla) → paso 010 → en parte hecho: `sistema_movimiento_tactico` ya comprueba la ocupación del destino deduciéndola de las `PosicionHex` (aliado bloquea, enemigo dispara `EventoAtaque`; plan 044), pero sigue sin haber un registro de ocupación por casilla; **`EventoAtaque` ya se consume en la partida real** (el enemigo del doc 010 muere y `gestionar_bajas` lo despawnea, plan 046 — y la purga de `ColaIniciativa` tras la muerte ya existe: `limpiar_cola_iniciativa`, doc 011, plan 049); quedan pendientes los ingresos reales de casas y la IA enemiga — 2026-12-08
+- [ ] Añadir soporte para unidades en el tablero (ocupación por casilla) → paso 010 → en parte hecho: `sistema_movimiento_tactico` ya comprueba la ocupación del destino deduciéndola de las `PosicionHex` (aliado bloquea, enemigo dispara `EventoAtaque`; plan 044), pero sigue sin haber un registro de ocupación por casilla; **`EventoAtaque` ya se consume en la partida real** (el enemigo del doc 010 muere y `gestionar_bajas` lo despawnea, plan 046 — y la purga de `ColaIniciativa` tras la muerte ya existe: `limpiar_cola_iniciativa`, doc 011, plan 049); quedan pendientes los ingresos reales de casas (la IA enemiga ya actúa sola: `procesar_turno_ia`, plan 079) — 2026-12-12
 - [x] Implementar sistema de movimiento por turnos → `sistema_movimiento_tactico` (mueve unidad activa y gasta 1 PA, dirección fija por ahora)
 - [x] Hacer el movimiento por entrada del ratón (evento `EventoOrdenMovimiento`, ver `doc/Parte1-Esqueleto/007`) → `detectar_clic_tablero` emite el mensaje y `sistema_movimiento_tactico` lo consume — 2026-12-08
 
@@ -120,7 +120,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Tests del picking `detectar_clic_tablero` → **8 tests en `render_system::tests` (bloque 3)** reescritos el 2026-12-05 sobre el contrato del 007: ya no se observa `CasillaBajoCursor` sino el mensaje `EventoOrdenMovimiento` capturado por el espía `OrdenesCapturadas`, con ventana y cámara ortográfica de mentira headless; los 4 early-returns (sin pulsación/ventana/cámara, cursor fuera), centro de casilla, casilla más cercana ±20 px con espejo de `y`, cámara desplazada +87 px y dos cámaras — ver `doc/tests/bateria-tests-render-system.md` (la batería suma **45 tests** hoy, con el bloque 1 readaptado al mapa procedural de 61 losetas en el plan 078)
 
 ### Tests de Integración
-- [ ] Crear tests para pathfinding básico
+- [x] Crear tests para pathfinding básico → **18 tests** en `doc/tests/bateria-tests-pathfinding-system.md` (doc 020, planes 072–074) + el end-to-end de la IA que camina con A* y remata a un héroe (`la_ia_remata_a_un_heroe_herido_end_to_end`, plan 079) — 2026-12-12
 - [x] Testear sistema de turnos simple → **46 tests en `game_systems::tests`** (iniciativa, movimiento/PA con sus 4 puertas del 007, ocupación del destino por bando — aliado bloquea / enemigo `EventoAtaque` — plan 044, cola vacía, unidad activa, dos órdenes por frame, cursor del reader, economía, avance de turno y la ruta A* de un clic del 073) con `App` + `MinimalPlugins`, documentados en `doc/tests/bateria-tests-game-systems.md` — recuento de 2026-12-12
 - [ ] Verificar renderizado de tablero pequeño
 - [x] Testear carga/guardado de partidas → **15 tests en `save_system::tests`** (F5/F9 emiten sus mensajes, otra tecla no emite, solo el bando jugador guarda, nombra al héroe y numera veteranos, copia la tesorería y fatiga, escribe el `.ron` en disco, ida y vuelta restaura el estado, corrupto/ausente no rompe, sin eventos no toca disco, más el bloque 4 del despliegue de veteranos del plan 066), con serialización de disco por mutex global y limpieza del `.ron`; documentados en `doc/tests/bateria-tests-save-system.md` con 15 SVGs — recuento de 2026-12-12
@@ -149,7 +149,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 ### Gameplay
 - [ ] Sistema de línea de visión (line of sight) → relacionado con la niebla de guerra, doc 043
 - [ ] Implementar área de efecto (AoE) para habilidades → docs 030–031
-- [ ] Añadir soporte para unidades aliadas/enemigas → en parte cubierto: `PerfilCombate.bando_jugador` ya diferencia bandos y el flanqueo lo usa; falta la IA enemiga (doc 023) y el spawn de ambos bandos → 2026-11-30
+- [ ] Añadir soporte para unidades aliadas/enemigas → en parte cubierto: `PerfilCombate.bando_jugador` ya diferencia bandos y el flanqueo lo usa; la IA enemiga ya actúa sola (`procesar_turno_ia`, doc 023, plan 079); falta el spawn de ambos bandos → 2026-12-12
 - [ ] Crear sistema de objetivos tácticos → condiciones de victoria, doc 027
 
 ### Optimizaciones
@@ -175,16 +175,15 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 ## 🎯 Próximos Pasos Sugeridos
 
 > La Parte 1 (docs 001–019) está completa y la Parte 2 arrancó: todo está montado en
-> `main.rs` (22 sistemas), el movimiento por ratón con ruta A*, la reserva desplegada,
-> el HUD, el guardado y el tablero procedural ya existen — los ítems que ocupaban
+> `main.rs` (23 sistemas), el movimiento por ratón con ruta A*, la reserva desplegada,
+> el HUD, el guardado, el tablero procedural y la IA enemiga ya existen — los ítems que ocupaban
 > esta lista hasta 2026-12-12 se han eliminado.
 
 1. **Prioridad Alta**: cámara completa (paneo WASD/flechas y zoom del doc 024); hoy solo existe la `Camera2d` estática del plan 041. (El A* de los docs 020–021 ya está cableado: `calcular_ruta_hexagonal`, planes 073/074.)
 2. **Prioridad Alta**: alinear las **zonas seguras** del generador: el WIP fuerza 5 coordenadas y el GDD 01 / la batería de `map_generator` usan 9 (decisión D5 del plan 078, queda apuntado).
-3. **Prioridad Media**: IA enemiga (doc 023) — el enemigo de prueba sigue pasivo.
-4. **Prioridad Media**: deudas vivas del mapa de arquitectura: orden de los sistemas de `Update` (deuda 2) y los clics del HUD sobre el tablero (deuda 16).
-5. **Prioridad Baja**: operadores `-` y multiplicación escalar, rustdoc público (`cargo doc`).
+3. **Prioridad Media**: deudas vivas del mapa de arquitectura: orden de los sistemas de `Update` (deuda 2) y los clics del HUD sobre el tablero (deuda 16).
+4. **Prioridad Baja**: operadores `-` y multiplicación escalar, rustdoc público (`cargo doc`).
 
 ---
 
-Última actualización: 12 de diciembre de 2026 (plan 078: suite readaptada al tablero procedural). Recuento contra `src/`: `hex_grid.rs` 37 + `game_systems.rs` 46 + `combat_system.rs` 49 + `render_system.rs` 45 + `main.rs` 10 + `environment_system.rs` 17 + `save_system.rs` 15 + `ui_system.rs` 8 + `pathfinding_system.rs` 18 + `map_generator.rs` 5 = **250 passed, 0 failed**. El generador procedural está **cableado**: `dibujar_tablero_inicial` rellena `TableroTactico` con el disco radio 4 (semilla `(nivel+1)×1042`, 5 zonas de despliegue seguras) y spawnea las 61 losetas visuales con material por bioma (plan 078). Los 19 pasos de la Parte 1 están implementados (tabla de estado en `doc/Parte1-Esqueleto/readme.md`); los docs de paso van por 048 y el código cubre ya parte de la Parte 2 (A* 073/074, HUD 069, guardado 065/066, generador 075).
+Última actualización: 12 de diciembre de 2026 (plan 079: IA enemiga, doc 023). Recuento contra `src/`: `hex_grid.rs` 37 + `game_systems.rs` 46 + `combat_system.rs` 49 + `render_system.rs` 45 + `main.rs` 10 + `environment_system.rs` 17 + `save_system.rs` 15 + `ui_system.rs` 8 + `pathfinding_system.rs` 18 + `map_generator.rs` 5 + `ai_system.rs` 23 = **273 passed, 0 failed**. La IA enemiga está **cableada**: `procesar_turno_ia` (última de la tupla de `Update`) automatiza el bando enemigo con prioridades atacar/avanzar/fin de turno bajo el reloj `TemporizadorIA` (0.6 s por pulso, plan 079). El generador procedural sigue cableado: `dibujar_tablero_inicial` rellena `TableroTactico` con el disco radio 4 (semilla `(nivel+1)×1042`, 5 zonas de despliegue seguras) y spawnea las 61 losetas visuales con material por bioma (plan 078). Los 19 pasos de la Parte 1 están implementados (tabla de estado en `doc/Parte1-Esqueleto/readme.md`); los docs de paso van por 048 y el código cubre ya parte de la Parte 2 (A* 073/074, HUD 069, guardado 065/066, generador 075, IA 079).

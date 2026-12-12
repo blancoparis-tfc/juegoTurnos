@@ -1,0 +1,14 @@
+<svg viewBox="0 0 460 235" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="235" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">La IA no pánica con índice fuera de rango</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">.get() en vez de indexación directa — regresión del index-out-of-bounds</text>
+<rect x="80" y="90" width="60" height="34" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+<circle cx="110" cy="107" r="9" fill="#f87171" stroke="#0f172a" stroke-width="1.5"/>
+<text x="110.0" y="110.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">A</text>
+<rect x="150" y="90" width="60" height="34" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="220" y="90" width="60" height="34" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/>
+<line x1="110" y1="142" x2="280" y2="142" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="180.0" y="78.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">cola con 1 unidad · indice_actual = 3</text>
+<text x="180.0" y="180.0" font-size="9" fill="#f8fafc" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">.get(3) → None → return (con [3] paniquearía)</text>
+<text x="16.0" y="201.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ai_system.rs · figura de la batería doc/tests/bateria-tests-ai-system.md</text>
+</svg>

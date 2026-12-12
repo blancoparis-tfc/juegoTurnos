@@ -1,0 +1,20 @@
+<svg viewBox="0 0 460 235" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="235" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">La arquera IA dispara a distancia 2 en dia</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">rango base 2 con Día/Despejado: el rango efectivo no se recorta</text>
+<polygon transform="translate(80.0,130.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="80.0" cy="130.0" r="9" fill="#f87171" stroke="#0f172a" stroke-width="1.5"/>
+<text x="80.0" y="133.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">A</text>
+<polygon transform="translate(106.0,130.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(132.0,130.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="132.0" cy="130.0" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<text x="132.0" y="133.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">J</text>
+<path d="M 80.0,112.0 Q 106.0,92.0 124.9,106.5" fill="none" stroke="#f87171" stroke-width="2.5" stroke-dasharray="5 4"/>
+<polygon points="124.9,106.5 117.9,105.7 122.3,100.0" fill="#f87171"/>
+<rect x="205.0" y="84.0" width="131.2" height="16" rx="8" fill="#4ade80"/>
+<text x="270.6" y="96.0" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">rango efectivo 2 (Día)</text>
+<text x="205.0" y="127.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">dispara a distancia 2 sin acercarse</text>
+<text x="205.0" y="145.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">−1 PA · calcular_rango_efectivo(2) = 2</text>
+<text x="106.0" y="195.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">(0,0) → (2,0): d = 2</text>
+<text x="16.0" y="201.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ai_system.rs · figura de la batería doc/tests/bateria-tests-ai-system.md</text>
+</svg>

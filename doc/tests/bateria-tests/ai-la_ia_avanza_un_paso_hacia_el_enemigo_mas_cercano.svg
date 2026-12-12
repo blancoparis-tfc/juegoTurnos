@@ -1,0 +1,28 @@
+<svg viewBox="0 0 460 235" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="235" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">La IA avanza hacia el enemigo más cercano</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">elige al enemigo más cercano y busca la casilla libre más barata a su lado</text>
+<polygon transform="translate(162.0,120.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(188.0,120.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(214.0,120.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(240.0,120.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(266.0,120.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(292.0,120.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="240.0" cy="120.0" r="9" fill="#f87171" stroke="#0f172a" stroke-width="1.5"/>
+<text x="240.0" y="123.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">A</text>
+<circle cx="292.0" cy="120.0" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<text x="292.0" y="123.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">J</text>
+<text x="292.0" y="147.0" font-size="8" fill="#f59e0b" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">d = 2</text>
+<circle cx="162.0" cy="120.0" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<text x="162.0" y="123.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">J</text>
+<text x="162.0" y="147.0" font-size="8" fill="#f59e0b" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">d = 3</text>
+<path d="M 240.0,102.0 Q 266.0,84.0 284.6,96.9" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+<polygon points="284.6,96.9 277.6,96.4 281.7,90.5" fill="#38bdf8"/>
+<rect x="318.0" y="69.0" width="120.0" height="16" rx="8" fill="#4ade80"/>
+<text x="378.0" y="81.0" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">elige el MAS cercano</text>
+<text x="318.0" y="110.0" font-size="8" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">(2,0) d=2 vence a (-3,0) d=3</text>
+<text x="318.0" y="128.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">meta: casilla libre más barata</text>
+<text x="318.0" y="144.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">junto al enemigo cercano</text>
+<text x="240.0" y="190.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">A en (0,0) · PA 2 → 1 tras el paso</text>
+<text x="16.0" y="201.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ai_system.rs · figura de la batería doc/tests/bateria-tests-ai-system.md</text>
+</svg>

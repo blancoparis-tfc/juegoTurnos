@@ -15,7 +15,8 @@
 2. El arranque del repo es una **cadena explícita**: escena → tablero → despliegue → línea de
    tiempo → HUD. Con `.chain()`, Bevy aplica los `Commands` pendientes **entre eslabones**
    (`ApplyDeferred`), así cada sistema ve el mundo que produjo el anterior.
-3. Los 17 sistemas de `Update` van en **tupla suelta** (deuda 2 del mapa ECS): hoy funciona porque se
+3. Los 18 sistemas de `Update`: diecisiete en **tupla suelta** (deuda 2 del mapa ECS) y
+   `procesar_subida_nivel` con `.after(procesar_combate)`. Hoy funciona porque los eslabones se
    hablan por mensajes, pero el orden fino no está fijado — y la regla de `AGENTS.md` se cumple
    «gratis» porque `Startup` siempre completa antes que el primer `Update`.
 
@@ -65,14 +66,18 @@ la pasada. Con `.chain()`:
   arrancar la app de test, la cola contiene a las tres unidades **ordenadas** (héroe 15, enemigo
   12, arquero 10).
 
-## Update: 17 sistemas que se hablan por mensajes
+## Update: 18 sistemas que se hablan por mensajes
 
 El `Update` del repo es una tupla suelta a propósito: los eslabones del ciclo (clic → orden →
 movimiento → sincronizar; Espacio → avance → economía) se comunican con **mensajes**, no con el
 orden de ejecución. Un `MessageReader` solo ve lo que su cursor no ha consumido, así que el grafo
 funciona aunque Bevy baraje el orden dentro del fotograma. La única excepción explícita es
 `procesar_subida_nivel.after(procesar_combate)` (plan 067): el último golpe debe resolver la
-subida **en el mismo fotograma**. Lo que sí importa y sigue sin fijar (deuda 2 del
+subida **en el mismo fotograma**. Desde el plan 079 la tupla también lleva `procesar_turno_ia`
+(al último): sus `EventoAtaque`/`EventoFinTurno` los consumen `procesar_combate`/
+`gestionar_avance_turno` en el mismo fotograma o en el siguiente según el orden que elija Bevy —
+el mismo patrón que la deuda 2; la integración de la batería de `ai_system` lo fija con un
+`.after(procesar_turno_ia)` explícito. Lo que sí importa y sigue sin fijar (deuda 2 del
 [mapa ECS](../../arquitectura/readme.md)):
 
 - `procesar_combate` antes que `gestionar_bajas` (el mensaje de muerte se escribe y se lee en el

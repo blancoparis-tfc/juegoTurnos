@@ -1,0 +1,20 @@
+<svg viewBox="0 0 460 235" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="235" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">La IA no ataca fuera de rango: avanza</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">sí no hay objetivo a tiro, prioridad 2 (A*): el movimiento sí se emite</text>
+<polygon transform="translate(90.0,130.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="90.0" cy="130.0" r="9" fill="#f87171" stroke="#0f172a" stroke-width="1.5"/>
+<text x="90.0" y="133.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">A</text>
+<polygon transform="translate(116.0,130.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(142.0,130.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="142.0" cy="130.0" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<text x="142.0" y="133.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">J</text>
+<path d="M 90.0,112.0 Q 103.0,96.0 110.3,105.0" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+<polygon points="110.3,105.0 103.7,102.6 109.3,98.1" fill="#38bdf8"/>
+<rect x="215.0" y="84.0" width="176.0" height="16" rx="8" fill="#f59e0b"/>
+<text x="303.0" y="96.0" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">rango 1 &lt; d = 2: no hay ataque</text>
+<text x="215.0" y="127.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">prioridad 2: avanza con A* hacia J</text>
+<text x="215.0" y="145.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">−1 PA (llanura) · sigue en su turno</text>
+<text x="103.0" y="195.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">cuerpo a cuerpo (rango 1)</text>
+<text x="16.0" y="201.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ai_system.rs · figura de la batería doc/tests/bateria-tests-ai-system.md</text>
+</svg>

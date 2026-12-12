@@ -1,3 +1,4 @@
+mod ai_system;
 mod combat_system;
 mod environment_system;
 mod game_systems;
@@ -7,6 +8,8 @@ mod pathfinding_system;
 mod render_system;
 mod save_system; // el archivo hex_grid.rs existe, pero Rust no lo conoce si no lo declaras
 mod ui_system; // el HUD táctico del doc 019 (plan 069)
+use crate::ai_system::TemporizadorIA;
+use crate::ai_system::procesar_turno_ia;
 use crate::combat_system::EventoAtaque;
 use crate::combat_system::EventoSubidaNivel;
 use crate::combat_system::EventoUnidadEliminada;
@@ -70,6 +73,7 @@ fn main() {
         .init_resource::<EntornoBatalla>() // <-- Estado ambiental que lee procesar_combate (lluvia/terreno)
         .init_resource::<DatosCampana>()
         .init_resource::<HexagonHoverActual>()
+        .init_resource::<TemporizadorIA>() // <-- Reloj de reflexión de la IA (doc 023, plan 079)
         .add_message::<EventoGuardarCampana>()
         .add_message::<EventoCargarCampana>()
         .add_message::<EventoAtaque>()
@@ -108,6 +112,7 @@ fn main() {
                 sistema_guardar_campana,
                 sistema_cargar_campana,
                 actualizar_hud_tactico, // <-- refresca los textos en pantalla en tiempo real
+                procesar_turno_ia,      // <-- IA enemiga autónoma (doc 023, plan 079)
             ),
         )
         // La subida de nivel se resuelve en el mismo fotograma del golpe que dio la XP

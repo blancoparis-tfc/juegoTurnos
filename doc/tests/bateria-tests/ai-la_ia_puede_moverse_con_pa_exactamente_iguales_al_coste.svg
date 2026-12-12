@@ -1,0 +1,23 @@
+<svg viewBox="0 0 460 235" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="235" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">PA exactamente iguales al coste: la IA sí se mueve</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">regresión del off-by-one del borrador (&gt; en vez de &gt;=)</text>
+<polygon transform="translate(110.0,130.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="110.0" cy="130.0" r="9" fill="#f87171" stroke="#0f172a" stroke-width="1.5"/>
+<text x="110.0" y="133.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">A</text>
+<text x="110.0" y="157.0" font-size="8" fill="#f59e0b" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">PA 2</text>
+<polygon transform="translate(136.0,130.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<text x="136.0" y="133.5" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">2 PA</text>
+<polygon transform="translate(162.0,130.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="162.0" cy="130.0" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<text x="162.0" y="133.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">J</text>
+<path d="M 110.0,112.0 Q 123.0,96.0 130.3,105.0" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<polygon points="130.3,105.0 123.7,102.6 129.3,98.1" fill="#4ade80"/>
+<text x="123.0" y="165.0" font-size="9" fill="#4ade80" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">−2</text>
+<rect x="280.0" y="84.0" width="131.2" height="16" rx="8" fill="#4ade80"/>
+<text x="345.6" y="96.0" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">PA == coste → SÍ mueve</text>
+<text x="280.0" y="127.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">la misma convención que el jugador</text>
+<text x="280.0" y="145.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">(game_systems.rs:265, &gt;=); el borrador</text>
+<text x="280.0" y="161.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">usaba &gt; y se paraba con PA justos</text>
+<text x="16.0" y="201.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ai_system.rs · figura de la batería doc/tests/bateria-tests-ai-system.md</text>
+</svg>
