@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1096" width="100%" role="img" aria-label="Mapa general de la arquitectura ECS">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1220" width="100%" role="img" aria-label="Mapa general de la arquitectura ECS">
 <style>text{font-family:system-ui,Segoe UI,Arial,sans-serif}</style>
-<rect x="0" y="0" width="1200" height="1096" rx="12" fill="#0f172a"/>
+<rect x="0" y="0" width="1200" height="1220" rx="12" fill="#0f172a"/>
 <rect x="16.0" y="21.0" width="16.0" height="16.0" rx="3" fill="#334155" stroke="#334155" stroke-width="1.0"/>
 <text x="38.0" y="34.0" font-size="12" fill="#e2e8f0" text-anchor="start">componente</text>
 <path d="M20,0 L66,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(124.0,16.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
@@ -110,8 +110,9 @@
 <text x="784.0" y="468.0" font-size="12" fill="#94a3b8" text-anchor="start">Res / ResMut / Query / Changed</text>
 <text x="784.0" y="486.0" font-size="12" fill="#94a3b8" text-anchor="start">Message / MessageReader / MessageWriter</text>
 <text x="784.0" y="504.0" font-size="12" fill="#94a3b8" text-anchor="start">Vec2 (coordenadas de pantalla)</text>
-<text x="784.0" y="548.0" font-size="12" fill="#94a3b8" text-anchor="start">main.rs registra los 19 sistemas, 5 recursos y 8 mensajes:</text>
-<text x="784.0" y="568.0" font-size="12" fill="#4ade80" text-anchor="start">Startup encadenado (041/066): escena → tablero → reserva → tiempo</text>
+<text x="784.0" y="522.0" font-size="12" fill="#94a3b8" text-anchor="start">Node / Text / BackgroundColor (el HUD del 069)</text>
+<text x="784.0" y="548.0" font-size="12" fill="#94a3b8" text-anchor="start">main.rs registra los 21 sistemas, 5 recursos y 8 mensajes:</text>
+<text x="784.0" y="568.0" font-size="12" fill="#4ade80" text-anchor="start">Startup encadenado (041/066/069): escena → tablero → reserva → tiempo → HUD</text>
 <text x="784.0" y="588.0" font-size="12" fill="#f87171" text-anchor="start">deuda: CasillaBajoCursor ya no lo usa nadie</text>
 <text x="784.0" y="606.0" font-size="12" fill="#4ade80" text-anchor="start">fin de ronda: FinRondaGlobal → economia (040) y entorno (062)</text>
 <rect x="16.0" y="730.0" width="400.0" height="150.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
@@ -141,15 +142,26 @@
 <text x="784.0" y="770.0" font-size="12" fill="#f87171" text-anchor="start">8: CasillaBajoCursor muerto - nadie lo escribe ni lo lee</text>
 <text x="784.0" y="790.0" font-size="12" fill="#f87171" text-anchor="start">14: sin auto-guardado de victoria ni F9 de derrota (GDD 08)</text>
 <text x="784.0" y="810.0" font-size="12" fill="#f87171" text-anchor="start">15: EventoSubidaNivel sin lector - textos flotantes son doc 025</text>
-<text x="784.0" y="830.0" font-size="12" fill="#f87171" text-anchor="start">2: 14 de los 15 sistemas de Update van en tupla suelta, sin orden</text>
+<text x="784.0" y="830.0" font-size="12" fill="#f87171" text-anchor="start">2: 15 de los 16 sistemas de Update van en tupla suelta, sin orden</text>
 <text x="784.0" y="858.0" font-size="11" fill="#94a3b8" text-anchor="start">el clima de EntornoBatalla tampoco lo activa nadie aun (GDD 06)</text>
-<rect x="16.0" y="900.0" width="1172.0" height="158.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-<text x="28.0" y="926.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">orden que importa: calcular_linea_de_tiempo ANTES que sistema_movimiento_tactico; el picking, tras TransformSystems::Propagate</text>
-<text x="28.0" y="946.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">cadena de turnos: Espacio → detectar_input_fin_turno → EventoFinTurno → gestionar_avance_turno → fin de cola → sistema_economia_ronda y actualizar_entorno_ronda</text>
-<text x="28.0" y="966.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">persistencia (015/065/066): F5/F9 → detectar_input_guardado → EventoGuardar/CargarCampana → sistema_guardar/cargar_campana ↔ campana_guardad.ron</text>
-<text x="28.0" y="986.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">main.rs ya init_resource 5 recursos, add_message los 8 mensajes y los 19 sistemas (4 en Startup encadenado + 15 en Update, uno con .after)</text>
-<text x="28.0" y="1006.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">subida de nivel (067): procesar_combate → procesar_subida_nivel (.after, mismo frame) → EventoSubidaNivel (sin lector, deuda 15)</text>
-<text x="28.0" y="1026.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">camara + enemigo los spawna configurar_escena; la escuadra de reserva nace en desplegar_desde_reserva (066); CasillaBajoCursor fuera (deuda 8)</text>
-<text x="28.0" y="1046.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">desbloqueo de rasgos (018, plan 068): hito 2 segunda especializacion, hito 4 maestro de heroe; arista AC-Cab en el triangulo (GDD 03)</text>
-<text x="16.0" y="1076.0" font-size="12" fill="#94a3b8" text-anchor="start">categorias por forma: rectangulo componente, pilula recurso, ovalo mensaje, rombo tipo puro. El detalle esta en las otras cuatro figuras.</text>
+<rect x="16.0" y="900.0" width="1172.0" height="110.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+<text x="16.0" y="924.0" font-size="14" fill="#38bdf8" text-anchor="start">ui_system - el HUD tactico del 019 (plan 069)</text>
+<rect x="30.0" y="936.0" width="16.0" height="16.0" rx="3" fill="#334155" stroke="#334155" stroke-width="1.0"/>
+<text x="52.0" y="949.0" font-size="12" fill="#e2e8f0" text-anchor="start">TextoInfoEntorno</text>
+<text x="185.0" y="949.0" font-size="11" fill="#94a3b8" text-anchor="start">marcador del Text dorado de la barra superior</text>
+<rect x="30.0" y="960.0" width="16.0" height="16.0" rx="3" fill="#334155" stroke="#334155" stroke-width="1.0"/>
+<text x="52.0" y="973.0" font-size="12" fill="#e2e8f0" text-anchor="start">TextoInfoUnidad</text>
+<text x="185.0" y="973.0" font-size="11" fill="#94a3b8" text-anchor="start">marcador del Text de la ficha de la unidad</text>
+<text x="480.0" y="949.0" font-size="12" fill="#60a5fa" text-anchor="start">configurar_hud_tactico (Startup, ultimo de la cadena)</text>
+<text x="480.0" y="973.0" font-size="12" fill="#60a5fa" text-anchor="start">actualizar_hud_tactico (Update): lee Tesoreria + Entorno + Cola y la ficha activa</text>
+<text x="30.0" y="996.0" font-size="11" fill="#94a3b8" text-anchor="start">la barra solo se refresca con tesoreria.is_changed() o entorno.is_changed(); en Bevy 0.20 Text exige Node y Node exige BackgroundColor</text>
+<rect x="16.0" y="1024.0" width="1172.0" height="158.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28.0" y="1050.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">orden que importa: calcular_linea_de_tiempo ANTES que sistema_movimiento_tactico; el picking, tras TransformSystems::Propagate</text>
+<text x="28.0" y="1070.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">cadena de turnos: Espacio → detectar_input_fin_turno → EventoFinTurno → gestionar_avance_turno → fin de cola → sistema_economia_ronda y actualizar_entorno_ronda</text>
+<text x="28.0" y="1090.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">persistencia (015/065/066): F5/F9 → detectar_input_guardado → EventoGuardar/CargarCampana → sistema_guardar/cargar_campana ↔ campana_guardad.ron</text>
+<text x="28.0" y="1110.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">main.rs ya init_resource 5 recursos, add_message los 8 mensajes y los 21 sistemas (5 en Startup encadenado + 16 en Update, uno con .after)</text>
+<text x="28.0" y="1130.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">subida de nivel (067): procesar_combate → procesar_subida_nivel (.after, mismo frame) → EventoSubidaNivel (sin lector, deuda 15)</text>
+<text x="28.0" y="1150.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">camara + enemigo los spawna configurar_escena; la escuadra de reserva nace en desplegar_desde_reserva (066); CasillaBajoCursor fuera (deuda 8)</text>
+<text x="28.0" y="1170.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">desbloqueo de rasgos (018, plan 068): hito 2 segunda especializacion, hito 4 maestro de heroe; arista AC-Cab en el triangulo (GDD 03)</text>
+<text x="16.0" y="1200.0" font-size="12" fill="#94a3b8" text-anchor="start">categorias por forma: rectangulo componente, pilula recurso, ovalo mensaje, rombo tipo puro. El detalle esta en las otras cuatro figuras.</text>
 </svg>

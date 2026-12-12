@@ -1,0 +1,18 @@
+<svg viewBox="0 0 460 300" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="300" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La barra superior refleja oro, ronda, momento y clima</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">recursos fijados a mano antes del update() — el texto nace ya refrescado</text>
+<rect x="20" y="58" width="420" height="64" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="76" font-size="9" fill="#64748b" font-weight="bold">ENTRADA (recursos)</text>
+<text x="32" y="94" font-size="10" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">TesoreriaJugador.dinero = 120</text>
+<text x="32" y="110" font-size="10" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">EntornoBatalla: ronda 3 · Noche · Lluvia</text>
+<rect x="20" y="136" width="420" height="70" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="32" y="154" font-size="9" fill="#4ade80" font-weight="bold">TEXTO DE LA BARRA (TextoInfoEntorno)</text>
+<text x="32" y="172" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">Oro: 120  |  Ronda: 3  |  Momento: Noche  |</text>
+<text x="32" y="186" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">Clima: Lluvia  |  [Espacio] Fin Turno  [F5] Guardar</text>
+<text x="32" y="200" font-size="9" fill="#94a3b8">momento y clima salen con {:?} del enum</text>
+<rect x="20" y="220" width="420" height="34" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="241" font-size="10" fill="#94a3b8">contrato del GDD 09 (019): la barra resume el estado de la batalla</text>
+<text x="16" y="272" font-size="9" fill="#94a3b8">test: la_barra_superior_refleja_oro_ronda_momento_y_clima</text>
+<text x="16" y="286" font-size="9" fill="#64748b">ui_system.rs · bloque 2 (doc 019, plan 069)</text>
+</svg>

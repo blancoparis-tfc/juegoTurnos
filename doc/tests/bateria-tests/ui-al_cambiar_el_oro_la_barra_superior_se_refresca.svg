@@ -1,0 +1,16 @@
+<svg viewBox="0 0 460 300" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="300" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Al cambiar el oro, la barra se refresca</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">el disparador de la barra es tesoreria.is_changed() || entorno.is_changed()</text>
+<rect x="20" y="58" width="420" height="52" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="76" font-size="9" fill="#64748b" font-weight="bold">FOTGRAMA 1</text>
+<text x="32" y="94" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">«Oro: 0 | Ronda: 1 | Momento: Dia | Clima: Despejado | …»</text>
+<rect x="20" y="124" width="420" height="46" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="32" y="142" font-size="9" fill="#f59e0b" font-weight="bold">FOTGRAMA 2 — EL DISPARADOR</text>
+<text x="32" y="160" font-size="10" fill="#f8fafc">resource_mut::&lt;TesoreriaJugador&gt;().dinero = 45</text>
+<rect x="20" y="184" width="420" height="52" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="32" y="202" font-size="9" fill="#4ade80" font-weight="bold">ASERCIÓN</text>
+<text x="32" y="220" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">la barra empieza por «Oro: 45» — el cambio tick se consumió</text>
+<text x="16" y="272" font-size="9" fill="#94a3b8">test: al_cambiar_el_oro_la_barra_superior_se_refresca</text>
+<text x="16" y="286" font-size="9" fill="#64748b">ui_system.rs · bloque 2 (doc 019, plan 069)</text>
+</svg>

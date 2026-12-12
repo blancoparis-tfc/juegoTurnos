@@ -1,0 +1,20 @@
+<svg viewBox="0 0 460 320" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="320" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La ficha completa de la unidad activa</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">unidad ALIADO en orden_unidades[0] — el panel se reescribe cada frame con turno</text>
+<rect x="20" y="58" width="420" height="64" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="76" font-size="9" fill="#64748b" font-weight="bold">ENTRADA (bundle de la unidad)</text>
+<text x="32" y="94" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">nivel 1 · xp 50 · PV 40/50 · PA 1/2 · 25/10/1 · [InfanteriaLigera]</text>
+<text x="32" y="110" font-size="9" fill="#94a3b8">ColaIniciativa.orden_unidades = [entidad] · indice_actual = 0</text>
+<rect x="20" y="136" width="420" height="106" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="32" y="154" font-size="9" fill="#4ade80" font-weight="bold">TEXTO DEL PANEL (TextoInfoUnidad)</text>
+<text x="32" y="172" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">TURNO ACTIVO (ALIADO)</text>
+<text x="32" y="186" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">Nivel: 1 (50/200 XP)</text>
+<text x="32" y="200" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">Vida (PV): 40/50  |  PA: 1/2</text>
+<text x="32" y="214" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">Ataque: 25  |  Defensa: 10  |  Alcance: 1</text>
+<text x="32" y="228" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">Rasgos: [InfanteriaLigera]</text>
+<rect x="20" y="256" width="420" height="34" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="277" font-size="10" fill="#94a3b8">umbral = xp_para_siguiente_nivel() = 100 × (nivel + 1) = 200</text>
+<text x="16" y="298" font-size="9" fill="#94a3b8">test: el_panel_de_unidad_muestra_la_ficha_completa_de_la_unidad_activa</text>
+<text x="16" y="312" font-size="9" fill="#64748b">ui_system.rs · bloque 2 (doc 019, plan 069)</text>
+</svg>

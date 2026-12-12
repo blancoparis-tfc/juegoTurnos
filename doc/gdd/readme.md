@@ -92,7 +92,7 @@ Cada uno de los 48 pasos alimenta una o varias secciones del GDD (verificación 
 | 016 | Despliegue de veteranos y fatiga | 04 | 📝 |
 | 017 | Subida de nivel | 04 | 📝 |
 | 018 | Rasgos por nivel | 04 · 03 | 📝 |
-| 019 | HUD superior y panel de unidad | 09 | 📝 |
+| 019 | HUD superior y panel de unidad | 09 | ✅ |
 | 020 | A* con costes por terreno/clima | 07 | 📝 (dep ✅) |
 | 021 | Previsualización de ruta | 07 · 09 | 📝 |
 | 022 | Generación procedural por semilla | 01 | 📝 |

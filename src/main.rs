@@ -4,6 +4,7 @@ mod game_systems;
 mod hex_grid;
 mod render_system;
 mod save_system; // el archivo hex_grid.rs existe, pero Rust no lo conoce si no lo declaras
+mod ui_system; // el HUD táctico del doc 019 (plan 069)
 use crate::combat_system::EventoAtaque;
 use crate::combat_system::EventoSubidaNivel;
 use crate::combat_system::EventoUnidadEliminada;
@@ -36,6 +37,7 @@ use crate::render_system::sincronizar_visuales_unidades;
 use bevy::log::{Level, LogPlugin};
 use bevy::prelude::*;
 use save_system::*;
+use ui_system::*;
 fn main() {
     App::new()
         // Carga los plugins básicos (Ventana, renderizado,inputs) y fija el canal de trazas.
@@ -78,6 +80,7 @@ fn main() {
                 dibujar_tablero_inicial,
                 desplegar_desde_reserva,
                 calcular_linea_de_tiempo,
+                configurar_hud_tactico, // <-- construye los paneles del HUD al arrancar
             )
                 .chain(),
         )
@@ -98,6 +101,7 @@ fn main() {
                 detectar_input_guardado,
                 sistema_guardar_campana,
                 sistema_cargar_campana,
+                actualizar_hud_tactico, // <-- refresca los textos en pantalla en tiempo real
             ),
         )
         // La subida de nivel se resuelve en el mismo fotograma del golpe que dio la XP
@@ -670,13 +674,19 @@ mod tests {
         let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
         assert_eq!(xp.nivel, 1, "90 + 10 cierra el umbral 100 × (0 + 1)");
         assert_eq!(xp.xp_actual, 0, "el excedente se conserva: 100 − 100");
-        let stats = app.world().get::<Estadisticas>(heroe).expect("stats del héroe");
+        let stats = app
+            .world()
+            .get::<Estadisticas>(heroe)
+            .expect("stats del héroe");
         assert_eq!(stats.vida_maxima, 115, "+15 de héroe sobre 100");
         assert_eq!(
             stats.vida_actual, 115,
             "curación +15 +10 topada en la vida máxima (el héroe estaba lleno)"
         );
-        let perfil = app.world().get::<PerfilCombate>(heroe).expect("perfil del héroe");
+        let perfil = app
+            .world()
+            .get::<PerfilCombate>(heroe)
+            .expect("perfil del héroe");
         assert_eq!(perfil.dano_base, 29, "+4 de héroe sobre 25");
         assert_eq!(perfil.defensa_base, 12, "+2 de héroe sobre 10");
         let espia = app.world().resource::<NivelesDetectados>();
@@ -696,7 +706,11 @@ mod tests {
             "gestionar_bajas borra la ficha roja del tablero"
         );
         let cola = app.world().resource::<ColaIniciativa>();
-        assert_eq!(cola.orden_unidades, vec![heroe, soldado], "purga de la cola");
+        assert_eq!(
+            cola.orden_unidades,
+            vec![heroe, soldado],
+            "purga de la cola"
+        );
         let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
         assert_eq!(xp.xp_actual, 50, "+50 del last-hit sobre 0");
         assert_eq!(xp.nivel, 1, "50 < 200: el nivel 2 exige otros 200 XP");

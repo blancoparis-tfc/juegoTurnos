@@ -1,18 +1,12 @@
 # Mapa de arquitectura ECS — componentes, recursos y mensajes
 
-> **Fotografía del código tomada el 2026-12-11** (planes 059–066: 185 tests en verde). Desde la
-> fotografía anterior (2026-12-10, 137 tests) entraron al `App` **dos módulos más**:
-> `environment_system` (recurso `EntornoBatalla`, sistema `actualizar_entorno_ronda` y las tres
-> reglas ambientales que leen combate y movimiento — planes 059–063) y `save_system` (recurso
-> `DatosCampana`, mensajes `EventoGuardarCampana`/`EventoCargarCampana` y los sistemas F5/F9 de
-> persistencia de campaña del doc 015 — plan 065). El **plan 066** cerró la cadena campaña↔batalla:
-> el nuevo `desplegar_desde_reserva` entra en el `Startup` encadenado (la reserva del doc 016 se
-> materializa en el tablero, con la fatiga aplicada y la elevación derivada del terreno), y
-> `configurar_escena` se queda con la cámara y el enemigo de prueba. Siguen valiendo lo de la foto
-> del 2026-12-10: la muerte end-to-end del enemigo incluye la purga de la cola
-> (`limpiar_cola_iniciativa`, doc 011), `sistema_movimiento_tactico` decide por ocupación del
-> destino (WIP 013), `actualizar_indicadores_rango` pinta en dos bucles (doc 013 §4) y `LogPlugin`
-> va configurado explícitamente en `main.rs`. La fuente de verdad es `src/`: este documento la
+> **Fotografía del código tomada el 2026-12-12** (planes 059–069: 208 tests en verde). Desde la
+> fotografía anterior (2026-12-11, 185 tests) entró al `App` **el HUD del doc 019** (plan 069): el
+> módulo `ui_system` (marcadores `TextoInfoEntorno`/`TextoInfoUnidad` y los sistemas
+> `configurar_hud_tactico` en `Startup` + `actualizar_hud_tactico` en `Update`), que lee
+> `TesoreriaJugador`, `EntornoBatalla` y `ColaIniciativa` más la ficha de la unidad activa. Antes,
+> los planes 067/068 cablearon la subida de nivel en el mismo fotograma del golpe (`.after`) y el
+> desbloqueo de rasgos por hito (doc 018). La fuente de verdad es `src/`: este documento la
 > describe con `archivo:línea`, y [AGENTS.md → «Mapa de arquitectura ECS»](../../AGENTS.md) obliga
 > a actualizarlo **en el mismo commit** de cualquier cambio que lo afecte. Al final tienes el
 > comando grep para comprobar que el mapa sigue fresco.
@@ -27,7 +21,7 @@ sistemas que los leen/escriben y las relaciones entre ellos. No es teoría (eso 
 El mapa general se lee por forma (rectángulo = componente, píldora = recurso, óvalo azul =
 mensaje, rombo = tipo puro) y por color de arista (verde sólido = la usa hoy; discontinua = la
 traerá el paso indicado). El WIP del paso 007 ya conectó buena parte del grafo y el plan 041 cerró
-el arranque: **`main.rs` registra los 19 sistemas (4 encadenados en `Startup` + 15 en `Update`),
+el arranque: **`main.rs` registra los 21 sistemas (5 encadenados en `Startup` + 16 en `Update`),
 5 de los 6 recursos propios y los 8 mensajes** (el sexto, `CasillaBajoCursor`, está muerto: deuda
 8) — lo que falta, y algún fallo que eso arrastra, está listado en la sección 7.
 
@@ -37,13 +31,14 @@ el arranque: **`main.rs` registra los 19 sistemas (4 encadenados en `Startup` + 
 
 | Sistema | Archivo:línea | Etapa objetivo | Parametros (firma real) | ¿Registrado en `main.rs`? | Tests |
 |---|---|---|---|---|---|
-| `configurar_escena` | `main.rs:103` | `Startup`, **primero de la cadena** | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>` (spawnea `Camera2d` + el enemigo `(1,0)` del doc 010 con `Experiencia::default()` y `Elevacion::Llanura`; **desde el plan 066 las tropas del jugador no las spawnea** — las trae la reserva) | ✓ Startup (plan 041) | [batería de `main`](../tests/bateria-tests-main.md) (9) |
+| `configurar_escena` | `main.rs:113` | `Startup`, **primero de la cadena** | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>` (spawnea `Camera2d` + el enemigo `(1,0)` del doc 010 con `Experiencia::default()` y `Elevacion::Llanura`; **desde el plan 066 las tropas del jugador no las spawnea** — las trae la reserva) | ✓ Startup (plan 041) | [batería de `main`](../tests/bateria-tests-main.md) (9) |
 | `dibujar_tablero_inicial` | `render_system.rs:55` | `Startup`, tras `configurar_escena` y antes del despliegue | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>`, `ResMut<TableroTactico>` (rellena `casillas` en la línea 94; el despliegue lee este relleno para derivar la elevación) | ✓ Startup (plan 041, encadenado) | [batería de render](../tests/bateria-tests-render-system.md) bloque 1 (6) |
 | `desplegar_desde_reserva` | `save_system.rs:181` | `Startup`, tras `dibujar_tablero_inicial` y antes de `calcular_linea_de_tiempo` | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>`, `ResMut<DatosCampana>`, `ResMut<TesoreriaJugador>`, `Res<TableroTactico>` (lee `campana_guardad.ron`; reserva vacía → escuadra base con oro 50; despliega la reserva en `(0,1)`/`(0,2)`/`(-1,2)` con `velocidad_efectiva` (fatiga −2, suelo 1) y elevación del terreno: `Montana → Colina`, resto `Llanura`) | ✓ Startup (plan 066, encadenado) | [batería de `save_system`](../tests/bateria-tests-save-system.md) bloque 4 (5) + [batería de `main`](../tests/bateria-tests-main.md) (cadena real) |
 | `sincronizar_visuales_unidades` | `render_system.rs:127` | `Update` | `Query<(&PosicionHex, &mut Transform), (With<Unidad>, Changed<PosicionHex>)>` | ✓ Update | batería de render bloque 2 (4) |
 | `detectar_clic_tablero` | `render_system.rs:161` | `Update`, **tras `TransformSystems::Propagate`** | `Res<ButtonInput<MouseButton>>`, `Query<&Window, With<PrimaryWindow>>`, `Query<(&Camera, &GlobalTransform)>`, `MessageWriter<EventoOrdenMovimiento>` (desde el 007; antes `ResMut<CasillaBajoCursor>`) | ✓ Update (sin orden explícito: ver deuda 2) | batería de render bloque 3 (8, espía `OrdenesCapturadas`) |
 | `actualizar_indicadores_rango` | `render_system.rs:189` | `Update` | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>`, `Query<Entity, With<IndicadorRango>>`, `Query<(Entity, &PosicionHex, &PuntosAccion, &PerfilCombate), With<Unidad>>`, `Query<Entity, (With<Unidad>, Or<(Changed<PosicionHex>, Changed<PuntosAccion>)>)>`, `Res<ColaIniciativa>`, `Res<TableroTactico>`, `Res<EntornoBatalla>` (puertas: cola con activa → PA ≥ 1 → hubo cambios **o cambió el entorno** (plan 062); dos bucles sobre casillas existentes: cian en vecinos vacíos (radio 1), rojo en enemigos del disco `calcular_rango_efectivo(rango_ataque)` — alcance efectivo, plan 063; doc 013 §4; aliado sin anillo) | ✓ Update (plan 037) | batería de render bloque 4 (6), 4.b (4, plan 045), 4.c (3, plan 057) y 4.d (planes 062/063) |
-| `calcular_linea_de_tiempo` | `game_systems.rs:87` | `Startup`, **último de la cadena** (tras el despliegue de la reserva) | `Query<(Entity, &Estadisticas), With<Unidad>>`, `ResMut<ColaIniciativa>` | ✓ Startup (plan 041, encadenado) | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 1 (1) + [batería de `main`](../tests/bateria-tests-main.md) (integración) |
+| `calcular_linea_de_tiempo` | `game_systems.rs:87` | `Startup`, tras el despliegue de la reserva | `Query<(Entity, &Estadisticas), With<Unidad>>`, `ResMut<ColaIniciativa>` | ✓ Startup (plan 041, encadenado) | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 1 (1) + [batería de `main`](../tests/bateria-tests-main.md) (integración) |
+| `configurar_hud_tactico` | `ui_system.rs:21` | `Startup`, **último de la cadena** (tras `calcular_linea_de_tiempo`) | `Commands` (spawnea la raíz `Node` 100 %×100 % en columna con `SpaceBetween` y dos paneles con fondo: el superior lleva `TextoInfoEntorno` con «Cargando entorno...» (fuente 18, dorada `srgb(0.95,0.85,0.45)` sobre `srgba(0.08,0.10,0.14,0.85)`) y el inferior `TextoInfoUnidad` con «Esperando turno...» (fuente 16, ancho máx. 420); en Bevy 0.20 `Text` arrastra `Node` y `Node` arrastra `BackgroundColor` por require) | ✓ Startup (plan 069, encadenado) | [batería de `ui_system`](../tests/bateria-tests-ui-system.md) bloque 1 (1) |
 | `sistema_movimiento_tactico` | `game_systems.rs:139` | `Update` | `MessageReader<EventoOrdenMovimiento>`, `MessageWriter<EventoAtaque>`, `Query<(Entity, &mut PosicionHex, &mut PuntosAccion, &PerfilCombate), With<Unidad>>`, `Res<ColaIniciativa>`, `Res<TableroTactico>`, `Res<EntornoBatalla>` (puertas: casilla existe → la activa tiene posición → desenlace por ocupante — CASO A enemigo: `distancia ≤ calcular_rango_efectivo(rango_ataque)` + PA ≥ 1 gasta 1 PA y emite `EventoAtaque` (plan 061); CASO B vacía: camino paso a paso `distancia == 1` + PA ≥ 1 mueve; CASO C aliado: bloquea) | ✓ Update | batería de `game_systems` bloques 2-3 (8), 6 (5), 8 (3) y 9 (plan 061) |
 | `sistema_economia_ronda` | `game_systems.rs:284` | `Update` (fin de ronda) | `MessageReader<EventoFinRondaGlobal>`, `Query<&EconomiaUnidad, With<Unidad>>`, `ResMut<TesoreriaJugador>`, `Query<&mut PuntosAccion, With<Unidad>>` | ✓ Update (plan 040) | batería de `game_systems` bloque 4 (4) |
 | `detectar_input_fin_turno` | `game_systems.rs:323` | `Update`, **antes que `gestionar_avance_turno`** | `Res<ButtonInput<KeyCode>>`, `MessageWriter<EventoFinTurno>` | ✓ Update (plan 038) | batería de `game_systems` bloque 5 (2) |
@@ -56,22 +51,25 @@ el arranque: **`main.rs` registra los 19 sistemas (4 encadenados en `Startup` + 
 | `detectar_input_guardado` | `save_system.rs:51` | `Update` | `Res<ButtonInput<KeyCode>>`, `MessageWriter<EventoGuardarCampana>`, `MessageWriter<EventoCargarCampana>` (F5 guarda, F9 carga — doc 015 / GDD 04) | ✓ Update | [batería de `save_system`](../tests/bateria-tests-save-system.md) bloque 1 (3) |
 | `sistema_guardar_campana` | `save_system.rs:65` | `Update` | `MessageReader<EventoGuardarCampana>`, `ResMut<DatosCampana>`, `Res<TesoreriaJugador>`, `Query<(&Estadisticas, &PerfilCombate, &Experiencia, &EconomiaUnidad), With<Unidad>>` (vuelca las tropas del bando jugador a `reserva_veteranos`, copia el oro, fatiga 1 y escribe `campana_guardad.ron` pretty con `ron::ser::to_string_pretty`) | ✓ Update | batería de `save_system` bloque 2 (4) |
 | `sistema_cargar_campana` | `save_system.rs:135` | `Update` | `MessageReader<EventoCargarCampana>`, `ResMut<DatosCampana>`, `ResMut<TesoreriaJugador>` (lee el `.ron` con `ron::from_str`, restaura la reserva y sincroniza la tesorería; archivo ausente o corrupto → `tracing::error!` sin panic) | ✓ Update | batería de `save_system` bloques 3 (3) |
+| `actualizar_hud_tactico` | `ui_system.rs:88` | `Update` | `Query<&mut Text, (With<TextoInfoEntorno>, Without<TextoInfoUnidad>)>`, `Query<&mut Text, (With<TextoInfoUnidad>, Without<TextoInfoEntorno>)>`, `Res<TesoreriaJugador>`, `Res<EntornoBatalla>`, `Res<ColaIniciativa>`, `Query<(&Estadisticas, &PuntosAccion, &PerfilCombate, &Experiencia), With<Unidad>>` (barra superior: oro/ronda/momento/clima + ayuda de teclas, **solo cuando** `tesoreria.is_changed() \|\| entorno.is_changed()`; panel de ficha: bando ALIADO/ENEMIGO, nivel, XP/umbral, PV, PA, ataque, defensa, alcance y rasgos de la activa; cola vacía o entidad fantasma → salida temprana, el texto queda intacto) | ✓ Update (plan 069) | [batería de `ui_system`](../tests/bateria-tests-ui-system.md) (8) |
 
 ## 2. Componentes (`#[derive(Component)]`)
 
 | Componente | Archivo:línea | Quien lo escribe | Quien lo lee | Tests |
 |---|---|---|---|---|
-| `Unidad` (marcador) | `game_systems.rs:11` | spawns: `configurar_escena` (enemigo, `main.rs:116`), `desplegar_desde_reserva` (escuadra de la reserva, `save_system.rs:283`) y tests | filtro `With<Unidad>` en los 7 sistemas de lógica, render y guardado (calcular, movimiento, economia, combate, sincronizar, indicadores, guardar) | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) + [batería de `main`](../tests/bateria-tests-main.md) |
+| `Unidad` (marcador) | `game_systems.rs:11` | spawns: `configurar_escena` (enemigo, `main.rs:126`), `desplegar_desde_reserva` (escuadra de la reserva, `save_system.rs:283`) y tests | filtro `With<Unidad>` en los 8 sistemas de lógica, render, guardado y HUD (calcular, movimiento, economia, combate, sincronizar, indicadores, guardar, ficha del HUD) | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) + [batería de `main`](../tests/bateria-tests-main.md) |
 | `PosicionHex` | `game_systems.rs:14` | `sistema_movimiento_tactico` (único que la cambia), `configurar_escena` y `desplegar_desde_reserva` (valores iniciales: enemigo en `(1,0)`, reserva en sus zonas) | `sistema_movimiento_tactico` (deduce la ocupación del destino), `procesar_combate` (distancias/flanco), `sincronizar_visuales_unidades` (espejo) | baterías de `game_systems`, combate y `main` |
-| `Estadisticas` | `game_systems.rs:18` | `procesar_combate` (daño), `procesar_subida_nivel` (bono permanente de vida y curación «adrenalina», plan 067), `configurar_escena` y `desplegar_desde_reserva` (valores iniciales; la reserva lleva `velocidad_efectiva`) | `calcular_linea_de_tiempo` (velocidad), `sistema_guardar_campana` (vida de la reserva) | baterías de combate, `game_systems`, `main` y `save_system` |
-| `PuntosAccion` | `game_systems.rs:26` | `sistema_movimiento_tactico` (gasta 1 al mover **o al atacar** al enemigo en alcance), `sistema_economia_ronda` (recarga), `configurar_escena` y `desplegar_desde_reserva` (2/2 al nacer) | `sistema_movimiento_tactico` (puerta PA ≥ 1 en CASO A y CASO B) | baterías de `game_systems` y `main` |
+| `Estadisticas` | `game_systems.rs:18` | `procesar_combate` (daño), `procesar_subida_nivel` (bono permanente de vida y curación «adrenalina», plan 067), `configurar_escena` y `desplegar_desde_reserva` (valores iniciales; la reserva lleva `velocidad_efectiva`) | `calcular_linea_de_tiempo` (velocidad), `sistema_guardar_campana` (vida de la reserva), `actualizar_hud_tactico` (la vida de la ficha del panel, plan 069) | baterías de combate, `game_systems`, `main`, `save_system` y `ui_system` |
+| `PuntosAccion` | `game_systems.rs:26` | `sistema_movimiento_tactico` (gasta 1 al mover **o al atacar** al enemigo en alcance), `sistema_economia_ronda` (recarga), `configurar_escena` y `desplegar_desde_reserva` (2/2 al nacer) | `sistema_movimiento_tactico` (puerta PA ≥ 1 en CASO A y CASO B), `actualizar_indicadores_rango` (puerta PA ≥ 1 de la activa), `actualizar_hud_tactico` (los PA de la ficha, plan 069) | baterías de `game_systems`, `main` y `ui_system` |
 | `EconomiaUnidad` | `game_systems.rs:33` | `configurar_escena` y `desplegar_desde_reserva` (lo fija el spawn) | `sistema_economia_ronda` (mantenimiento), `sistema_guardar_campana` (es_heroe de la reserva), `procesar_subida_nivel` (es_heroe elige la rama de bonos, plan 067) | baterías de `game_systems`, `main` y `save_system` |
 | `EstadoGuardia` | `game_systems.rs:39` | nadie | **nadie aun** (lo pedira la guardia activa, doc 013) | — (deuda 7) |
-| `PerfilCombate` | `combat_system.rs:28` | `configurar_escena` y `desplegar_desde_reserva` (lo fija el spawn), `procesar_subida_nivel` (bonos permanentes de daño/defensa, plan 067; y rasgos en los hitos 2/4 vía `evaluar_desbloqueo_rasgos`, plan 068) | `procesar_combate` (triangulo de rasgos), `sistema_movimiento_tactico` (bando del ocupante del destino y `rango_ataque` de la activa como alcance del ataque — doc 013), `actualizar_indicadores_rango` (bando de la activa y de los ocupantes para el color del anillo, y `rango_ataque` de la activa como disco rojo — doc 013), `sistema_guardar_campana` (perfil de la reserva: daño/defensa/rango/rasgos/bando) | [bateria de combate](../tests/bateria-tests-combat-system.md) + [bateria de `game_systems`](../tests/bateria-tests-game-systems.md) bloques 6 y 8 + [bateria de render](../tests/bateria-tests-render-system.md) bloques 4.b y 4.c + [bateria de `save_system`](../tests/bateria-tests-save-system.md) |
-| `Experiencia` | `combat_system.rs:39` | `configurar_escena` (xp=0/nivel=0 en el enemigo, plan 046), `desplegar_desde_reserva` (xp=0/nivel=0 en la escuadra de la reserva, plan 066), `procesar_combate` (xp por last-hit), `procesar_subida_nivel` (consume la XP hasta el umbral y sube `nivel`, plan 067) | `procesar_combate` (lo exige la query de estado para aplicar daño), `procesar_subida_nivel` (puerta `Changed<Experiencia>` y umbral), `sistema_guardar_campana` (xp/nivel de la reserva) | bateria de combate (bloque 7 de subida) + guarda e integración de muerte en [bateria de `main`](../tests/bateria-tests-main.md) (planes 046/047/067) + [bateria de `save_system`](../tests/bateria-tests-save-system.md) |
+| `PerfilCombate` | `combat_system.rs:28` | `configurar_escena` y `desplegar_desde_reserva` (lo fija el spawn), `procesar_subida_nivel` (bonos permanentes de daño/defensa, plan 067; y rasgos en los hitos 2/4 vía `evaluar_desbloqueo_rasgos`, plan 068) | `procesar_combate` (triangulo de rasgos), `sistema_movimiento_tactico` (bando del ocupante del destino y `rango_ataque` de la activa como alcance del ataque — doc 013), `actualizar_indicadores_rango` (bando de la activa y de los ocupantes para el color del anillo, y `rango_ataque` de la activa como disco rojo — doc 013), `sistema_guardar_campana` (perfil de la reserva: daño/defensa/rango/rasgos/bando), `actualizar_hud_tactico` (la ficha del panel: daño, defensa, alcance, rasgos y bando, plan 069) | [bateria de combate](../tests/bateria-tests-combat-system.md) + [bateria de `game_systems`](../tests/bateria-tests-game-systems.md) bloques 6 y 8 + [bateria de render](../tests/bateria-tests-render-system.md) bloques 4.b y 4.c + [bateria de `save_system`](../tests/bateria-tests-save-system.md) + [bateria de `ui_system`](../tests/bateria-tests-ui-system.md) |
+| `Experiencia` | `combat_system.rs:39` | `configurar_escena` (xp=0/nivel=0 en el enemigo, plan 046), `desplegar_desde_reserva` (xp=0/nivel=0 en la escuadra de la reserva, plan 066), `procesar_combate` (xp por last-hit), `procesar_subida_nivel` (consume la XP hasta el umbral y sube `nivel`, plan 067) | `procesar_combate` (lo exige la query de estado para aplicar daño), `procesar_subida_nivel` (puerta `Changed<Experiencia>` y umbral), `sistema_guardar_campana` (xp/nivel de la reserva), `actualizar_hud_tactico` (el nivel y el XP/umbral de la ficha, plan 069) | bateria de combate (bloque 7 de subida) + guarda e integración de muerte en [bateria de `main`](../tests/bateria-tests-main.md) (planes 046/047/067) + [bateria de `save_system`](../tests/bateria-tests-save-system.md) + [bateria de `ui_system`](../tests/bateria-tests-ui-system.md) |
 | `Elevacion` (enum Component) | `combat_system.rs:48` | `configurar_escena` (enemigo `Llanura`), `desplegar_desde_reserva` (la deriva del terreno: `Montana → Colina`, resto `Llanura`, plan 066) | `procesar_combate` (bono de altura) | bateria de combate + [bateria de `save_system`](../tests/bateria-tests-save-system.md) bloque 4 |
 | `CasillaVisual` (marcador) | `render_system.rs:26` | `dibujar_tablero_inicial` (spawn) | tests del bloque 1 | [bateria de render](../tests/bateria-tests-render-system.md) |
 | `IndicadorRango` (marcador) | `render_system.rs:29` | `actualizar_indicadores_rango` (spawn de anillos: cian `srgba(0.1, 0.85, 0.95, 0.55)` para mover, rojo `srgba(0.95, 0.2, 0.2, 0.70)` para atacar; una malla compartida, dos materiales) | `actualizar_indicadores_rango` (limpia los viejos antes de redibujar) | batería de render bloque 4 (6), 4.b (4) y 4.c (3) |
+| `TextoInfoEntorno` (marcador) | `ui_system.rs:10` | `configurar_hud_tactico` (lo spawnea con el `Text` dorado de la barra superior) | `actualizar_hud_tactico` (filtro `With<TextoInfoEntorno>` de su query) | [batería de `ui_system`](../tests/bateria-tests-ui-system.md) bloque 1 |
+| `TextoInfoUnidad` (marcador) | `ui_system.rs:13` | `configurar_hud_tactico` (lo spawnea con el `Text` de la ficha de la unidad) | `actualizar_hud_tactico` (filtro `With<TextoInfoUnidad>` de su query) | [batería de `ui_system`](../tests/bateria-tests-ui-system.md) bloque 1 |
 
 Tipos puros sin `Component`: `RasgoCombate` (`combat_system.rs:17`, valor dentro de
 `PerfilCombate.rasgos` y viajero en `VeteranoGuardado.rasgos`); su triángulo incluye desde el
@@ -87,10 +85,10 @@ sección 4.
 
 | Recurso | Archivo:línea | Quien lo escribe | Quien lo lee | Tests |
 |---|---|---|---|---|
-| `TesoreriaJugador` | `game_systems.rs:48` | `sistema_economia_ronda`, `sistema_cargar_campana` (la re-sincroniza con el oro del archivo), `desplegar_desde_reserva` (la sincroniza con el oro cargado o la fija en 50 con la escuadra base, plan 066) | `sistema_economia_ronda` (acumula), `sistema_guardar_campana` (copia el oro a la reserva); la UI del doc 042 aún no | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 4 + [batería de `save_system`](../tests/bateria-tests-save-system.md) |
-| `ColaIniciativa` | `game_systems.rs:54` | `calcular_linea_de_tiempo`, `gestionar_avance_turno`, `limpiar_cola_iniciativa` | `sistema_movimiento_tactico`, `gestionar_avance_turno`, `limpiar_cola_iniciativa`, `actualizar_indicadores_rango` | batería de `game_systems` bloques 1-3, 5 y 7, render bloques 4/4.b/4.c |
+| `TesoreriaJugador` | `game_systems.rs:48` | `sistema_economia_ronda`, `sistema_cargar_campana` (la re-sincroniza con el oro del archivo), `desplegar_desde_reserva` (la sincroniza con el oro cargado o la fija en 50 con la escuadra base, plan 066) | `sistema_economia_ronda` (acumula), `sistema_guardar_campana` (copia el oro a la reserva), `actualizar_hud_tactico` (el oro de la barra superior, plan 069) | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 4 + [batería de `save_system`](../tests/bateria-tests-save-system.md) + [batería de `ui_system`](../tests/bateria-tests-ui-system.md) |
+| `ColaIniciativa` | `game_systems.rs:54` | `calcular_linea_de_tiempo`, `gestionar_avance_turno`, `limpiar_cola_iniciativa` | `sistema_movimiento_tactico`, `gestionar_avance_turno`, `limpiar_cola_iniciativa`, `actualizar_indicadores_rango`, `actualizar_hud_tactico` (la unidad activa de la ficha, plan 069) | batería de `game_systems` bloques 1-3, 5 y 7, render bloques 4/4.b/4.c y `ui_system` (8) |
 | `TableroTactico` | `game_systems.rs:61` | `dibujar_tablero_inicial` (inserta los 9 hex con su `TipoTerreno`, `render_system.rs:94`) — registrado en `Startup` desde el plan 041: en la app real el mapa nace relleno | `sistema_movimiento_tactico` (límites del mapa), `actualizar_indicadores_rango` (vecinos y disco de alcance dentro del mapa), `obtener_bono_defensa_terreno` (terreno del defensor, vía `procesar_combate`), `desplegar_desde_reserva` (el terreno de la zona fija la elevación al nacer, plan 066) | assert del relleno: `dibujar_tablero_rellena_el_mapa_logico` ([render bloque 1](../tests/bateria-tests-render-system.md)); clave `HexCoord`: [hex_grid bloque 5](../tests/bateria-tests-hex-grid.md) |
-| `EntornoBatalla` | `environment_system.rs:23` | `actualizar_entorno_ronda` (ronda y momento; el clima lo fijan los tests a mano — nadie lo activa aún) | `procesar_combate` (lluvia ×0.80 y bono de terreno, planes 060/063), `sistema_movimiento_tactico` y `actualizar_indicadores_rango` (`calcular_rango_efectivo`, planes 061/063) | [batería de `environment_system`](../tests/bateria-tests-environment-system.md) (17) |
+| `EntornoBatalla` | `environment_system.rs:23` | `actualizar_entorno_ronda` (ronda y momento; el clima lo fijan los tests a mano — nadie lo activa aún) | `procesar_combate` (lluvia ×0.80 y bono de terreno, planes 060/063), `sistema_movimiento_tactico` y `actualizar_indicadores_rango` (`calcular_rango_efectivo`, planes 061/063), `actualizar_hud_tactico` (ronda, momento y clima de la barra superior, plan 069) | [batería de `environment_system`](../tests/bateria-tests-environment-system.md) (17) + [batería de `ui_system`](../tests/bateria-tests-ui-system.md) |
 | `DatosCampana` | `save_system.rs:28` | `sistema_guardar_campana` (oro + reserva), `sistema_cargar_campana` (la restaura del archivo), `desplegar_desde_reserva` (la carga del `.ron` en el `Startup` y crea la escuadra base si está vacía, plan 066) | `sistema_guardar_campana`, `sistema_cargar_campana` y `desplegar_desde_reserva` (la reserva ya se consume al empezar la batalla: deuda 13 cerrada) | [batería de `save_system`](../tests/bateria-tests-save-system.md) (15) |
 | `CasillaBajoCursor` | `render_system.rs:39` | **nadie**: `detectar_clic_tablero` dejó de escribirlo con el 007 (ahora emite `EventoOrdenMovimiento`) | nadie aun | — (los 8 tests de picking se reescribieron el 2026-12-05 sobre el mensaje; el recurso queda muerto: deuda 8) |
 
@@ -123,6 +121,7 @@ en `game_systems::tests`).
 | `Camera` / `Camera2d` / `GlobalTransform` | `configurar_escena` (spawnea la `Camera2d`, plan 041); `detectar_clic_tablero` (`viewport_to_world_2d`) | conversión ventana → mundo; **la app ya tiene cámara** (la del mundo real llega con el doc 024) |
 | `Transform` / `GlobalTransform` | `sincronizar_visuales_unidades`, `dibujar_tablero_inicial`, `configurar_escena`, `desplegar_desde_reserva` | copia en pantalla de la logica; el picking debe ir tras `TransformSystems::Propagate` |
 | `Mesh2d` / `MeshMaterial2d<ColorMaterial>` / `Assets<Mesh>` / `Assets<ColorMaterial>` | `dibujar_tablero_inicial`, `configurar_escena`, `desplegar_desde_reserva` | pintar casillas y fichas; los hexagonos salen de `a_pixel` |
+| `Node` / `Text` / `BackgroundColor` / `TextFont` / `TextColor` | `configurar_hud_tactico`, `actualizar_hud_tactico` | los paneles y textos del HUD (doc 019, plan 069); ojo con Bevy 0.20: `Text` exige `Node` por `#[require]` y `Node` exige `BackgroundColor` — el HUD son 5 entidades con `Node` y solo los 2 paneles llevan fondo opaco |
 | `Message` / `MessageReader` / `MessageWriter` / `add_message` | `game_systems`, `combat_system` | el correo de las secciones anteriores |
 | `Res` / `ResMut` / `Query` / `With` / `Changed` / `Commands` | todos los sistemas | el andamiaje ECS habitual |
 
@@ -138,12 +137,12 @@ en `game_systems::tests`).
 - **Bundle de la casilla**: `CasillaVisual + Mesh2d + MeshMaterial2d<ColorMaterial> + Transform`.
   La casilla **no** lleva `PosicionHex`: la posicion logica es de la ficha; el `Transform` de la
   casilla es la proyeccion de `a_pixel`.
-- **Cadena de arranque (plan 041, ampliada con el enemigo del 010 en el 046 y con el despliegue
-  de la reserva en el 066)**: `Startup` encadena `configurar_escena` (cámara + enemigo) →
+- **Cadena de arranque (plan 041, ampliada con el enemigo del 010 en el 046, con el despliegue
+  de la reserva en el 066 y con el HUD del 019 en el 069)**: `Startup` encadena `configurar_escena` (cámara + enemigo) →
   `dibujar_tablero_inicial` (9 casillas + relleno de `TableroTactico`) →
   `desplegar_desde_reserva` (carga el `.ron` o crea la escuadra base y spawnea la reserva en sus
   zonas, con fatiga y elevación del terreno) → `calcular_linea_de_tiempo` (cola ordenada por
-  velocidad). Los `Commands` se aplican entre sistemas encadenados (verificado con bevy-manual:
+  velocidad) → `configurar_hud_tactico` (los dos paneles del HUD con sus textos placeholder). Los `Commands` se aplican entre sistemas encadenados (verificado con bevy-manual:
   `ApplyDeferred` corre entre sistemas con dependencia directa), así cada eslabón ve lo que
   produjo el anterior.
 - **Cadena del turno (ya montada con cámara y fichas)**: clic →
@@ -179,6 +178,14 @@ en `game_systems::tests`).
   batalla, `desplegar_desde_reserva` lee el mismo `.ron` en el `Startup` y materializa los
   veteranos en el tablero (deuda 13 cerrada, plan 066); las zonas siguen fijadas a `(0,1)`,
   `(0,2)` y `(-1,2)` — la selección manual del despliegue queda para el doc 016.
+- **Cadena del HUD** (doc 019, plan 069): `actualizar_hud_tactico` lee `TesoreriaJugador`,
+  `EntornoBatalla` y `ColaIniciativa` más la ficha de la activa (`Estadisticas` +
+  `PuntosAccion` + `PerfilCombate` + `Experiencia`) y reescribe los dos `Text` marcados. La barra
+  superior **solo** se refresca cuando `tesoreria.is_changed() || entorno.is_changed()` (gating
+  `is_changed()`: se refresca en el fotograma del cambio, no en cada frame); el panel de ficha se
+  reescribe cada frame mientras la cola tenga activa; cola vacía o entidad fantasma → salida
+  temprana y el texto queda intacto (sin pánico). El HUD no tiene orden cruzado con el resto de
+  `Update` (lee recursos y componentes, no los escribe).
 - **Orden que importa**: `calcular_linea_de_tiempo` corre en `Startup` (antes que cualquier
   `Update`, así que la regla de `AGENTS.md` de ir antes que `sistema_movimiento_tactico` se
   cumple por etapa); `procesar_combate` antes que `gestionar_bajas` (el mensaje se escribe
@@ -191,7 +198,7 @@ en `game_systems::tests`).
 1. ~~**El relleno de `TableroTactico` no está assertionado**~~ — **cerrada el 2026-12-06** (plan 033):
    el test `dibujar_tablero_rellena_el_mapa_logico` verifica las 9 claves, `(0,1) → Montana` y las
    8 llanuras tras el Startup ([batería de render](../tests/bateria-tests-render-system.md), bloque 1).
-2. **Orden de sistemas no fijado en `Update`**: los quince registrados en `Update` van catorce en
+2. **Orden de sistemas no fijado en `Update`**: los dieciséis registrados en `Update` van quince en
    una tupla suelta, sin `.chain()` ni `before/after` (la cadena de `Startup` sí está encadenada
    desde el plan 041); la excepción es `procesar_subida_nivel`, con `.after(procesar_combate)`
    desde el plan 067 (el GDD 04 exige la subida en el mismo fotograma del golpe que dio la XP).
@@ -255,23 +262,28 @@ en `game_systems::tests`).
     lo ilustran pertenecen al doc 025. Mismo patrón que tuvo `EventoFinRondaGlobal` antes del plan
     040: los espías de los tests (`SubidasDetectadas`, `NivelesDetectados`) verifican la emisión,
     el lector real llegará con la UI.
+16. **El HUD se come los clics del tablero** (GDD 09 / doc 046): la raíz del HUD cubre el 100 % de
+    la ventana y `detectar_clic_tablero` no comprueba si el cursor está sobre la UI — un clic sobre
+    un panel emite también la orden de movimiento de la casilla que hay debajo. El GDD 09 pide que
+    «el minimapa y el HUD no coman clics del tablero»; el bloqueo (o `Interaction` sobre los
+    paneles) llega con el doc 046/minimapa.
 
 ## Como comprobar que este mapa sigue fresco
 
 Desde la raiz del repo (los numeros de linea de las tablas deben coincidir con estos greps):
 
 ```powershell
-# recuento por categoria: 25 propias (11 Component + 6 Resource + 8 Message)
+# recuento por categoria: 27 propias (13 Component + 6 Resource + 8 Message)
 # + 18 andamios de test (OrdenPrueba, MuertesDetectadas y SubidasDetectadas en
 #   combat_system; OrdenPendiente, OrdenesPendientes, FinsDeTurnoPendientes,
 #   FinsDeTurnoDetectados, FinsDeRondaDetectados, AtaquesDetectados y MuertesPendientes
 #   en game_systems; OrdenesCapturadas en render_system; GolpePendiente,
 #   FinsDeRondaDetectados y NivelesDetectados en main.rs; GuardadosDetectadas,
-#   CargasDetectadas, OrdenGuardar y OrdenCargar en save_system) = 43 lineas
+#   CargasDetectadas, OrdenGuardar y OrdenCargar en save_system) = 45 lineas
 Select-String -Path src\*.rs -Pattern "derive\((Component|Resource|Message)"
 # debe listar las 16 lineas de registro de PRODUCCION de main.rs (5 init_resource
-# + 8 add_message + 3 add_systems: el Startup encadenado con 4 sistemas, el Update
-# con los 14 y procesar_subida_nivel con .after(procesar_combate)) y cuadrar con la
+# + 8 add_message + 3 add_systems: el Startup encadenado con 5 sistemas, el Update
+# con los 15 y procesar_subida_nivel con .after(procesar_combate)) y cuadrar con la
 # columna «Registrado en main.rs» de la seccion 1.
 # Ojo: el grep en bruto tambien pilla el modulo #[cfg(test)] de main.rs (cada test
 # monta su App con init_resource/add_systems), asi que cuenta mas lineas de las 16;

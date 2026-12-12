@@ -1,0 +1,19 @@
+<svg viewBox="0 0 460 300" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="300" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Construcción: dos paneles y textos placeholder</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">solo el Startup configurar_hud_tactico — MinimalPlugins, sin recursos que refrescar</text>
+<rect x="20" y="58" width="420" height="70" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="76" font-size="9" fill="#64748b" font-weight="bold">ÁRBOL QUE NACE</text>
+<text x="32" y="94" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">raíz: Node 100% × 100%, columna SpaceBetween</text>
+<text x="32" y="110" font-size="10" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">├─ panel sup.: TextoInfoEntorno → «Cargando entorno...» (18 px, dorado)</text>
+<text x="32" y="124" font-size="10" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">└─ panel inf.: TextoInfoUnidad → «Esperando turno...» (16 px)</text>
+<rect x="20" y="142" width="420" height="52" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="32" y="160" font-size="9" fill="#f59e0b" font-weight="bold">BEVY 0.20: LOS REQUIERES</text>
+<text x="32" y="178" font-size="10" fill="#f8fafc">Text exige Node y Node exige BackgroundColor → 5 entidades con Node;</text>
+<text x="32" y="190" font-size="10" fill="#94a3b8">solo los 2 paneles llevan fondo opaco (0.85 / 0.88)</text>
+<rect x="20" y="208" width="420" height="46" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="32" y="226" font-size="9" fill="#4ade80" font-weight="bold">ESTADO FINAL</text>
+<text x="32" y="244" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">1 TextoInfoEntorno · 1 TextoInfoUnidad · textos placeholder exactos</text>
+<text x="16" y="272" font-size="9" fill="#94a3b8">test: el_hud_crea_los_dos_paneles_con_sus_textos_iniciales</text>
+<text x="16" y="286" font-size="9" fill="#64748b">ui_system.rs · bloque 1 (doc 019, plan 069)</text>
+</svg>

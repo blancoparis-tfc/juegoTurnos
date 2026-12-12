@@ -1,6 +1,6 @@
 # Batería de tests de `main.rs` (arranque)
 
-> **Estado: ✅ implementada — 10 tests** en `main::tests` (de 192 totales del crate). Cubren la
+> **Estado: ✅ implementada — 10 tests** en `main::tests` (de 208 totales del crate). Cubren la
 > cadena real de `Startup` (`configurar_escena → dibujar_tablero_inicial →
 > desplegar_desde_reserva → calcular_linea_de_tiempo`): la cámara y el enemigo de prueba del doc
 > 010 que spawna `configurar_escena`, **la escuadra de la reserva** (héroe + arquero) que despliega
@@ -29,7 +29,7 @@ enemigo), sino **la reserva de campaña** que materializa `desplegar_desde_reser
 ```bash
 # desde la raíz del repo
 cargo test --bin hex_tactics            # solo la batería de main.rs
-cargo test                             # el crate entero (192 tests)
+cargo test                             # el crate entero (208 tests)
 ```
 
 ## El andamiaje: qué es y por qué existe
