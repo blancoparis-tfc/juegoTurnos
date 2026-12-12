@@ -2,8 +2,9 @@
 
 > Pasos de origen: 008 (anillos cian), 010/013 (anillos rojos), 021 (previsualización de ruta), 024 (cámara), 019 (HUD superior/unidad), 032 (HUD inferior dinámico), 044–047 (minimapa, en 01)
 
-Todo 📝 salvo la ventana básica ✅ y el HUD del 019 (barra superior + ficha de unidad, plan 069)
-✅ (`src/ui_system.rs`); el 032 sigue 📝.
+Todo 📝 salvo la ventana básica ✅, los anillos de rango (008/010/013 ✅ —
+`actualizar_indicadores_rango` en `src/render_system.rs`) y el HUD del 019 (barra superior +
+ficha de unidad, plan 069) ✅ (`src/ui_system.rs`); el 032 sigue 📝.
 
 ## 🎮 Controles objetivo (contrato final)
 
@@ -25,9 +26,9 @@ La cámara no rompe el picking: clics y previsualización usan `viewport_to_worl
 
 ## 🔵 Indicadores del turno
 
-- **Anillos cian de movimiento** (008): `Annulus` radio interior 65 % / exterior 82 % de `RADIO_HEXAGONO`, color `srgba(0.1,0.85,0.95,0.55)`, Z = **5.0**; solo en vecinas que existen en el tablero; **cero anillos con 0 PA**. Totalmente reactivos: se redibujan solo al cambiar posición, PA o unidad activa (cero CPU en turnos de pensamiento).
-- **Anillos rojos de ataque** (010/013): el mismo marcador sobre enemigos dentro del alcance (adyacentes para cuerpo a cuerpo, `obtener_casillas_en_rango(rango_ataque)` para arqueros), rojo `srgba(0.95,0.2,0.2,0.70)`.
-- **Previsualización de ruta A*** (021): puntos bajo el cursor en Z = **6.0** (radio paso 0.18, meta 0.28): **verde** si la paga, **naranja** si existe pero no le alcanzan los PA; nada de ruta en turnos de IA ni sobre la propia unidad; recálculo solo al cambiar de hexágono (cache `HexagonHoverActual`).
+- **Anillos cian de movimiento** (008) ✅: `Annulus` radio interior 65 % / exterior 82 % de `RADIO_HEXAGONO`, color `srgba(0.1,0.85,0.95,0.55)`, Z = **5.0**; solo en vecinas que existen en el tablero; **cero anillos con 0 PA**. Totalmente reactivos: se redibujan solo al cambiar posición, PA o unidad activa (cero CPU en turnos de pensamiento). Implementado en `actualizar_indicadores_rango` (`src/render_system.rs:189`).
+- **Anillos rojos de ataque** (010/013) ✅: el mismo marcador sobre enemigos dentro del alcance (adyacentes para cuerpo a cuerpo, `obtener_casillas_en_rango(rango_ataque)` para arqueros), rojo `srgba(0.95,0.2,0.2,0.70)`. Mismo sistema `actualizar_indicadores_rango`; el alcance efectivo lo acota el entorno (Noche/Niebla → 1, ver 06).
+- **Previsualización de ruta A*** (021) 📝: puntos bajo el cursor en Z = **6.0** (radio paso 0.18, meta 0.28): **verde** si la paga, **naranja** si existe pero no le alcanzan los PA; nada de ruta en turnos de IA ni sobre la propia unidad; recálculo solo al cambiar de hexágono (cache `HexagonHoverActual`).
 
 ## 📊 HUD (019 ✅ + 032 📝)
 

@@ -4,7 +4,7 @@
 
 ## ⬡ Geometría del tablero (002, 005, 006)
 
-- Hexágonos **pointy-topped** (punta arriba) en **coordenadas cúbicas `(q, r, s)`** con invariante inviolable **`q + r + s = 0`**; el constructor calcula `s = −(q + r)`, así que ningún estado inválido es representable. ✅ implementado en `src/hex_grid.rs` con 31 tests.
+- Hexágonos **pointy-topped** (punta arriba) en **coordenadas cúbicas `(q, r, s)`** con invariante inviolable **`q + r + s = 0`**; el constructor calcula `s = −(q + r)`, así que ningún estado inválido es representable. ✅ implementado en `src/hex_grid.rs` con 37 tests.
 - **Distancia** = `max(|dq|, |dr|, |ds|)` — sin raíces cuadradas, métrica exacta de pasos hexagonales. ✅
 - **6 direcciones fijas** `VECINOS_DIRECCIONALES` (0 Noreste, 1 Este, 2 Sureste, 3 Suroeste, 4 Oeste, 5 Noroeste). ✅
 - Movimiento = suma vectorial de coordenadas (operador `+`). ✅
@@ -16,7 +16,7 @@
 La geometría completa (distancia, anillos, conversión hex↔píxel) ya está diagramada en [`doc/conceptos/hex_grid/`](../conceptos/hex_grid/readme.md) — el GDD no la redibuja, solo añade la capa de diseño.
 
 **Conversión a pantalla** (pointy-topped, radio `R`): `X = R·√3·(q + r/2)`, `Y = −R·1.5·r`. Altura del hexágono `2R`, anchura `√3·R`; las filas apilan con separación vertical `1.5R` (25 % menos que `2R`).
-**Conversión inversa** (mouse picking): coordenadas fraccionarias + **redondeo cúbico** (se descarta el eje con mayor error y se recalcula desde los otros dos: `rq = −rr − rs`): un clic nunca rompe el invariante, ni a un milímetro de la esquina común a 3 casillas. 📝 la mitad matemática está implementada y testada (`desde_pixel` + `redondeo_cubico`, 8 tests del bloque 7 de la batería) y también el puente ventana → mundo (`viewport_to_world_2d` en `detectar_clic_tablero`, 8 tests del bloque 3 de la batería de `render_system`); falta la cámara de la app (paso 024), enganchar el sistema en `main.rs` y que alguien consuma la selección (007).
+**Conversión inversa** (mouse picking): coordenadas fraccionarias + **redondeo cúbico** (se descarta el eje con mayor error y se recalcula desde los otros dos: `rq = −rr − rs`): un clic nunca rompe el invariante, ni a un milímetro de la esquina común a 3 casillas. ✅ la mitad matemática está implementada y testada (`desde_pixel` + `redondeo_cubico`, 8 tests del bloque 7 de la batería), el puente ventana → mundo (`viewport_to_world_2d` en `detectar_clic_tablero`, 8 tests del bloque 3 de la batería de `render_system`), el enganche en `main.rs` y el consumo de la selección (007: el clic emite `EventoOrdenMovimiento` que valida `sistema_movimiento_tactico`); la cámara existe (`Camera2d` estática del plan 041) pero le faltan paneo y zoom (024).
 
 - Tamaño de malla dibujada: `RegularPolygon::new(RADIO_HEXAGONO × 0.94…0.95, 6)` (el 5–6 % restante es junta de separación entre casillas).
 - **Capas Z canónicas de todo el juego**: terreno **0.0** → velo de niebla **2.0** → barras de vida (1.0/2.0, hijas de la ficha) → indicadores de rango **5.0** → previsualización de ruta **6.0** → fichas **10.0** → textos flotantes **20.0**.
@@ -27,7 +27,7 @@ La geometría completa (distancia, anillos, conversión hex↔píxel) ya está d
 
 ## 🗺️ Almacenamiento del mundo (002, 007)
 
-`TableroTactico { casillas: HashMap<HexCoord, TipoTerreno> }` como **recurso global**: solo existen las casillas del mapa (mapas irregulares en O(1), sin matriz desperdiciada). ✅ estructura definida; 📝 su registro como `Resource` y su relleno.
+`TableroTactico { casillas: HashMap<HexCoord, TipoTerreno> }` como **recurso global**: solo existen las casillas del mapa (mapas irregulares en O(1), sin matriz desperdiciada). ✅ registrado con `init_resource` y rellenado por `dibujar_tablero_inicial` (tablero 3×3 de pruebas; los planos 041/046 lo dejaron vivo en `main.rs`).
 
 Tipos de terreno y sus reglas combinadas (defensa desde 014/022, movimiento desde 020):
 
@@ -39,7 +39,7 @@ Tipos de terreno y sus reglas combinadas (defensa desde 014/022, movimiento desd
 | Casa | 1 PA | — | renta de **10 Oro** por ronda en economía de campaña (03) |
 | Agua | **infranqueable** | — | lago/río de los mapas procedurales |
 
-> Nota de coherencia: `TipoTerreno` del código (002) es `{ Llanura, Bosque, Montana, Casa }`; la Parte 2 añade **Agua** (022) y separa la elevación como componente `Elevacion { Llanura=0, Colina=1, Montana=2 }` (004). Al implementar se resolverá si `Agua` entra en el enum o el terreno se extiende — quedó 📝 sin decidir.
+> Nota de coherencia: `TipoTerreno` del código (002) ya es `{ Llanura, Bosque, Montana, Casa, Agua }` — **Agua entró en el enum** (no se extendió el terreno) y su vado expuesto (−3 Defensa) vive en `obtener_bono_defensa_terreno` (`src/environment_system.rs`). La elevación **ya es** componente `Elevacion { Llanura=0, Colina=1, Montana=2 }` (004, con su bono de altura +15 % y derivada del terreno en `desplegar_desde_reserva`). Queda 📝 el **coste de movimiento por terreno** de la tabla (Bosque 2 PA, 3 con lluvia): hoy el paso a paso cuesta 1 PA llano y el coste por casilla llega con el A* (020).
 
 ## 🌱 Generación procedural de mapas (022) 📝
 

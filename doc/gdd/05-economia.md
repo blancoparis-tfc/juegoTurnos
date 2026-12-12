@@ -2,9 +2,11 @@
 
 > Pasos de origen: 003 (economía de ronda), 015/016 (campaña persistente), 029 (tienda), 030 (oleadas enemigas), 045 (+50 Oro por exploración), 027 (+100 Oro victoria)
 
-## 💰 Economía durante la batalla (003) ✅*
+## 💰 Economía durante la batalla (003) ✅
 
-*\*Implementado y con tests en `src/game_systems.rs`, registrado en `Update` de `main.rs` desde el plan 040: solo corre al recibir `EventoFinRondaGlobal`.*
+Implementado y con tests en `src/game_systems.rs` (`sistema_economia_ronda`, `:284`), registrado en
+`Update` de `main.rs` desde el plan 040: solo corre al recibir `EventoFinRondaGlobal`, y el reset de
+PA y el suelo de banquisa (dinero < 0 → 0) van en el mismo sistema.
 
 Al terminar cada ronda global (`sistema_economia_ronda`):
 
@@ -26,7 +28,7 @@ PA de todas las unidades → máximo
 |---|---|---|
 | Victoria en batalla | **+100 Oro** | 027 |
 | Explorar el 100 % del mapa (bono único por mapa) | **+50 Oro** | 045 |
-| Guardado automático | al ganar y con F5/F9 (`.ron`) | 015/027 |
+| Guardado de campaña (F5/F9) ✅ · guardado automático de la victoria (027) 📝 | al ganar y con F5/F9 (`.ron`) | 015/027 |
 
 ![ingresos y gastos de la campaña](assets/05-economia/flujo-oro.svg)
 

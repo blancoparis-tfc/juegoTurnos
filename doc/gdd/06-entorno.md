@@ -2,7 +2,7 @@
 
 > Pasos de origen: 014 (sistema ambiental), 022 (mapa), 023 (la IA lo padece y lo aprovecha), 043 (la niebla escala con él)
 
-📝 Diseñado sin implementar. El entorno es un **recurso global** `EntornoBatalla { ronda_actual, momento, clima }` con estado inicial `ronda 1 · Día · Despejado`, que avanza solo con el cierre de ronda global (`EventoFinRondaGlobal`, ver 02).
+✅ Implementado en `src/environment_system.rs` (17 tests, batería `doc/tests/bateria-tests-environment-system.md`): el entorno es un **recurso global** `EntornoBatalla { ronda_actual, momento, clima }` con estado inicial `ronda 1 · Día · Despejado`, que avanza solo con el cierre de ronda global (`EventoFinRondaGlobal` → `actualizar_entorno_ronda`, ver 02).
 
 ## 🌗 Ciclo día/noche
 
@@ -14,7 +14,7 @@
 
 ![rondas 1–9: noche en la 4, alba en la 7](assets/06-entorno/ciclo-dia-noche.svg)
 
-## 🌧️ Clima `ClimaActual { Despejado, Lluvia, Niebla }`
+## 🌧️ Clima `ClimaActual { Despejado, Lluvia, Niebla }` ✅ (efectos) · 📝 (disparador)
 
 | Clima | Efecto |
 |---|---|
@@ -24,6 +24,6 @@
 
 ⚠️ Estado del diseño: los efectos de clima están implementados *como consulta*, pero **ningún sistema activa Lluvia/Niebla todavía** — solo cambia el día/noche. Queda 📝 decidir el disparador (aleatorio por semilla de mapa o patrón por rondas). Propuesta abierta → ver 12.
 
-## ⛰️ Terreno como combate (014)
+## ⛰️ Terreno como combate (014) ✅
 
-La defensa del defensor depende de dónde pisa: Llanura **0**, Bosque **+5** (cobertura), Montaña **+8** (roca fortificada), Agua **−3** (vado expuesto). El flanqueo anula este bono junto con la armadura (ver 03). La elevación (Colina/Montaña) da además +15 % a quien ataca desde arriba.
+La defensa del defensor depende de dónde pisa: Llanura **0**, Bosque **+5** (cobertura), Montaña **+8** (roca fortificada), Agua **−3** (vado expuesto). El flanqueo anula este bono junto con la armadura (ver 03). La elevación (Colina/Montaña) da además +15 % a quien ataca desde arriba. Los bonos viven en `obtener_bono_defensa_terreno` (`src/environment_system.rs`) y los consume `procesar_combate`; el coste de entrada por terreno (Bosque 2 PA, 3 con lluvia) llega con el A* (020).

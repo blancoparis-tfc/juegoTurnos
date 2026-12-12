@@ -74,30 +74,30 @@ Cada uno de los 48 pasos alimenta una o varias secciones del GDD (verificación 
 
 | Paso | Tema | Sección GDD | Estado de su mecánica |
 |:---:|---|:---:|:---:|
-| 001 | Configuración, perfil de build, Héroe de prueba | 11 · 03 | ✅ deps/ventana · 📝 resto |
+| 001 | Configuración, perfil de build, Héroe de prueba | 11 · 03 | ✅ (el héroe de prueba evolucionó a `configurar_escena`) |
 | 002 | Coordenadas cúbicas, distancia, vecinos, terreno | 01 | ✅ |
-| 003 | ECS: iniciativa, PA, economía | 02 · 05 | ✅* |
-| 004 | Combate base: rasgos, altura, flanqueo, XP | 03 · 04 | 📝 |
-| 005 | Render hex→píxel, capas Z | 01 | 📝 |
-| 006 | Píxel→hex, redondeo cúbico, picking | 01 | 📝 |
-| 007 | Movimiento por ratón, `TableroTactico` recurso | 01 · 02 | 📝 (esqueleto ✅) |
-| 008 | Anillos cian de rango | 09 | 📝 |
-| 009 | Fin de turno (Espacio) y ciclo de ronda | 02 | 📝 |
-| 010 | Clic contextual, bloqueo, anillos rojos | 03 · 09 | 📝 |
+| 003 | ECS: iniciativa, PA, economía | 02 · 05 | ✅ |
+| 004 | Combate base: rasgos, altura, flanqueo, XP | 03 · 04 | ✅ |
+| 005 | Render hex→píxel, capas Z | 01 | ✅ |
+| 006 | Píxel→hex, redondeo cúbico, picking | 01 | ✅ |
+| 007 | Movimiento por ratón, `TableroTactico` recurso | 01 · 02 | ✅ |
+| 008 | Anillos cian de rango | 09 | ✅ |
+| 009 | Fin de turno (Espacio) y ciclo de ronda | 02 | ✅ |
+| 010 | Clic contextual, bloqueo, anillos rojos | 03 · 09 | ✅ (la ocupación se deduce de `PosicionHex`, sin registro por casilla) |
 | 011 | Limpieza de cola de iniciativa | 02 | ✅ |
-| 012 | Contraataques ×0.75 | 03 | 📝 |
-| 013 | Combate a distancia, `rango_ataque` | 03 | 📝 |
-| 014 | Terreno, día/noche, clima | 06 | 📝 |
-| 015 | Persistencia de campaña (RON, F5/F9) | 04 | 📝 (deps ✅) |
-| 016 | Despliegue de veteranos y fatiga | 04 | 📝 |
-| 017 | Subida de nivel | 04 | 📝 |
-| 018 | Rasgos por nivel | 04 · 03 | 📝 |
+| 012 | Contraataques ×0.75 | 03 | ✅ (vive dentro de `procesar_combate`) |
+| 013 | Combate a distancia, `rango_ataque` | 03 | ✅ (matiz: `EstadoGuardia` sin lector = deuda 7 del mapa) |
+| 014 | Terreno, día/noche, clima | 06 | ✅ |
+| 015 | Persistencia de campaña (RON, F5/F9) | 04 | ✅ |
+| 016 | Despliegue de veteranos y fatiga | 04 | ✅ |
+| 017 | Subida de nivel | 04 | ✅ |
+| 018 | Rasgos por nivel | 04 · 03 | ✅ |
 | 019 | HUD superior y panel de unidad | 09 | ✅ |
 | 020 | A* con costes por terreno/clima | 07 | 📝 (dep ✅) |
 | 021 | Previsualización de ruta | 07 · 09 | 📝 |
 | 022 | Generación procedural por semilla | 01 | 📝 |
 | 023 | IA enemiga por prioridades | 07 | 📝 |
-| 024 | Cámara WASD + zoom | 09 | 📝 |
+| 024 | Cámara WASD + zoom | 09 | 📝 (existe la `Camera2d` estática del plan 041; faltan paneo y zoom) |
 | 025 | Números flotantes | 03 | 📝 |
 | 026 | Barras de vida | 03 | 📝 |
 | 027 | Victoria/derrota, +100 Oro | 08 · 05 | 📝 |
@@ -123,9 +123,9 @@ Cada uno de los 48 pasos alimenta una o varias secciones del GDD (verificación 
 | 047 | Rectángulo de encuadre | 01 | 📝 |
 | 048 | Terreno prehecho Kenney (CC0, losetas pointy-top) | 10 · 01 | 📝 |
 
-\* = implementado y con tests, pero **aún no registrado en `main.rs`** (ver 11 y `TODO.md`: la integración es la prioridad alta actual).
-
-Resumen: **✅ 2 pasos completos** (002, 003 con reserva) sobre 48 — el proyecto está en el paso ~003 de su roadmap, y el GDD documenta el diseño completo objetivo.
+Resumen: **✅ 19 de 48 pasos completos** (la Parte 1 entera, 001–019; 208 tests en verde) —
+el proyecto arranca la Parte 2 en el paso 020 (A*/pathfinding), y el GDD documenta el diseño
+completo objetivo.
 
 ## 📜 Documento predecesor
 
@@ -145,6 +145,10 @@ Los documentos de paso citan literalmente «Sección 2/4/6 del GDD» — ese GDD
 4. Al final de cada sesión que toque diseño, actualizar la fecha de la línea siguiente.
 5. **Los diagramas del GDD viven solo en `doc/gdd/assets/<seccion>/`** y siguen la hoja de estilo de `doc/conceptos/hex_grid/` (ver «📐 Diagramas»); si un número de diseño cambia, actualizar también el SVG que lo muestra.
 
-Última revisión: 2026-11-29 (generación inicial a partir de `doc/Parte1`–`Parte5`; ese mismo día se aplicaron los 5 huecos de la auditoría de `doc/informes/` según el plan 009, y se añadieron los 19 diagramas SVG del plan 010).
+Última revisión: 2026-12-12 (plan 070: sync del estado de las mecánicas de los pasos 001–019,
+todos completados; la matriz refleja el código de `src/` y las baterías de `doc/tests/`).
+Generación inicial: 2026-11-29 a partir de `doc/Parte1`–`Parte5`; ese mismo día se aplicaron
+los 5 huecos de la auditoría de `doc/informes/` según el plan 009, y se añadieron los 19
+diagramas SVG del plan 010.
 
 Otro mapa que se mantiene vivo junto a este: [`doc/arquitectura/readme.md`](../arquitectura/readme.md), el inventario ECS con `archivo:línea` (regla en `AGENTS.md` → «Mapa de arquitectura ECS»). Las cifras de esa guía son las del código actual; si difieren de las de diseño, el GDD manda.

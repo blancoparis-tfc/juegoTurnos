@@ -2,13 +2,11 @@
 
 > Pasos de origen: 003 (cola de iniciativa y PA), 007 (movimiento por clic), 009 (fin de turno/ronda), 011 (limpieza de cola por muertes), 023 (la IA consume el mismo ciclo)
 
-## ⏳ Cola de iniciativa (003) ✅*
-
-*\*Lógica implementada y testada en `src/game_systems.rs`; falta registrar en `main.rs` (prioridad alta del TODO).*
+## ⏳ Cola de iniciativa (003) ✅
 
 - Al empezar el combate, `calcular_linea_de_tiempo` ordena **todas las unidades de mayor a menor `velocidad`** y `indice_actual = 0` (actúa primero la más rápida). ✅
 - Solo la **unidad activa** puede actuar (acceso vía `query.get_mut(entidad_activa)`). ✅
-- Debe ejecutarse **antes** que el movimiento y el resto de sistemas de turno (orden de schedules). ⚠️ convención del repo.
+- Debe ejecutarse **antes** que el movimiento y el resto de sistemas de turno (orden de schedules). ✅ `calcular_linea_de_tiempo` corre en `Startup` (encadenado, plan 041), antes que cualquier `Update`.
 
 ![cola de iniciativa con el índice actual](assets/02-turnos/cola-iniciativa.svg)
 
@@ -23,17 +21,16 @@
 
 ## 🖱️ Movimiento y validación (003 → 007)
 
-- Esqueleto actual (✅): mover a la vecina Este y gastar 1 PA — prueba temporal con dirección fija.
-- Diseño objetivo (📝, 007): el clic emite `EventoOrdenMovimiento { destino }` y el sistema de reglas valida **tres condiciones en orden**: (1) la casilla existe en `TableroTactico`, (2) está a distancia exacta **1**, (3) hay ≥1 PA. Si falla cualquiera, no se gasta nada.
+- ✅ El clic emite `EventoOrdenMovimiento { destino }` (`detectar_clic_tablero`) y `sistema_movimiento_tactico` valida **tres condiciones en orden**: (1) la casilla existe en `TableroTactico`, (2) está a distancia exacta **1**, (3) hay ≥1 PA. Si falla cualquiera, no se gasta nada.
 - El movimiento solo toca la lógica (`PosicionHex`), nunca el `Transform` — la animación visual es otro sistema (042).
-- (020 amplía luego el paso a paso a rutas A* de un clic con coste por terreno.)
+- (020 amplía luego el paso a paso a rutas A* de un clic con coste por terreno; la dependencia `pathfinding` sigue sin usarse.)
 
-## 🔁 Fin de turno y ciclo de ronda (009) 📝
+## 🔁 Fin de turno y ciclo de ronda (009) ✅
 
-- **`Espacio`** = terminar el turno de la unidad activa → `EventoFinTurno` → `gestionar_avance_turno` sube `indice_actual`.
-- Cuando `indice_actual ≥ len(orden_unidades)` la cola entera actuó: se resetea a 0 y se emite **`EventoFinRondaGlobal`**, que dispara en cadena: economía de ronda (ver 05), recarga de PA y avance del entorno (ver 06).
-- La economía ya **no** corre cada frame: solo reacciona al cierre de ronda.
-- Durante turnos de la IA, `Espacio`/clics quedan inertes: la IA misma emite `EventoFinTurno` al agotar PA (023).
+- **`Espacio`** = terminar el turno de la unidad activa → `EventoFinTurno` → `gestionar_avance_turno` sube `indice_actual` (plan 038).
+- Cuando `indice_actual ≥ len(orden_unidades)` la cola entera actuó: se resetea a 0 y se emite **`EventoFinRondaGlobal`**, que dispara en cadena: economía de ronda (ver 05, plan 040), recarga de PA y avance del entorno (ver 06, `actualizar_entorno_ronda`).
+- La economía **no** corre cada frame: solo reacciona al cierre de ronda. ✅
+- Durante turnos de la IA, `Espacio`/clics quedan inertes: la IA misma emite `EventoFinTurno` al agotar PA (023, sigue 📝).
 
 ![ciclo de ronda: del turno individual al cierre global](assets/02-turnos/ciclo-ronda.svg)
 
@@ -51,7 +48,7 @@ Ejemplo del diseño con cola `[Héroe, Orco, Soldado]`: Héroe (0) mata Orco (1)
 
 ![las tres reglas de reajuste de índice](assets/02-turnos/limpieza-cola.svg)
 
-**Orden canónico de `Update`** fijado por los docs (010/017): `detectar_clic_tablero → detectar_input_fin_turno → gestionar_avance_turno → sistema_movimiento_tactico → sistema_economia_ronda → procesar_combate → procesar_subida_nivel → limpiar_cola_iniciativa → gestionar_bajas → sincronizar_visuales_unidades → actualizar_indicadores_rango → actualizar_entorno_ronda → detectar_input_guardado → sistema_guardar_campana → sistema_cargar_campana → actualizar_hud_tactico` (más IA, cámara, VFX y tienda en turnos propios).
+**Orden canónico de `Update`** fijado por los docs (010/017): `detectar_clic_tablero → detectar_input_fin_turno → gestionar_avance_turno → sistema_movimiento_tactico → sistema_economia_ronda → procesar_combate → procesar_subida_nivel → limpiar_cola_iniciativa → gestionar_bajas → sincronizar_visuales_unidades → actualizar_indicadores_rango → actualizar_entorno_ronda → detectar_input_guardado → sistema_guardar_campana → sistema_cargar_campana → actualizar_hud_tactico` (más IA, cámara, VFX y tienda en turnos propios). Hoy coincide con el registro de `main.rs` — quince sistemas en tupla suelta y la excepción explícita `procesar_subida_nivel.after(procesar_combate)` (el orden implícito de la tupla es la deuda 2 del mapa de arquitectura).
 
 ## Controles del ciclo
 

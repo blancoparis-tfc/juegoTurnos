@@ -39,9 +39,9 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Tests de combate → **49 tests en `combat_system::tests`** (rasgos, altura, flanqueo, suelo de daño, cursor del reader, el bloque 7 de subida de nivel del plan 067 y el bloque 8 de desbloqueo de rasgos del plan 068), documentados en `doc/tests/bateria-tests-combat-system.md`
 - [x] Registrar los sistemas y mensajes de combate en `main.rs` (hoy `combat_system` está escrito y testado pero **no montado** en el `App`) → montados: `procesar_combate` + `gestionar_bajas` en `Update` y los 2 mensajes con `add_message` — 2026-12-08
 - [x] Cobertura de la muerte **en la escena real** → `el_enemigo_de_la_escena_muere_en_dos_golpes` (batería de `main`, plan 047): la cadena `gatillo → procesar_combate → gestionar_bajas` sobre las unidades de `configurar_escena` — golpe 1 deja al enemigo en 20 HP, golpe 2 lo despawnea y deja 60 XP al héroe; además `el_enemigo_tiene_sus_estadisticas` fija los números del doc 010 — 2026-12-08
-- [ ] Contraataque como sistema propio (`sistema_contraataques`, doc 012) → 2026-11-30
-- [ ] Combate a distancia (rango y proyección de línea, doc 013) y bonos de terreno (doc 014) → 2026-11-30
-- [x] Subida de nivel (doc 017): `procesar_subida_nivel` (`src/combat_system.rs:319`) — umbral `100 × (nivel + 1)` con excedente conservado y bucle `while`, bonos permanentes héroes `(15,4,2)` / regulares `(10,3,1)`, curación «adrenalina» topada en vida máxima, gate `Changed<Experiencia>` y `.after(procesar_combate)` en `main.rs` (mismo fotograma del golpe que dio la XP); 6 tests de unidad (bloque 7 de la batería de combate) + `el_last_hit_subde_nivel_en_el_mismo_frame` en la escena real (plan 067) — 2026-12-11
+- [x] Contraataque como sistema propio (`sistema_contraataques`, doc 012) → la mecánica está implementada, pero vive **dentro de `procesar_combate`** y no como sistema propio (la víctima supervivente a distancia 1 contraataca con `es_contraataque: true`, ×0.75; plan 054, bloque 5 de la batería de combate) — 2026-12-12
+- [x] Combate a distancia (doc 013) y bonos de terreno (doc 014) → 013: puerta CASO A con el `rango_ataque` de la activa (`game_systems.rs:196`), `obtener_casillas_en_rango` (`hex_grid.rs:185`), disco rojo de alcance (`render_system.rs:284`) y resolución sin contraataque a distancia (`combat_system.rs:239`) con penalización de lluvia (`:156`); 014: `environment_system.rs` (17 tests, planes 059–063). Matiz: el ítem hablaba de «proyección de línea», pero el doc 013 no la pide — el alcance es un disco hexagonal por distancia — 2026-12-12
+- [x] Subida de nivel (doc 017): `procesar_subida_nivel` (`src/combat_system.rs:323`) — umbral `100 × (nivel + 1)` con excedente conservado y bucle `while`, bonos permanentes héroes `(15,4,2)` / regulares `(10,3,1)`, curación «adrenalina» topada en vida máxima, gate `Changed<Experiencia>` y `.after(procesar_combate)` en `main.rs` (mismo fotograma del golpe que dio la XP); 6 tests de unidad (bloque 7 de la batería de combate) + `el_last_hit_subde_nivel_en_el_mismo_frame` en la escena real (plan 067) — 2026-12-11
 - [x] Desbloqueo de rasgos por nivel (doc 018): `evaluar_desbloqueo_rasgos` (`src/combat_system.rs:384`) — hito nivel 2 para todas las tropas (segunda especialización: `InfanteriaLigera → Anticaballeria`, `Distancia → Cabelleria`, `Cabelleria → InfanteriaLigera`) y hito nivel 4 solo héroes (rasgo maestro `Cabelleria`), ambos con guarda `contains` antes de `push`, llamados desde el bucle `while` de `procesar_subida_nivel`; además la arista Anticaballería→Caballería en `tiene_ventaja_rasgo` (decisión del GDD 03); 8 tests nuevos (bloque 8 de la batería de combate + arista en el bloque 1, plan 068) — 2026-12-12
 
 ### Operadores Matemáticos
@@ -98,8 +98,8 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 ### Guardado/Carga
 - [x] Añadir dependencias `serde` y `ron` (declaradas en `Cargo.toml`; ya en uso: `DatosCampana` y `VeteranoGuardado` serializan con ellas) → 2026-11-30
 - [ ] Implementar serialización para `HexCoord` — `DatosCampana`/`VeteranoGuardado` ya llevan `#[derive(Serialize/Deserialize)]` (plan 065), pero `HexCoord` en sí sigue sin derivar (doc 015) → 2026-11-30
-- [x] Crear sistema de guardado de partidas → `sistema_guardar_campana` (`save_system.rs:65`, F5) montado en `main.rs`; cubre 15 tests y batería `doc/tests/bateria-tests-save-system.md` (planes 065/066). Nota: la ruta en código es `campana_guardad.ron` (`save_system.rs:7`) mientras el doc 015 y el GDD 04 escriben `campana_guardada.ron` — la discrepancia se deja apuntada (deuda 14 del mapa de arquitectura) — 2026-12-11
-- [x] Implementar carga de partidas guardadas → `sistema_cargar_campana` (`save_system.rs:135`, F9); archivo ausente o corrupto → `tracing::error!` sin panic — 2026-12-11
+- [x] Crear sistema de guardado de partidas → `sistema_guardar_campana` (`save_system.rs:71`, F5) montado en `main.rs`; cubre 15 tests y batería `doc/tests/bateria-tests-save-system.md` (planes 065/066). Nota: la ruta en código es `campana_guardad.ron` (`save_system.rs:13`) mientras el doc 015 y el GDD 04 escriben `campana_guardada.ron` — la discrepancia se deja apuntada (deuda 14 del mapa de arquitectura) — 2026-12-11
+- [x] Implementar carga de partidas guardadas → `sistema_cargar_campana` (`save_system.rs:141`, F9); archivo ausente o corrupto → `tracing::error!` sin panic — 2026-12-11
 - [x] Desplegar la reserva de veteranos al empezar la batalla (doc 016) → `desplegar_desde_reserva` (`save_system.rs:181`) encadenada en `Startup`: lee el `.ron` (o crea la escuadra base con oro 50) y despliega la reserva en `(0,1)`/`(0,2)`/`(-1,2)` con fatiga (`velocidad_efectiva`, −2 con suelo 1) y elevación derivada del terreno (`Montana → Colina`); 5 tests (bloque 4 de la batería de `save_system`) + cadena real desde la batería de `main`; cierra la deuda 13 del mapa de arquitectura (plan 066). Queda para el doc 016 la **selección** de despliegue por el jugador (hoy zonas y orden van fijados) — 2026-12-11
 
 ### Configuración
@@ -115,15 +115,15 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Testear método `distancia_a()` con casos conocidos → 5 tests en `hex_grid::tests`
 - [x] Verificar invariante q + r + s = 0 → `invariante_se_mantiene_en_rejilla` (rejilla -5..=5)
 - [x] Testear operadores matemáticos (+, -) → solo `+` tiene tests (la resta aún no está implementada)
-- [x] Batería completa de `hex_grid` → **23 tests** (distancia cúbica, vecinos y `VECINOS_DIRECCIONALES`, operador `+`, invariante, uso como clave de HashMap y proyección `a_pixel`), ver `doc/tests/bateria-tests-hex-grid.md` — 2026-11-30
-- [x] Tests de la inversa `desde_pixel` / `redondeo_cubico` → **8 tests nuevos (bloque 7, 31 en total)**: valores del paso 006, ida y vuelta en disco radio 3 con dos radios, invariante y casilla más cercana por fuerza bruta sobre 1936 puntos, eje de mayor error, empates, signo de `y` y vértice común — 2026-12-05
-- [x] Tests del picking `detectar_clic_tablero` → **8 tests en `render_system::tests` (bloque 3, 18 en total)** reescritos el 2026-12-05 sobre el contrato del 007: ya no se observa `CasillaBajoCursor` sino el mensaje `EventoOrdenMovimiento` capturado por el espía `OrdenesCapturadas`, con ventana y cámara ortográfica de mentira headless; los 4 early-returns (sin pulsación/ventana/cámara, cursor fuera), centro de casilla, casilla más cercana ±20 px con espejo de `y`, cámara desplazada +87 px y dos cámaras — ver `doc/tests/bateria-tests-render-system.md`
+- [x] Batería completa de `hex_grid` → **37 tests** (distancia cúbica, vecinos y `VECINOS_DIRECCIONALES`, operador `+`, invariante, uso como clave de HashMap y proyección `a_pixel`), ver `doc/tests/bateria-tests-hex-grid.md` — recuento de 2026-12-12
+- [x] Tests de la inversa `desde_pixel` / `redondeo_cubico` → **8 tests nuevos (bloque 7)**: valores del paso 006, ida y vuelta en disco radio 3 con dos radios, invariante y casilla más cercana por fuerza bruta sobre 1936 puntos, eje de mayor error, empates, signo de `y` y vértice común — 2026-12-05
+- [x] Tests del picking `detectar_clic_tablero` → **8 tests en `render_system::tests` (bloque 3)** reescritos el 2026-12-05 sobre el contrato del 007: ya no se observa `CasillaBajoCursor` sino el mensaje `EventoOrdenMovimiento` capturado por el espía `OrdenesCapturadas`, con ventana y cámara ortográfica de mentira headless; los 4 early-returns (sin pulsación/ventana/cámara, cursor fuera), centro de casilla, casilla más cercana ±20 px con espejo de `y`, cámara desplazada +87 px y dos cámaras — ver `doc/tests/bateria-tests-render-system.md` (la batería suma 33 tests hoy)
 
 ### Tests de Integración
 - [ ] Crear tests para pathfinding básico
-- [x] Testear sistema de turnos simple → **25 tests en `game_systems::tests`** (iniciativa, movimiento/PA con sus 4 puertas del 007, ocupación del destino por bando — aliado bloquea / enemigo `EventoAtaque` — plan 044, cola vacía, unidad activa, dos órdenes por frame, cursor del reader, economía y avance de turno) con `App` + `MinimalPlugins`, documentados en `doc/tests/bateria-tests-game-systems.md` — 2026-12-08
+- [x] Testear sistema de turnos simple → **39 tests en `game_systems::tests`** (iniciativa, movimiento/PA con sus 4 puertas del 007, ocupación del destino por bando — aliado bloquea / enemigo `EventoAtaque` — plan 044, cola vacía, unidad activa, dos órdenes por frame, cursor del reader, economía y avance de turno) con `App` + `MinimalPlugins`, documentados en `doc/tests/bateria-tests-game-systems.md` — recuento de 2026-12-12
 - [ ] Verificar renderizado de tablero pequeño
-- [x] Testear carga/guardado de partidas → **10 tests en `save_system::tests`** (F5/F9 emiten sus mensajes, otra tecla no emite, solo el bando jugador guarda, nombra al héroe y numera veteranos, copia la tesorería y fatiga, escribe el `.ron` en disco, ida y vuelta restaura el estado, corrupto/ausente no rompe, sin eventos no toca disco), con serialización de disco por mutex global y limpieza del `.ron`; documentados en `doc/tests/bateria-tests-save-system.md` con 10 SVGs — 2026-12-11
+- [x] Testear carga/guardado de partidas → **15 tests en `save_system::tests`** (F5/F9 emiten sus mensajes, otra tecla no emite, solo el bando jugador guarda, nombra al héroe y numera veteranos, copia la tesorería y fatiga, escribe el `.ron` en disco, ida y vuelta restaura el estado, corrupto/ausente no rompe, sin eventos no toca disco, más el bloque 4 del despliegue de veteranos del plan 066), con serialización de disco por mutex global y limpieza del `.ron`; documentados en `doc/tests/bateria-tests-save-system.md` con 15 SVGs — recuento de 2026-12-12
 
 ## 📦 Documentación
 
@@ -162,7 +162,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 
 ### Pendientes de Decisión
 - [x] Definir sistema de coordenadas → se eligieron **coordenadas cúbicas** (q, r, s) con invariante `q + r + s = 0`
-- [ ] Decidir formato final para archivos de mapa (JSON vs RON) → los guardados de campaña ya están encaminados a **RON** (doc 015, `campana_guardada.ron`, con `serde` en `Cargo.toml`), pero el formato de **mapas** no decide nada: el doc 022 los genera proceduralmente → 2026-11-30
+- [ ] Decidir formato final para archivos de mapa (JSON vs RON) → los guardados de campaña ya están encaminados a **RON** (`save_system.rs`, archivo `campana_guardad.ron`; el doc 015 lo nombra `campana_guardada.ron`), con `serde` en `Cargo.toml`, pero el formato de **mapas** no decide nada: el doc 022 los genera proceduralmente → 2026-11-30
 - [x] Establecer convenciones de naming para direcciones hexagonales → 6 direcciones fijas en `VECINOS_DIRECCIONALES` (0-5)
 - [ ] Definir estructura de paquetes para multiplayer
 
@@ -174,12 +174,16 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 
 ## 🎯 Próximos Pasos Sugeridos
 
-1. **Prioridad Alta**: Conectar en `main.rs` (recursos + sistemas + mensajes + spawn de unidades) para que la lógica deje de ser `dead_code` — incluye ya los sistemas de `combat_system.rs`
-2. **Prioridad Alta**: Movimiento por ratón (`EventoOrdenMovimiento`) en lugar de dirección fija
-3. **Prioridad Media**: Avance de turno (`gestionar_avance_turno`) y tests de `HexCoord` (resta de vectores, que aún no existe)
-4. **Prioridad Media**: Componente de casilla visual (`CasillaVisual`, doc 005) y renderizado del tablero
-5. **Prioridad Baja**: Operadores `-` y multiplicación escalar, rustdoc público (`cargo doc`)
+> La Parte 1 (docs 001–019) está completa: todo está montado en `main.rs` (21 sistemas),
+> el movimiento por ratón, el avance de turno, la casilla visual y el renderizado ya
+> existen — los ítems que ocupaban esta lista hasta 2026-12-12 se han eliminado.
+
+1. **Prioridad Alta**: Parte 2 (`doc/Parte2-motor-ia/`): A* con costes por terreno/clima (docs 020–021) — la dependencia `pathfinding` sigue declarada pero sin usar en `src/`.
+2. **Prioridad Alta**: cámara completa (paneo WASD/flechas y zoom del doc 024); hoy solo existe la `Camera2d` estática del plan 041.
+3. **Prioridad Media**: IA enemiga (doc 023) — el enemigo de prueba sigue pasivo.
+4. **Prioridad Media**: deudas vivas del mapa de arquitectura: orden de los sistemas de `Update` (deuda 2) y los clics del HUD sobre el tablero (deuda 16).
+5. **Prioridad Baja**: operadores `-` y multiplicación escalar, rustdoc público (`cargo doc`).
 
 ---
 
-Última actualización: 6 de diciembre de 2026 (plan 033: revisión del WIP 007 y regla 1:1 «un SVG por test». Recuento contra `src/`: `hex_grid.rs` 31 tests (bloques 1–7, con la inversa `desde_pixel`) + `game_systems.rs` **10** + `combat_system.rs` 20 + `render_system.rs` **18** (bloque 3 de picking reescrito sobre `EventoOrdenMovimiento` con espía); `cargo test` → **79 passed, 0 failed**. La batería de `game_systems` se documenta por primera vez (`doc/tests/bateria-tests-game-systems.md`), la de combate se movió a `doc/tests/` y las cuatro baterías llevan columna «Figura» verificada por `doc/tests/verificar-1a1.py`. Los docs de paso van por 048 y el código por ~003–013.)
+Última actualización: 12 de diciembre de 2026 (plan 070: sync de estado tras completar la Parte 1). Recuento contra `src/`: `hex_grid.rs` 37 + `game_systems.rs` 39 + `combat_system.rs` 49 + `render_system.rs` 33 + `main.rs` 10 + `environment_system.rs` 17 + `save_system.rs` 15 + `ui_system.rs` 8 = **208 passed, 0 failed**. Los 19 pasos de la Parte 1 están implementados (tabla de estado en `doc/Parte1-Esqueleto/readme.md`); los docs de paso van por 048 y el código por 019 — la Parte 2 arranca en el paso 020 (A*).

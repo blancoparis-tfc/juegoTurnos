@@ -2,9 +2,12 @@
 
 > Pasos de origen: 004 (reglas base), 010 (clic contextual), 012 (contraataques), 013 (distancia), 014 (modificadores de entorno), 031 (habilidades), 025/026 (feedback visual)
 
-Todo el bloque está diseñado (📝); en el código actual no hay nada de combate.
+Los pasos 004–014 están implementados: `procesar_combate` / `gestionar_bajas` (`src/combat_system.rs`,
+49 tests en la batería de combate), clic contextual (`src/game_systems.rs`), anillos (`src/render_system.rs`)
+y modificadores de entorno (`src/environment_system.rs`). Quedan 📝 el feedback visual (025/026) y las
+habilidades (031).
 
-## 🖱️ El clic decide (010, 013)
+## 🖱️ El clic decide (010, 013) ✅
 
 Sobre una casilla objetivo, por orden:
 
@@ -19,7 +22,11 @@ UX: anillos **cian** (movimiento) en vecinas libres, anillos **rojos** `srgba(0.
 
 ![qué pinta cada clic según la casilla](assets/03-combate/anillos-clic.svg)
 
-## ⚔️ Fórmula de daño (004 + 012 + 014) — determinista
+## ⚔️ Fórmula de daño (004 + 012 + 014) — determinista ✅
+
+Implementada en `procesar_combate` (`src/combat_system.rs`): ventaja de rasgo +25 %, altura +15 %,
+lluvia ×0.80 para `Distancia`, contraataque ×0.75, flanqueo que anula armadura **y** cobertura
+(`obtener_bono_defensa_terreno`, que da Llanura 0 / Bosque +5 / Montaña +8 / Agua −3) y suelo de daño 1.
 
 ```
 multiplicador = 1.0
@@ -38,7 +45,7 @@ Bonos de terreno defensivo (014): Llanura **0**, Bosque **+5**, Montaña **+8**,
 
 ![triángulo de rasgos con la arista ampliada](assets/03-combate/triangulo-rasgos.svg)
 
-## 🔺 Triángulo de rasgos (004, 018)
+## 🔺 Triángulo de rasgos (004, 018) ✅
 
 `RasgoCombate { InfanteriaLigera, Distancia, Caballeria, Anticaballeria }` (el código deletrea Caballería como `Cabelleria`), guardados como `Vec` → **unidades híbridas** (Jinete Arquero). Ventaja = **+25 % de daño**:
 
@@ -57,22 +64,22 @@ Multi-rasgo: basta que cualquier par ( atacante×defensor ) cumpla la ventaja.
 
 **Altura** (004): `Elevacion { Llanura = 0, Colina = 1, Montana = 2 }`; atacar desde cota más alta = **+15 %**. Teoría detallada (por qué premia solo al atacante, la comparación estricta y su diferencia con la cobertura del terreno): [concepto de altura](../conceptos/sistema_combate/altura.md).
 
-## 🏹 Contraataque (012)
+## 🏹 Contraataque (012) ✅
 
 Si el defensor **sobrevive**, el golpe fue **cuerpo a cuerpo (distancia 1)** y **no era ya un contraataque**:
 
-- Devuelve el golpe a **×0.75** de potencia, **sin gastar sus PA**, sin aplicar flanqueo, resuelto en el fotograma siguiente (`commands.queue`). Cadena de longitud exactamente 1 — nunca hay contra-contraataque.
+- Devuelve el golpe a **×0.75** de potencia, **sin gastar sus PA**, sin aplicar flanqueo, resuelto en el fotograma siguiente (`commands.queue` en `procesar_combate`, `src/combat_system.rs:239-251`). Cadena de longitud exactamente 1 — nunca hay contra-contraataque. Vive **dentro de `procesar_combate`**, no como sistema propio.
 - Los ataques a distancia >1 **no** sufren contraataque (inmunidad del arquero; variante con penalización en vez de inmunidad quedó descartada 💡).
 
 ![cuerpo a cuerpo contra ataque a distancia 2](assets/03-combate/contraataque.svg)
 
-## 🏹 Combate a distancia (013)
+## 🏹 Combate a distancia (013) ✅
 
-- `PerfilCombate.rango_ataque`: **1 = cuerpo a cuerpo**, **2+ = distancia** (arqueros).
-- Coste del disparo: 1 PA. Alcance real limitado por el entorno (Noche/Niebla → 1, ver 06).
-- Geometría de radio hexagonal exacta: `obtener_casillas_en_rango(N)` con bucle cúbico (`dr ∈ [max(−N, −dq−N), min(N, −dq+N)]`), sin raíces.
+- `PerfilCombate.rango_ataque`: **1 = cuerpo a cuerpo**, **2+ = distancia** (arqueros); se persiste en el guardado de campaña (`save_system.rs`).
+- Coste del disparo: 1 PA. Alcance real limitado por el entorno (Noche/Niebla → 1, ver 06): la puerta CASO A de `sistema_movimiento_tactico` usa `calcular_rango_efectivo` (`src/game_systems.rs:215`).
+- Geometría de radio hexagonal exacta: `obtener_casillas_en_rango(N)` (`src/hex_grid.rs:185`) con bucle cúbico (`dr ∈ [max(−N, −dq−N), min(N, −dq+N)]`), sin raíces; el disco rojo lo pinta `actualizar_indicadores_rango` (`src/render_system.rs:284`).
 
-## 🌟 Habilidades especiales (031)
+## 🌟 Habilidades especiales (031) 📝
 
 Tecla **`H`**, solo humano, exige **≥2 PA** (se anula si la unidad ya se movió). Dependiendo del rasgo de la unidad activa:
 
@@ -83,11 +90,11 @@ Tecla **`H`**, solo humano, exige **≥2 PA** (se anula si la unidad ya se movi�
 
 ## 📈 Experiencia de combate
 
-- XP: **+50** por golpe de gracia, **+10** por impacto sin muerte (ver 04 para niveles).
-- **Números flotantes** (025): cada golpe muestra `−X` rojo subiendo a 45 px/s durante **1.1 s** en Z=20; «¡FLANQUEO!» añadido al mensaje; nivel up en dorado. Canal desacoplado `EventoTextoFlotante`.
-- **Barras de vida** (026): hijas de cada ficha (anchura `1.1·R`, alto 6, Y `−0.58·R`), vaciado de derecha a izquierda, semáforo: verde >50 %, amarillo 25–50 %, rojo <25 %. Reactivas a `Changed<Estadisticas>`.
+- XP: **+50** por golpe de gracia, **+10** por impacto sin muerte ✅ (en `procesar_combate`; ver 04 para niveles, también ✅).
+- **Números flotantes** (025) 📝: cada golpe muestra `−X` rojo subiendo a 45 px/s durante **1.1 s** en Z=20; «¡FLANQUEO!» añadido al mensaje; nivel up en dorado. Canal desacoplado `EventoTextoFlotante`.
+- **Barras de vida** (026) 📝: hijas de cada ficha (anchura `1.1·R`, alto 6, Y `−0.58·R`), vaciado de derecha a izquierda, semáforo: verde >50 %, amarillo 25–50 %, rojo <25 %. Reactivas a `Changed<Estadisticas>`.
 
-## Roster de ejemplo del esqueleto (001/009/010/013)
+## Roster de ejemplo del esqueleto (001/009/010/013) ✅
 
 | Unidad | PV | Vel | Daño | Def | Rango | Rasgo |
 |---|---:|---:|---:|---:|---:|---|
@@ -96,3 +103,7 @@ Tecla **`H`**, solo humano, exige **≥2 PA** (se anula si la unidad ya se movi�
 | Guerrero Orco (enemigo) | 50 | 12 | 18 | 5 | 1 | Distancia† |
 
 † el orco de prueba usa `Distancia` en 010; la oleada objetivo (030) lo redefine como `Infanteria` — manda 030.
+
+En la app real: el enemigo lo spawnea `configurar_escena` (orco en `(1,0)` con esos números exactos);
+héroe y arquero llegan de la reserva base de `desplegar_desde_reserva` (el «Soldado Arquero» se llama
+«Arquero Recluta» en `save_system.rs`) y se despliegan en `(0,1)`/`(0,2)`.

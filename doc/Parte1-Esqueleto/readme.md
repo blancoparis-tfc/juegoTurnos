@@ -152,44 +152,46 @@ Después del paso 019, el juego debe:
 
 ---
 
-## 📊 Estado de implementación (recuento 2026-12-10)
+## 📊 Estado de implementación (recuento 2026-12-12)
 
 Cruce de los 19 pasos de esta guía contra el código real: módulos de `src/`, registros de
-`src/main.rs`, baterías de `doc/tests/` (137 tests en verde) y `TODO.md`.
-**Implementados: 12 (001–012). En curso: 1 (013, parcial). Pendientes: 6 (014–019).**
+`src/main.rs`, baterías de `doc/tests/` (208 tests en verde) y `TODO.md`.
+**Implementados: 19 (001–019) — la Parte 1 está completa.** Lo que viene es la Parte 2
+(motor de la IA, pathfinding A* y cámara completa); el contrato de diseño de los 48 pasos
+vive en [`doc/gdd/readme.md`](../gdd/readme.md).
 
 | Paso | Tema | Estado | Dónde está / dónde hay que hacerlo |
 |:----:|------|:------:|------------------------------------|
 | 001 | Configuración | ✅ | `Cargo.toml` + `src/main.rs` (ventana, `LogPlugin` explícito desde el plan 039, registros básicos) |
 | 002 | Lógica hexagonal | ✅ | `src/hex_grid.rs` — 37 tests |
-| 003 | Arquitectura ECS | ✅ | `src/game_systems.rs` — 33 tests. Los 13 sistemas ya están registrados en `main.rs`: `Startup` encadenado (plan 041) + 10 en `Update` |
-| 004 | Combate y eventos | ✅ | `src/combat_system.rs` — 27 tests, ya montado en `main.rs` |
-| 005 | Render hexagonal | ✅ | `src/render_system.rs` (dentro de sus 31 tests) |
+| 003 | Arquitectura ECS | ✅ | `src/game_systems.rs` — 39 tests. Los 21 sistemas del proyecto ya están registrados en `main.rs`: `Startup` encadenado (5, planes 041/046/066/069) + 16 en `Update` |
+| 004 | Combate y eventos | ✅ | `src/combat_system.rs` — 49 tests, ya montado en `main.rs` |
+| 005 | Render hexagonal | ✅ | `src/render_system.rs` (dentro de sus 33 tests) |
 | 006 | Fórmula inversa + picking | ✅ | `src/hex_grid.rs` + `src/render_system.rs` |
 | 007 | Movimiento con ratón | ✅ | `src/render_system.rs` + `src/game_systems.rs` + `main.rs` |
 | 008 | Anillos cian de rango | ✅ | `src/render_system.rs` — `actualizar_indicadores_rango` + `IndicadorRango` (plan 037), batería de render bloque 4 |
 | 009 | Fin de turno y ciclo de rondas | ✅ | `src/game_systems.rs` — `detectar_input_fin_turno` / `gestionar_avance_turno` (plan 038, baterías bloques 4-5); la economía consume `EventoFinRondaGlobal` (plan 040) |
 | 010 | Colisiones, bloqueo y combate contextual | ✅ | `src/game_systems.rs` (CASO C aliado bloquea / CASO A `EventoAtaque`, planes 044/056) + `src/render_system.rs` (anillos rojos, planes 045/057); el enemigo de la escena muere end-to-end en 2 clics (planes 046/047). Matiz pendiente: sin registro de ocupación *por casilla* (se deduce de `PosicionHex`) |
-| 011 | Limpieza de cola de iniciativa | ✅ | `src/game_systems.rs` — `limpiar_cola_iniciativa` (`:375`, plan 049), batería de game-systems bloque 7 + integración en la batería de main |
+| 011 | Limpieza de cola de iniciativa | ✅ | `src/game_systems.rs` — `limpiar_cola_iniciativa` (`:378`, plan 049), batería de game-systems bloque 7 + integración en la batería de main |
 | 012 | Contraataques | ✅ | `src/combat_system.rs` — la víctima supervivente a distancia 1 contraataca con `es_contraataque: true` (×0.75, sin flanqueo, hereda la ventaja de rasgos; plan 054), batería de combate bloque 5. Vive dentro de `procesar_combate`, no como sistema propio |
-| 013 | Combate a distancia | 🚧 | `src/game_systems.rs` + `src/render_system.rs` — la puerta (clicar un enemigo a distancia ≤ `rango_ataque` dispara `EventoAtaque` con mensaje ⚔️/🏹) y el anillo rojo del disco de alcance (doc 013 §4) están implementados y testados (bloques 8 de `game_systems`, 3 de `main` y 4.c de render); falta la resolución del combate a distancia (depende de 012 + 017) |
-| 014 | Terreno, día/noche y clima | ❌ | `src/environment_system.rs` (módulo por crear) |
-| 015 | Persistencia de campaña (RON) | ❌ | `src/save_system.rs` (módulo por crear) |
-| 016 | Despliegue desde la reserva | ❌ | `src/save_system.rs` |
-| 017 | Subida de nivel | ❌ | `src/combat_system.rs` |
-| 018 | Desbloqueo de rasgos por nivel | ❌ | `src/combat_system.rs` |
-| 019 | Interfaz visual (HUD) | ❌ | `src/ui_system.rs` (módulo por crear) |
+| 013 | Combate a distancia | ✅ | Puerta CASO A con el `rango_ataque` de la activa (`src/game_systems.rs:196/:213`), anillo rojo del disco de alcance (`src/render_system.rs:284`) y resolución completa en `src/combat_system.rs`: sin contraataque a distancia (`:239-240`) y penalización de lluvia para el rasgo `Distancia` (`:156-158`); el `rango_ataque` se persiste (`src/save_system.rs:111`). Bloques 8 de `game_systems`, 3 de `main` y 4.c de render. Matiz: `EstadoGuardia` (`src/game_systems.rs:40`) no lo lee ningún sistema (deuda 7 del mapa de arquitectura) |
+| 014 | Terreno, día/noche y clima | ✅ | `src/environment_system.rs` — recurso `EntornoBatalla`, `actualizar_entorno_ronda` y las reglas ambientales que leen combate y movimiento (17 tests, planes 059–063) |
+| 015 | Persistencia de campaña (RON) | ✅ | `src/save_system.rs` — `EventoGuardarCampana`/`EventoCargarCampana` + sistemas F5/F9 (15 tests, plan 065). El archivo real es `campana_guardad.ron` (`:13`); el doc 015 dice `campana_guardada.ron` (desvío anotado en el plan 065) |
+| 016 | Despliegue desde la reserva | ✅ | `src/save_system.rs` — `desplegar_desde_reserva` en el `Startup` encadenado, con fatiga y elevación derivada del terreno (plan 066) |
+| 017 | Subida de nivel | ✅ | `src/combat_system.rs` — `procesar_subida_nivel` con `.after(procesar_combate)` y umbral `100 × (nivel + 1)` (plan 067) |
+| 018 | Desbloqueo de rasgos por nivel | ✅ | `src/combat_system.rs` — `evaluar_desbloqueo_rasgos`, hito 2 (segunda especialización) y hito 4 (maestro de héroe) (plan 068) |
+| 019 | Interfaz visual (HUD) | ✅ | `src/ui_system.rs` — `configurar_hud_tactico` (Startup) y `actualizar_hud_tactico` (Update), 8 tests (plan 069) |
 
 Notas del recuento:
 
-* 🚧 = paso **parcialmente hecho**: una parte está implementada y testada, el resto
-  espera a pasos posteriores (hoy solo el 013: puerta y anillos del rango ya están;
-  la resolución del combate a distancia depende de 012 + 017).
-* Faltan tres módulos frente al mapa de módulos de «Resultado final»:
-  `environment_system.rs`, `save_system.rs` y `ui_system.rs`; los demás pasos pendientes
-  entran en los cinco módulos existentes.
-* Items obsoletos en `TODO.md` que conviene marcar como hechos: «Hacer el movimiento por
-  entrada del ratón» (ya emitido y consumido desde 2026-12-05), «Registrar los sistemas y
-  mensajes de combate en `main.rs`» (ya están) y «Registrar recursos en `App`» (ya están).
+* Los ocho módulos de «Resultado final» existen y están montados en `main.rs` (la
+  fotografía anterior de esta sección, 2026-12-10, daba por pendientes 013–019 y contaba
+  137 tests; hoy son 208).
+* Los items de `TODO.md` que entonces se citaban como obsoletos («movimiento por ratón»,
+  «registrar sistemas y mensajes de combate», «registrar recursos en `App`») ya están
+  marcados `[x]` desde 2026-12-08.
+* Matizas vivas que no bloquean ningún paso: sin registro de ocupación *por casilla* (se
+  deduce de `PosicionHex`, fila 010), `EstadoGuardia` sin lector (deuda 7 del mapa de
+  arquitectura) y el nombre del guardado `campana_guardad.ron` (fila 015).
 * Al completar un paso, actualizar esta tabla y la matriz de trazabilidad de
   [`doc/gdd/readme.md`](../gdd/readme.md) (regla 1 de su mantenimiento).

@@ -10,25 +10,26 @@ Una mecánica del GDD = un módulo en `src/`. El objetivo final (17 archivos):
 
 | Módulo | Mecánica del GDD |
 |---|---|
-| `main.rs` | registro de estados, eventos, recursos y sistemas — **el punto negro actual del proyecto** |
+| `main.rs` | registro de estados, eventos, recursos y sistemas — hoy registra 21 sistemas, 5 recursos y 8 mensajes (desde el plan 041); los estados `EnCombate`/`Victoria` y el mapa procedural llegan con la Parte 2/5 |
 | `hex_grid.rs` | 01 (geometría, distancias, a_pixel) ✅ |
-| `game_systems.rs` | 02 (unidad, cola de iniciativa, turnos, oleadas) ✅ parcial |
+| `game_systems.rs` | 02 (unidad, cola de iniciativa, turnos, oleadas) ✅ parcial (oleadas 030 📝) |
 | `pathfinding_system.rs` | 07 (A* con costes terreno/clima) |
-| `combat_system.rs` | 03/04 (daño, contraataque, flanqueo, XP, niveles) |
-| `environment_system.rs` | 06 (día/noche, clima, rango efectivo) |
+| `combat_system.rs` | 03/04 (daño, contraataque, flanqueo, XP, niveles) ✅ |
+| `environment_system.rs` | 06 (día/noche, clima, rango efectivo) ✅ |
 | `ai_system.rs` | 07 (IA por prioridades) |
 | `skills_system.rs` | 03 (habilidades por rasgo) |
-| `render_system.rs` | 01/09 (mapa, mallas, indicadores, barras de vida) |
+| `render_system.rs` | 01/09 (mapa, mallas, indicadores ✅; barras de vida 026 📝) |
 | `camera_system.rs` | 09 (WASD + zoom) |
 | `vfx_system.rs` | 03 (textos flotantes) |
-| `ui_system.rs` | 09 (HUD superior/inferior) |
+| `ui_system.rs` | 09 (HUD superior ✅ 019; inferior 032 📝) |
 | `audio_system.rs` | 10 (banco SFX, música, fades) |
 | `battle_end_system.rs` | 08 (estados EnCombate/Victoria/Derrota) |
 | `shop_system.rs` | 05 (tienda 1/2/3) |
-| `save_system.rs` | 04 (campaña RON, F5/F9) |
+| `save_system.rs` | 04 (campaña RON, F5/F9) ✅ |
 | `map_generator.rs` | 01 (mapas procedurales por semilla) |
 
-Módulos reales hoy: `main.rs`, `hex_grid.rs`, `game_systems.rs` (✅) — el resto, 📝.
+Módulos reales hoy (8): `main.rs`, `hex_grid.rs`, `game_systems.rs`, `combat_system.rs`,
+`environment_system.rs`, `render_system.rs`, `save_system.rs`, `ui_system.rs` — el resto, 📝.
 
 ## 🔄 Flujo de ejecución (3 fases, de 037)
 
@@ -46,5 +47,5 @@ Módulos reales hoy: `main.rs`, `hex_grid.rs`, `game_systems.rs` (✅) — el re
 
 - `cargo build --release` con perfil: `opt-level = 3`, `lto = "thin"`, `codegen-units = 1`, `strip = true`.
 - **Regla crítica**: sin la feature `dynamic_linking` en el build final (el exe buscaría DLLs de Bevy). El comando de desarrollo `cargo run --features bevy/dynamic_linking` es solo para desarrollo.
-- **Regla de oro**: Bevy no incrusta assets — el paquete es `ejecutable + assets/` en el mismo directorio (`assets/audio/*.ogg`, fuentes, sprites). `campana_guardada.ron` no se empaqueta: se crea al primer F5/victoria.
+- **Regla de oro**: Bevy no incrusta assets — el paquete es `ejecutable + assets/` en el mismo directorio (`assets/audio/*.ogg`, fuentes, sprites). `campana_guardad.ron` (nombre real en código; el doc 015 escribía `campana_guardada.ron`, deuda 14 del mapa) no se empaqueta: se crea al primer F5/victoria.
 - Verificación de paquete: carpeta temporal limpia → arranca, se ve mapa procedural, suena la música con fade in, F5 guarda.
