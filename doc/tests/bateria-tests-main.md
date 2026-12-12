@@ -1,6 +1,6 @@
 # Batería de tests de `main.rs` (arranque)
 
-> **Estado: ✅ implementada — 10 tests** en `main::tests` (de 250 totales del crate). Cubren la
+> **Estado: ✅ implementada — 13 tests** en `main::tests` (de 276 totales del crate). Cubren la
 > cadena real de `Startup` (`configurar_escena → dibujar_tablero_inicial →
 > desplegar_desde_reserva → calcular_linea_de_tiempo`): la cámara y el enemigo de prueba del doc
 > 010 que spawna `configurar_escena`, **la escuadra de la reserva** (héroe + arquero) que despliega
@@ -29,14 +29,14 @@ enemigo), sino **la reserva de campaña** que materializa `desplegar_desde_reser
 ```bash
 # desde la raíz del repo
 cargo test --bin hex_tactics            # solo la batería de main.rs
-cargo test                             # el crate entero (250 tests)
+cargo test                             # el crate entero (276 tests)
 ```
 
 ## El andamiaje: qué es y por qué existe
 
 Los tests montan un `App` aislado con `MinimalPlugins` (regla del repo: **nunca
 `DefaultPlugins`** en tests — abriría ventana y audio) y registran **la cadena real de `Startup`**
-(`cadena_startup`), igual que hace `main.rs`. Seis piezas:
+(`cadena_startup`), igual que hace `main.rs`. Nueve piezas:
 
 | Pieza | Qué es | Por qué |
 |---|---|---|
@@ -48,6 +48,7 @@ Los tests montan un `App` aislado con `MinimalPlugins` (regla del repo: **nunca
 | `app_escena_con_combate()` | `app_escena()` + `add_message` de `EventoAtaque`, `EventoUnidadEliminada`, `EventoFinRondaGlobal` y `EventoSubidaNivel` + `init_resource` de los dos espías + cadena `Update` `gatillo_golpe → procesar_combate → procesar_subida_nivel → limpiar_cola_iniciativa → gestionar_bajas → contador_fins_de_ronda → contador_subidas` | Permite golpear **las unidades reales de la escena**: es la primera vez que la cadena de combate se ejercita sobre lo que produce la cadena de `Startup`, no sobre un andamiaje propio. Desde el plan 067 espeja también el `.after(procesar_combate)` de la subida de nivel en producción: la XP del golpe se procesa **en el mismo fotograma** (GDD 04). |
 | `FinsDeRondaDetectados` + `contador_fins_de_ronda` | Recurso contador (`cantidad`) + sistema espía al final de la cadena: acumula los `EventoFinRondaGlobal` de la corrida | Mismo patrón que el `FinsDeRondaDetectados` del Bloque 7 de `game_systems`: permite afirmar que la purga de la cola **no** cierra ronda cuando la víctima no era la última (doc 011 §3). Los ve en el mismo fotograma (cursor por sistema de `MessageReader`). |
 | `NivelesDetectados` + `contador_subidas` | Recurso contador (`cantidad` + `ultimo_nivel`) + sistema espía tras la purga: acumula los `EventoSubidaNivel` de la corrida | Mismo patrón que `SubidasDetectadas` en la [batería de combate](bateria-tests-combat-system.md) (bloque 7): afirma «un evento por nivel» sin acoplarse a quien emite. |
+| `LanzarEscenario` + `sistema_lanzar_escenario` (plan 080) | Recurso con el escenario elegido + sistema **one-shot** que llama a `spawn_unidades_del_escenario` y se elimina a sí mismo | Permite probar las dos ramas del flag sin tocar el `const` de producción: el escenario se instancia una sola vez por corrida. El mismo plan añade `spawn_unitaria(app, velocidad)`, que crea las unidades sintéticas (héroe/soldado) del test de iniciativa. |
 
 El orden de los sistemas se fija con `.chain()` en `cadena_startup`: los `Commands` se aplican
 entre sistemas encadenados (verificado contra Bevy 0.20.1 con bevy-manual: `ApplyDeferred` corre
@@ -55,7 +56,7 @@ entre sistemas con dependencia directa), así que `desplegar_desde_reserva` ve e
 `calcular_linea_de_tiempo` ya ve a las unidades spawnadas. En el juego real ese orden lo garantiza
 la cadena de `Startup` en `main.rs`.
 
-## Los 10 tests
+## Los 13 tests
 
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
@@ -69,6 +70,9 @@ la cadena de `Startup` en `main.rs`.
 | `el_heroe_activo_muere_y_el_turno_pasa_al_enemigo` | **Integración**: el enemigo abate al héroe **activo** (vida puesta a 1; daño real `18 − 10 = 8` — sin ventaja de rasgo, Distancia no vence a Infantería, y sin bono de terreno: el héroe nace en **Llanura** en el mapa procedural) → despawn de la ficha azul, cola `[enemigo, soldado]`, `indice_actual == 0` apuntando al enemigo, 0 cierres de ronda y +50 XP de last-hit al enemigo | Fija la rama de `limpiar_cola_iniciativa` que ningún test tocaba: víctima == activa y **no** última → **ninguna** rama de reajuste dispara y el turno pasa implícitamente al siguiente de la cola (doc 011 §3). Con el mapa procedural (plan 078) el héroe nace en la llanura `(0,1)`, sin +8 de defensa por terreno: el golpe vale 8 y la herida previa se pone a 1 HP para que siga siendo letal. A nivel unitario esa rama sigue sin test en el Bloque 7 de `game_systems`, así que esta batería es quien la fija. | [main-el_heroe_activo_muere_y_el_turno_pasa_al_enemigo.svg](bateria-tests/main-el_heroe_activo_muere_y_el_turno_pasa_al_enemigo.svg) |
 | `el_last_hit_subde_nivel_en_el_mismo_frame` | **Integración de la subida de nivel** (plan 067 / GDD 04): héroe con XP pre-fijada a 90 → golpe 1 (+10 = 100) **sube a nivel 1 en el mismo fotograma** (bonos de héroe +15/+4/+2, curación topada en 115/115, un `EventoSubidaNivel`); golpe 2 con las stats post-subida (26 de daño) deja al enemigo en 3 HP y el golpe 3 lo mata (+50 XP → 60, sin segundo nivel) con su purga de cola y despawn | Fija el contrato «mismo fotograma del golpe mortal» que exige el GDD 04: en producción el orden lo garantiza `procesar_subida_nivel.after(procesar_combate)` y la cadena espejada del test. Sin el orden explícito la subida podría llegar un frame tarde (deuda 2 del mapa). Los números unitarios de la subida (ramas héroe/regular, bucle multi-nivel, tope, puertas del query) viven en el [bloque 7 de la batería de combate](bateria-tests-combat-system.md); este test aporta la cadena real sobre las unidades de la escena. | [main-el_last_hit_subde_nivel_en_el_mismo_frame.svg](bateria-tests/main-el_last_hit_subde_nivel_en_el_mismo_frame.svg) |
 | `el_enemigo_tiene_sus_estadisticas` | El enemigo de `(1,0)`: vida 50/50, velocidad 12, PA 2/2, `PerfilCombate { 18, 5, [Distancia], bando: false }`, `Elevacion::Llanura` y `Transform` sobre el píxel de `(1,0)` con Z=10 | Fija los números de diseño del único enemigo de la escena (el resto de la batería cubre héroe y soldado). Sin este test, cambiar su vida o su bando altersaría la promesa del doc 010 («dos clics») sin que ningún test lo note. | [main-el_enemigo_tiene_sus_estadisticas.svg](bateria-tests/main-el_enemigo_tiene_sus_estadisticas.svg) |
+| `el_capitan_con_ventaja_lleva_su_perfil` | El despachador con `IaConVentaja` spawnea al «capitán emboscado» en `(1,0)`: 65/65 HP, velocidad 16, PA 2/2, `PerfilCombate { 20, 7, 1, [Cabelleria], bando: false }`, `Elevacion::Montana` y `Transform` Z=10 con `Experiencia` | Fija el perfil de ventaja del plan 080 en sus cuatro ejes táctiles (iniciativa, triángulo de rasgos, altura y estadísticas): sin este test, cambiar cualquiera de ellos no lo nota nadie. | [main-el_capitan_con_ventaja_lleva_su_perfil.svg](bateria-tests/main-el_capitan_con_ventaja_lleva_su_perfil.svg) |
+| `el_escenario_actual_sigue_generando_al_enemigo_de_always` | `ESCENARIO_INICIAL == Actual` y el despachador con `Actual` conserva al enemigo del doc 010: 50/50, velocidad 12, 18/5 `[Distancia]`, `Llanura` | Guarda la otra cara del flag: conmutar el escenario no puede cambiar en silencio la escena de siempre ni la promesa del doc 010; es el ancla de la rama vieja del despachador. | [main-el_escenario_actual_sigue_generando_al_enemigo_de_always.svg](bateria-tests/main-el_escenario_actual_sigue_generando_al_enemigo_de_always.svg) |
+| `el_capitan_abre_la_linea_de_tiempo` | Con el capitán (16) y héroe/soldado sintéticos (15/10), `calcular_linea_de_tiempo` deja la cola `[capitán, héroe, soldado]` con `indice_actual = 0` | Fija la ventaja táctica real del escenario: la IA actúa **antes** que el héroe y golpea en el primer turno de la batalla; el orden de hoy (héroe abría) queda invertido. | [main-el_capitan_abre_la_linea_de_tiempo.svg](bateria-tests/main-el_capitan_abre_la_linea_de_tiempo.svg) |
 
 ![la_escena_crea_camara_y_tres_unidades](bateria-tests/main-la_escena_crea_camara_y_tres_unidades.svg)
 
@@ -109,6 +113,18 @@ la cadena de `Startup` en `main.rs`.
 ![el_enemigo_tiene_sus_estadisticas](bateria-tests/main-el_enemigo_tiene_sus_estadisticas.svg)
 
 *`el_enemigo_tiene_sus_estadisticas`: la ficha roja de `(1,0)` nace con 50/50 HP, velocidad 12, PA 2/2, perfil de Distancia 18/5 sin bando jugador, llanura y `Transform` con Z=10.*
+
+![el_capitan_con_ventaja_lleva_su_perfil](bateria-tests/main-el_capitan_con_ventaja_lleva_su_perfil.svg)
+
+*`el_capitan_con_ventaja_lleva_su_perfil`: el despachador con `IaConVentaja` spawnea al capitán en `(1,0)` con 65/65 HP, velocidad 16 (abre la batalla), 20/7 `[Cabelleria]`, `Montana` (+15% de altura) y Z=10.*
+
+![el_escenario_actual_sigue_generando_al_enemigo_de_always](bateria-tests/main-el_escenario_actual_sigue_generando_al_enemigo_de_always.svg)
+
+*`el_escenario_actual_sigue_generando_al_enemigo_de_always`: `const ESCENARIO_INICIAL = Actual` despacha a `spawn_enemigo_actual` — 50/18/5 `[Distancia]` en Llanura: la escena del doc 010 intacta.*
+
+![el_capitan_abre_la_linea_de_tiempo](bateria-tests/main-el_capitan_abre_la_linea_de_tiempo.svg)
+
+*`el_capitan_abre_la_linea_de_tiempo`: barras de velocidad ordenadas — capitán 16, héroe 15, soldado 10: `orden_unidades[0]` es el capitán y el turno empieza por él.*
 
 ## Decisiones de andamiaje
 

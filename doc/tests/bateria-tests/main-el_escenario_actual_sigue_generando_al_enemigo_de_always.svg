@@ -1,0 +1,21 @@
+<svg viewBox="0 0 560 330" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="560" height="330" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El flag Actual conserva al enemigo del doc 010</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">const ESCENARIO_INICIAL = Actual → spawn_enemigo_actual: la escena de siempre</text>
+<rect x="16" y="56" width="528" height="30" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="75" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">const ESCENARIO_INICIAL = Actual  →  spawn_unidades_del_escenario  →  spawn_enemigo_actual</text>
+<polygon points="93,115 106,122.5 106,137.5 93,145 80,137.5 80,122.5" fill="#1e293b" stroke="#f87171" stroke-width="2"/>
+<text x="93" y="165" font-size="10" fill="#f87171" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(1,0)</text>
+<text x="93" y="180" font-size="9" fill="#94a3b8" text-anchor="middle">Llanura</text>
+<rect x="150" y="106" width="390" height="120" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="160" y="126" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">Estadisticas   vida 50/50 · velocidad 12</text>
+<text x="160" y="144" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">PuntosAccion  2/2 completos al nacer</text>
+<text x="160" y="162" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">PerfilCombate dano 18 · defensa 5 · [Distancia]</text>
+<text x="160" y="180" font-size="9" fill="#f87171" font-family="ui-monospace, Consolas, monospace">               bando_jugador = false</text>
+<text x="160" y="198" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">Elevacion     Llanura · Transform Z = 10</text>
+<rect x="16" y="242" width="528" height="58" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="256" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="274" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">ESCENARIO_INICIAL == Actual · (50, 50) · velocidad 12</text>
+<text x="34" y="290" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">perfil {18, 5, [Distancia]} · Llanura · en (1,0)</text>
+<text x="16" y="316" font-size="9" fill="#94a3b8">test: el_escenario_actual_sigue_generando_al_enemigo_de_always</text>
+</svg>

@@ -121,13 +121,53 @@ fn main() {
         .run();
 }
 
+/// Escenario inicial de la batalla (plan 080). Se conmuta a mano en código
+/// (no vive en el `.ron`): cada variante tiene su método de spawn y
+/// `configurar_escena` despacha según la constante `ESCENARIO_INICIAL`.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+#[allow(dead_code)] // IaConVentaja solo se construye en los tests: el flag se conmuta a mano
+enum EscenarioInicial {
+    /// La escena de siempre (doc 010): un solo enemigo 50/18/5 en `(1,0)`.
+    #[default]
+    Actual,
+    /// Enemigo con ventaja «el capitán emboscado»: misma `(1,0)`, pero con
+    /// velocidad 16 que abre la batalla, `[Cabelleria]` que gana el triángulo
+    /// contra el héroe, `Montana` (+15% de altura) y 65/20/7.
+    IaConVentaja,
+}
+
+/// Variable de código: cambia esta línea para probar un escenario u otro.
+const ESCENARIO_INICIAL: EscenarioInicial = EscenarioInicial::Actual;
+
 fn configurar_escena(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<ColorMaterial>>,
 ) {
     commands.spawn(Camera2d);
+    spawn_unidades_del_escenario(ESCENARIO_INICIAL, &mut commands, &mut meshes, &mut materials);
+}
 
+/// Reparte las unidades enemigas iniciales según el escenario elegido (plan 080).
+fn spawn_unidades_del_escenario(
+    escenario: EscenarioInicial,
+    commands: &mut Commands,
+    meshes: &mut ResMut<Assets<Mesh>>,
+    materials: &mut ResMut<Assets<ColorMaterial>>,
+) {
+    match escenario {
+        EscenarioInicial::Actual => spawn_enemigo_actual(commands, meshes, materials),
+        EscenarioInicial::IaConVentaja => spawn_enemigo_con_ventaja(commands, meshes, materials),
+    }
+}
+
+/// El enemigo del doc 010 de siempre: 50/50 HP, velocidad 12, 18/5, rango 1,
+/// `[Distancia]` (débil contra el héroe), `Llanura` y la ficha roja en `(1,0)`.
+fn spawn_enemigo_actual(
+    commands: &mut Commands,
+    meshes: &mut ResMut<Assets<Mesh>>,
+    materials: &mut ResMut<Assets<ColorMaterial>>,
+) {
     // Solo instanciamos los enemigos del escenario (las tropas del jugador vienen de la Reserva)
     let ficha_unidad = meshes.add(Circle::new(RADIO_HEXAGONO * 0.45));
     let color_enemigo = materials.add(Color::srgb(0.9, 0.2, 0.2)); // Rojo
@@ -159,6 +199,52 @@ fn configurar_escena(
         },
         Experiencia::default(),
         Elevacion::Llanura,
+        Mesh2d(ficha_unidad),
+        MeshMaterial2d(color_enemigo),
+        Transform::from_xyz(pixel_enemigo.x, pixel_enemigo.y, 10.0),
+    ));
+}
+
+/// «El capitán emboscado» (plan 080): misma `(1,0)` y PA 2/2, pero la
+/// velocidad 16 abre la batalla antes que el héroe (15), `[Cabelleria]` gana
+/// el triángulo contra la `[InfanteriaLigera]` del héroe (×1.25),
+/// `Elevacion::Montana` suma +15% de altura y 65/65 HP con 20 de daño / 7 de
+/// defensa lo hacen más duro que el enemigo del doc 010.
+fn spawn_enemigo_con_ventaja(
+    commands: &mut Commands,
+    meshes: &mut ResMut<Assets<Mesh>>,
+    materials: &mut ResMut<Assets<ColorMaterial>>,
+) {
+    let ficha_unidad = meshes.add(Circle::new(RADIO_HEXAGONO * 0.45));
+    let color_enemigo = materials.add(Color::srgb(0.9, 0.2, 0.2)); // Rojo
+    let coord_enemigo = hex_grid::HexCoord::new(1, 0);
+    let pixel_enemigo = coord_enemigo.a_pixel(RADIO_HEXAGONO);
+
+    commands.spawn((
+        Unidad,
+        PosicionHex(coord_enemigo),
+        Estadisticas {
+            vida_actual: 65,
+            vida_maxima: 65,
+            velocidad: 16,
+        },
+        PuntosAccion {
+            actuales: 2,
+            maximos: 2,
+        },
+        EconomiaUnidad {
+            costo_mantenimiento: 0,
+            es_heroe: false,
+        },
+        PerfilCombate {
+            dano_base: 20,
+            defensa_base: 7,
+            rango_ataque: 1,
+            rasgos: vec![RasgoCombate::Cabelleria], // Ventaja de triángulo contra el héroe
+            bando_jugador: false,
+        },
+        Experiencia::default(),
+        Elevacion::Montana,
         Mesh2d(ficha_unidad),
         MeshMaterial2d(color_enemigo),
         Transform::from_xyz(pixel_enemigo.x, pixel_enemigo.y, 10.0),
@@ -919,5 +1005,158 @@ mod tests {
             app.world().resource::<TableroTactico>().casillas.is_empty(),
             "el tablero lo rellena dibujar_tablero_inicial, no configurar_escena"
         );
+    }
+
+    /// Andamiaje one-shot del escenario conmutable (plan 080): un recurso con
+    /// el escenario elegido y un sistema que llama al despachador y se elimina
+    /// a sí mismo, para que el escenario se instancie una sola vez por corrida.
+    #[derive(Resource)]
+    struct LanzarEscenario(EscenarioInicial);
+
+    fn sistema_lanzar_escenario(
+        escenario: Option<Res<LanzarEscenario>>,
+        mut commands: Commands,
+        mut meshes: ResMut<Assets<Mesh>>,
+        mut materials: ResMut<Assets<ColorMaterial>>,
+    ) {
+        if let Some(e) = escenario {
+            spawn_unidades_del_escenario(e.0, &mut commands, &mut meshes, &mut materials);
+            commands.remove_resource::<LanzarEscenario>();
+        }
+    }
+
+    /// Unidad sintética con solo lo que exige `calcular_linea_de_tiempo`
+    /// (`Unidad` + `Estadisticas`): el héroe y el soldado de prueba del test de
+    /// iniciativa del plan 080 (la casilla no les importa a la línea de tiempo).
+    fn spawn_unitaria(app: &mut App, velocidad: i32) -> Entity {
+        app.world_mut()
+            .spawn((
+                Unidad,
+                Estadisticas {
+                    vida_actual: 30,
+                    vida_maxima: 30,
+                    velocidad,
+                },
+            ))
+            .id()
+    }
+
+    /// Plan 080: el despachador con `IaConVentaja` spawnea «el capitán
+    /// emboscado»: 65/65 HP, velocidad 16 (abre la batalla), 20/7, rango 1,
+    /// `[Cabelleria]` (ventaja de triángulo contra el héroe), `Montana`
+    /// (+15% de altura), en `(1,0)` con Z=10 y `Experiencia`.
+    #[test]
+    fn el_capitan_con_ventaja_lleva_su_perfil() {
+        let mut app = app_escena();
+        app.insert_resource(LanzarEscenario(EscenarioInicial::IaConVentaja));
+        app.add_systems(Startup, sistema_lanzar_escenario);
+        app.update();
+
+        let capitan = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
+        let stats = app
+            .world()
+            .get::<Estadisticas>(capitan)
+            .expect("Estadisticas del capitán");
+        assert_eq!(
+            (stats.vida_actual, stats.vida_maxima),
+            (65, 65),
+            "el capitán nace con 65 HP"
+        );
+        assert_eq!(stats.velocidad, 16, "el capitán abre la batalla antes que el héroe (15)");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(capitan)
+            .expect("PuntosAccion");
+        assert_eq!((pa.actuales, pa.maximos), (2, 2), "PA completos al nacer");
+        let perfil = app
+            .world()
+            .get::<PerfilCombate>(capitan)
+            .expect("PerfilCombate");
+        assert_eq!(
+            (perfil.dano_base, perfil.defensa_base, perfil.rango_ataque),
+            (20, 7, 1)
+        );
+        assert_eq!(
+            perfil.rasgos,
+            vec![RasgoCombate::Cabelleria],
+            "la Caballería gana el triángulo a la Infantería del héroe"
+        );
+        assert!(!perfil.bando_jugador);
+        let elev = app
+            .world()
+            .get::<Elevacion>(capitan)
+            .expect("Elevacion");
+        assert!(
+            matches!(elev, Elevacion::Montana),
+            "el capitán nace en alto: +15% de altura contra el héroe en llanura"
+        );
+        let t = app.world().get::<Transform>(capitan).expect("Transform");
+        let esperado = hex_grid::HexCoord::new(1, 0).a_pixel(RADIO_HEXAGONO);
+        assert!(
+            (t.translation.x - esperado.x).abs() < 1e-3
+                && (t.translation.y - esperado.y).abs() < 1e-3
+                && (t.translation.z - 10.0).abs() < 1e-3,
+            "la ficha roja se dibuja en el centro de (1,0), capa Z=10"
+        );
+        assert!(
+            app.world().get::<Experiencia>(capitan).is_some(),
+            "toda unidad de la escena lleva Experiencia"
+        );
+    }
+
+    /// El `const` sigue en `Actual`: `configurar_escena` conserva al enemigo del
+    /// doc 010 (50/18/5, `[Distancia]`, `Llanura`) — conmutar el escenario no
+    /// cambia en silencio la escena de siempre ni la promesa del doc 010.
+    #[test]
+    fn el_escenario_actual_sigue_generando_al_enemigo_de_always() {
+        assert_eq!(
+            ESCENARIO_INICIAL,
+            EscenarioInicial::Actual,
+            "el defecto del flag es la escena de siempre"
+        );
+
+        let mut app = app_escena();
+        app.insert_resource(LanzarEscenario(EscenarioInicial::Actual));
+        app.add_systems(Startup, sistema_lanzar_escenario);
+        app.update();
+
+        let enemigo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
+        let stats = app
+            .world()
+            .get::<Estadisticas>(enemigo)
+            .expect("Estadisticas del enemigo");
+        assert_eq!((stats.vida_actual, stats.vida_maxima), (50, 50));
+        assert_eq!(stats.velocidad, 12);
+        let perfil = app
+            .world()
+            .get::<PerfilCombate>(enemigo)
+            .expect("PerfilCombate");
+        assert_eq!((perfil.dano_base, perfil.defensa_base), (18, 5));
+        assert_eq!(perfil.rasgos, vec![RasgoCombate::Distancia]);
+        let elev = app.world().get::<Elevacion>(enemigo).expect("Elevacion");
+        assert!(matches!(elev, Elevacion::Llanura));
+    }
+
+    /// Plan 080: con el capitán en el tablero, la línea de iniciativa abre con
+    /// él (16 > héroe 15 > soldado 10): la IA golpea antes de que el jugador
+    /// mueva, que es la ventaja táctica del escenario nuevo.
+    #[test]
+    fn el_capitan_abre_la_linea_de_tiempo() {
+        let mut app = app_escena();
+        app.insert_resource(LanzarEscenario(EscenarioInicial::IaConVentaja));
+        app.add_systems(Update, sistema_lanzar_escenario);
+        app.update(); // spawnea al capitan (los Commands se aplican al cierre del update)
+
+        let capitan = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
+        let _heroe = spawn_unitaria(&mut app, 15);
+        let _soldado = spawn_unitaria(&mut app, 10);
+
+        app.add_systems(Update, calcular_linea_de_tiempo);
+        app.update();
+
+        let cola = app.world().resource::<ColaIniciativa>();
+        assert_eq!(cola.orden_unidades.len(), 3, "capitán + héroe + soldado en la cola");
+        assert_eq!(cola.orden_unidades[0], capitan, "el capitán actúa primero");
+        assert_eq!(cola.indice_actual, 0, "el turno empieza por la unidad más rápida");
     }
 }

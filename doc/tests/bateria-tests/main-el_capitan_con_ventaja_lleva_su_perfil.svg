@@ -1,0 +1,29 @@
+<svg viewBox="0 0 560 396" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="560" height="396" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El capitán con ventaja lleva su perfil</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">el despachador con IaConVentaja spawnea al «capitán emboscado» en (1,0)</text>
+<polygon points="93,80 106,87.5 106,102.5 93,110 80,102.5 80,87.5" fill="#1e293b" stroke="#f87171" stroke-width="2"/>
+<text x="93" y="130" font-size="10" fill="#f87171" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(1,0)</text>
+<text x="93" y="145" font-size="9" fill="#f59e0b" text-anchor="middle">Montana · +15% altura</text>
+<rect x="150" y="66" width="390" height="166" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="160" y="86" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">Estadisticas   vida 65/65 · velocidad 16</text>
+<text x="160" y="104" font-size="9" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">               abre la batalla antes que el héroe (15)</text>
+<text x="160" y="122" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">PuntosAccion  2/2 completos al nacer</text>
+<text x="160" y="140" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">PerfilCombate dano 20 · defensa 7 · rango 1</text>
+<text x="160" y="158" font-size="9" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">               [Cabelleria] gana el triángulo a la Infantería</text>
+<text x="160" y="176" font-size="9" fill="#f87171" font-family="ui-monospace, Consolas, monospace">               bando_jugador = false</text>
+<text x="160" y="194" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">Elevacion     Montana (nivel 2)</text>
+<text x="160" y="212" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">Transform     centro en píxel de (1,0) · Z = 10</text>
+<rect x="16" y="246" width="170" height="34" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+<text x="101" y="267" font-size="9" fill="#4ade80" text-anchor="middle">vel 16 abre la batalla</text>
+<rect x="196" y="246" width="170" height="34" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="281" y="267" font-size="9" fill="#f59e0b" text-anchor="middle">[Cabelleria] ×1.25 vs héroe</text>
+<rect x="376" y="246" width="170" height="34" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="461" y="267" font-size="9" fill="#38bdf8" text-anchor="middle">Montana +15% de altura</text>
+<rect x="16" y="296" width="528" height="58" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="310" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="328" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">(65, 65) · velocidad 16 · PA 2/2 · perfil {20, 7, 1} · [Cabelleria]</text>
+<text x="34" y="344" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">bando false · Montana · Z = 10 · Experiencia presente</text>
+<text x="16" y="372" font-size="9" fill="#94a3b8">test: el_capitan_con_ventaja_lleva_su_perfil</text>
+<text x="16" y="386" font-size="9" fill="#64748b">main.rs · la ventaja del escenario nuevo vive en spawn_enemigo_con_ventaja</text>
+</svg>

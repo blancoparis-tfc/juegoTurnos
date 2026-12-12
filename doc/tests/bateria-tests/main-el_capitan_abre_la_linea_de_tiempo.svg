@@ -1,0 +1,21 @@
+<svg viewBox="0 0 560 320" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="560" height="320" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El capitán abre la línea de tiempo</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">capitán (16) &gt; héroe (15) &gt; soldado (10): la IA golpea antes de que el jugador mueva</text>
+<text x="16" y="80" font-size="10" fill="#f87171" font-family="ui-monospace, Consolas, monospace">capitán 16</text>
+<rect x="110" y="68" width="300" height="16" rx="4" fill="#f87171"/>
+<text x="418" y="80" font-size="9" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">orden[0]</text>
+<text x="16" y="120" font-size="10" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">héroe 15</text>
+<rect x="110" y="108" width="281" height="16" rx="4" fill="#38bdf8"/>
+<text x="399" y="120" font-size="9" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">orden[1]</text>
+<text x="16" y="160" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">soldado 10</text>
+<rect x="110" y="148" width="188" height="16" rx="4" fill="#4ade80"/>
+<text x="306" y="160" font-size="9" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">orden[2]</text>
+<text x="16" y="196" font-size="9" fill="#e2e8f0" font-family="ui-monospace, Consolas, monospace">cola.orden_unidades = [capitán, héroe, soldado] · indice_actual = 0</text>
+<rect x="16" y="212" width="528" height="58" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="226" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="244" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">orden_unidades.len() == 3 (capitán + héroe + soldado)</text>
+<text x="34" y="260" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">orden_unidades[0] == capitán · indice_actual == 0</text>
+<text x="16" y="288" font-size="9" fill="#94a3b8">test: el_capitan_abre_la_linea_de_tiempo</text>
+<text x="16" y="302" font-size="9" fill="#64748b">main.rs · la velocidad 16 del capitán invierte el orden de hoy (héroe abría)</text>
+</svg>
