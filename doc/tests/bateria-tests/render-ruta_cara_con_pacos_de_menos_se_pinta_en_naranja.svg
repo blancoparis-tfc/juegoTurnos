@@ -1,0 +1,31 @@
+<svg viewBox="0 0 470 285" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="470" height="285" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Ruta cara con pacos de menos: naranja</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Misma ruta (coste 2) con PA 1 — la previsualización avisa del gasto</text>
+<polygon transform="translate(110.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(136.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(162.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(97.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(123.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<text x="123.0" y="140.0" font-size="8" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">2</text>
+<polygon transform="translate(149.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(84.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(110.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(136.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polyline points="110.0,150.0 136.0,150.0 162.0,150.0" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="136.0" cy="150.0" r="4.5" fill="#f59e0b"/>
+<circle cx="162.0" cy="150.0" r="6" fill="#f59e0b"/>
+<circle cx="110.0" cy="150.0" r="7" fill="#38bdf8"/><text x="110.0" y="153.6" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">I</text>
+<text x="110.0" y="176.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(0,0)</text>
+<text x="136.0" y="176.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(1,0)</text>
+<text x="162.0" y="176.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(2,0)</text>
+<text x="250.0" y="95.0" font-size="10" fill="#f59e0b" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">coste 2 PA &gt; PA 1</text>
+<text x="250.0" y="115.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">la ruta se pinta NARANJA</text>
+<text x="250.0" y="135.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">avisa, no esconde: 0 verdes</text>
+<rect x="20" y="195" width="420" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26.0" y="207.0" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ASERCIONES</text>
+<text x="34.0" y="225.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">2 puntos naranjas // 0 verdes</text>
+<text x="34.0" y="241.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">el color depende de pa.actuales &gt;= coste</text>
+<text x="16.0" y="257.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">test: ruta_cara_con_pacos_de_menos_se_pinta_en_naranja</text>
+<text x="16.0" y="271.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">render_system.rs · bloque 5 (previsualización de ruta, docs 020/021)</text>
+</svg>

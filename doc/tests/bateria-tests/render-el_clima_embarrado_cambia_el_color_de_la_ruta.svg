@@ -1,0 +1,32 @@
+<svg viewBox="0 0 470 320" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="470" height="320" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">El clima embarrado cambia el color</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">La misma ruta por bosque con PA 3: el barro la hace impagable</text>
+<polygon transform="translate(70.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(96.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(122.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polyline points="70.0,150.0 96.0,150.0 122.0,150.0" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="96.0" cy="150.0" r="4.5" fill="#4ade80"/>
+<circle cx="122.0" cy="150.0" r="6" fill="#4ade80"/>
+<circle cx="70.0" cy="150.0" r="7" fill="#38bdf8"/><text x="70.0" y="153.6" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">I</text>
+<text x="96.0" y="162.5" font-size="8" fill="#e2e8f0" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">2</text>
+<text x="70.0" y="195.0" font-size="9" fill="#4ade80" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Despejado: 1+2 = 3 ≤ PA 3</text>
+<text x="70.0" y="211.0" font-size="10" fill="#4ade80" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">→ VERDE</text>
+<polygon transform="translate(230.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(256.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(282.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polyline points="230.0,150.0 256.0,150.0 282.0,150.0" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="256.0" cy="150.0" r="4.5" fill="#f59e0b"/>
+<circle cx="282.0" cy="150.0" r="6" fill="#f59e0b"/>
+<circle cx="230.0" cy="150.0" r="7" fill="#38bdf8"/><text x="230.0" y="153.6" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">I</text>
+<text x="256.0" y="162.5" font-size="8" fill="#e2e8f0" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">3</text>
+<text x="230.0" y="195.0" font-size="9" fill="#f59e0b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Lluvia: 1+3 = 4 &gt; PA 3</text>
+<text x="230.0" y="211.0" font-size="10" fill="#f59e0b" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">→ NARANJA</text>
+<text x="350.0" y="100.0" font-size="10" fill="#60a5fa" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">lluvia</text>
+<rect x="20" y="230" width="430" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26.0" y="242.0" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ASERCIONES</text>
+<text x="34.0" y="260.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Despejado (coste 3): puntos verdes // Lluvia (coste 4): naranjas</text>
+<text x="34.0" y="276.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">el coste lo fija obtener_coste_movimiento (GDD 01)</text>
+<text x="16.0" y="292.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">test: el_clima_embarrado_cambia_el_color_de_la_ruta</text>
+<text x="16.0" y="306.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">render_system.rs · bloque 5 (previsualización de ruta, docs 020/021)</text>
+</svg>

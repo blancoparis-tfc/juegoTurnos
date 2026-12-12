@@ -1,6 +1,6 @@
 # Batería de tests de `render_system.rs`
 
-> **Estado: ✅ implementada — 33 tests** en `render_system::tests` (de 170 totales del crate), en 4 bloques: el nacimiento del mapa de prueba (`dibujar_tablero_inicial`, Startup, 6 tests), la sincronización de fichas (`sincronizar_visuales_unidades`, Update, 4 tests), el *mouse picking* (`detectar_clic_tablero`, 8 tests reescritos el 2026-12-05 sobre el contrato del 007) y los indicadores de rango (`actualizar_indicadores_rango`, Update: 6 tests del plan 037 + 4 tests por bando del plan 045 + **3 tests del disco rojo del 013**, 2026-12-10: el anillo rojo ya no es solo vecindad — alcanza a todo enemigo con `distancia ≤ rango_ataque` + **2 tests del 062**, 2026-12-11: la guarda reacciona al cambio de `EntornoBatalla` y el anillo rojo fotografía que aún no lee el alcance efectivo). Qué es exactamente el «sprite» que se sincroniza está en [`el-sprite.md`](../conceptos/ecs/el-sprite.md).
+> **Estado: ✅ implementada — 45 tests** en `render_system::tests` (de 245 totales del crate), en 5 bloques: el nacimiento del mapa de prueba (`dibujar_tablero_inicial`, Startup, 6 tests), la sincronización de fichas (`sincronizar_visuales_unidades`, Update, 4 tests), el *mouse picking* (`detectar_clic_tablero`, 8 tests reescritos el 2026-12-05 sobre el contrato del 007), los indicadores de rango (`actualizar_indicadores_rango`, Update: 6 tests del plan 037 + 4 tests por bando del plan 045 + **3 tests del disco rojo del 013**, 2026-12-10: el anillo rojo ya no es solo vecindad — alcanza a todo enemigo con `distancia ≤ rango_ataque` + **2 tests del 062**, 2026-12-11: la guarda reacciona al cambio de `EntornoBatalla` y el anillo rojo fotografía que aún no lee el alcance efectivo) y la **previsualización de ruta A* bajo el cursor** (`actualizar_previsualizacion_ruta`, docs 020/021, 12 tests del plan 074: hover → `HexagonHoverActual`, ruta con coste por terreno/clima/ocupadas y color verde/naranja según los PA). Qué es exactamente el «sprite» que se sincroniza está en [`el-sprite.md`](../conceptos/ecs/el-sprite.md).
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)).
 >
@@ -24,6 +24,7 @@ cargo test render_system::tests::nombre      # un test concreto
 - **La rejilla esperada se recalcula con el propio contrato del sistema**: el helper `casilla_en` re-aplica `a_pixel(RADIO_HEXAGONO)` por coordenada; si alguien cambia la fórmula de proyección (doc 005), los tests de aquí fallan al unísono con los de `hex_grid::tests` (bloque 6).
 - **El picking se testea con ventana y cámara de mentira**: `Camera2d` es solo un marcador; el componente `Projection` lo aporta `bevy_core_pipeline` (que `MinimalPlugins` no trae) y `viewport_to_world_2d` necesita `camera.computed.target_info`, que rellena el render world. Por eso `con_camara()` escribe la proyección ortográfica y el `RenderTargetInfo` a mano, y `con_ventana()` spawncea una `PrimaryWindow` de 1280×720 con `cursor_position` controlada. Son detalles de Bevy, no del juego: si un upgrade los cambia, fallan los 8 tests del bloque 3 y solo estos.
 - **El mensaje se comprueba con un espía**: `espia_ordenes` lee `EventoOrdenMovimiento` con un `MessageReader` y los acumula en `OrdenesCapturadas`, igual que `contador_muertes` en la batería de combate — así el test afirma *qué* destino se emitió sin acoplarse a quien lo consume (`sistema_movimiento_tactico`, batería de `game_systems`).
+- **La previsualización reutiliza la ventana/cámara de mentira y añade casillas lógicas**: el bloque 5 usa los mismos `con_ventana`/`cursor_en`/`con_camara` del bloque 3 (mapeo `mundo = (cx − 640, 360 − cy)`) y suma `con_casilla_logica` (registra terrenos en `TableroTactico.casillas`, mismo patrón que `con_casilla` en `game_systems`) porque el A* considera fuera de tablero lo no registrado. El color se lee del `ColorMaterial` registrado (patrón de `anillos_por_color`) y el hover se comprueba por su recurso observable `HexagonHoverActual`.
 
 ## Bloque 1 — `dibujar_tablero_inicial` (Startup)
 
@@ -282,6 +283,84 @@ reciclado de Bevy) porque la geometría no cambia.
 
 *`de_noche_el_anillo_rojo_se_recorta_al_rango_efectivo`: de noche el anillo rojo **no** cae sobre la enemiga a distancia 2 — el disco pinta con `calcular_rango_efectivo` (alcance 1), la misma puerta que valida `sistema_movimiento_tactico`; el anillo verde punteado marca el recorte y el gris el rango base 2 del perfil.*
 
+## Bloque 5 — Previsualización de ruta A* bajo el cursor (`actualizar_previsualizacion_ruta`, docs 020/021, plan 074)
+
+El hover rastrea el cursor hasta una casilla del `TableroTactico` y la guarda en
+`HexagonHoverActual`; al cambiar el hover (o la cola), el sistema despawnea los `IndicadorRuta`
+anteriores y pinta un círculo por paso de `calcular_ruta_hexagonal` (el destino, más grande),
+**esquivando las casillas ocupadas** por otras unidades: **verde** `srgba(0.2, 0.95, 0.45)` si
+los PA alcanzan el coste de la ruta, **naranja** `srgba(0.95, 0.55, 0.15)` si no — la
+previsualización avisa, no esconde. Las salidas limpias (sin ventana, cursor fuera, sin cámara,
+hover `None`, cola vacía, turno de la IA, propia casilla, ruta `None`) son el contrato del
+bloque, y el early-return de optimización (`hover igual && !cola.is_changed()`) se fija con el
+test del segundo frame. Escala común: el 3×3 de `tablero_listo` (`(0,1) = Montana`) vía
+`preview_con_tablero_3x3()`, o tableros propios con `con_casilla_logica`; activa con
+`unidad_en`, ocupantes con `ficha_en`; los píxeles de los puntos se comparan contra
+`a_pixel(RADIO_HEXAGONO)` con tolerancia y los colores, exactos.
+
+| Test | Qué comprueba | Por qué importa | Figura |
+|---|---|---|---|
+| `cursor_sobre_casilla_valida_pinta_la_ruta` | Cursor en `(2,0)` desde la activa en `(0,0)`: 2 puntos verdes (los pasos entrados, el origen se salta) en los píxeles de `(1,0)`/`(2,0)`, capa Z=6 y `HexagonHoverActual == Some((2,0))` | Es el camino feliz del 020/021 visto desde el render: si el skip del índice 0 fallara, la ruta pintaría encima de la ficha; si la capa Z cambiara, quedaría bajo los anillos cian | [render-cursor_sobre_casilla_valida_pinta_la_ruta.svg](bateria-tests/render-cursor_sobre_casilla_valida_pinta_la_ruta.svg) |
+| `ruta_cara_con_pacos_de_menos_se_pinta_en_naranja` | Misma ruta (coste 2) con PA 1: 2 puntos **naranjas** y 0 verdes | Fija la mitad «aviso» del color: sin esto, un refactor que pintara todo en verde regalaría movimiento falso al jugador | [render-ruta_cara_con_pacos_de_menos_se_pinta_en_naranja.svg](bateria-tests/render-ruta_cara_con_pacos_de_menos_se_pinta_en_naranja.svg) |
+| `cursor_fuera_del_tablero_no_pinta_nada` | Cursor en un píxel sin casilla registrada: hover `None` y 0 puntos | El `TableroTactico` manda sobre la rejilla infinita de `desde_pixel`: sin esto, el hover «pintaría» hexes inexistentes | [render-cursor_fuera_del_tablero_no_pinta_nada.svg](bateria-tests/render-cursor_fuera_del_tablero_no_pinta_nada.svg) |
+| `cursor_sobre_la_propia_unidad_no_pinta` | Cursor sobre la casilla de la activa: 0 puntos pero hover `Some` | La ruta trivial de coste 0 (la fija `orden_a_la_propia_casilla_no_cobra_nada` en `game_systems`) no debe dibujarse como si fuera un viaje | [render-cursor_sobre_la_propia_unidad_no_pinta.svg](bateria-tests/render-cursor_sobre_la_propia_unidad_no_pinta.svg) |
+| `turno_de_la_ia_no_pinta_ruta` | Activa con `bando_jugador = false`: 0 puntos | El hover es UX del jugador; en turno de la IA la previsualización debe callarse (mismo criterio que el CASO C del movimiento) | [render-turno_de_la_ia_no_pinta_ruta.svg](bateria-tests/render-turno_de_la_ia_no_pinta_ruta.svg) |
+| `cola_vacia_no_pinta_ni_panica` | Cursor válido sin ninguna unidad en la cola: 0 puntos, sin panic | Indexar `orden_unidades` con la cola vacía paniquearía en Update; la guarda `is_empty()` es la que lo evita | [render-cola_vacia_no_pinta_ni_panica.svg](bateria-tests/render-cola_vacia_no_pinta_ni_panica.svg) |
+| `destino_inalcanzable_no_pinta` | Tablero con `(0,0)` y `(2,0)` pero sin `(1,0)`: el A* devuelve `None` → 0 puntos, hover registrado | Ejercita el `None` del pathfinding a través del render: un `unwrap` del `Option` paniquearía en cada frame con el cursor puesto | [render-destino_inalcanzable_no_pinta.svg](bateria-tests/render-destino_inalcanzable_no_pinta.svg) |
+| `aliado_bloquea_y_la_ruta_rodea` | Aliada en `(1,0)`: la ruta esquiva por `(0,1)`[Montaña]→`(1,1)`→`(2,0)` y paga 4 PA (PA 6 → verde, 3 puntos en el rodeo) | Las ocupadas del render son las mismas que consume `sistema_movimiento_tactico`: lo que se previsualiza debe ser lo que se ejecutará (GDD 07, «rodeo») | [render-aliado_bloquea_y_la_ruta_rodea.svg](bateria-tests/render-aliado_bloquea_y_la_ruta_rodea.svg) |
+| `mover_el_cursor_redibuja_la_ruta` | Dos `update()`: al pasar el cursor de `(2,0)` a `(1,0)` los puntos viejos se despawnean y nace el nuevo | Sin limpieza, el tablero se llenaría de fantasma cada vez que el jugador pasea el ratón; es el contrato «borrar y volver a pintar» del sistema | [render-mover_el_cursor_redibuja_la_ruta.svg](bateria-tests/render-mover_el_cursor_redibuja_la_ruta.svg) |
+| `el_segundo_frame_sin_cambio_no_duplica` | Mismo hover y cola sin cambios entre dos `update()`: siguen 2 puntos, no 4 | Fija el early-return de optimización: sin él, cada frame duplicaría los puntos de la ruta (60 spawns/segundo) | [render-el_segundo_frame_sin_cambio_no_duplica.svg](bateria-tests/render-el_segundo_frame_sin_cambio_no_duplica.svg) |
+| `sin_ventana_o_cursor_fuera_sale_limpio` | Dos sub-Apps: sin ventana primaria y con `cursor_position() == None` | Las dos guardas de entrada del sistema (las mismas del bloque 3): sin ellas, `.single()`/`unwrap` paniquearían en cada arranque headless | [render-sin_ventana_o_cursor_fuera_sale_limpio.svg](bateria-tests/render-sin_ventana_o_cursor_fuera_sale_limpio.svg) |
+| `el_clima_embarrado_cambia_el_color_de_la_ruta` | Ruta por Bosque con PA 3: despejado cuesta 3 → verde; lluvia cuesta 4 → naranja | Integra la tabla de costes del GDD 01 en la UX: el barro debe verse caro también antes de clicar, no solo al ejecutar | [render-el_clima_embarrado_cambia_el_color_de_la_ruta.svg](bateria-tests/render-el_clima_embarrado_cambia_el_color_de_la_ruta.svg) |
+
+![Cursor sobre casilla válida pinta la ruta](bateria-tests/render-cursor_sobre_casilla_valida_pinta_la_ruta.svg)
+
+*`cursor_sobre_casilla_valida_pinta_la_ruta`: camino feliz — activa en `(0,0)`, cursor en `(2,0)`: dos puntos verdes en los pasos entrados `(1,0)`/`(2,0)`, capa Z=6 y hover registrado en `HexagonHoverActual`.*
+
+![Ruta cara con pacos de menos se pinta en naranja](bateria-tests/render-ruta_cara_con_pacos_de_menos_se_pinta_en_naranja.svg)
+
+*`ruta_cara_con_pacos_de_menos_se_pinta_en_naranja`: la misma ruta con PA 1 se pinta entera en naranja — el aviso de «no alcanza» es parte del contrato del color.*
+
+![Cursor fuera del tablero no pinta nada](bateria-tests/render-cursor_fuera_del_tablero_no_pinta_nada.svg)
+
+*`cursor_fuera_del_tablero_no_pinta_nada`: píxel sin casilla registrada → hover `None` y tablero limpio: la rejilla infinita de `desde_pixel` se recorta por el `TableroTactico`.*
+
+![Cursor sobre la propia unidad no pinta](bateria-tests/render-cursor_sobre_la_propia_unidad_no_pinta.svg)
+
+*`cursor_sobre_la_propia_unidad_no_pinta`: el hover se registra (`Some((0,0))`) pero no se traza ruta — la casilla de la propia ficha no es un viaje.*
+
+![Turno de la IA no pinta ruta](bateria-tests/render-turno_de_la_ia_no_pinta_ruta.svg)
+
+*`turno_de_la_ia_no_pinta_ruta`: con la activa de bando IA no hay puntos — la previsualización es UX del jugador en su turno.*
+
+![Cola vacía no pinta ni panica](bateria-tests/render-cola_vacia_no_pinta_ni_panica.svg)
+
+*`cola_vacia_no_pinta_ni_panica`: cursor válido pero cola de iniciativa vacía → la guarda `is_empty()` sale limpia sin indexar la fila inexistente.*
+
+![Destino inalcanzable no pinta](bateria-tests/render-destino_inalcanzable_no_pinta.svg)
+
+*`destino_inalcanzable_no_pinta`: `(1,0)` sin registrar corta el camino: el A* devuelve `None`, el `Option` se maneja sin `unwrap` y no se pinta nada.*
+
+![Aliado bloquea y la ruta rodea](bateria-tests/render-aliado_bloquea_y_la_ruta_rodea.svg)
+
+*`aliado_bloquea_y_la_ruta_rodea`: la aliada en `(1,0)` força el rodeo por `(0,1)`→`(1,1)`→`(2,0)` (4 PA: Montana + dos llanuras) — lo mismo que ejecutaría el movimiento real.*
+
+![Mover el cursor redibuja la ruta](bateria-tests/render-mover_el_cursor_redibuja_la_ruta.svg)
+
+*`mover_el_cursor_redibuja_la_ruta`: al mover el cursor de `(2,0)` a `(1,0)` los puntos viejos se despawnean y nace el nuevo — sin fantasma acumulado.*
+
+![El segundo frame sin cambio no duplica](bateria-tests/render-el_segundo_frame_sin_cambio_no_duplica.svg)
+
+*`el_segundo_frame_sin_cambio_no_duplica`: mismo hover y cola sin cambios → el early-return evita duplicar los puntos frame a frame.*
+
+![Sin ventana o cursor fuera sale limpio](bateria-tests/render-sin_ventana_o_cursor_fuera_sale_limpio.svg)
+
+*`sin_ventana_o_cursor_fuera_sale_limpio`: las dos guardas de entrada — sin ventana primaria no hay cursor que leer; con el cursor fuera no hay mundo que convertir.*
+
+![El clima embarrado cambia el color de la ruta](bateria-tests/render-el_clima_embarrado_cambia_el_color_de_la_ruta.svg)
+
+*`el_clima_embarrado_cambia_el_color_de_la_ruta`: la misma ruta por bosque con PA 3 — despejado (coste 3) sale verde; bajo la lluvia (coste 4, el barro) sale naranja.*
+
 ## Qué NO cubre todavía
 
 - **El factor `0.94` de `RegularPolygon`** (el hueco entre hexágonos de 005): es detalle visual de la malla; se valida en ventana, no por handle equality. El doc 048 lo eliminará al pasar a losetas Kenney texturizadas.
@@ -291,6 +370,8 @@ reciclado de Bevy) porque la geometría no cambia.
 - **Zoom de la cámara en el picking**: `viewport_to_world_2d` lo aplica solo, pero forzar un zoom headless depende de cómo `Projection` rellena `clip_from_view` sin render world; no vale la pena simular el resto antes de tener cámara real (doc 024).
 - **Ratón derecho, arrastrar selección o clic mantenido**: `detectar_clic_tablero` solo escucha el flanco de `MouseButton::Left`; la UI contextual llegará con documentos propios.
 - **Lo que hace el consumidor de la orden**: los 8 tests del bloque 3 afirman la *emisión* del mensaje; que `sistema_movimiento_tactico` lo valide (existe, es vecino, hay PA) se testea en la [batería de `game_systems`](bateria-tests-game-systems.md).
+- **El redibujado al cambiar PA**: la optimización del bloque 5 solo vigila el hover y la cola (`hover igual && !cola.is_changed()`); si la activa gasta PA sin mover el cursor, el color verde/naranja de la ruta queda obsoleto hasta el siguiente movimiento del ratón. Es diseño del WIP (plan 074): los tests nunca cambian PA entre dos `update()` con el mismo cursor, y arreglarlo (p. ej. firmando `Changed<PuntosAccion>` en la guarda) exige otro plan.
+- **La ejecución de la ruta previsualizada**: el bloque 5 fija lo que se **dibuja** antes de clicar; que el clic ejecute ese mismo coste (PA, ocupadas, guards) vive en el bloque 10 de la [batería de `game_systems`](bateria-tests-game-systems.md) y en la de [`pathfinding_system`](bateria-tests-pathfinding-system.md).
 
 ## Relación con el resto del proyecto
 
@@ -304,5 +385,6 @@ reciclado de Bevy) porque la geometría no cambia.
 - **Planes 044/045 (ocupación por bando)**: el anillo rojo es el espejo visual del `EventoAtaque` que emite `sistema_movimiento_tactico` al clicar un enemigo alcanzable (adyacente o dentro de `rango_ataque`, bloque 8 de `game_systems`) — la misma decisión (comparar `PerfilCombate.bando_jugador`) testada en los bloques 6 y 8 de `game_systems` y 4.b/4.c de aquí.
 - **Docs 044-047 (minimapa)**: consumen `RADIO_HEXAGONO` y `a_pixel` exportados desde este módulo; los asserts de posiciones garantizan que la escala del minimapa no puede divergir del tablero. La segunda cámara ya tiene test: `dos_camaras_no_emite_orden` documenta hoy el `.single()` que habrá que resolver cuando el minimapa exista.
 - **Doc 048 (Kenney hex pack)**: cambiará los `ColorMaterial` por texturas; los tests de handles compartidos y componentes seguirán valiendo, los de color exacto se actualizarán a propósito (como se documentó con `obtener_vecino_envuelve_la_direccion` en la batería de `hex_grid`).
+- **Docs 020/021 (pathfinding y previsualización, planes 072-074)**: el bloque 5 es la mitad **visual** del 020 — `actualizar_previsualizacion_ruta` consume `calcular_ruta_hexagonal` (motor testado en la [batería de `pathfinding_system`](bateria-tests-pathfinding-system.md)) y pinta su ruta con el coste del GDD 01; la mitad de **ejecución** vive en el bloque 10 de la [batería de `game_systems`](bateria-tests-game-systems.md). Lo que falta del 021 es el consumidor definitivo de la ruta (animación paso a paso del doc 042), no el motor ni la previsualización.
 
 > Nota de números: los tests usan `RADIO_HEXAGONO = 50.0`, igual que toda la batería — el estándar de diseño del GDD son 40.0 px por casilla en HD. La divergencia está declarada también en la batería de `hex_grid` (bloque 7); cambiar la constante arrastra a los dos bloques sin reescribirlos.

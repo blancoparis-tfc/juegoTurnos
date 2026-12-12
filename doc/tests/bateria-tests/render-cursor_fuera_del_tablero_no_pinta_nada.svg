@@ -1,0 +1,27 @@
+<svg viewBox="0 0 470 285" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="470" height="285" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Cursor fuera del tablero: nada</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">La rejilla infinita de desde_pixel se recorta por TableroTactico</text>
+<polygon transform="translate(110.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(136.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(162.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(97.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(123.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<text x="123.0" y="140.0" font-size="8" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">2</text>
+<polygon transform="translate(149.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(84.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(110.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(136.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="110.0" cy="150.0" r="7" fill="#38bdf8"/><text x="110.0" y="153.6" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">I</text>
+<text x="110.0" y="176.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(0,0)</text>
+<path d="M 330.0 90.0 l 0 14 l 3.5 -3.5 l 2.5 5.5 l 2.5 -1.2 l -2.5 -5.5 l 5 -0.8 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="0.8"/>
+<text x="300.0" y="120.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">mundo (−540, 260):</text>
+<text x="300.0" y="136.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">sin casilla registrada</text>
+<text x="300.0" y="156.0" font-size="10" fill="#f87171" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">hover = None → 0 puntos</text>
+<rect x="20" y="195" width="420" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26.0" y="207.0" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ASERCIONES</text>
+<text x="34.0" y="225.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">0 puntos // hover_actual == None</text>
+<text x="34.0" y="241.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">las casillas no registradas no pintan</text>
+<text x="16.0" y="257.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">test: cursor_fuera_del_tablero_no_pinta_nada</text>
+<text x="16.0" y="271.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">render_system.rs · bloque 5 (previsualización de ruta, docs 020/021)</text>
+</svg>

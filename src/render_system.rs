@@ -9,9 +9,10 @@ use crate::game_systems::{
     ColaIniciativa, EventoOrdenMovimiento, PosicionHex, PuntosAccion, TableroTactico, Unidad,
 }; // la posición real vive ahí, no en este archivo
 use crate::hex_grid::{HexCoord, TipoTerreno}; // coordenadas cúbicas (q, r, s) y su conversión a píxel
+use crate::pathfinding_system::calcular_ruta_hexagonal;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow; // `Transform` y cia. ya vienen en el prelude
-
+use std::collections::HashSet;
 /// Radio del hexágono en píxeles, medido de centro a vértice (**circunradio**).
 /// De él dependen las dos medidas que tienen que cuadrar:
 ///   * el tamaño del dibujo (`RegularPolygon::new`), y
@@ -29,6 +30,10 @@ pub struct CasillaVisual;
 #[derive(Component)]
 pub struct IndicadorRango;
 
+// Componente marcador para los puntos visuales que dibujan la ruta A*
+#[derive(Component)]
+pub struct IndicadorRuta;
+
 /// Recurso con la casilla que el ratón tiene **debajo en el último clic**.
 /// Lo escribe `detectar_clic_tablero` y lo leerán los sistemas que ejecutan
 /// órdenes (paso 007: `mover_unidad_con_raton`); mientras no se pulse nada
@@ -38,6 +43,11 @@ pub struct IndicadorRango;
 /// no se puede comprobar en un test: el recurso es el contrato observable.
 #[derive(Resource, Default)]
 pub struct CasillaBajoCursor(pub Option<HexCoord>);
+
+/// Recurso que guarda la coordena hexagona actual bajo el cursor del ratón
+
+#[derive(Resource, Default, Debug, PartialEq, Eq)]
+pub struct HexagonHoverActual(pub Option<HexCoord>);
 
 //
 // 1. Sistema de arranque: pintar el suelo (Startup)
@@ -304,10 +314,118 @@ pub fn actualizar_indicadores_rango(
     }
 }
 
+/// Sistema Update: Rastrea el cursor y previsualiza la ruta A* antes de hacer
+pub fn actualizar_previsualizacion_ruta(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<ColorMaterial>>,
+    windows: Query<&Window>,
+    camera_q: Query<(&Camera, &GlobalTransform)>,
+    mut hover_actual: ResMut<HexagonHoverActual>,
+    q_ruta_vieja: Query<Entity, With<IndicadorRuta>>,
+    q_unidades: Query<(Entity, &PosicionHex, &PuntosAccion, &PerfilCombate)>,
+    cola: Res<ColaIniciativa>,
+    tablero: Res<TableroTactico>,
+    entorno: Res<EntornoBatalla>,
+) {
+    // 1. Obtenemos la posición del curos en la ventana
+
+    let Ok(window) = windows.single() else {
+        return;
+    };
+    let Some(cursor_pos) = window.cursor_position() else {
+        return;
+    };
+    let Ok((camera, camera_transform)) = camera_q.single() else {
+        return;
+    };
+
+    // Convertimos pixeles de pantalla a coordenadas del mundo 2D y luego a HexCoord
+    let Ok(world_pos) = camera.viewport_to_world_2d(camera_transform, cursor_pos) else {
+        return;
+    };
+
+    let hex_bajo_raton = HexCoord::desde_pixel(world_pos, RADIO_HEXAGONO);
+
+    let nuevo_hover = if tablero.casillas.contains_key(&hex_bajo_raton) {
+        Some(hex_bajo_raton)
+    } else {
+        None
+    };
+
+    // Optimización: Si el ratón sigue en el mismo hexagono y la cola no cambio
+    if hover_actual.0 == nuevo_hover && !cola.is_changed() {
+        return;
+    }
+    hover_actual.0 = nuevo_hover;
+
+    // 2. Limpiamos los puntos de ruta del hexagono anterior
+
+    for entidad in q_ruta_vieja.iter() {
+        commands.entity(entidad).despawn();
+    }
+
+    let Some(destino) = nuevo_hover else {
+        return;
+    };
+    if cola.orden_unidades.is_empty() {
+        return;
+    }
+
+    let entidad_activa = cola.orden_unidades[cola.indice_actual];
+    let Ok((_, pos_actual, pa, perfil_activo)) = q_unidades.get(entidad_activa) else {
+        return;
+    };
+
+    // Si es turno de la IA o el cursor está sobre la propia unidad, no dibujamos ruta
+    if !perfil_activo.bando_jugador || destino == pos_actual.0 {
+        return;
+    }
+
+    // 3. Recopilamos casillas ocupadas por otras unidades
+    let mut ocupadas = HashSet::new();
+    for (ent, pos, _, _) in q_unidades.iter() {
+        if ent != entidad_activa {
+            ocupadas.insert(pos.0);
+        }
+    }
+
+    // 4. Calculamos la ruta con A* y dibujamos los marcadores
+    if let Some((ruta, coste_pa)) =
+        calcular_ruta_hexagonal(pos_actual.0, destino, &tablero, &entorno, &ocupadas)
+    {
+        // Verde brillante si alcanza con los PA actuales; Naranja si falta energia
+        let color_ruta = if pa.actuales >= coste_pa {
+            materials.add(Color::srgba(0.2, 0.95, 0.45, 0.80))
+        } else {
+            materials.add(Color::srgba(0.95, 0.55, 0.15, 0.70))
+        };
+
+        let punto_paso = meshes.add(Circle::new(RADIO_HEXAGONO * 0.18));
+        let punto_meta = meshes.add(Circle::new(RADIO_HEXAGONO * 0.28));
+
+        // Saltamos el indice 0: es la casilla donde ya esta parada la unidad
+        for (i, paso) in ruta.iter().enumerate().skip(1) {
+            let pixel = paso.a_pixel(RADIO_HEXAGONO);
+            let malla = if i == ruta.len() - 1 {
+                punto_meta.clone() // El destino final lleva un circulo un poco mas grande
+            } else {
+                punto_paso.clone()
+            };
+
+            commands.spawn((
+                IndicadorRuta,
+                Mesh2d(malla),
+                MeshMaterial2d(color_ruta.clone()),
+                Transform::from_xyz(pixel.x, pixel.y, 6.0), // Capa 6: encima de los anillos cian
+            ));
+        }
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::environment_system::MomentoDia;
+    use crate::environment_system::{ClimaActual, MomentoDia};
     use bevy::MinimalPlugins;
 
     // ---- Andamiaje de test ----------------------------------------------------
@@ -1488,9 +1606,7 @@ mod tests {
         assert_eq!(antes.len(), 6, "la unidad activa rodea sus 6 vecinos");
 
         // El disparador del test: SOLO cambia el entorno (ni unidades, ni cola).
-        app.world_mut()
-            .resource_mut::<EntornoBatalla>()
-            .momento = MomentoDia::Noche;
+        app.world_mut().resource_mut::<EntornoBatalla>().momento = MomentoDia::Noche;
         app.update(); // fotograma 2: la guarda se dispara por `entorno.is_changed()`
 
         let despues = entidades_anillos(&mut app);
@@ -1532,9 +1648,7 @@ mod tests {
     fn de_noche_el_anillo_rojo_se_recorta_al_rango_efectivo() {
         let mut app = app_indicadores();
         // Noche ANTES del primer update: el sistema pinta con el entorno ya caído.
-        app.world_mut()
-            .resource_mut::<EntornoBatalla>()
-            .momento = MomentoDia::Noche;
+        app.world_mut().resource_mut::<EntornoBatalla>().momento = MomentoDia::Noche;
         unidad_en_con_rango(&mut app, HexCoord::new(0, 1), 2, 2); // arquero: rango 2
         ficha_en(&mut app, HexCoord::new(2, 0), 2, false); // enemiga a distancia 2
 
@@ -1553,5 +1667,385 @@ mod tests {
                 .any(|t| casi_iguales(t.x, enemiga.x) && casi_iguales(t.y, enemiga.y)),
             "la casilla de la enemiga queda sin anillo: fuera del alcance efectivo"
         );
+    }
+
+    // ---- Bloque 5: `actualizar_previsualizacion_ruta` (Update) ----------------
+    //
+    // Docs 020/021: la ruta A* bajo el cursor. El sistema rastrea `Window` →
+    // `desde_pixel` → `TableroTactico.casillas`, guarda el hover en
+    // `HexagonHoverActual` y, al cambiar, borra los `IndicadorRuta` viejos y pinta
+    // un circulo por paso de `calcular_ruta_hexagonal` (esquivando ocupadas):
+    // VERDE si los PA alcanzan el coste, NARANJA si no. Las salidas limpias (sin
+    // ventana, cursor fuera, sin camara, hover None, cola vacia, turno de la IA,
+    // propia casilla, ruta `None`) son el contrato de este bloque; el early-return
+    // de optimizacion se fija con el test del segundo frame.
+    //
+    // El gap de redibujado al cambiar PA (el color queda obsoleto hasta mover el
+    // cursor) es diseño del WIP: estos tests nunca cambian PA entre dos `update()`
+    // con el mismo cursor y la bateria lo documenta en «Que NO cubre».
+
+    /// App con la previsualizacion montada sobre un tablero **vacio** (ninguna
+    /// casilla logica): los tests que necesitan rejilla la registran a mano con
+    /// `con_casilla_logica` o arrancan `preview_con_tablero_3x3`.
+    fn app_preview() -> App {
+        let mut app = app_render();
+        app.init_resource::<ColaIniciativa>()
+            .init_resource::<EntornoBatalla>()
+            .init_resource::<HexagonHoverActual>()
+            .add_systems(Update, actualizar_previsualizacion_ruta);
+        app
+    }
+
+    /// Igual que `tablero_listo` pero con el sistema de previsualizacion ya
+    /// montado: el Startup rellena el 3x3 logico (`(0,1) = Montana`) y el primer
+    /// `update()` lo deja listo (sin ventana, el sistema sale limpio).
+    fn preview_con_tablero_3x3() -> App {
+        let mut app = app_preview();
+        app.add_systems(Startup, dibujar_tablero_inicial);
+        app.update();
+        app
+    }
+
+    /// Registra una casilla en el mapa **logico** (`TableroTactico.casillas`): el
+    /// A* considera fuera de tablero lo no registrado, así que las rutas de prueba
+    /// necesitan toda su cadena dada de alta (mismo patron que `con_casilla` en la
+    /// bateria de `game_systems`).
+    fn con_casilla_logica(app: &mut App, coord: HexCoord, terreno: TipoTerreno) {
+        app.world_mut()
+            .resource_mut::<TableroTactico>()
+            .casillas
+            .insert(coord, terreno);
+    }
+
+    /// Mueve el cursor al **centro** de un hex: `a_pixel` da coordenadas de mundo
+    /// y la camara de prueba mapea `ventana = (640 + x, 360 - y)`.
+    fn cursor_en_hex(app: &mut App, coord: HexCoord) {
+        let pixel = coord.a_pixel(RADIO_HEXAGONO);
+        cursor_en(
+            app,
+            Some(Vec2::new(
+                ANCHO_VENTANA as f32 / 2.0 + pixel.x,
+                ALTO_VENTANA as f32 / 2.0 - pixel.y,
+            )),
+        );
+    }
+
+    /// Los puntos de ruta clasificados por color del material: `(verde, naranja)`.
+    /// Mismo patron que `anillos_por_color`: un tercer color es un error de test
+    /// (el sistema solo registra esos dos literales).
+    fn puntos_ruta_por_color(app: &mut App) -> (Vec<Vec3>, Vec<Vec3>) {
+        const VERDE: Color = Color::srgba(0.2, 0.95, 0.45, 0.80);
+        const NARANJA: Color = Color::srgba(0.95, 0.55, 0.15, 0.70);
+        let mut query =
+            app.world_mut()
+                .query::<(&IndicadorRuta, &Transform, &MeshMaterial2d<ColorMaterial>)>();
+        let mut verde = vec![];
+        let mut naranja = vec![];
+        for (_, transform, material) in query.iter(app.world()) {
+            let color = app
+                .world()
+                .resource::<Assets<ColorMaterial>>()
+                .get(material.0.id())
+                .expect("material registrado")
+                .color;
+            if color == VERDE {
+                verde.push(transform.translation);
+            } else if color == NARANJA {
+                naranja.push(transform.translation);
+            } else {
+                panic!("punto de ruta de un color inesperado: {color:?}");
+            }
+        }
+        (verde, naranja)
+    }
+
+    /// La casilla bajo el cursor segun el recurso observable del sistema.
+    fn hover(app: &App) -> Option<HexCoord> {
+        app.world().resource::<HexagonHoverActual>().0
+    }
+
+    /// Camino feliz: cursor sobre `(2,0)` desde la activa en `(0,0)` (coste 2 en
+    /// llanura, PA de sobra). Nacen los puntos de los DOS pasos entrados (el
+    /// indice 0 —la casilla propia— se salta), en verde, en la capa Z=6 y con el
+    /// hover registrado.
+    #[test]
+    fn cursor_sobre_casilla_valida_pinta_la_ruta() {
+        let mut app = preview_con_tablero_3x3();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::ZERO);
+        unidad_en(&mut app, HexCoord::new(0, 0), 3);
+        cursor_en_hex(&mut app, HexCoord::new(2, 0));
+
+        app.update();
+
+        let (verde, naranja) = puntos_ruta_por_color(&mut app);
+        assert!(naranja.is_empty(), "con PA de sobra la ruta es verde");
+        assert_eq!(verde.len(), 2, "la ruta pinta los pasos entrados, no el origen");
+        let esperado = [HexCoord::new(1, 0), HexCoord::new(2, 0)];
+        for casilla in esperado {
+            let pixel = casilla.a_pixel(RADIO_HEXAGONO);
+            assert!(
+                verde.iter().any(|t| casi_iguales(t.x, pixel.x)
+                    && casi_iguales(t.y, pixel.y)),
+                "falta el punto de ruta en {:?}: {verde:?}",
+                casilla
+            );
+        }
+        let mut query = app.world_mut().query::<&Transform>();
+        for t in query.iter(app.world()) {
+            // Solo interesa la capa de los puntos de ruta: los de casilla van en Z=0
+            if t.translation.z > 0.5 {
+                assert_eq!(t.translation.z, 6.0, "la ruta va encima de los anillos cian");
+            }
+        }
+        assert_eq!(hover(&app), Some(HexCoord::new(2, 0)));
+    }
+
+    /// Misma ruta (coste 2) con PA 1: la previsualizacion NO esconde el camino,
+    /// lo pinta en naranja para avisar de que no alcanza.
+    #[test]
+    fn ruta_cara_con_pacos_de_menos_se_pinta_en_naranja() {
+        let mut app = preview_con_tablero_3x3();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::ZERO);
+        unidad_en(&mut app, HexCoord::new(0, 0), 1);
+        cursor_en_hex(&mut app, HexCoord::new(2, 0));
+
+        app.update();
+
+        let (verde, naranja) = puntos_ruta_por_color(&mut app);
+        assert!(verde.is_empty(), "sin PA suficiente no hay verde");
+        assert_eq!(naranja.len(), 2, "la ruta sigue visible, en naranja");
+    }
+
+    /// Casilla sin registrar en `TableroTactico`: hover `None` y nada que pintar
+    /// (el cursor puede estar sobre cualquier parte de la ventana).
+    #[test]
+    fn cursor_fuera_del_tablero_no_pinta_nada() {
+        let mut app = preview_con_tablero_3x3();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::ZERO);
+        unidad_en(&mut app, HexCoord::new(0, 0), 3);
+        cursor_en(&mut app, Some(Vec2::new(100.0, 100.0))); // mundo (-540, 260): fuera del 3x3
+
+        app.update();
+
+        let (verde, naranja) = puntos_ruta_por_color(&mut app);
+        assert!(verde.is_empty() && naranja.is_empty(), "fuera del mapa no hay ruta");
+        assert_eq!(hover(&app), None, "el hover se queda en None");
+    }
+
+    /// Cursor sobre la casilla de la propia activa: el sistema lo detecta
+    /// (`destino == pos_actual`) y no traza ruta — pero el hover SI se registra.
+    #[test]
+    fn cursor_sobre_la_propia_unidad_no_pinta() {
+        let mut app = preview_con_tablero_3x3();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::ZERO);
+        unidad_en(&mut app, HexCoord::new(0, 0), 3);
+        cursor_en_hex(&mut app, HexCoord::new(0, 0));
+
+        app.update();
+
+        let (verde, naranja) = puntos_ruta_por_color(&mut app);
+        assert!(verde.is_empty() && naranja.is_empty(), "la propia casilla no tiene ruta");
+        assert_eq!(hover(&app), Some(HexCoord::new(0, 0)));
+    }
+
+    /// En turno de la IA no hay ruta que previsualizar: la activa con
+    /// `bando_jugador = false` corta la dibujo aunque el cursor este en buen sitio.
+    #[test]
+    fn turno_de_la_ia_no_pinta_ruta() {
+        let mut app = preview_con_tablero_3x3();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::ZERO);
+        let ia = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(HexCoord::new(0, 0)),
+                PuntosAccion {
+                    actuales: 3,
+                    maximos: 3,
+                },
+                perfil_con_rango(false, 1),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![ia];
+        cursor_en_hex(&mut app, HexCoord::new(2, 0));
+
+        app.update();
+
+        let (verde, naranja) = puntos_ruta_por_color(&mut app);
+        assert!(
+            verde.is_empty() && naranja.is_empty(),
+            "el turno de la IA no pinta ruta del jugador"
+        );
+    }
+
+    /// Cola de iniciativa vacia: el sistema sale limpio despues de registrar el
+    /// hover (ni panic por indexar `orden_unidades` vacia).
+    #[test]
+    fn cola_vacia_no_pinta_ni_panica() {
+        let mut app = preview_con_tablero_3x3();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::ZERO);
+        cursor_en_hex(&mut app, HexCoord::new(2, 0)); // sin unidades: la cola sigue vacia
+
+        app.update();
+
+        let (verde, naranja) = puntos_ruta_por_color(&mut app);
+        assert!(verde.is_empty() && naranja.is_empty(), "sin unidad activa no hay ruta");
+    }
+
+    /// Destino existente pero sin camino (falta la casilla intermedia): el A*
+    /// devuelve `None` y no se pinta nada — el `Option` se maneja sin `unwrap`.
+    #[test]
+    fn destino_inalcanzable_no_pinta() {
+        let mut app = app_preview();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::ZERO);
+        con_casilla_logica(&mut app, HexCoord::new(0, 0), TipoTerreno::Llanura);
+        con_casilla_logica(&mut app, HexCoord::new(2, 0), TipoTerreno::Llanura); // (1,0) sin registrar
+        unidad_en(&mut app, HexCoord::new(0, 0), 3);
+        cursor_en_hex(&mut app, HexCoord::new(2, 0));
+
+        app.update();
+
+        let (verde, naranja) = puntos_ruta_por_color(&mut app);
+        assert!(verde.is_empty() && naranja.is_empty(), "sin camino no hay ruta");
+        assert_eq!(hover(&app), Some(HexCoord::new(2, 0)), "el hover si se registra");
+    }
+
+    /// Aliada ocupando el unico corredor `(1,0)`: la ruta esquiva por
+    /// `(0,1)`[Montana] → `(1,1)` → `(2,0)` y paga 1+2+1 = 4 PA (con PA 6 sale
+    /// verde). Los ocupadas son las mismas que consume `sistema_movimiento_tactico`.
+    #[test]
+    fn aliado_bloquea_y_la_ruta_rodea() {
+        let mut app = preview_con_tablero_3x3();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::ZERO);
+        unidad_en(&mut app, HexCoord::new(0, 0), 6);
+        ficha_en(&mut app, HexCoord::new(1, 0), 2, true); // la aliada corta el directo
+        cursor_en_hex(&mut app, HexCoord::new(2, 0));
+
+        app.update();
+
+        let (verde, naranja) = puntos_ruta_por_color(&mut app);
+        assert!(naranja.is_empty(), "PA 6 >= coste 4 del rodeo: verde");
+        assert_eq!(verde.len(), 3, "el rodeo pinta sus tres pasos entrados");
+        let rodeo = [HexCoord::new(0, 1), HexCoord::new(1, 1), HexCoord::new(2, 0)];
+        for casilla in rodeo {
+            let pixel = casilla.a_pixel(RADIO_HEXAGONO);
+            assert!(
+                verde.iter().any(|t| casi_iguales(t.x, pixel.x)
+                    && casi_iguales(t.y, pixel.y)),
+                "falta el punto del rodeo en {:?}: {verde:?}",
+                casilla
+            );
+        }
+    }
+
+    /// Al mover el cursor de `(2,0)` a `(1,0)` los puntos viejos se despawnean y
+    /// nacen los del nuevo hover: la previsualizacion no acumula fantasma.
+    #[test]
+    fn mover_el_cursor_redibuja_la_ruta() {
+        let mut app = preview_con_tablero_3x3();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::ZERO);
+        unidad_en(&mut app, HexCoord::new(0, 0), 3);
+        cursor_en_hex(&mut app, HexCoord::new(2, 0));
+        app.update();
+        assert_eq!(puntos_ruta_por_color(&mut app).0.len(), 2);
+
+        cursor_en_hex(&mut app, HexCoord::new(1, 0));
+        app.update();
+
+        let (verde, naranja) = puntos_ruta_por_color(&mut app);
+        assert!(naranja.is_empty());
+        assert_eq!(verde.len(), 1, "la ruta corta tiene un solo paso entrado");
+        let pixel = HexCoord::new(1, 0).a_pixel(RADIO_HEXAGONO);
+        assert!(
+            verde.iter().any(|t| casi_iguales(t.x, pixel.x) && casi_iguales(t.y, pixel.y)),
+            "el punto nuevo cae en (1,0): {verde:?}"
+        );
+        assert_eq!(hover(&app), Some(HexCoord::new(1, 0)));
+    }
+
+    /// El early-return de optimizacion: mismo hover y cola sin cambios → el
+    /// sistema no vuelve a dibujar (ni duplica los puntos del frame anterior).
+    #[test]
+    fn el_segundo_frame_sin_cambio_no_duplica() {
+        let mut app = preview_con_tablero_3x3();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::ZERO);
+        unidad_en(&mut app, HexCoord::new(0, 0), 3);
+        cursor_en_hex(&mut app, HexCoord::new(2, 0));
+
+        app.update();
+        app.update(); // mismo cursor, nada cambio: debe salir por la ruta rapida
+
+        let (verde, naranja) = puntos_ruta_por_color(&mut app);
+        assert!(naranja.is_empty());
+        assert_eq!(verde.len(), 2, "el segundo frame no duplica los puntos");
+    }
+
+    /// Las dos guardas de entrada mas basicas: sin ventana primaria no hay cursor
+    /// que leer, y con el cursor fuera (`None`) no hay mundo que convertir.
+    #[test]
+    fn sin_ventana_o_cursor_fuera_sale_limpio() {
+        // (a) Sin ventana: la unidad y la camara existen, el sistema sale limpio.
+        let mut app = preview_con_tablero_3x3();
+        con_camara(&mut app, Vec3::ZERO);
+        unidad_en(&mut app, HexCoord::new(0, 0), 3);
+        app.update();
+        let (verde, naranja) = puntos_ruta_por_color(&mut app);
+        assert!(verde.is_empty() && naranja.is_empty(), "sin ventana no hay cursor");
+
+        // (b) Ventana sin cursor dentro: `cursor_position()` devuelve None.
+        let mut app = preview_con_tablero_3x3();
+        con_ventana(&mut app);
+        con_camara(&mut app, Vec3::ZERO);
+        unidad_en(&mut app, HexCoord::new(0, 0), 3);
+        cursor_en(&mut app, None);
+        app.update();
+        let (verde, naranja) = puntos_ruta_por_color(&mut app);
+        assert!(verde.is_empty() && naranja.is_empty(), "cursor fuera: nada que previsualizar");
+    }
+
+    /// El clima entra en el color de la previsualizacion: ruta por Bosque con PA
+    /// 3 — despejado cuesta 1+2 = 3 (verde, alcanzo justo) y bajo la lluvia
+    /// 1+3 = 4 (naranja, el barro la hace impagable). Mismo tablero, dos climas.
+    #[test]
+    fn el_clima_embarrado_cambia_el_color_de_la_ruta() {
+        for (clima, esperado_verde) in [
+            (ClimaActual::Despejado, true),  // coste 3 <= PA 3
+            (ClimaActual::Lluvia, false),    // coste 4 > PA 3: naranja
+        ] {
+            let mut app = app_preview();
+            app.world_mut().resource_mut::<EntornoBatalla>().clima = clima;
+            con_ventana(&mut app);
+            con_camara(&mut app, Vec3::ZERO);
+            con_casilla_logica(&mut app, HexCoord::new(0, 0), TipoTerreno::Llanura);
+            con_casilla_logica(&mut app, HexCoord::new(1, 0), TipoTerreno::Bosque);
+            con_casilla_logica(&mut app, HexCoord::new(2, 0), TipoTerreno::Llanura);
+            unidad_en(&mut app, HexCoord::new(0, 0), 3);
+            cursor_en_hex(&mut app, HexCoord::new(2, 0));
+
+            app.update();
+
+            let (verde, naranja) = puntos_ruta_por_color(&mut app);
+            assert_eq!(
+                verde.is_empty(),
+                !esperado_verde,
+                "con {clima:?} el color de la ruta debe ser {} (verde={}, naranja={})",
+                if esperado_verde { "verde" } else { "naranja" },
+                verde.len(),
+                naranja.len()
+            );
+            assert_eq!(verde.len() + naranja.len(), 2, "la ruta se pinta con {clima:?}");
+        }
     }
 }

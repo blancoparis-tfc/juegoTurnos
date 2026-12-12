@@ -1,0 +1,21 @@
+<svg viewBox="0 0 470 285" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="470" height="285" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Sin ventana o cursor fuera: limpio</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Las dos guardas de entrada del sistema (las mismas del bloque 3)</text>
+<rect x="20" y="70" width="200" height="105" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="120.0" y="92.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">(a) sin ventana primaria</text>
+<text x="120.0" y="112.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">windows.single() falla</text>
+<text x="120.0" y="130.0" font-size="10" fill="#38bdf8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">→ salida limpia</text>
+<text x="120.0" y="152.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">0 puntos</text>
+<rect x="250" y="70" width="200" height="105" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="350.0" y="92.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">(b) cursor fuera (None)</text>
+<text x="350.0" y="112.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">cursor_position() = None</text>
+<text x="350.0" y="130.0" font-size="10" fill="#38bdf8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">→ sin mundo que convertir</text>
+<text x="350.0" y="152.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">0 puntos</text>
+<rect x="20" y="195" width="420" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26.0" y="207.0" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ASERCIONES</text>
+<text x="34.0" y="225.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">sub-App (a): sin ventana → 0 puntos</text>
+<text x="34.0" y="241.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">sub-App (b): cursor None → 0 puntos // sin panic</text>
+<text x="16.0" y="257.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">test: sin_ventana_o_cursor_fuera_sale_limpio</text>
+<text x="16.0" y="271.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">render_system.rs · bloque 5 (previsualización de ruta, docs 020/021)</text>
+</svg>

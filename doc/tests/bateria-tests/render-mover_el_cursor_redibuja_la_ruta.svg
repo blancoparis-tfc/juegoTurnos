@@ -1,0 +1,43 @@
+<svg viewBox="0 0 470 305" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="470" height="305" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Mover el cursor redibuja la ruta</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Borrar y volver a pintar: sin fantasma acumulado al pasear el ratón</text>
+<polygon transform="translate(70.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(96.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(122.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(57.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(83.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<text x="83.0" y="140.0" font-size="8" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">2</text>
+<polygon transform="translate(109.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(44.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(70.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(96.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polyline points="70.0,150.0 96.0,150.0 122.0,150.0" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="96.0" cy="150.0" r="4.5" fill="#4ade80"/>
+<circle cx="122.0" cy="150.0" r="6" fill="#4ade80"/>
+<circle cx="70.0" cy="150.0" r="7" fill="#38bdf8"/><text x="70.0" y="153.6" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">I</text>
+<text x="70.0" y="195.0" font-size="8" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">frame 1: cursor en (2,0)</text>
+<polygon transform="translate(210.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(236.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(262.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(197.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(223.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<text x="223.0" y="140.0" font-size="8" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">2</text>
+<polygon transform="translate(249.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(184.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(210.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(236.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polyline points="210.0,150.0 236.0,150.0" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="236.0" cy="150.0" r="4.5" fill="#4ade80"/>
+<circle cx="210.0" cy="150.0" r="7" fill="#38bdf8"/><text x="210.0" y="153.6" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">I</text>
+<path d="M 244.0 130.0 l 0 14 l 3.5 -3.5 l 2.5 5.5 l 2.5 -1.2 l -2.5 -5.5 l 5 -0.8 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="0.8"/>
+<text x="210.0" y="195.0" font-size="8" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">frame 2: cursor en (1,0)</text>
+<text x="160.0" y="120.0" font-size="16" fill="#f8fafc" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">→</text>
+<text x="160.0" y="140.0" font-size="9" fill="#f87171" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">despawn</text>
+<rect x="20" y="215" width="430" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26.0" y="227.0" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ASERCIONES</text>
+<text x="34.0" y="245.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">frame 1: 2 puntos en (2,0) // frame 2: 1 punto en (1,0)</text>
+<text x="34.0" y="261.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">los puntos viejos se despawnean // hover == Some((1,0))</text>
+<text x="16.0" y="277.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">test: mover_el_cursor_redibuja_la_ruta</text>
+<text x="16.0" y="291.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">render_system.rs · bloque 5 (previsualización de ruta, docs 020/021)</text>
+</svg>

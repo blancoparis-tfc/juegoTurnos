@@ -30,8 +30,10 @@ use crate::game_systems::limpiar_cola_iniciativa;
 use crate::game_systems::sistema_economia_ronda;
 use crate::game_systems::sistema_movimiento_tactico;
 use crate::game_systems::{EconomiaUnidad, Estadisticas, PuntosAccion, Unidad};
+use crate::render_system::HexagonHoverActual;
 use crate::render_system::RADIO_HEXAGONO;
 use crate::render_system::actualizar_indicadores_rango;
+use crate::render_system::actualizar_previsualizacion_ruta;
 use crate::render_system::detectar_clic_tablero;
 use crate::render_system::dibujar_tablero_inicial;
 use crate::render_system::sincronizar_visuales_unidades;
@@ -66,6 +68,7 @@ fn main() {
         .init_resource::<TableroTactico>() // <-- Nuevo recurso del mapa
         .init_resource::<EntornoBatalla>() // <-- Estado ambiental que lee procesar_combate (lluvia/terreno)
         .init_resource::<DatosCampana>()
+        .init_resource::<HexagonHoverActual>()
         .add_message::<EventoGuardarCampana>()
         .add_message::<EventoCargarCampana>()
         .add_message::<EventoAtaque>()
@@ -98,6 +101,7 @@ fn main() {
                 gestionar_bajas,
                 sincronizar_visuales_unidades,
                 actualizar_indicadores_rango,
+                actualizar_previsualizacion_ruta,
                 actualizar_entorno_ronda,
                 detectar_input_guardado,
                 sistema_guardar_campana,
