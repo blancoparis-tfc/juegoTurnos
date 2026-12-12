@@ -7,7 +7,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 ## 📋 Estructura Básica
 
 - [x] Crear estructura de proyecto Rust con Bevy
-- [x] Configurar `Cargo.toml` con dependencias principales — Bevy `0.20.1` (fija), `pathfinding 4.11`, `serde 1.0` + `ron 0.8`, `tracing`
+- [x] Configurar `Cargo.toml` con dependencias principales — Bevy `0.20.1` (fija), `pathfinding 4.17.0`, `serde 1.0` + `ron 0.8`, `tracing`
 - [x] Implementar sistema de coordenadas hexagonales (q, r, s)
 - [x] Documentar invariante matemático q + r + s = 0 (ver `src/hex_grid.rs`)
 
@@ -80,7 +80,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 ## 🔍 Pathfinding y Lógica de Juego
 
 ### Algoritmos de Ruta
-- [x] Añadir dependencia `pathfinding` (4.11 en `Cargo.toml`)
+- [x] Añadir dependencia `pathfinding` (4.17.0 en `Cargo.toml`)
 - [ ] Implementar búsqueda A* para movimiento hexagonal — la dependencia está declarada pero **no se usa aún** en `src/` → 2026-11-30 (docs 020–021)
 - [ ] Crear sistema de obstáculos dinámicos
 - [ ] Añadir soporte para costos variables por terreno

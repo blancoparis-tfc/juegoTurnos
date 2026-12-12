@@ -19,7 +19,7 @@ Verifica que la librería `pathfinding` esté incluida en tu `Cargo.toml`:
 
 ```toml
 [dependencies]
-pathfinding = "4.11"
+pathfinding = "4.17.0"
 ```
 
 Además, el algoritmo A\* guarda coordenadas en tablas hash internas para recordar las casillas visitadas. Asegúrate de que `HexCoord` en `src/hex_grid.rs` derive `Hash` y `Eq`:

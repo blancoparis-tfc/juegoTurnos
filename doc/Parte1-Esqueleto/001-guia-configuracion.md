@@ -27,7 +27,7 @@ edition = "2024"
 
 [dependencies]
 bevy = "0.20.1"
-pathfinding = "4.11"
+pathfinding = "4.17.0"
 serde = { version = "1.0", features = ["derive"] }
 ron = "0.8"
 

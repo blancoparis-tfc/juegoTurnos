@@ -2,7 +2,7 @@
 
 > Pasos de origen: 020 (A*), 023 (IA enemiga), 022 (mapa que explora la IA), 042 (la IA también anima sus rutas)
 
-⚠️ Ninguna de estas mecánicas está implementada todavía (📝); el crate `pathfinding = 4.11` ya está en `Cargo.toml` ✅.
+⚠️ Ninguna de estas mecánicas está implementada todavía (📝); el crate `pathfinding = 4.17.0` ya está en `Cargo.toml` ✅.
 
 ## 🧭 Pathfinding A* (020)
 
