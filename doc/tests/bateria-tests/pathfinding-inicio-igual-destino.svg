@@ -1,0 +1,35 @@
+<svg viewBox="0 0 460 270" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="270" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">inicio == destino: ruta trivial, 0 PA</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">astar comprueba success sobre el inicio: devuelve [p] con coste 0</text>
+<polygon transform="translate(68.0,120.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(81.0,97.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(94.0,75.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(81.0,142.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(94.0,120.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(107.0,97.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(120.0,75.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(94.0,165.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(107.0,142.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(120.0,120.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(133.0,97.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(146.0,75.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(120.0,165.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(133.0,142.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(146.0,120.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(159.0,97.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(146.0,165.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(159.0,142.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(172.0,120.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(120.0,120.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#4ade80" stroke-width="2.5"/>
+<circle cx="120.0" cy="120.0" r="10" fill="#38bdf8"/><text x="120.0" y="122.8" font-size="7" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">I=D</text>
+<text x="215.0" y="100.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">p = (0,0) ya está en la meta</text>
+<text x="215.0" y="120.0" font-size="10" fill="#38bdf8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">la ruta es solo [p]</text>
+<text x="215.0" y="140.0" font-size="10" fill="#4ade80" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">sin pasos ⇒ coste 0</text>
+<rect x="20" y="180" width="420" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26.0" y="192.0" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ASERCIONES</text>
+<text x="34.0" y="210.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">ruta == [p]</text>
+<text x="34.0" y="226.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">coste == 0</text>
+<text x="16.0" y="242.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">test: inicio_igual_a_destino_es_coste_cero</text>
+<text x="16.0" y="256.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">pathfinding_system.rs · bloque 2 (rutas básicas)</text>
+</svg>

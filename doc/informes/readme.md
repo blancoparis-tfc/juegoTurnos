@@ -9,3 +9,4 @@ verificación y el informe enlaza a él.
 | Informe | Fecha | Estado |
 |---|---|---|
 | [2026-12-08-revision-codigo.md](2026-12-08-revision-codigo.md) | 2026-12-08 | 📝 En análisis — no ejecutar de momento |
+| [../Parte1-Esqueleto/2026-12-12-informe-mejoras.md](../Parte1-Esqueleto/2026-12-12-informe-mejoras.md) (alojado en la carpeta de la Parte 1 a petición del humano) | 2026-12-12 | 📝 En análisis — no ejecutar de momento |

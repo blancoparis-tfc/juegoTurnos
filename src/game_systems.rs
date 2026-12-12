@@ -1,7 +1,9 @@
 use crate::combat_system::{EventoAtaque, EventoUnidadEliminada, PerfilCombate};
 use crate::environment_system::EntornoBatalla;
 use crate::hex_grid::{HexCoord, TipoTerreno}; // crate:: empieza desde la raíz del proyecto; hex_grid es el módulo donde definimos HexCoord y TipoTerreno
+use crate::pathfinding_system::calcular_ruta_hexagonal;
 use bevy::{platform::collections::HashMap, prelude::*};
+use std::collections::HashSet;
 
 /*
  * 1. COMPONENTES (Estructuras de Datos)
@@ -129,9 +131,10 @@ pub fn calcular_linea_de_tiempo(
 ///      - **CASO A, enemigo**: `distancia ≤ rango_ataque` de la activa y ≥ 1 PA
 ///        → no se mueve, se gasta 1 PA y se emite `EventoAtaque` (lo consume
 ///        `procesar_combate`);
-///      - **CASO B, casilla vacía**: el caminar sigue siendo paso a paso
-///        (`distancia == 1`: el rango abre el ataque, no el movimiento) y ≥ 1 PA
-///        → se mueve y se gasta 1 PA;
+///      - **CASO B, casilla vacía**: ruta A* de un clic (`calcular_ruta_hexagonal`,
+///        doc 020) esquivando las casillas ocupadas: si `pa.actuales >= coste` → salta
+///        al destino y gasta el coste en PA (🧭); si no hay PA suficiente → no se mueve
+///        (🚫); si no hay camino → no se mueve (⛔);
 ///      - **CASO C, aliado**: no se mueve y **no** se gasta PA.
 ///
 /// Requiere que `calcular_linea_de_tiempo` haya corrido **antes** (regla de
@@ -243,32 +246,47 @@ pub fn sistema_movimiento_tactico(
                     });
                 }
             }
-            // CASO B: Casilla vacía -> el movimiento paso a paso sigue requiriendo
-            // distancia == 1 (el rango abre el ataque a distancia, no el caminar).
+            // CASO B: casilla vacía -> ruta óptima con A* (doc 020), esquivando ocupadas
             None => {
-                if distancia != 1 {
-                    tracing::warn!(
-                        "⚠️ Solo puedes caminar a casillas adyacentes (Distancia: {})",
-                        distancia
-                    );
-                    continue;
-                }
-                // Mismo patrón que el CASO A: `get_mut` devuelve `Result` (la entidad
-                // puede ya no existir) y sin PA no se hace nada.
-                if let Ok((_, mut posicion, mut pa, _)) = query_unidades.get_mut(entidad_activa) {
-                    if pa.actuales < 1 {
-                        tracing::info!(
-                            "🚫 ¡Sin Puntos de Acción! Pulsa Espacio para terminar turno."
-                        );
-                        continue;
+                // Recopilamos todas las casillas ocupas por otras unidades como obstáculos
+                let mut ocupadas = HashSet::new();
+                for (ent, pos, _, _) in query_unidades.iter() {
+                    if ent != entidad_activa {
+                        ocupadas.insert(pos.0);
                     }
-                    posicion.0 = evento.destino;
-                    pa.actuales -= 1;
-                    tracing::info!(
-                        "🏃 Unidad movida a {:?}. PA restantes: {}",
-                        posicion.0,
-                        pa.actuales
-                    );
+                }
+                // Ejecutamos A*
+                match calcular_ruta_hexagonal(origen, evento.destino, &tablero, &entorno, &ocupadas)
+                {
+                    Some((ruta, coste_pa)) => {
+                        if let Ok((_, mut posicion, mut pa, _)) =
+                            query_unidades.get_mut(entidad_activa)
+                        {
+                            if pa.actuales >= coste_pa {
+                                posicion.0 = evento.destino;
+                                pa.actuales -= coste_pa;
+                                tracing::info!(
+                                    "🧭 Ruta A* ejecutada ({} pasos): {:?} | Coste: {} PA | Restantes: {}",
+                                    ruta.len() - 1,
+                                    ruta,
+                                    coste_pa,
+                                    pa.actuales
+                                );
+                            } else {
+                                tracing::info!(
+                                    "🚫 Ruta válida ({} PA necesarios), pero solo tienes {} PA.",
+                                    coste_pa,
+                                    pa.actuales
+                                );
+                            }
+                        }
+                    }
+                    None => {
+                        tracing::info!(
+                            "⛔ No existe ningún camino posible hacia {:?}",
+                            evento.destino
+                        );
+                    }
                 }
             }
 
@@ -463,10 +481,16 @@ mod tests {
 
     /// Añade `casilla` al tablero de test como Llanura, para que el destino exista.
     fn con_casilla(app: &mut App, casilla: HexCoord) {
+        con_casilla_terreno(app, casilla, TipoTerreno::Llanura);
+    }
+
+    /// Variante de `con_casilla` con terreno a medida: el bloque 10 (movimiento A*)
+    /// necesita bosques/montañas/aguas para cobrar el coste real de la ruta.
+    fn con_casilla_terreno(app: &mut App, casilla: HexCoord, terreno: TipoTerreno) {
         app.world_mut()
             .resource_mut::<TableroTactico>()
             .casillas
-            .insert(casilla, TipoTerreno::Llanura);
+            .insert(casilla, terreno);
     }
 
     /// Perfil de combate con alcance personalizado: el mismo andamiaje que `perfil`,
@@ -799,17 +823,197 @@ mod tests {
         assert_eq!(pa.actuales, 2, "la orden descartada no gasta PA");
     }
 
-    /// El 007: la casilla sí existe en el mapa pero no es vecina (distancia 2), así que
-    /// la orden cae por la rama del ⚠️. Mismo origen y mismos PA que después del update.
+    /// Doc 020: la casilla sí existe en el mapa pero no es vecina (distancia 2): la rama
+    /// ⚠️ del paso a paso desapareció — ahora A* traza la ruta y, con PA de sobra, la
+    /// activa salta al destino pagando 2 PA (1 por cada llanura entrado).
     #[test]
-    fn destino_no_adyacente_se_descarta() {
+    fn destino_no_adyacente_se_recorre_con_astar() {
         let mut app = app_base();
         app.add_systems(Update, (emisor_orden, sistema_movimiento_tactico).chain());
         let origen = HexCoord::new(-1, 3);
         let vecina = origen.obtener_vecino(0);
         let destino = vecina.obtener_vecino(0); // dos pasos en la misma direccion: distancia 2
-        con_casilla(&mut app, vecina);
-        con_casilla(&mut app, destino); // el limite que falla es la vecindad, no la existencia
+        con_casilla(&mut app, vecina); // la intermedia debe existir para que A* la pise
+        con_casilla(&mut app, destino);
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let unidad = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 4,
+                    maximos: 4,
+                },
+                perfil(true),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![unidad];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(unidad)
+            .expect("componente PosicionHex");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(unidad)
+            .expect("componente PuntosAccion");
+        assert_eq!(pos.0, destino, "A* reaches distance 2 with a single click");
+        assert_eq!(pa.actuales, 2, "and pays 1 PA per plain entered");
+    }
+
+    // ------------------------------------------------------------------
+    // Bloque 10 — Movimiento A* (doc 020): el CASO B cobra PA por terreno
+    // ------------------------------------------------------------------
+
+    /// Movimiento de varios pasos en un clic: la cadena de 3 llanuras cuesta 3 PA
+    /// (las entradas) y la unidad salta al destino —sin pasar por las intermedias—;
+    /// la animación paso a paso es el doc 042, todavía futuro.
+    #[test]
+    fn movimiento_a_distancia_varias_casillas_gasta_coste_total() {
+        let mut app = app_base();
+        app.add_systems(Update, (emisor_orden, sistema_movimiento_tactico).chain());
+        let origen = HexCoord::new(0, 0);
+        let destino = HexCoord::new(3, 0);
+        for q in 1..=3 {
+            con_casilla(&mut app, HexCoord::new(q, 0)); // la cadena completa, para que A* la pise
+        }
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let unidad = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 5,
+                    maximos: 5,
+                },
+                perfil(true),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![unidad];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(unidad)
+            .expect("componente PosicionHex");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(unidad)
+            .expect("componente PuntosAccion");
+        assert_eq!(pos.0, destino, "un clic cubre 3 casillas");
+        assert_eq!(pa.actuales, 2, "coste 3 = 3 entradas × 1 PA");
+    }
+
+    /// Terreno y clima entran en el coste del movimiento: la ruta por bosque paga
+    /// 2 PA despejado y 3 PA bajo la lluvia (barro, GDD 01); el sistema los hereda
+    /// de `calcular_ruta_hexagonal`.
+    #[test]
+    fn movimiento_cobra_el_terreno_y_el_clima() {
+        for (clima, restantes) in [
+            (ClimaActual::Despejado, 2), // bosque 2 + llanura 1 = 3; 5 - 3 = 2
+            (ClimaActual::Lluvia, 1),    // bosque embarrado 3 + 1 = 4; 5 - 4 = 1
+        ] {
+            let mut app = app_base();
+            app.world_mut().resource_mut::<EntornoBatalla>().clima = clima;
+            app.add_systems(Update, (emisor_orden, sistema_movimiento_tactico).chain());
+            let origen = HexCoord::new(0, 0);
+            let destino = HexCoord::new(2, 0);
+            con_casilla(&mut app, origen);
+            con_casilla_terreno(&mut app, HexCoord::new(1, 0), TipoTerreno::Bosque);
+            con_casilla(&mut app, destino);
+            app.world_mut().insert_resource(OrdenPendiente(destino));
+            let unidad = app
+                .world_mut()
+                .spawn((
+                    Unidad,
+                    PosicionHex(origen),
+                    PuntosAccion {
+                        actuales: 5,
+                        maximos: 5,
+                    },
+                    perfil(true),
+                ))
+                .id();
+            app.world_mut()
+                .resource_mut::<ColaIniciativa>()
+                .orden_unidades = vec![unidad];
+
+            app.update();
+
+            let pos = app
+                .world()
+                .get::<PosicionHex>(unidad)
+                .expect("componente PosicionHex");
+            let pa = app
+                .world()
+                .get::<PuntosAccion>(unidad)
+                .expect("componente PuntosAccion");
+            assert_eq!(pos.0, destino, "la ruta llega también con {clima:?}");
+            assert_eq!(pa.actuales, restantes, "bosque+llanura con {clima:?}");
+        }
+    }
+
+    /// Rama 🚫: ruta válida pero con PA de menos — la unidad se queda donde está y
+    /// los PA ni se tocan (el gasto no es parcial).
+    #[test]
+    fn pa_insuficientes_para_la_ruta_no_mueve() {
+        let mut app = app_base();
+        app.add_systems(Update, (emisor_orden, sistema_movimiento_tactico).chain());
+        let origen = HexCoord::new(0, 0);
+        let destino = HexCoord::new(2, 0);
+        con_casilla(&mut app, origen);
+        con_casilla(&mut app, HexCoord::new(1, 0)); // llanura: 1 PA
+        con_casilla_terreno(&mut app, destino, TipoTerreno::Montana); // +2 PA = 3 en total
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+        let unidad = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 5,
+                },
+                perfil(true),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![unidad];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(unidad)
+            .expect("componente PosicionHex");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(unidad)
+            .expect("componente PuntosAccion");
+        assert_eq!(pos.0, origen, "sin PA suficiente la ruta no se ejecuta");
+        assert_eq!(pa.actuales, 2, "y los PA se quedan intactos");
+    }
+
+    /// Rama ⛔: el destino existe en el tablero pero está aislado (ningún vecino
+    /// registrado): A* no encuentra camino y la orden se descarta sin gastar PA.
+    #[test]
+    fn destino_inalcanzable_no_mueve() {
+        let mut app = app_base();
+        app.add_systems(Update, (emisor_orden, sistema_movimiento_tactico).chain());
+        let origen = HexCoord::new(0, 0);
+        let destino = HexCoord::new(3, -3); // existe, pero nadie la conecta
+        con_casilla(&mut app, origen);
+        con_casilla(&mut app, destino);
         app.world_mut().insert_resource(OrdenPendiente(destino));
         let unidad = app
             .world_mut()
@@ -837,8 +1041,162 @@ mod tests {
             .world()
             .get::<PuntosAccion>(unidad)
             .expect("componente PuntosAccion");
-        assert_eq!(pos.0, origen, "solo se puede mover a una casilla vecina");
-        assert_eq!(pa.actuales, 2, "y la orden rechazada no gasta PA");
+        assert_eq!(pos.0, origen, "sin camino no hay movimiento");
+        assert_eq!(pa.actuales, 2, "y la orden ⛔ no gasta PA");
+    }
+
+    /// Aliado en el único corredor: el rodeo sería agua, así que la ruta es
+    /// imposible → ⛔, sin mover y sin gastar PA. Las ocupadas son la otra mitad
+    /// del «rodeo» del GDD 07.
+    #[test]
+    fn aliado_en_corredor_unico_aborta_con_none() {
+        let mut app = app_base();
+        app.add_systems(Update, (emisor_orden, sistema_movimiento_tactico).chain());
+        let origen = HexCoord::new(0, 0);
+        let destino = HexCoord::new(2, 0);
+        con_casilla(&mut app, origen);
+        con_casilla(&mut app, HexCoord::new(1, 0)); // corredor, lo pisa el aliado
+        con_casilla(&mut app, destino);
+        con_casilla_terreno(&mut app, HexCoord::new(1, -1), TipoTerreno::Agua); // sin rodeo
+        con_casilla_terreno(&mut app, HexCoord::new(2, -1), TipoTerreno::Agua);
+        let aliada = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(HexCoord::new(1, 0)),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(true),
+            ))
+            .id();
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 3,
+                    maximos: 3,
+                },
+                perfil(true),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![activa, aliada];
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(activa)
+            .expect("componente PosicionHex");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(activa)
+            .expect("componente PuntosAccion");
+        assert_eq!(pos.0, origen, "el aliado corta el único corredor");
+        assert_eq!(pa.actuales, 3, "y la orden ⛔ no gasta PA");
+    }
+
+    /// Mismo corredor, pero con rodeo transitable: A* esquiva al aliado por
+    /// `(1,-1)` y `(2,-1)` y paga 3 PA (1+1+1), más que los 2 del directo: el coste
+    /// delata que el rodeo ocurrió.
+    #[test]
+    fn rodeo_por_llanura_consume_mas_pa() {
+        let mut app = app_base();
+        app.add_systems(Update, (emisor_orden, sistema_movimiento_tactico).chain());
+        let origen = HexCoord::new(0, 0);
+        let destino = HexCoord::new(2, 0);
+        con_casilla(&mut app, origen);
+        con_casilla(&mut app, HexCoord::new(1, 0)); // bloqueado por el aliado
+        con_casilla(&mut app, destino);
+        con_casilla(&mut app, HexCoord::new(1, -1)); // rodeo por el sur
+        con_casilla(&mut app, HexCoord::new(2, -1));
+        let aliada = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(HexCoord::new(1, 0)),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(true),
+            ))
+            .id();
+        let activa = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 3,
+                    maximos: 3,
+                },
+                perfil(true),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![activa, aliada];
+        app.world_mut().insert_resource(OrdenPendiente(destino));
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(activa)
+            .expect("componente PosicionHex");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(activa)
+            .expect("componente PuntosAccion");
+        assert_eq!(pos.0, destino, "el rodeo llega al destino");
+        assert_eq!(pa.actuales, 0, "rodeo 1+1+1 = 3 PA, no los 2 del directo");
+    }
+
+    /// Orden a la propia casilla: el `else-if` del ocupante excluye a la activa, así
+    /// que cae en el CASO B con `inicio == destino`: A* devuelve la ruta trivial de
+    /// coste 0 — la unidad «se mueve» a donde ya está y no gasta PA.
+    #[test]
+    fn orden_a_la_propia_casilla_no_cobra_nada() {
+        let mut app = app_base();
+        app.add_systems(Update, (emisor_orden, sistema_movimiento_tactico).chain());
+        let origen = HexCoord::new(0, 0);
+        con_casilla(&mut app, origen);
+        app.world_mut().insert_resource(OrdenPendiente(origen));
+        let unidad = app
+            .world_mut()
+            .spawn((
+                Unidad,
+                PosicionHex(origen),
+                PuntosAccion {
+                    actuales: 2,
+                    maximos: 2,
+                },
+                perfil(true),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<ColaIniciativa>()
+            .orden_unidades = vec![unidad];
+
+        app.update();
+
+        let pos = app
+            .world()
+            .get::<PosicionHex>(unidad)
+            .expect("componente PosicionHex");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(unidad)
+            .expect("componente PuntosAccion");
+        assert_eq!(pos.0, origen, "se queda en su casilla");
+        assert_eq!(pa.actuales, 2, "la ruta trivial de coste 0 no cobra");
     }
 
     /// La orden solo la ejecuta la unidad señalada por `indice_actual` de la cola: las
@@ -2173,7 +2531,10 @@ mod tests {
             .world()
             .get::<PuntosAccion>(activa)
             .expect("PA de la activa");
-        assert_eq!(pos.0, origen, "sin mover: la orden cae por alcance efectivo");
+        assert_eq!(
+            pos.0, origen,
+            "sin mover: la orden cae por alcance efectivo"
+        );
         assert_eq!(pa.actuales, 2, "y sin gastar PA");
         assert_eq!(
             app.world().resource::<AtaquesDetectados>().cantidad,
@@ -2215,17 +2576,15 @@ mod tests {
         // La enemiga existe como blanco del disparo que la niebla debe recortar;
         // este test no la inspecciona (afirma sobre la activa y el contador),
         // así que se spawn-ea sin guardar `Entity` (Bevy: omitir `.id()`).
-        app
-            .world_mut()
-            .spawn((
-                Unidad,
-                PosicionHex(destino),
-                PuntosAccion {
-                    actuales: 2,
-                    maximos: 2,
-                },
-                perfil(false),
-            ));
+        app.world_mut().spawn((
+            Unidad,
+            PosicionHex(destino),
+            PuntosAccion {
+                actuales: 2,
+                maximos: 2,
+            },
+            perfil(false),
+        ));
         app.world_mut()
             .resource_mut::<ColaIniciativa>()
             .orden_unidades = vec![activa];
@@ -2406,17 +2765,15 @@ mod tests {
         // La enemiga es el blanco que la lluvia SÍ alcanza (no toca el alcance);
         // este test no la inspecciona (afirma sobre la activa y el contador),
         // así que se spawn-ea sin guardar `Entity` (Bevy: omitir `.id()`).
-        app
-            .world_mut()
-            .spawn((
-                Unidad,
-                PosicionHex(destino),
-                PuntosAccion {
-                    actuales: 2,
-                    maximos: 2,
-                },
-                perfil(false),
-            ));
+        app.world_mut().spawn((
+            Unidad,
+            PosicionHex(destino),
+            PuntosAccion {
+                actuales: 2,
+                maximos: 2,
+            },
+            perfil(false),
+        ));
         app.world_mut()
             .resource_mut::<ColaIniciativa>()
             .orden_unidades = vec![activa];
@@ -2427,7 +2784,10 @@ mod tests {
             .world()
             .get::<PuntosAccion>(activa)
             .expect("PA de la activa");
-        assert_eq!(pa.actuales, 1, "la lluvia no toca el alcance: dispara entero");
+        assert_eq!(
+            pa.actuales, 1,
+            "la lluvia no toca el alcance: dispara entero"
+        );
         assert_eq!(
             app.world().resource::<AtaquesDetectados>().cantidad,
             1,

@@ -29,6 +29,7 @@ BATERIAS = {
     "doc/tests/bateria-tests-environment-system.md": "environment_system",
     "doc/tests/bateria-tests-save-system.md": "save_system",
     "doc/tests/bateria-tests-ui-system.md": "ui_system",
+    "doc/tests/bateria-tests-pathfinding-system.md": "pathfinding_system",
 }
 CARPETA_FIGURAS = "doc/tests/bateria-tests"
 
@@ -40,6 +41,7 @@ EXENTAS = {
     "combate-suelo-y-cuesta.svg",   # bordes del bloque 3 (cuesta arriba / daño mínimo)
     "distancia-por-maximo.svg",     # ilustración genérica del max(dq,dr,ds)
     "pixel-proyeccion-origen-vecinos.svg",  # círculo √3·R de los 6 vecinos proyectados
+    "pathfinding-leyenda-terrenos.svg",     # terrenos, costes y marcadores de la batería
 }
 
 FILA_TEST = re.compile(r"^\|\s*`(\w+)`\s*\|(.*)$", re.M)

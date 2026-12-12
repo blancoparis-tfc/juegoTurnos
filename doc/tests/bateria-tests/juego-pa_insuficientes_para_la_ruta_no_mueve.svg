@@ -1,0 +1,25 @@
+<svg viewBox="0 0 460 250" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="250" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Ruta cara y bolsillo corto: 🚫</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Coste 3 (llanura + montaña) con PA 2: no se mueve y no se gasta nada</text>
+<polygon transform="translate(100.0,112.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(126.0,112.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(152.0,112.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polyline points="100.0,112.0 126.0,112.0" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="126.0" y="115.5" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">1</text>
+<text x="152.0" y="124.5" font-size="8" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">2</text>
+<circle cx="100.0" cy="112.0" r="7" fill="#38bdf8"/><text x="100.0" y="115.6" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">I</text>
+<circle cx="152.0" cy="112.0" r="7" fill="#4ade80"/><text x="152.0" y="115.6" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">D</text>
+<text x="100.0" y="138.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(0,0)</text>
+<text x="126.0" y="138.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(1,0)</text>
+<text x="152.0" y="138.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(2,0)</text>
+<text x="235.0" y="92.0" font-size="10" fill="#f87171" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">coste 1+2 = 3 &gt; PA 2</text>
+<text x="235.0" y="112.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">🚫 la ruta no se ejecuta</text>
+<text x="235.0" y="132.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">el gasto de PA no es parcial</text>
+<rect x="20" y="160" width="420" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26.0" y="172.0" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ASERCIONES</text>
+<text x="34.0" y="190.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">pos == origen // sin mover</text>
+<text x="34.0" y="206.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">PA sigue a 2 // sin gasto parcial</text>
+<text x="16.0" y="222.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">test: pa_insuficientes_para_la_ruta_no_mueve</text>
+<text x="16.0" y="236.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">game_systems.rs · bloque 10 (movimiento A*, doc 020)</text>
+</svg>

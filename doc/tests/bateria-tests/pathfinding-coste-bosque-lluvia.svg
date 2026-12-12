@@ -1,0 +1,18 @@
+<svg viewBox="0 0 460 264" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="264" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Bosque bajo lluvia: 3 PA (barro)</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">El único coste dependiente del clima: 2 PA → 3 PA con Lluvia</text>
+<polygon transform="translate(105.0,110.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<text x="105.0" y="113.5" font-size="10" fill="#e2e8f0" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">2 PA</text>
+<text x="105.0" y="150.0" font-size="9" fill="#f8fafc" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Despejado</text>
+<text x="172.0" y="118.0" font-size="18" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">→</text>
+<polygon transform="translate(250.0,110.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<text x="250.0" y="113.5" font-size="10" fill="#e2e8f0" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">3 PA</text>
+<text x="250.0" y="150.0" font-size="9" fill="#f8fafc" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Lluvia (barro)</text>
+<text x="250.0" y="166.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">el bosque se embarra</text>
+<rect x="20" y="190" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26.0" y="202.0" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ASERCIONES</text>
+<text x="34.0" y="220.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">coste(Bosque, Lluvia) == Some(3) // el barro</text>
+<text x="16.0" y="236.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">test: coste_bosque_bajo_lluvia_es_tres</text>
+<text x="16.0" y="250.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">pathfinding_system.rs · bloque 1 (tabla de costes)</text>
+</svg>

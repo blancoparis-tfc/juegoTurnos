@@ -1,10 +1,10 @@
 # Batería de tests de `game_systems.rs`
 
-> **Estado: ✅ implementada — 39 tests** en `game_systems::tests` (de 170 totales del crate). Cubren la línea de tiempo por velocidad, el movimiento táctico con sus puertas (casilla existe → la activa tiene posición → alcance: `rango_ataque` para atacar, distancia 1 para caminar → hay PA) y sus **tres desenlaces** según quién ocupe el destino (enemigo en alcance → atacar; casilla vacía → mover; aliado → bloquear), el **rango de ataque** del CASO A (`rango_ataque`, doc 013, bloque 8), el **alcance efectivo modulado por el entorno** (Noche/Niebla recortan al arquero a 1 casilla, doc 014 §3, bloque 9), el consumo del mensaje `EventoOrdenMovimiento`, la economía de fin de ronda **dirigida por `EventoFinRondaGlobal`**, el avance del turno (Espacio → `EventoFinTurno` → `EventoFinRondaGlobal`) y la **limpieza de la cola tras una baja** (`limpiar_cola_iniciativa`, doc 011, plan 049). Números canónicos: [GDD 02 — Turnos](../gdd/02-turnos.md), [GDD 03 — Combate](../gdd/03-combate.md), [GDD 05 — Economía](../gdd/05-economia.md) y [GDD 06 — Entorno](../gdd/06-entorno.md).
+> **Estado: ✅ implementada — 46 tests** en `game_systems::tests` (de 233 totales del crate). Cubren la línea de tiempo por velocidad, el movimiento táctico con sus puertas (casilla existe → la activa tiene posición → PA suficiente para la ruta A* → hay desenlace) y sus **tres desenlaces** según quién ocupe el destino (enemigo en alcance → atacar; casilla vacía → ruta A* y salto al destino; aliado → bloquear), el **rango de ataque** del CASO A (`rango_ataque`, doc 013, bloque 8), el **alcance efectivo modulado por el entorno** (Noche/Niebla recortan al arquero a 1 casilla, doc 014 §3, bloque 9), el **movimiento A* de un clic con coste por terreno** (`calcular_ruta_hexagonal`, doc 020, bloque 10), el consumo del mensaje `EventoOrdenMovimiento`, la economía de fin de ronda **dirigida por `EventoFinRondaGlobal`**, el avance del turno (Espacio → `EventoFinTurno` → `EventoFinRondaGlobal`) y la **limpieza de la cola tras una baja** (`limpiar_cola_iniciativa`, doc 011, plan 049). Números canónicos: [GDD 02 — Turnos](../gdd/02-turnos.md), [GDD 03 — Combate](../gdd/03-combate.md), [GDD 05 — Economía](../gdd/05-economia.md) y [GDD 06 — Entorno](../gdd/06-entorno.md).
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)).
 
-Esta es la batería que documenta el **turnado y el movimiento del paso 007** ([`007-movimiento-unidades-con-raton.md`](../Parte1-Esqueleto/007-movimiento-unidades-con-raton.md)): desde que nace una orden como mensaje (`detectar_clic_tablero`, batería de `render_system`) hasta que la unidad activa se gasta un punto de acción moviéndose una casilla. El **Bloque 5** documenta el avance del turno con Espacio (`detectar_input_fin_turno` / `gestionar_avance_turno`, plan 038), el **Bloque 6** la ocupación del destino con `PerfilCombate` y `EventoAtaque` (WIP del movimiento con combate contextual, plan 044), el **Bloque 7** la purga de la cola de iniciativa al morir una unidad (`limpiar_cola_iniciativa`, doc 011, plan 049) el **Bloque 8** el alcance de ataque del CASO A (`rango_ataque`, doc 013, plan 056): el rango abre el disparo a distancia sin abrir el caminar, y el **Bloque 9** el alcance efectivo modulado por el entorno (Noche/Niebla recortan al arquero a 1 casilla, doc 014 §3, plan 061).
+Esta es la batería que documenta el **turnado y el movimiento del paso 007** ([`007-movimiento-unidades-con-raton.md`](../Parte1-Esqueleto/007-movimiento-unidades-con-raton.md)): desde que nace una orden como mensaje (`detectar_clic_tablero`, batería de `render_system`) hasta que la unidad activa se gasta un punto de acción moviéndose una casilla. El **Bloque 5** documenta el avance del turno con Espacio (`detectar_input_fin_turno` / `gestionar_avance_turno`, plan 038), el **Bloque 6** la ocupación del destino con `PerfilCombate` y `EventoAtaque` (WIP del movimiento con combate contextual, plan 044), el **Bloque 7** la purga de la cola de iniciativa al morir una unidad (`limpiar_cola_iniciativa`, doc 011, plan 049) el **Bloque 8** el alcance de ataque del CASO A (`rango_ataque`, doc 013, plan 056): el rango abre el disparo a distancia, y el **Bloque 9** el alcance efectivo modulado por el entorno (Noche/Niebla recortan al arquero a 1 casilla, doc 014 §3, plan 061). El **Bloque 10** documenta el rewire del CASO B al **movimiento A* de un clic** (doc 020, plan 073): la ruta la traza `calcular_ruta_hexagonal`, el coste se cobra en PA por terreno y clima, y las ocupadas de otras unidades se esquivan como obstáculos.
 
 ## Cómo ejecutarlos
 
@@ -13,6 +13,7 @@ Esta es la batería que documenta el **turnado y el movimiento del paso 007** ([
 cargo test game_systems::tests              # toda la batería
 cargo test game_systems::tests::nombre      # un test concreto
 cargo test game_systems::tests::arquero     # los 3 del bloque 8 (rango de ataque)
+cargo test game_systems::tests::rodeo       # los del bloque 10 (movimiento A*)
 ```
 
 ## El andamiaje: qué es y por qué existe
@@ -24,7 +25,8 @@ Los tests montan un `World` aislado con `MinimalPlugins` (regla del repo: **nunc
 | `app_base()` | `App::new() + MinimalPlugins` + los 4 recursos (`ColaIniciativa`, `TesoreriaJugador`, `TableroTactico`, `EntornoBatalla`) + `add_message` de los 5 mensajes (`EventoOrdenMovimiento`, `EventoFinTurno`, `EventoFinRondaGlobal`, `EventoAtaque`, `EventoUnidadEliminada`) | Sin `init_resource` los `Res`/`ResMut` fallan la validación; sin `add_message` el `MessageReader`/`MessageWriter` panicaría con «Message not initialized» — `EventoAtaque` es obligatorio desde que el movimiento lo escribe en el CASO A, `EventoUnidadEliminada` desde que el Bloque 7 lo consume y `EntornoBatalla` desde que el sistema táctico firma `Res` para el alcance efectivo (bloque 9, doc 014 §3); arranca en Día·Despejado, así que `calcular_rango_efectivo` devuelve el rango base y las cifras históricas no cambian. App **nueva por test**: cero filtraciones de estado. |
 | `OrdenPendiente` + `emisor_orden` | Un recurso marcador con el destino; un sistema que emite **una** `EventoOrdenMovimiento` y se quita de en medio | El mismo patrón gatillo que el `gatillo_ataque` de la batería de combate: el mensaje nace **dentro del frame y con productor**, no inyectado desde el test. |
 | `OrdenesPendientes` + `emisor_ordenes` | Variante que emite **varias** órdenes de golpe | Ejercita el bucle `for evento in eventos_movimiento.read()` del sistema (varios clics en un fotograma). |
-| `con_casilla(app, casilla)` | Inserta la casilla en `TableroTactico.casillas` como `Llanura` | Da de alta el destino para que exista en el mapa; los tests de la rama 🚫 lo omiten a propósito. |
+| `con_casilla(app, casilla)` | Inserta la casilla en `TableroTactico.casillas` como `Llanura` (delega en `con_casilla_terreno`) | Da de alta el destino para que exista en el mapa; los tests de la rama 🚫 lo omiten a propósito. |
+| `con_casilla_terreno(app, casilla, terreno)` | Igual, con el terreno a mano (`Bosque`, `Montana`, `Agua`…) | El **Bloque 10** necesita cobrar el coste real de la ruta (barro, montaña, agua infranqueable); el A* considera fuera de tablero lo no registrado, así que la cadena completa debe darse de alta. |
 | `perfil(bando_jugador)` | Construye un `PerfilCombate` de test de **cuerpo a cuerpo** (`dano_base: 10`, `defensa_base: 5`, `rango_ataque: 1`, sin rasgos) con el bando indicado; delega en `perfil_con_rango` | La Query del movimiento exige `&PerfilCombate` en **todas** las unidades (lee el bando del ocupante y el alcance de la activa) y no deriva `Default`: sin él, las fichas caen fuera de la Query y nada se mueve. |
 | `perfil_con_rango(bando, rango)` | Variante con `rango_ataque` a mano | La usan los 3 tests del **bloque 8** para levantar arqueros (rango 2) y probar la puerta de alcance del CASO A sin tocar los demás tests. |
 | `fijar_entorno(app, momento, clima)` | Escribe momento y clima en `EntornoBatalla` antes de la orden | La usan los 6 tests del **bloque 9** para fijar Noche/Niebla/Lluvia sin montar el ciclo día/noche (`actualizar_entorno_ronda` sigue sin registrarse, deuda del plan 059). |
@@ -39,7 +41,7 @@ Los tests montan un `World` aislado con `MinimalPlugins` (regla del repo: **nunc
 
 El orden de sistemas se fija con `.chain()`: `(emisor_orden, sistema_movimiento_tactico)` — la orden debe existir antes de que el sistema la lea. En el juego real ese orden lo garantiza el schedule (`calcular_linea_de_tiempo` antes que `sistema_movimiento_tactico`, ver `main.rs`).
 
-## Los 39 tests, por bloque
+## Los 46 tests, por bloque
 
 ### Bloque 1 — Línea de tiempo (`calcular_linea_de_tiempo`)
 
@@ -49,7 +51,7 @@ El orden de sistemas se fija con `.chain()`: `(emisor_orden, sistema_movimiento_
 
 ### Bloque 2 — Movimiento táctico (`sistema_movimiento_tactico`)
 
-Escala común: unidad con 2 PA en un origen, destino = vecino en dirección 1 (Este), cola con una sola unidad y **todas las fichas con su `PerfilCombate`** (la Query del sistema lo exige y lee el bando). Cada test rompe **una** de las puertas del sistema (existe en el mapa → la activa tiene posición → camino: distancia 1 → PA ≥ 1) y afirma que el resto se mantiene intacto. Los desenlaces según quién ocupe el destino (enemigo/aliado) se documentan en el **Bloque 6**, y el alcance del ataque a distancia (`rango_ataque`) en el **Bloque 8**.
+Escala común: unidad con 2 PA en un origen, destino = vecino en dirección 1 (Este), cola con una sola unidad y **todas las fichas con su `PerfilCombate`** (la Query del sistema lo exige y lee el bando). Cada test rompe **una** de las puertas del sistema (existe en el mapa → la activa tiene posición → PA suficiente para la ruta A* → desenlace por ocupante) y afirma que el resto se mantiene intacto. El camino ya **no** es «distancia 1»: desde el rewire del doc 020 el CASO B traza una ruta A* y la puerta de PA es «coste de la ruta ≤ PA»; su coste por terreno, clima y ocupadas se documenta en el **Bloque 10**. Los desenlaces según quién ocupe el destino (enemigo/aliado) se documentan en el **Bloque 6**, y el alcance del ataque a distancia (`rango_ataque`) en el **Bloque 8**.
 
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
@@ -57,7 +59,7 @@ Escala común: unidad con 2 PA en un origen, destino = vecino en dirección 1 (E
 | `movimiento_sin_puntos_no_actua` | Con 0 PA y orden válida: la posición NO cambia y los PA siguen a 0 | La rama `else` del 🚫 «Sin Puntos de Acción»: sin este test, mover sin PA sería gratis y el turnado no significaría nada. | [juego-movimiento_sin_puntos_no_actua.svg](bateria-tests/juego-movimiento_sin_puntos_no_actua.svg) |
 | `movimiento_con_cola_vacia_no_panica` | Cola de iniciativa vacía + orden válida: el sistema retorna sin panicar y la unidad no se mueve | `cola.orden_unidades[cola.indice_actual]` panicaría con índice fuera de rango si se quitara la guarda `is_empty()`; un panic en Update tumbaría el juego entero. | [juego-movimiento_con_cola_vacia_no_panica.svg](bateria-tests/juego-movimiento_con_cola_vacia_no_panica.svg) |
 | `destino_fuera_del_tablero_no_mueve_ni_gasta_pa` | Destino **inexistente** en `TableroTactico` (sin `con_casilla`): rama 🚫, ni se mueve ni se gasta PA | Es la validación nueva del 007: clic en el vacío del mapa. Un `contains_key` de más o de menos movería unidades a fuera del tablero. | [juego-destino_fuera_del_tablero_no_mueve_ni_gasta_pa.svg](bateria-tests/juego-destino_fuera_del_tablero_no_mueve_ni_gasta_pa.svg) |
-| `destino_no_adyacente_se_descarta` | Casilla **existente pero a distancia 2**: rama ⚠️, ni se mueve ni se gasta PA | Fija que el movimiento es paso a paso (`distancia != 1`), no «clic a donde quieras»: el pathfinding completo llega en el 020/021. | [juego-destino_no_adyacente_se_descarta.svg](bateria-tests/juego-destino_no_adyacente_se_descarta.svg) |
+
 | `solo_se_mueve_la_unidad_activa_de_la_cola` | Dos unidades en el `Query`, `indice_actual = 1`: solo la segunda se mueve y gasta PA | Es la base del turnado: la orden pertenece a la unidad **señalada por la cola**, no a la primera del `Query`. Sin esto, cualquier clic movería a todas las unidades. | [juego-solo_se_mueve_la_unidad_activa_de_la_cola.svg](bateria-tests/juego-solo_se_mueve_la_unidad_activa_de_la_cola.svg) |
 
 ### Bloque 3 — El mensaje a través de los frames
@@ -143,9 +145,10 @@ El CASO A del movimiento no solo golpea al vecino: el alcance lo marca el `rango
 perfil de la activa (1 = cuerpo a cuerpo, 2+ = distancia, [GDD 03](../gdd/03-combate.md)). Los
 tres tests levantan un **arquero** (`perfil_con_rango(bando, 2)`) y fijan las fronteras de la
 puerta `distancia ≤ rango_ataque`: dispara a la distancia máxima del rango, no dispara más allá y
-también dispara pegado. El movimiento sigue siendo paso a paso (CASO B): **el rango abre el
-ataque, no el caminar**. Escala común: activa con 2 PA, enemiga a distancia 1-3 (cadena de la
-dirección 0) o adyacente (dirección 1) y el espía `AtaquesDetectados`.
+también dispara pegado. **El rango abre el ataque; el caminar ya no es paso a paso** (CASO B con
+A*, Bloque 10): la distancia sola no corta la orden de movimiento. Escala común: activa con 2 PA,
+enemiga a distancia 1-3 (cadena de la dirección 0) o adyacente (dirección 1) y el espía
+`AtaquesDetectados`.
 
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
@@ -159,7 +162,8 @@ El CASO A ya no compara contra el `rango_ataque` crudo del perfil: la puerta es
 `entorno.calcular_rango_efectivo(rango_activo)`. **Noche o Niebla** recortan al arquero
 (rango 2) a **1 casilla**; el melee (rango base 1) se devuelve intacto por la guarda
 `rango_base <= 1`; la **lluvia no toca el alcance** (sí el daño: bloque 6 de la batería de
-combate). El **CASO B no lee entorno**: el caminar sigue siendo paso a paso. Escala común:
+combate). El **CASO B sí lee entorno** desde el rewire A* (Bloque 10): el clima cambia el coste
+del bosque en la ruta; lo que la lluvia **no** hace es recortar el alcance del CASO A. Escala común:
 activa con 2 PA, enemiga a distancia 1-2 (cadena de la dirección 0 o dirección 1), el espía
 `AtaquesDetectados` y el entorno fijado con `fijar_entorno`. Ataque «sí» = espía a 1 con
 `ultimo == (activa, enemiga)` y 1 PA gastado; descarte = espía a 0, PA intactos y posición
@@ -173,6 +177,30 @@ original.
 | `el_cuerpo_a_cuerpo_ignora_la_noche_y_la_niebla` | Noche + Niebla + melee adyacente: sí ataca (PA 1 y 1 `EventoAtaque`) | La guarda `rango_base <= 1` de `calcular_rango_efectivo` también vale en el sistema: el cuerpo a cuerpo no depende del clima (GDD 06) | [juego-el_cuerpo_a_cuerpo_ignora_la_noche_y_la_niebla.svg](bateria-tests/juego-el_cuerpo_a_cuerpo_ignora_la_noche_y_la_niebla.svg) |
 | `la_lluvia_no_recorta_el_alcance_del_arquero` | Día + Lluvia + distancia 2: dispara entero (PA 1 y 1 `EventoAtaque`) | Separa los dos modificadores del clima en el turno: la lluvia resta daño (bloque 6 de combate), **no** visión; si alguien uniera las ramas, este test salta | [juego-la_lluvia_no_recorta_el_alcance_del_arquero.svg](bateria-tests/juego-la_lluvia_no_recorta_el_alcance_del_arquero.svg) |
 | `la_noche_no_toca_el_caminar` | Noche + casilla **vacía** adyacente: se mueve (PA 1, 0 ataques) | Fija que el alcance efectivo solo abre/cierra el CASO A; sin esto, un refactor que metiera el rango efectivo en el movimiento congelaría el tablero nocturno sin que salta nada | [juego-la_noche_no_toca_el_caminar.svg](bateria-tests/juego-la_noche_no_toca_el_caminar.svg) |
+
+### Bloque 10 — Movimiento A* de un clic (doc 020, plan 073)
+
+El CASO B dejó de ser «paso a paso» (`distancia == 1`): ahora el sistema acumula las casillas
+**ocupadas** por las demás unidades, llama a `calcular_ruta_hexagonal` (A\* del crate `pathfinding`,
+[batería propia](bateria-tests-pathfinding-system.md)) y según el resultado **salta al destino**
+cobrando el coste en PA (🧭), se queda con los PA intactos si no hay presupuesto (🚫) o no se mueve
+si no hay camino (⛔). La unidad **no** recorre las casillas intermedias: el salto sin animación es
+la decisión de diseño actual (la animación paso a paso es el doc 042). Escala común: cadena de
+casillas registradas con `con_casilla`/`con_casilla_terreno` (el A\* considera fuera de tablero lo
+no registrado), una activa con PA de sobra/de menos según el test y, cuando toca, una **aliada
+ocupando el corredor**. El coste por terreno y clima que se cobra aquí ya lo fija la tabla del
+[GDD 01](../gdd/01-tablero-y-mundo.md) en su batería; estos tests prueban la **integración**.
+
+| Test | Qué comprueba | Por qué importa | Figura |
+|---|---|---|---|
+| `destino_no_adyacente_se_recorre_con_astar` | Casilla existente a distancia 2 con la cadena registrada: la activa salta al destino y paga 2 PA (antes caía por la rama ⚠️ del paso a paso) | Es el rewire del 020 visto desde el sistema: la puerta «distancia 1» desapareció; sin este test, un refactor que restaurara el ⚠️ colaría desapercibido | [juego-destino_no_adyacente_se_recorre_con_astar.svg](bateria-tests/juego-destino_no_adyacente_se_recorre_con_astar.svg) |
+| `movimiento_a_distancia_varias_casillas_gasta_coste_total` | Cadena de 3 llanuras (coste 3) con PA 5: destino alcanzado y PA 5 → 2 | Fija que el coste es la **suma de entradas** (no los pasos ni una tarifa plana) y que el salto cubre varios hexes en un clic | [juego-movimiento_a_distancia_varias_casillas_gasta_coste_total.svg](bateria-tests/juego-movimiento_a_distancia_varias_casillas_gasta_coste_total.svg) |
+| `movimiento_cobra_el_terreno_y_el_clima` | Bosque en la ruta: PA 5 → 2 despejado (2+1) y PA 5 → 1 con lluvia (3+1) | Integra la tabla de costes (GDD 01) en el turnado: el barro debe salir caro también en el juego, no solo en `obtener_coste_movimiento` | [juego-movimiento_cobra_el_terreno_y_el_clima.svg](bateria-tests/juego-movimiento_cobra_el_terreno_y_el_clima.svg) |
+| `pa_insuficientes_para_la_ruta_no_mueve` | Ruta de coste 3 (llanura + montaña) con PA 2: rama 🚫, sin mover y PA intactos | La puerta de PA ahora compara contra el **coste de la ruta**; un gasto parcial o un «mueve y luego reclama» rompería el turnado | [juego-pa_insuficientes_para_la_ruta_no_mueve.svg](bateria-tests/juego-pa_insuficientes_para_la_ruta_no_mueve.svg) |
+| `destino_inalcanzable_no_mueve` | Destino existente pero aislado en el tablero: rama ⛔, sin mover y PA intactos | Ejercita el `None` del A* a través del sistema: el guard de existencia pasa, pero no hay camino; sin esto un `unwrap` del `Option` paniquearía en Update | [juego-destino_inalcanzable_no_mueve.svg](bateria-tests/juego-destino_inalcanzable_no_mueve.svg) |
+| `aliado_en_corredor_unico_aborta_con_none` | Aliado en `(1,0)` y agua en los dos vecinos del rodeo: ⛔ aunque el destino exista y haya PA | Las ocupadas son la otra mitad del «rodeo» del GDD 07: un aliado en el único corredor debe hacer imposible el camino, no atravesable | [juego-aliado_en_corredor_unico_aborta_con_none.svg](bateria-tests/juego-aliado_en_corredor_unico_aborta_con_none.svg) |
+| `rodeo_por_llanura_consume_mas_pa` | Mismo corredor con aliado pero rodeo transitable: llega por `(1,-1)`/`(2,-1)` y paga 3 PA (no los 2 del directo) | Fija que el coste **cuenta el rodeo**: si el sistema cobrara la distancia euclídea o el directo, el PA sobrante regalaría movimiento | [juego-rodeo_por_llanura_consume_mas_pa.svg](bateria-tests/juego-rodeo_por_llanura_consume_mas_pa.svg) |
+| `orden_a_la_propia_casilla_no_cobra_nada` | Orden al destino = posición de la activa (CASO B con `inicio == destino`): no se mueve y no gasta PA | El `else-if` del ocupante excluye a la activa, así que la ruta trivial de coste 0 debe ejecutarse gratis; un `pa -= coste` mal contado o un CASO C falso romperían el clic en la propia ficha | [juego-orden_a_la_propia_casilla_no_cobra_nada.svg](bateria-tests/juego-orden_a_la_propia_casilla_no_cobra_nada.svg) |
 
 ![linea_de_tiempo_ordena_por_velocidad_descendente](bateria-tests/juego-linea_de_tiempo_ordena_por_velocidad_descendente.svg)
 
@@ -194,9 +222,7 @@ original.
 
 *`destino_fuera_del_tablero_no_mueve_ni_gasta_pa`: Destino **inexistente** en `TableroTactico` (sin `con_casilla`): rama 🚫, ni se mueve ni se gasta PA.*
 
-![destino_no_adyacente_se_descarta](bateria-tests/juego-destino_no_adyacente_se_descarta.svg)
 
-*`destino_no_adyacente_se_descarta`: Casilla **existente pero a distancia 2**: rama ⚠️, ni se mueve ni se gasta PA.*
 
 ![solo_se_mueve_la_unidad_activa_de_la_cola](bateria-tests/juego-solo_se_mueve_la_unidad_activa_de_la_cola.svg)
 
@@ -330,11 +356,43 @@ original.
 
 *`la_noche_no_toca_el_caminar`: De noche la unidad se mueve a la casilla vacía adyacente con normalidad: el alcance efectivo no abre ni cierra el CASO B.*
 
+![destino_no_adyacente_se_recorre_con_astar](bateria-tests/juego-destino_no_adyacente_se_recorre_con_astar.svg)
+
+*`destino_no_adyacente_se_recorre_con_astar`: Casilla existente a distancia 2 con la cadena registrada: la activa salta al destino y paga 2 PA — la rama ⚠️ del paso a paso ya no existe.*
+
+![movimiento_a_distancia_varias_casillas_gasta_coste_total](bateria-tests/juego-movimiento_a_distancia_varias_casillas_gasta_coste_total.svg)
+
+*`movimiento_a_distancia_varias_casillas_gasta_coste_total`: Cadena de 3 llanuras en un clic: destino alcanzado y PA 5 → 2 (coste = suma de entradas).*
+
+![movimiento_cobra_el_terreno_y_el_clima](bateria-tests/juego-movimiento_cobra_el_terreno_y_el_clima.svg)
+
+*`movimiento_cobra_el_terreno_y_el_clima`: Bosque en la ruta: 2 PA despejado (2+1) y 3 PA bajo la lluvia (3+1) — el barro sale caro también en el turnado.*
+
+![pa_insuficientes_para_la_ruta_no_mueve](bateria-tests/juego-pa_insuficientes_para_la_ruta_no_mueve.svg)
+
+*`pa_insuficientes_para_la_ruta_no_mueve`: Ruta de 3 PA con solo 2 en el bolsillo: rama 🚫, sin mover y PA intactos (el gasto no es parcial).*
+
+![destino_inalcanzable_no_mueve](bateria-tests/juego-destino_inalcanzable_no_mueve.svg)
+
+*`destino_inalcanzable_no_mueve`: Destino existente pero aislado en el tablero: el A* devuelve `None` y la orden cae por la rama ⛔ sin gastar PA.*
+
+![aliado_en_corredor_unico_aborta_con_none](bateria-tests/juego-aliado_en_corredor_unico_aborta_con_none.svg)
+
+*`aliado_en_corredor_unico_aborta_con_none`: Aliado en el único corredor y agua en el rodeo: camino imposible (⛔) aunque haya PA de sobra.*
+
+![rodeo_por_llanura_consume_mas_pa](bateria-tests/juego-rodeo_por_llanura_consume_mas_pa.svg)
+
+*`rodeo_por_llanura_consume_mas_pa`: El aliado bloquea el directo y la ruta esquiva por el sur pagando 3 PA: el coste delata el rodeo (1+1+1, no 2).*
+
+![orden_a_la_propia_casilla_no_cobra_nada](bateria-tests/juego-orden_a_la_propia_casilla_no_cobra_nada.svg)
+
+*`orden_a_la_propia_casilla_no_cobra_nada`: Clic en la propia casilla: ruta trivial de coste 0 — la unidad no se mueve y no gasta PA.*
+
 
 ## Decisiones de andamiaje
 
 - **El gatillo reproduce el frame real**: la orden nace de un `MessageWriter` dentro del `update()`, no de un `write_message` inyectado desde el test — mismo razonamiento que documenta la [batería de combate](bateria-tests-combat-system.md) (§2).
-- **`con_casilla` como palanca de la validación**: los tests de movimiento solo dan de alta las casillas que necesitan; así la rama 🚫 (`destino_fuera_del_tablero`) se prueba por **ausencia** sin montar un tablero 3×3 entero.
+- **`con_casilla` como palanca de la validación**: los tests de movimiento solo dan de alta las casillas que necesitan; así la rama 🚫 (`destino_fuera_del_tablero`) se prueba por **ausencia** sin montar un tablero 3×3 entero. Con el A* del Bloque 10 la palanca se afina: la **cadena completa** de la ruta debe registrarse (lo no registrado es fuera de tablero e infranqueable), y `con_casilla_terreno` fija el terreno que cobra el coste.
 - **Un sistema por test**: cada test registra solo el sistema que ejerce (`calcular_linea_de_tiempo`, `sistema_movimiento_tactico` o `sistema_economia_ronda`) más su emisor; no se monta la cadena completa del juego.
 - **Aserciones por estado, no por logs**: los sistemas trazan con `tracing::info!`/`warn!` (🚫 ⚠️ 🏃), pero los tests comprueban `PosicionHex` y `PuntosAccion`; los logs se reservan para los ejemplos prácticos de los pasos.
 - **Números redondos**: PA 2/3, mantenimiento 12/20, ingresos 30 — todas las aserciones salen de memoria.
@@ -347,7 +405,10 @@ original.
 - **`EventoFinRondaGlobal` ya tiene consumidor** (`sistema_economia_ronda`, Bloque 4): lo que
   sigue sin cubrirse son los **ingresos reales de casas** — ahora son un `+30` simulado («luego
   vendrán del tablero»); conectar `TableroTactico` con la economía es diseño pendiente.
-- **IA enemiga** (023), **pathfinding** (020/021) y **animación de desplazamiento** (042): no existen en el código.
+- **IA enemiga** (023), **previsualización de ruta bajo el cursor** (021) y **animación de
+  desplazamiento** (042): no existen en el código. El pathfinding de un clic (020) **sí existe** y
+  lo cubre el Bloque 10 más su batería propia ([`pathfinding_system`](bateria-tests-pathfinding-system.md));
+  lo que falta de 020 es el consumidor de la ruta (animación/pintado), no el motor.
 - **La purga de cola ya existe** (Bloque 7, doc 011 — `limpiar_cola_iniciativa`): lo que
   **todavía no cubre** es que la cola admita unidades **nuevas** tras el `Startup` —
   `calcular_linea_de_tiempo` solo corre al arrancar, así que un refuerzo spawnado a mitad de
@@ -356,10 +417,11 @@ original.
   un enemigo dispara `EventoAtaque` y el de un aliado bloquea). Matiz: la ocupación se **deduce**
   de las `PosicionHex` de las unidades (no hay un registro por casilla) y la resolución del ataque
   la hace `procesar_combate` ([batería de combate](bateria-tests-combat-system.md)).
-- **El alcance rige el ataque, no el movimiento** (Bloques 8 y 9, docs 013 y 014 §3): el
-  caminar sigue siendo paso a paso (`distancia == 1`) y **no lee entorno**; el ataque sí,
-  con el alcance efectivo de `EntornoBatalla` (Noche/Niebla recortan al arquero a 1,
-  Bloque 9). Los anillos rojos por rango los pinta `render_system` (bloque 4 de su
+- **El alcance rige el ataque; el caminar rige el coste** (Bloques 8-10, docs 013, 014 §3 y 020):
+  el ataque se corta por el alcance efectivo de `EntornoBatalla` (Noche/Niebla recortan al
+  arquero a 1, Bloque 9); el movimiento ya no se corta por distancia sino por el **coste PA de la
+  ruta A*** (terreno + clima + ocupadas, Bloque 10). La niebla sigue sin tocar el movimiento
+  (solo el bosque + lluvia cambia de coste); los anillos rojos por rango los pinta `render_system`. Los anillos rojos por rango los pinta `render_system` (bloque 4 de su
   batería, con `obtener_casillas_en_rango`) y **desde el plan 063 pintan el alcance
   efectivo**: la mitad visual del doc 014 §3 está cableada (bloque 4.d de su batería).
   `procesar_combate` tampoco distingue la distancia del daño (el contraataque solo
@@ -386,3 +448,9 @@ original.
   `procesar_combate` y que también dispara el despawn de `gestionar_bajas` — regresión
   end-to-end en la [batería de `main`](bateria-tests-main.md).
 - Diseño de turnos y economía: [GDD 02 — Turnos](../gdd/02-turnos.md), [GDD 05 — Economía](../gdd/05-economia.md).
+- Movimiento A* de un clic (Bloque 10): el motor lo escribe [`020 — Algoritmo pathfinding`](../Parte2-motor-ia/020-Algoritmo-pathfinding.md)
+  (`calcular_ruta_hexagonal` sobre A\* del crate `pathfinding`); la tabla de costes que cobra la
+  ruta (Llanura 1 · Bosque 2/3 · Montaña 2 · Casa 1 · Agua `None`) es la del
+  [GDD 01](../gdd/01-tablero-y-mundo.md) y sus tests viven en la
+  [batería de `pathfinding_system`](bateria-tests-pathfinding-system.md) — aquí solo se prueba
+  la integración con el turnado (PA, ocupadas y guards).

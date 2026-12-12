@@ -1,0 +1,37 @@
+<svg viewBox="0 0 560 250" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="560" height="250" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Leyenda: terrenos, costes y marcadores</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">figura de bloque de la batería (exenta de la regla 1:1)</text>
+<polygon transform="translate(70,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<text x="70.0" y="99.0" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">1 PA</text>
+<text x="70.0" y="128.0" font-size="10" fill="#f8fafc" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Llanura</text>
+<text x="70.0" y="143.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">despliegue</text>
+<polygon transform="translate(175,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<text x="175.0" y="99.0" font-size="9" fill="#e2e8f0" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">2 PA</text>
+<text x="175.0" y="128.0" font-size="10" fill="#f8fafc" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Bosque</text>
+<text x="175.0" y="143.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">3 con lluvia</text>
+<polygon transform="translate(280,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<text x="280.0" y="99.0" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">2 PA</text>
+<text x="280.0" y="128.0" font-size="10" fill="#f8fafc" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Montana</text>
+<text x="280.0" y="143.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">bono +8 Def</text>
+<polygon transform="translate(385,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#f59e0b" stroke="#475569" stroke-width="1.5"/>
+<text x="385.0" y="99.0" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">1 PA</text>
+<text x="385.0" y="128.0" font-size="10" fill="#f8fafc" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Casa</text>
+<text x="385.0" y="143.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">renta 10 Oro</text>
+<polygon transform="translate(490,95)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<text x="490.0" y="99.0" font-size="9" fill="#dbeafe" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">None</text>
+<text x="490.0" y="128.0" font-size="10" fill="#f8fafc" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Agua</text>
+<text x="490.0" y="143.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">infranqueable</text>
+<circle cx="60" cy="185" r="7" fill="#38bdf8"/><text x="60.0" y="188.0" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">I</text>
+<text x="74.0" y="189.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">inicio</text>
+<circle cx="135" cy="185" r="7" fill="#4ade80"/><text x="135.0" y="188.0" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">D</text>
+<text x="149.0" y="189.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">destino</text>
+<circle cx="220" cy="185" r="7" fill="#f87171"/><text x="220.0" y="188.0" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">U</text>
+<text x="234.0" y="189.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ocupada</text>
+<line x1="300" y1="185" x2="345" y2="185" stroke="#38bdf8" stroke-width="2.5"/>
+<text x="352.0" y="189.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ruta devuelta</text>
+<line x1="440" y1="185" x2="475" y2="185" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="482.0" y="189.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">descartada</text>
+<text x="16.0" y="222.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">colores de terreno: convención del GDD (ruta-a-estrella.svg) + Casa ámbar</text>
+<text x="16.0" y="236.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">pathfinding_system.rs · leyenda (figura de bloque, no ocupa columna Figura)</text>
+</svg>

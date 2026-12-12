@@ -1,0 +1,25 @@
+<svg viewBox="0 0 480 254" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="480" height="254" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">El coste no paga la casilla de salida</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Solo se cobra lo que se ENTRA: la casilla donde ya estás no se paga</text>
+<polygon transform="translate(130.0,118.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(156.0,118.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(182.0,118.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polyline points="130.0,118.0 156.0,118.0 182.0,118.0" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="156.0" y="121.5" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">1</text>
+<text x="182.0" y="130.5" font-size="8" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">1</text>
+<circle cx="130.0" cy="118.0" r="7" fill="#38bdf8"/><text x="130.0" y="121.6" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">I</text>
+<circle cx="182.0" cy="118.0" r="7" fill="#4ade80"/><text x="182.0" y="121.6" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">D</text>
+<text x="130.0" y="144.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(0,0)</text>
+<text x="156.0" y="144.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(1,0)</text>
+<text x="182.0" y="144.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(2,0)</text>
+<text x="250.0" y="90.0" font-size="10" fill="#8c8c99" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Montaña bajo inicio: 2 PA</text>
+<text x="250.0" y="106.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">NO se pagan (ya estás ahí)</text>
+<text x="250.0" y="130.0" font-size="10" fill="#38bdf8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">coste = 1 + 1 = 2 PA</text>
+<text x="250.0" y="148.0" font-size="9" fill="#f87171" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">y no 2 + 1 + 1 = 4 PA</text>
+<rect x="20" y="180" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26.0" y="192.0" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ASERCIONES</text>
+<text x="34.0" y="210.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">coste == 2 // 1 + 1, NO 2 + 1 + 1</text>
+<text x="16.0" y="226.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">test: el_coste_cuenta_entradas_y_excluye_el_inicio</text>
+<text x="16.0" y="240.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">pathfinding_system.rs · bloque 2 (rutas básicas)</text>
+</svg>

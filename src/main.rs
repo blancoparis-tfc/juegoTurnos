@@ -2,6 +2,7 @@ mod combat_system;
 mod environment_system;
 mod game_systems;
 mod hex_grid;
+mod pathfinding_system;
 mod render_system;
 mod save_system; // el archivo hex_grid.rs existe, pero Rust no lo conoce si no lo declaras
 mod ui_system; // el HUD táctico del doc 019 (plan 069)

@@ -1,0 +1,32 @@
+<svg viewBox="0 0 470 264" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="470" height="264" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Destino cercado de agua: None</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Los 6 vecinos del destino son agua: nadie puede entrar</text>
+<polygon transform="translate(176.0,100.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(163.0,122.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(137.0,122.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(124.0,100.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(137.0,77.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(163.0,77.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(150.0,100.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<text x="176.0" y="103.5" font-size="10" fill="#dbeafe" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">∞</text>
+<text x="163.0" y="126.0" font-size="10" fill="#dbeafe" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">∞</text>
+<text x="137.0" y="126.0" font-size="10" fill="#dbeafe" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">∞</text>
+<text x="124.0" y="103.5" font-size="10" fill="#dbeafe" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">∞</text>
+<text x="137.0" y="81.0" font-size="10" fill="#dbeafe" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">∞</text>
+<text x="163.0" y="81.0" font-size="10" fill="#dbeafe" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">∞</text>
+<circle cx="150.0" cy="100.0" r="7" fill="#4ade80"/><text x="150.0" y="103.6" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">D</text>
+<polygon transform="translate(189.0,167.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="189.0" cy="167.5" r="7" fill="#38bdf8"/><text x="189.0" y="171.1" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">I</text>
+<text x="189.0" y="193.5" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(3,-3)</text>
+<line x1="189.0" y1="167.5" x2="150.0" y2="100.0" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="178.0" y="152.0" font-size="13" fill="#f87171" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">✗</text>
+<text x="245.0" y="92.0" font-size="10" fill="#64748b" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">los 6 vecinos: agua ∞</text>
+<text x="245.0" y="112.0" font-size="10" fill="#f87171" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">ningún approach ⇒ None</text>
+<text x="245.0" y="132.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">inicio a 3 hexes: no alcanza</text>
+<rect x="20" y="190" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26.0" y="202.0" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ASERCIONES</text>
+<text x="34.0" y="220.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">calcular_ruta_hexagonal(...) == None</text>
+<text x="16.0" y="236.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">test: destino_cercado_devuelve_none</text>
+<text x="16.0" y="250.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">pathfinding_system.rs · bloque 3 (obstáculos y abortos)</text>
+</svg>

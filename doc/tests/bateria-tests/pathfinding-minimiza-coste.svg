@@ -1,0 +1,34 @@
+<svg viewBox="0 0 480 280" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="480" height="280" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">A* minimiza coste PA, no pasos</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Lluvia: el bosque 3 PA hace perder el directo (4) contra el rodeo (3)</text>
+<polygon transform="translate(150.0,108.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(176.0,108.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(202.0,108.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(163.0,130.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(189.0,130.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<text x="176.0" y="111.5" font-size="10" fill="#e2e8f0" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">3</text>
+<text x="202.0" y="120.5" font-size="8" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">1</text>
+<text x="163.0" y="134.0" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">1</text>
+<text x="189.0" y="134.0" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">1</text>
+<polyline points="150.0,108.0 176.0,108.0 202.0,108.0" fill="none" stroke="#f87171" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<polyline points="150.0,108.0 163.0,130.5 189.0,130.5 202.0,108.0" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="150.0" cy="108.0" r="7" fill="#38bdf8"/><text x="150.0" y="111.6" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">I</text>
+<circle cx="202.0" cy="108.0" r="7" fill="#4ade80"/><text x="202.0" y="111.6" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">D</text>
+<text x="150.0" y="134.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(0,0)</text>
+<text x="176.0" y="134.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(1,0)</text>
+<text x="202.0" y="134.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(2,0)</text>
+<text x="163.0" y="156.5" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(1,-1)</text>
+<text x="189.0" y="156.5" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">(2,-1)</text>
+<text x="250.0" y="88.0" font-size="10" fill="#f87171" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">directo: 3+1 = 4 PA ✗</text>
+<text x="250.0" y="108.0" font-size="10" fill="#38bdf8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">rodeo: 1+1+1 = 3 PA ✓</text>
+<text x="250.0" y="130.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Lluvia: Bosque = 3 PA</text>
+<text x="250.0" y="146.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Despejado: ambos valen 3</text>
+<text x="250.0" y="162.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">(empate de coste)</text>
+<rect x="20" y="190" width="420" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26.0" y="202.0" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ASERCIONES</text>
+<text x="34.0" y="220.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">coste == 3 // Lluvia: 1+1+1 &lt; 3+1</text>
+<text x="34.0" y="236.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">!ruta.contains(&amp;bosque)</text>
+<text x="16.0" y="252.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">test: a_estrella_minimiza_coste_no_pasos</text>
+<text x="16.0" y="266.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">pathfinding_system.rs · bloque 4 (optimalidad y propiedades)</text>
+</svg>

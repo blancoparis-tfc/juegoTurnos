@@ -1,0 +1,19 @@
+<svg viewBox="0 0 460 259" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="259" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Montaña: 2 PA con cualquier clima</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Escalar cuesta el doble; el bono +8 Defensa es combate, no movimiento</text>
+<polygon transform="translate(95.0,115.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<text x="95.0" y="118.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">2 PA</text>
+<text x="175.0" y="92.0" font-size="11" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Despejado → Some(2)</text>
+<text x="330.0" y="92.0" font-size="11" fill="#4ade80" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">✓</text>
+<text x="175.0" y="117.0" font-size="11" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Niebla → Some(2)</text>
+<text x="330.0" y="117.0" font-size="11" fill="#4ade80" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">✓</text>
+<text x="175.0" y="142.0" font-size="11" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Lluvia → Some(2)</text>
+<text x="330.0" y="142.0" font-size="11" fill="#4ade80" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">✓</text>
+<text x="175.0" y="163.0" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">coste = obtener_coste_movimiento</text>
+<rect x="20" y="185" width="420" height="32" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26.0" y="197.0" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ASERCIONES</text>
+<text x="34.0" y="215.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">coste(Montana, clima) == Some(2) // los 3 climas</text>
+<text x="16.0" y="231.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">test: coste_montana_es_dos_en_todo_clima</text>
+<text x="16.0" y="245.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">pathfinding_system.rs · bloque 1 (tabla de costes)</text>
+</svg>
