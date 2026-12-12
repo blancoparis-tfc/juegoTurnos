@@ -1,0 +1,77 @@
+<svg viewBox="0 0 470 390" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="470" height="390" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Las zonas seguras siempre en Llanura</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Despliegue aliado y enemigo nacen sobre terreno transitable (1 PA)</text>
+<polygon transform="translate(26.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(39.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(52.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(65.0,82.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(78.0,60.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(39.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(52.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(65.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(78.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(91.0,82.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#38bdf8" stroke-width="2.5"/>
+<polygon transform="translate(104.0,60.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(52.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(65.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(78.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(91.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(104.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(117.0,82.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#38bdf8" stroke-width="2.5"/>
+<polygon transform="translate(130.0,60.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(65.0,217.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(78.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(91.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(104.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(117.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(130.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(143.0,82.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#38bdf8" stroke-width="2.5"/>
+<polygon transform="translate(156.0,60.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(78.0,240.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(91.0,217.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(104.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#38bdf8" stroke-width="2.5"/>
+<polygon transform="translate(117.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(130.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(143.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(156.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(169.0,82.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#38bdf8" stroke-width="2.5"/>
+<polygon transform="translate(182.0,60.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(104.0,240.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(117.0,217.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#38bdf8" stroke-width="2.5"/>
+<polygon transform="translate(130.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(143.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(156.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(169.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(182.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#38bdf8" stroke-width="2.5"/>
+<polygon transform="translate(195.0,82.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(130.0,240.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(143.0,217.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#38bdf8" stroke-width="2.5"/>
+<polygon transform="translate(156.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(169.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(182.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(195.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(208.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(156.0,240.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(169.0,217.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#38bdf8" stroke-width="2.5"/>
+<polygon transform="translate(182.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(195.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(208.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(221.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(182.0,240.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(195.0,217.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(208.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(221.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(234.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<text x="300.0" y="95.0" font-size="10" fill="#38bdf8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">borde cian = zona segura</text>
+<text x="300.0" y="115.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">las 9 del GDD 01, fuerzan</text>
+<text x="300.0" y="135.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Llanura pase lo que pase</text>
+<text x="300.0" y="155.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">la onda (semilla 0:</text>
+<text x="300.0" y="171.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">peor caso, fases en cero)</text>
+<rect x="20" y="300" width="430" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26.0" y="312.0" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ASERCIONES</text>
+<text x="34.0" y="330.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">las 9 coordenadas del GDD → Some(Llanura)</text>
+<text x="34.0" y="346.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">con semilla 0: cualquier otrobioma habría roto el despliegue</text>
+<text x="16.0" y="362.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">test: las_zonas_seguras_siempre_tienen_llanura</text>
+<text x="16.0" y="376.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">map_generator.rs · batería de tests (paso 022 / GDD 01)</text>
+</svg>

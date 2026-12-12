@@ -1,0 +1,39 @@
+<svg viewBox="0 0 680 400" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="680" height="400" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Un corte 1D de la onda (semilla 1042, r = 0)</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">valor_bioma a lo largo de q; recorte vertical [−0.75, +1.00] (el rango teórico de la onda es ±1.35)</text>
+<rect x="70" y="295.8" width="550" height="34.2" fill="#2e7ad9" opacity="0.16"/>
+<rect x="70" y="196.3" width="550" height="99.5" fill="#59b859" opacity="0.16"/>
+<rect x="70" y="136.9" width="550" height="59.4" fill="#26733a" opacity="0.16"/>
+<rect x="70" y="70.0" width="550" height="66.9" fill="#8c8c99" opacity="0.16"/>
+<line x1="70" y1="295.8" x2="620" y2="295.8" stroke="#64748b" stroke-width="1" stroke-dasharray="4,4"/>
+<text x="628.0" y="298.8" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">-0.52</text>
+<line x1="70" y1="196.3" x2="620" y2="196.3" stroke="#64748b" stroke-width="1" stroke-dasharray="4,4"/>
+<text x="628.0" y="199.3" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">+0.15</text>
+<line x1="70" y1="136.9" x2="620" y2="136.9" stroke="#64748b" stroke-width="1" stroke-dasharray="4,4"/>
+<text x="628.0" y="139.9" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">+0.55</text>
+<text x="628.0" y="73.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">+1.00</text>
+<text x="628.0" y="333.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">−0.75</text>
+<polyline points="70.0,95.6 73.4,97.0 76.9,98.4 80.3,99.8 83.7,101.3 87.2,102.8 90.6,104.3 94.1,105.8 97.5,107.4 100.9,109.0 104.4,110.6 107.8,112.2 111.2,113.9 114.7,115.5 118.1,117.2 121.6,118.8 125.0,120.5 128.4,122.2 131.9,123.8 135.3,125.5 138.7,127.2 142.2,128.8 145.6,130.5 149.1,132.1 152.5,133.7 155.9,135.4 159.4,137.0 162.8,138.6 166.2,140.1 169.7,141.7 173.1,143.2 176.6,144.7 180.0,146.2 183.4,147.6 186.9,149.0 190.3,150.4 193.7,151.7 197.2,153.0 200.6,154.3 204.1,155.6 207.5,156.7 210.9,157.9 214.4,159.0 217.8,160.1 221.2,161.1 224.7,162.1 228.1,163.0 231.6,163.9 235.0,164.8 238.4,165.6 241.9,166.3 245.3,167.0 248.7,167.6 252.2,168.2 255.6,168.8 259.1,169.2 262.5,169.7 265.9,170.1 269.4,170.4 272.8,170.6 276.2,170.9 279.7,171.0 283.1,171.1 286.6,171.2 290.0,171.2 293.4,171.2 296.9,171.1 300.3,170.9 303.7,170.7 307.2,170.4 310.6,170.1 314.1,169.8 317.5,169.4 320.9,168.9 324.4,168.4 327.8,167.9 331.2,167.3 334.7,166.6 338.1,166.0 341.6,165.2 345.0,164.5 348.4,163.7 351.9,162.8 355.3,162.0 358.7,161.0 362.2,160.1 365.6,159.1 369.1,158.1 372.5,157.1 375.9,156.0 379.4,154.9 382.8,153.8 386.2,152.6 389.7,151.5 393.1,150.3 396.6,149.1 400.0,147.9 403.4,146.7 406.9,145.4 410.3,144.2 413.7,142.9 417.2,141.6 420.6,140.4 424.1,139.1 427.5,137.8 430.9,136.6 434.4,135.3 437.8,134.1 441.2,132.8 444.7,131.6 448.1,130.3 451.6,129.1 455.0,127.9 458.4,126.8 461.9,125.6 465.3,124.5 468.7,123.3 472.2,122.3 475.6,121.2 479.1,120.2 482.5,119.2 485.9,118.2 489.4,117.2 492.8,116.3 496.2,115.5 499.7,114.6 503.1,113.9 506.6,113.1 510.0,112.4 513.4,111.7 516.9,111.1 520.3,110.6 523.7,110.0 527.2,109.6 530.6,109.2 534.1,108.8 537.5,108.5 540.9,108.2 544.4,108.0 547.8,107.8 551.2,107.7 554.7,107.7 558.1,107.7 561.6,107.8 565.0,107.9 568.4,108.1 571.9,108.3 575.3,108.6 578.7,109.0 582.2,109.4 585.6,109.9 589.1,110.4 592.5,111.0 595.9,111.7 599.4,112.4 602.8,113.1 606.2,114.0 609.7,114.8 613.1,115.8 616.6,116.8 620.0,117.8" fill="none" stroke="#38bdf8" stroke-width="2"/>
+<circle cx="70.0" cy="95.6" r="4.5" fill="#8c8c99" stroke="#0f172a" stroke-width="1.5"/>
+<text x="70.0" y="348.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">-4</text>
+<circle cx="138.8" cy="127.2" r="4.5" fill="#8c8c99" stroke="#0f172a" stroke-width="1.5"/>
+<text x="138.8" y="348.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">-3</text>
+<circle cx="207.5" cy="156.7" r="4.5" fill="#26733a" stroke="#0f172a" stroke-width="1.5"/>
+<text x="207.5" y="348.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">-2</text>
+<circle cx="276.2" cy="170.9" r="4.5" fill="#26733a" stroke="#0f172a" stroke-width="1.5"/>
+<text x="276.2" y="348.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">-1</text>
+<circle cx="345.0" cy="164.5" r="4.5" fill="#26733a" stroke="#0f172a" stroke-width="1.5"/>
+<text x="345.0" y="348.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">0</text>
+<circle cx="413.8" cy="142.9" r="4.5" fill="#26733a" stroke="#0f172a" stroke-width="1.5"/>
+<text x="413.8" y="348.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">1</text>
+<circle cx="482.5" cy="119.2" r="4.5" fill="#8c8c99" stroke="#0f172a" stroke-width="1.5"/>
+<text x="482.5" y="348.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">2</text>
+<circle cx="551.2" cy="107.7" r="4.5" fill="#8c8c99" stroke="#0f172a" stroke-width="1.5"/>
+<text x="551.2" y="348.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">3</text>
+<circle cx="620.0" cy="117.8" r="4.5" fill="#8c8c99" stroke="#0f172a" stroke-width="1.5"/>
+<text x="620.0" y="348.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">4</text>
+<text x="345.0" y="368.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">q (eje cúbico, con r = 0 fijo)</text>
+<text x="70.0" y="55.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">valor_bioma(q)</text>
+<text x="620.0" y="375.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="end" font-family="system-ui, -apple-system, sans-serif">cada punto entero es una casilla real del mapa (semilla 1042, fila r = 0)</text>
+</svg>

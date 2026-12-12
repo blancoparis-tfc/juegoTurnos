@@ -248,7 +248,8 @@ pub enum TipoTerreno {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::collections::{HashMap, HashSet};
+    use bevy::platform::collections::HashMap;
+    use std::collections::HashSet;
 
     /// El constructor preserva q/r y calcula s para cumplir el invariante.
     /// q + r + s = 0  (2 -1 -1 = 0)

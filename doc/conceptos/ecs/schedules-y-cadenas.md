@@ -2,7 +2,7 @@
 
 > Concepto. Explica los dos *schedules* que usa el repo (`Startup` y `Update`), por qué el arranque
 > es una **cadena** `.chain()` y no una tupla suelta, y qué implica que la línea de iniciativa se
-> calcule **una sola vez**. Comprobado contra `src/main.rs` (2026-12-08) y la fuente de Bevy
+> calcule **una sola vez**. Comprobado contra `src/main.rs` (2026-12-12) y la fuente de Bevy
 > 0.20.1; el mecanismo de `Commands` entre eslabones ya está explicado en
 > [comandos-diferidos.md](comandos-diferidos.md) — aquí se ve aplicado.
 
@@ -12,10 +12,10 @@
 
 1. Bevy organiza los sistemas en **schedules**: `Startup` corre **una vez** al arrancar (el mundo
    nace), `Update` corre **en cada fotograma** (el juego vive). El repo solo usa esos dos.
-2. El arranque del repo es una **cadena explícita**: escena → tablero → línea de tiempo. Con
-   `.chain()`, Bevy aplica los `Commands` pendientes **entre eslabones** (`ApplyDeferred`), así cada
-   sistema ve el mundo que produjo el anterior.
-3. Los 9 sistemas de `Update` van en **tupla suelta** (deuda 2 del mapa ECS): hoy funciona porque se
+2. El arranque del repo es una **cadena explícita**: escena → tablero → despliegue → línea de
+   tiempo → HUD. Con `.chain()`, Bevy aplica los `Commands` pendientes **entre eslabones**
+   (`ApplyDeferred`), así cada sistema ve el mundo que produjo el anterior.
+3. Los 17 sistemas de `Update` van en **tupla suelta** (deuda 2 del mapa ECS): hoy funciona porque se
    hablan por mensajes, pero el orden fino no está fijado — y la regla de `AGENTS.md` se cumple
    «gratis» porque `Startup` siempre completa antes que el primer `Update`.
 
@@ -25,7 +25,14 @@
 // src/main.rs (resumen)
 .add_systems(
     Startup,
-    (configurar_escena, dibujar_tablero_inicial, calcular_linea_de_tiempo).chain(),
+    (
+        configurar_escena,
+        dibujar_tablero_inicial,
+        desplegar_desde_reserva,
+        calcular_linea_de_tiempo,
+        configurar_hud_tactico,
+    )
+        .chain(),
 )
 ```
 
@@ -33,13 +40,16 @@ El orden no es cosmético — cada eslabón **consume lo que el anterior fabric�
 
 | Eslabón | Fabrica | Consume |
 |---|---|---|
-| `configurar_escena` (`main.rs:88`) | `Camera2d`, héroe y soldado (con malla, materiales, stats) | — (nada que leer) |
-| `dibujar_tablero_inicial` (`render_system.rs:53`) | 9 casillas `Mesh2d` + relleno de `TableroTactico` | los `Assets` del mundo |
-| `calcular_linea_de_tiempo` (`game_systems.rs:84`) | `ColaIniciativa` ordenada por velocidad | **las entidades que spawnó `configurar_escena`** |
+| `configurar_escena` (`main.rs:119`) | `Camera2d` y el enemigo (círculo rojo, malla, stats) | — (nada que leer) |
+| `dibujar_tablero_inicial` (`render_system.rs:67`) | 61 losetas `Mesh2d` (mapa procedural) + relleno de `TableroTactico` | los `Assets` del mundo |
+| `desplegar_desde_reserva` (`save_system.rs:181`) | las tropas de la reserva en `(0,1)`/`(0,2)` con la elevación que dicte el terreno | `TableroTactico` + `DatosCampana` |
+| `calcular_linea_de_tiempo` (`game_systems.rs:89`) | `ColaIniciativa` ordenada por velocidad | **las entidades que spawnaron `configurar_escena` y `desplegar_desde_reserva`** |
+| `configurar_hud_tactico` (`ui_system.rs:21`) | los paneles del HUD (Bevy UI) | — |
 
-Si se invirtieran los dos últimos, la cola nacería **vacía** (aún no hay unidades con
-`Estadisticas`); si `calcular_linea_de_tiempo` corriera antes del spawn, igual. La cadena fija ese
-contrato en el schedule, no en la buena suerte del orden de los tests.
+Si `desplegar_desde_reserva` corriera antes que `dibujar_tablero_inicial`, la elevación de las
+tropas nacería sin terreno que leer; si `calcular_linea_de_tiempo` corriera antes del despliegue,
+la cola nacería **incompleta** (solo el enemigo). La cadena fija ese contrato en el schedule, no en
+la buena suerte del orden de los tests.
 
 ## Por qué `.chain()` y no una tupla
 
@@ -52,15 +62,18 @@ la pasada. Con `.chain()`:
   contado en [comandos-diferidos.md](comandos-diferidos.md));
 - el test `la_cadena_de_startup_ordena_la_iniciativa` de la
   [batería de `main`](../../tests/bateria-tests-main.md) fija exactamente este contrato: tras
-  arrancar la app de test, la cola contiene al héroe y al soldado **ordenados**.
+  arrancar la app de test, la cola contiene a las tres unidades **ordenadas** (héroe 15, enemigo
+  12, arquero 10).
 
-## Update: 9 sistemas que se hablan por mensajes
+## Update: 17 sistemas que se hablan por mensajes
 
 El `Update` del repo es una tupla suelta a propósito: los eslabones del ciclo (clic → orden →
 movimiento → sincronizar; Espacio → avance → economía) se comunican con **mensajes**, no con el
 orden de ejecución. Un `MessageReader` solo ve lo que su cursor no ha consumido, así que el grafo
-funciona aunque Bevy baraje el orden dentro del fotograma. Lo que sí importa y sigue sin fijar
-(deuda 2 del [mapa ECS](../../arquitectura/readme.md)):
+funciona aunque Bevy baraje el orden dentro del fotograma. La única excepción explícita es
+`procesar_subida_nivel.after(procesar_combate)` (plan 067): el último golpe debe resolver la
+subida **en el mismo fotograma**. Lo que sí importa y sigue sin fijar (deuda 2 del
+[mapa ECS](../../arquitectura/readme.md)):
 
 - `procesar_combate` antes que `gestionar_bajas` (el mensaje de muerte se escribe y se lee en el
   mismo fotograma — hoy lo garantizan los tests, no el schedule);

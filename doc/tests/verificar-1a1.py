@@ -30,6 +30,7 @@ BATERIAS = {
     "doc/tests/bateria-tests-save-system.md": "save_system",
     "doc/tests/bateria-tests-ui-system.md": "ui_system",
     "doc/tests/bateria-tests-pathfinding-system.md": "pathfinding_system",
+    "doc/tests/bateria-tests-map-generator.md": "map_generator",
 }
 CARPETA_FIGURAS = "doc/tests/bateria-tests"
 

@@ -1,0 +1,114 @@
+<svg viewBox="0 0 470 390" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="470" height="390" rx="12" fill="#0f172a"/>
+<text x="16.0" y="26.0" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Radio 4 → 61 casillas, radio 3 → 37</text>
+<text x="16.0" y="43.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">El disco hexagonal de radio N tiene 3N² + 3N + 1 casillas</text>
+<polygon transform="translate(26.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(39.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(52.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(65.0,82.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(78.0,60.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(39.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(52.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(65.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(78.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(91.0,82.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(104.0,60.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(52.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(65.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(78.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(91.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(104.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(117.0,82.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(130.0,60.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(65.0,217.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(78.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(91.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(104.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(117.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(130.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(143.0,82.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(156.0,60.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(78.0,240.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(91.0,217.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(104.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(117.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(130.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(143.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(156.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(169.0,82.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(182.0,60.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(104.0,240.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(117.0,217.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(130.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(143.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(156.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(169.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(182.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(195.0,82.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#2e7ad9" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(130.0,240.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(143.0,217.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(156.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(169.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(182.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(195.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(208.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(156.0,240.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(169.0,217.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(182.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(195.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(208.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(221.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(182.0,240.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(195.0,217.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#26733a" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(208.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(221.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<polygon transform="translate(234.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#8c8c99" stroke="#475569" stroke-width="1.5"/>
+<text x="300.0" y="95.0" font-size="10" fill="#38bdf8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">disco interior (cian): radio 3</text>
+<text x="300.0" y="115.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">37 casillas</text>
+<text x="300.0" y="135.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">disco completo: radio 4</text>
+<text x="300.0" y="155.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">61 casillas</text>
+<text x="300.0" y="175.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">3r² + 3r + 1 con r = 3 y 4</text>
+<polygon transform="translate(52.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(65.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(78.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(91.0,82.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(65.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(78.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(91.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(104.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(117.0,82.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(78.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(91.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(104.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(117.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(130.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(143.0,82.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(91.0,217.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(104.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(117.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(130.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(143.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(156.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(169.0,82.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(117.0,217.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(130.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(143.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(156.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(169.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(182.0,105.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(143.0,217.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(156.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(169.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(182.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(195.0,127.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(169.0,217.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(182.0,195.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(195.0,172.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<polygon transform="translate(208.0,150.0)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.9"/>
+<rect x="20" y="300" width="430" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26.0" y="312.0" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ASERCIONES</text>
+<text x="34.0" y="330.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">len(mapa radio 4) == 61 // len(mapa radio 3) == 37</text>
+<text x="34.0" y="346.0" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">el generador recorre obtener_casillas_en_rango + el centro</text>
+<text x="16.0" y="362.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">test: radio_cuatro_tiene_61_casillas_y_radio_tres_37</text>
+<text x="16.0" y="376.0" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">map_generator.rs · batería de tests (paso 022 / GDD 01)</text>
+</svg>

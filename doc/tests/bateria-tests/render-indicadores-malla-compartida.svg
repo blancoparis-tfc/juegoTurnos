@@ -36,7 +36,7 @@
     <line x1="300" y1="134" x2="166" y2="160"/>
   </g>
   <text x="398" y="170" text-anchor="middle" fill="#64748b" font-size="8">los 6 Mesh2d senalan el mismo Handle</text>
-  <text x="398" y="182" text-anchor="middle" fill="#64748b" font-size="8">igual que las 9 casillas del bloque 1</text>
+  <text x="398" y="182" text-anchor="middle" fill="#64748b" font-size="8">igual que las 61 casillas del bloque 1</text>
 
   <rect x="20" y="240" width="486" height="80" rx="10" fill="#1e293b" stroke="#334155"/>
   <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
@@ -46,7 +46,7 @@
     <text x="32" y="310">color == srgba(0.1, 0.85, 0.95, 0.55)                ok</text>
   </g>
 
-  <text x="14" y="340" fill="#94a3b8" font-size="8">test: anillos_comparten_malla_y_material · el mismo contrato que las_nueve_casillas_comparten_malla</text>
+  <text x="14" y="340" fill="#94a3b8" font-size="8">test: anillos_comparten_malla_y_material · el mismo contrato que las_sesenta_y_una_casillas_comparten_malla</text>
   <text x="14" y="356" fill="#64748b" font-size="8">una malla por anillo multiplicaria la subida a GPU en mapas reales; aqui se comparten handles</text>
   <text x="14" y="372" fill="#64748b" font-size="8">el radio del Annulus (0.65R..0.82R) deja ver el hex de debajo: el anillo enmarca, no tapa</text>
 </svg>

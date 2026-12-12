@@ -8,9 +8,10 @@ plan 044 el clic sobre un enemigo hace que `sistema_movimiento_tactico` emita
 **alcance efectivo** (de noche o con Niebla el arquero recorta a 1, doc 014 §3) — y
 desde el 054 (doc 012) la víctima supervivente a distancia 1
 **contraataca**; desde el 046 la cadena completa ocurre en la app real — el
-enemigo de prueba del doc 010 (50 HP) muere en 2 clics del héroe y
-`gestionar_bajas` borra su ficha (verificado en ejecución y cubierto end-to-end
-por `el_enemigo_de_la_escena_muere_en_dos_golpes`, plan 047).
+enemigo de prueba del doc 010 (50 HP) muere en 3 golpes del héroe (21 de daño
+por golpe sobre el mapa procedural del plan 078) y `gestionar_bajas` borra su
+ficha (verificado en ejecución y cubierto end-to-end por
+`el_enemigo_de_la_escena_muere_en_tres_golpes`, plan 047 readaptado en 078).
 Las reglas canónicas viven en [GDD 03](../gdd/readme.md) y la teoría en
 [`doc/conceptos/sistema_combate/`](../conceptos/sistema_combate/readme.md).
 

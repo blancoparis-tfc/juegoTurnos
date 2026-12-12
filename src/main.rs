@@ -2,6 +2,7 @@ mod combat_system;
 mod environment_system;
 mod game_systems;
 mod hex_grid;
+mod map_generator;
 mod pathfinding_system;
 mod render_system;
 mod save_system; // el archivo hex_grid.rs existe, pero Rust no lo conoce si no lo declaras
@@ -370,8 +371,8 @@ mod tests {
             .get::<Elevacion>(heroe)
             .expect("Elevacion del héroe");
         assert!(
-            matches!(elev_h, Elevacion::Colina),
-            "(0,1) es la colina del tablero: el héroe nace en alto (+15 % en combate)"
+            matches!(elev_h, Elevacion::Llanura),
+            "(0,1) es Llanura en el mapa procedural de campaña: el héroe nace en bajo"
         );
 
         let stats_s = app
@@ -415,8 +416,9 @@ mod tests {
     /// Las fichas se ven: cada una lleva `Mesh2d` + `MeshMaterial2d` apuntando a los
     /// assets creados por los sistemas de la cadena (plan 066): tres mallas (el
     /// hexágono del tablero, el círculo del enemigo y el círculo de la reserva,
-    /// compartido por héroe y arquero) y cinco materiales (llanura y colina del
-    /// tablero, rojo enemigo, azul héroe y verde veterano).
+    /// compartido por héroe y arquero) y ocho materiales: los cinco de bioma del
+    /// tablero procedural (llanura, bosque, montaña, agua y casa) más rojo enemigo,
+    /// azul héroe y verde veterano.
     #[test]
     fn las_fichas_usan_malla_y_materiales_creados() {
         let mut app = app_escena();
@@ -433,8 +435,8 @@ mod tests {
         );
         assert_eq!(
             materials.len(),
-            5,
-            "llanura y colina del tablero + azul héroe + verde veterano + rojo enemigo"
+            8,
+            "5 materiales de bioma (llanura, bosque, montaña, agua, casa) + azul héroe + verde veterano + rojo enemigo"
         );
 
         for coord in [
@@ -551,16 +553,17 @@ mod tests {
 
     /// Regresión de raíz del enemigo del doc 010 §4, **end-to-end sobre la escena
     /// real**: el bug era que `configurar_escena` no daba `Experiencia`, así que
-    /// `procesar_combate` descartaba el daño en silencio y el enemigo sobrevivía a
-    /// dos clics. Aquí las unidades reales de la escena golpean de verdad: el héroe
-    /// (25 × 1.40 — +25 % rasgo Infantería>Ligera vs Distancia y +15 % altura
-    /// Colina>Llanura — − 5 de defensa = 30) deja al enemigo (50 HP) en 20 con el
-    /// primer golpe, y el segundo lo mata: `EventoUnidadEliminada` →
+    /// `procesar_combate` descartaba el daño en silencio y el enemigo sobrevivía.
+    /// Aquí las unidades reales de la escena golpean de verdad sobre el mapa
+    /// procedural de campaña: el héroe nace en Llanura y el enemigo defiende desde
+    /// Bosque (+5), así que el golpe vale round(25 × 1.25) − 10 = 21 (+25 % de
+    /// rasgo Infantería Ligera vs Distancia, sin bono de altura): el enemigo (50 HP)
+    /// queda en 29, luego en 8 y el tercer golpe lo mata: `EventoUnidadEliminada` →
     /// `limpiar_cola_iniciativa` lo retira de la cola (doc 011) →
-    /// `gestionar_bajas` despawnea la ficha roja y quedan 60 XP (+10 por combatir,
-    /// +50 por el last-hit).
+    /// `gestionar_bajas` despawnea la ficha roja y quedan 70 XP (+10 por combatir
+    /// dos veces, +50 por el last-hit).
     #[test]
-    fn el_enemigo_de_la_escena_muere_en_dos_golpes() {
+    fn el_enemigo_de_la_escena_muere_en_tres_golpes() {
         let mut app = app_escena_con_combate();
         // La cadena real de Startup (plan 066) deja la escena y la línea de tiempo
         // listas igual que en `main.rs`: sin esto la cola quedaría vacía y la purga
@@ -573,8 +576,8 @@ mod tests {
         let enemigo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
         let soldado = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 2));
 
-        // Golpe 1: 30 de daño (25 × 1.40 − 5); el enemigo sobrevive con 20 y el
-        // héroe suma +10 XP por combatir.
+        // Golpe 1: 21 de daño (round(25 × 1.25) − 10); el enemigo sobrevive con 29
+        // y el héroe suma +10 XP por combatir.
         app.insert_resource(GolpePendiente {
             atacante: heroe,
             defensor: enemigo,
@@ -586,13 +589,27 @@ mod tests {
             .get::<Estadisticas>(enemigo)
             .expect("el enemigo sobrevive al primer golpe");
         assert_eq!(
-            stats.vida_actual, 20,
-            "50 − 30: los bonos de rasgo y altura se aplican sobre la escena real"
+            stats.vida_actual, 29,
+            "50 − 21: rasgo y cobertura del Bosque se aplican sobre la escena real"
         );
         let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
         assert_eq!(xp.xp_actual, 10, "+10 XP por combatir");
 
-        // Golpe 2: la vida llega a 0 → muerte → despawn y +50 XP de last-hit.
+        // Golpe 2: otros 21 (el héroe aún no sube: 20 XP < 100) y el enemigo
+        // queda en 8 HP.
+        app.insert_resource(GolpePendiente {
+            atacante: heroe,
+            defensor: enemigo,
+        });
+        app.update();
+
+        let stats = app
+            .world()
+            .get::<Estadisticas>(enemigo)
+            .expect("el enemigo sobrevive al segundo golpe");
+        assert_eq!(stats.vida_actual, 8, "29 − 21: el tercer golpe será el mortal");
+
+        // Golpe 3: la vida llega a 0 → muerte → despawn y +50 XP de last-hit.
         app.insert_resource(GolpePendiente {
             atacante: heroe,
             defensor: enemigo,
@@ -633,8 +650,8 @@ mod tests {
         );
         let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
         assert_eq!(
-            xp.xp_actual, 60,
-            "+50 XP del last-hit sobre los +10 del primer golpe"
+            xp.xp_actual, 70,
+            "+50 XP del last-hit sobre los +10 de los dos golpes previos"
         );
     }
 
@@ -644,8 +661,10 @@ mod tests {
     /// Con 90 XP pre-fijadas, el primer golpe (+10 por combatir) cierra el umbral
     /// 100 × (0 + 1) y el héroe **sube en el mismo fotograma**: nivel 1, XP 0 y
     /// bonos de héroe (vida +15, daño +4, defensa +2) con la curación «adrenalina»
-    /// (+15 + 10) topada en la vida máxima. El segundo golpe mata (+50 XP de
-    /// last-hit → 50, sin segundo nivel: 50 < 200) y la purga retira al enemigo.
+    /// (+15 + 10) topada en la vida máxima. Sobre el mapa procedural el enemigo
+    /// aguanta tres golpes: el segundo (post-subida, 26 de daño) lo deja en 3 HP y
+    /// el tercero mata (+50 XP de last-hit → 60, sin segundo nivel: 60 < 200) y la
+    /// purga retira al enemigo.
     #[test]
     fn el_last_hit_subde_nivel_en_el_mismo_frame() {
         let mut app = app_escena_con_combate();
@@ -663,8 +682,8 @@ mod tests {
             nivel: 0,
         });
 
-        // Golpe 1: 30 de daño (25 × 1.40 − 5) con las stats PRE-subida; el héroe
-        // llega a 100 XP y sube en el mismo fotograma.
+        // Golpe 1: 21 de daño (round(25 × 1.25) − 10) con las stats PRE-subida; el
+        // héroe llega a 100 XP y sube en el mismo fotograma.
         app.insert_resource(GolpePendiente {
             atacante: heroe,
             defensor: enemigo,
@@ -675,7 +694,7 @@ mod tests {
             .world()
             .get::<Estadisticas>(enemigo)
             .expect("el enemigo sobrevive al primer golpe");
-        assert_eq!(stats_enemigo.vida_actual, 20, "50 − 30");
+        assert_eq!(stats_enemigo.vida_actual, 29, "50 − 21");
         let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
         assert_eq!(xp.nivel, 1, "90 + 10 cierra el umbral 100 × (0 + 1)");
         assert_eq!(xp.xp_actual, 0, "el excedente se conserva: 100 − 100");
@@ -698,8 +717,22 @@ mod tests {
         assert_eq!(espia.cantidad, 1, "un evento por nivel");
         assert_eq!(espia.ultimo_nivel, 1);
 
-        // Golpe 2: la vida llega a 0 → muerte → despawn, purga de la cola y
-        // +50 XP de last-hit (50 < 200: sin segundo nivel).
+        // Golpe 2: 26 de daño post-subida (round(29 × 1.25) − 10); el enemigo
+        // queda en 3 HP y el héroe suma +10 XP.
+        app.insert_resource(GolpePendiente {
+            atacante: heroe,
+            defensor: enemigo,
+        });
+        app.update();
+
+        let stats_enemigo = app
+            .world()
+            .get::<Estadisticas>(enemigo)
+            .expect("el enemigo sobrevive al segundo golpe");
+        assert_eq!(stats_enemigo.vida_actual, 3, "29 − 26");
+
+        // Golpe 3: la vida llega a 0 → muerte → despawn, purga de la cola y
+        // +50 XP de last-hit (60 < 200: sin segundo nivel).
         app.insert_resource(GolpePendiente {
             atacante: heroe,
             defensor: enemigo,
@@ -717,8 +750,11 @@ mod tests {
             "purga de la cola"
         );
         let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
-        assert_eq!(xp.xp_actual, 50, "+50 del last-hit sobre 0");
-        assert_eq!(xp.nivel, 1, "50 < 200: el nivel 2 exige otros 200 XP");
+        assert_eq!(
+            xp.xp_actual, 60,
+            "+50 del last-hit sobre los +10 de los dos golpes previos"
+        );
+        assert_eq!(xp.nivel, 1, "60 < 200: el nivel 2 exige otros 200 XP");
         assert_eq!(
             app.world().resource::<NivelesDetectados>().cantidad,
             1,
@@ -734,11 +770,11 @@ mod tests {
     /// caso más habitual de una partida real (el héroe cae en su primer turno) y el
     /// que ningún test fijaba.
     ///
-    /// El golpe es real sobre el tablero relleno (plan 066): el enemigo (Distancia,
-    /// 18) contra el héroe de la colina no tiene ventaja de rasgo —la Distancia no
-    /// vence a la Infantería, al revés— ni de altura (Llanura 0 < Colina 1), pero la
-    /// colina da +8 de defensa por terreno (Montana): daño max(18 − (10 + 8), 1) = 1.
-    /// Con la vida del héroe puesta a 1, ese golpe único lo abate.
+    /// El golpe es real sobre el mapa procedural de campaña (plan 078): el enemigo
+    /// (Distancia, 18) contra el héroe de la llanura no tiene ventaja de rasgo —la
+    /// Distancia no vence a la Infantería, al revés— ni de altura ni de terreno:
+    /// daño round(18) − (10 + 0) = 8. Con la vida del héroe puesta a 1, ese golpe
+    /// único lo abate.
     #[test]
     fn el_heroe_activo_muere_y_el_turno_pasa_al_enemigo() {
         let mut app = app_escena_con_combate();
@@ -752,8 +788,7 @@ mod tests {
         let enemigo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
         let soldado = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 2));
 
-        // Herida previa: con 1 HP, el golpe de 1 que deja la cobertura de la colina
-        // sigue siendo letal.
+        // Herida previa: con 1 HP, el golpe de 8 de la llanura sigue siendo letal.
         app.world_mut()
             .get_mut::<Estadisticas>(heroe)
             .expect("el héroe existe")

@@ -9,6 +9,7 @@ use crate::game_systems::{
     ColaIniciativa, EventoOrdenMovimiento, PosicionHex, PuntosAccion, TableroTactico, Unidad,
 }; // la posición real vive ahí, no en este archivo
 use crate::hex_grid::{HexCoord, TipoTerreno}; // coordenadas cúbicas (q, r, s) y su conversión a píxel
+use crate::map_generator::generar_mapa_procedural;
 use crate::pathfinding_system::calcular_ruta_hexagonal;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow; // `Transform` y cia. ya vienen en el prelude
@@ -53,71 +54,61 @@ pub struct HexagonHoverActual(pub Option<HexCoord>);
 // 1. Sistema de arranque: pintar el suelo (Startup)
 //
 
-/// Genera las 9 casillas visuales del mapa de prueba (3x3 en axial).
+/// Genera las 61 casillas visuales del mapa procedural de campaña (disco
+/// radio 4, semilla = nivel de campaña), cada una con el material de su bioma.
 ///
 /// Los tres parámetros son accesos que Bevy presta al sistema:
 ///   * `commands`: cola de cambios estructurales (spawn). Encola; se aplica en
 ///     `ApplyDeferred` (ver `doc/conceptos/ecs/comandos-diferidos.md`).
 ///   * `meshes` / `materials`: los `Assets<T>` del motor. `add` sube el dato a la
-///     GPU y devuelve un `Handle` (una referencia barata de clonar), así que los 9
-///     hexágonos comparten **una** malla y **dos** materiales en vez de crear uno
-///     por casilla.
+///     GPU y devuelve un `Handle` (una referencia barata de clonar), así que las
+///     61 casillas comparten **una** malla y **cinco** materiales de bioma en vez
+///     de crear uno por casilla.
 pub fn dibujar_tablero_inicial(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<ColorMaterial>>,
     mut tablero: ResMut<TableroTactico>,
+    campana: Res<crate::save_system::DatosCampana>,
 ) {
-    // 1. Creamos la geometría base una sola vez, en la memoria de la tarjeta gráfica (GPU).
-    //    `RegularPolygon::new(circunradio, 6)` = hexágono regular con un vértice arriba
-    //    (Bevy empieza los vértices en π/2), o sea *pointy-top*: la misma orientación
-    //    que asume `a_pixel` y que usan los diagramas de doc/.
-    //    El 0.94 dibuja el hexágono un poco más pequeño que su casilla lógica, para que
-    //    se vea una junta fina entre casillas; la separación entre centros no cambia.
-    let forma_hex = meshes.add(RegularPolygon::new(RADIO_HEXAGONO * 0.94, 6));
+    // Definimos las casillas donde aparecerán aliados y enemigos para que nunca sean Agua
+    let zonas_despliegue_seguras = vec![
+        HexCoord::new(-2, 3), // Despliegue Aliado 1
+        HexCoord::new(-1, 3), // Despliegue Aliado 2
+        HexCoord::new(0, 3),  // Despliegue Aliado 3
+        HexCoord::new(2, -3), // Despliegue Enemigo 1
+        HexCoord::new(1, -3), // Despliegue Enemigo 2
+    ];
 
-    // 2. Registramos los materiales de color (también compartidos por las 9 casillas)
-    let color_llanura = materials.add(Color::srgb(0.35, 0.55, 0.30));
-    let color_colina = materials.add(Color::srgb(0.55, 0.45, 0.30));
+    // Usamos el nivel de mapa de la campaña como semilla (ej. Nivel 1 -> Semilla 1042)
+    let semilla_mapa = (campana.nivel_mapa_actual as u64 + 1) * 1042;
+    tablero.casillas = generar_mapa_procedural(4, semilla_mapa, &zonas_despliegue_seguras);
 
-    // 3. Recorremos la rejilla en coordenadas AXIALES: `r` son las filas y `q` la
-    //    columna dentro de cada fila. Que el rango de `q` dependa de `r`
-    //    ((0 - r)..(3 - r)) es lo que deja el bloque con forma de rombo hexagonal
-    //    en vez de un cuadrado torcido: 3 filas x 3 casillas = 9 en total.
-    for r in 0..3 {
-        for q in (0 - r)..(3 - r) {
-            let coord = HexCoord::new(q, r);
-            // Cada casilla lógica se traduce a su centro en píxeles. `a_pixel` invierte
-            // el eje Y (r creciente baja en pantalla), así que el origen queda arriba.
-            let pos_pixel = coord.a_pixel(RADIO_HEXAGONO);
+    // Preparamos la malla hexagonal y los colores por bioma
+    let hex_mesh = meshes.add(RegularPolygon::new(RADIO_HEXAGONO * 0.95, 6));
+    let mat_llanura = materials.add(Color::srgb(0.45, 0.68, 0.35)); // Verde hierba
+    let mat_bosque = materials.add(Color::srgb(0.18, 0.42, 0.22)); // Verde bosque profundo
+    let mat_montana = materials.add(Color::srgb(0.52, 0.50, 0.48)); // Gris roca
+    let mat_agua = materials.add(Color::srgb(0.18, 0.45, 0.78)); // Azul río/lago
 
-            // Asignamos color marrón a la casilla (0,1) para simular una colina:
-            // en el mapa de prueba solo hay un caso especial, el resto es llanura verde.
-            let (material, terreno) = if q == 0 && r == 1 {
-                (color_colina.clone(), TipoTerreno::Montana)
-            } else {
-                (color_llanura.clone(), TipoTerreno::Llanura)
-            };
+    let mat_casa = materials.add(Color::srgb(0.75, 0.55, 0.35));
 
-            // Guardamos la casilla  en la memoria lógica del juego
+    for (coord, terreno) in tablero.casillas.iter() {
+        let pixel = coord.a_pixel(RADIO_HEXAGONO);
+        let material = match terreno {
+            TipoTerreno::Llanura => mat_llanura.clone(),
+            TipoTerreno::Bosque => mat_bosque.clone(),
+            TipoTerreno::Montana => mat_montana.clone(),
+            TipoTerreno::Agua => mat_agua.clone(),
+            TipoTerreno::Casa => mat_casa.clone(),
+        };
 
-            tablero.casillas.insert(coord, terreno);
-
-            // 4. Instanciamos la casilla en el mundo de Bevy. El bundle es mínimo:
-            //    * `CasillaVisual`: el marcador que permite encontrarla luego.
-            //    * `Mesh2d`: QUÉ forma dibuja (el handle compartido de la malla).
-            //    * `MeshMaterial2d`: CÓMO se pinta (color).
-            //    * `Transform`: DÓNDE va (centro del hex) y a qué profundidad: Z = 0,
-            //      el plano del suelo, por debajo de las unidades (Z = 10).
-            //    El `;` final importa: `spawn` devuelve `EntityCommands<'_>` para poder
-            //    encadenar, y dentro del bucle el bloque tiene que valer `()`.
-            commands.spawn((
-                CasillaVisual,
-                Mesh2d(forma_hex.clone()),
-                MeshMaterial2d(material),
-                Transform::from_xyz(pos_pixel.x, pos_pixel.y, 0.0),
-            ));
-        }
+        commands.spawn((
+            CasillaVisual,
+            Mesh2d(hex_mesh.clone()),
+            MeshMaterial2d(material),
+            Transform::from_xyz(pixel.x, pixel.y, 0.0),
+        ));
     }
 }
 
@@ -441,7 +432,11 @@ mod tests {
         app.add_plugins(MinimalPlugins)
             .init_resource::<Assets<Mesh>>()
             .init_resource::<Assets<ColorMaterial>>()
-            .init_resource::<TableroTactico>();
+            .init_resource::<TableroTactico>()
+            // Desde el plan 078: `dibujar_tablero_inicial` pide `Res<DatosCampana>`
+            // para derivar la semilla del mapa procedural; sin el recurso Bevy
+            // rechaza el sistema al validar sus parámetros.
+            .init_resource::<crate::save_system::DatosCampana>();
         app
     }
 
@@ -472,13 +467,14 @@ mod tests {
 
     // ---- Bloque 1: `dibujar_tablero_inicial` (Startup) ------------------------
 
-    /// El mapa de prueba 3x3 genera exactamente 9 casillas visuales
-    /// (filas r = 0..3 con q en (0-r)..(3-r)).
+    /// El mapa procedural de campaña (disco radio 4, semilla 1042) genera
+    /// exactamente 61 casillas visuales: una entidad `CasillaVisual` por casilla
+    /// del mapa logico, sin duplicados ni sobrantes.
     #[test]
-    fn dibujar_tablero_genera_nueve_casillas() {
+    fn dibujar_tablero_genera_sesenta_y_una_casillas() {
         let mut app = tablero_listo();
         let mut query = app.world_mut().query::<&CasillaVisual>();
-        assert_eq!(query.iter(app.world()).len(), 9);
+        assert_eq!(query.iter(app.world()).len(), 61);
     }
 
     /// Cada casilla nace con su malla, su material y su transform: sin uno de
@@ -491,16 +487,16 @@ mod tests {
             With<MeshMaterial2d<ColorMaterial>>,
             With<Transform>,
         )>();
-        assert_eq!(query.iter(app.world()).len(), 9);
+        assert_eq!(query.iter(app.world()).len(), 61);
     }
 
-    /// Las 9 casillas caen justo sobre los píxeles de `a_pixel(RADIO_HEXAGONO)`
-    /// (suelo en Z = 0) y cubren la rejilla exacta sin duplicados.
+    /// Las 61 casillas caen justo sobre los píxeles de `a_pixel(RADIO_HEXAGONO)`
+    /// (suelo en Z = 0) y cubren el disco radio 4 exacto sin duplicados.
     #[test]
     fn casillas_en_posiciones_pixel_esperadas() {
         let mut app = tablero_listo();
-        for r in 0..3 {
-            for q in (0 - r)..(3 - r) {
+        for r in -4..=4 {
+            for q in (-4 - r).max(-4)..=(4 - r).min(4) {
                 assert!(
                     casilla_en(&mut app, HexCoord::new(q, r)),
                     "falta casilla en hex (q={q}, r={r})"
@@ -508,58 +504,72 @@ mod tests {
             }
         }
         let mut query = app.world_mut().query::<(&CasillaVisual, &Transform)>();
+        let mut n = 0;
         for (_, t) in query.iter(app.world()) {
             assert!(
                 casi_iguales(t.translation.z, 0.0),
                 "el suelo debe quedar en Z=0"
             );
+            n += 1;
         }
+        assert_eq!(n, 61, "el disco radio 4 cubre la rejilla exacta");
     }
 
-    /// El terreno de prueba es un solo caso especial: 8 llanuras verdes y una
-    /// unica colina marron, justo sobre el hex (0,1).
+    /// Cada loseta pinta el material de su bioma: el color del `MeshMaterial2d`
+    /// coincide con el `TipoTerreno` que el mapa logico tiene bajo su `Transform`
+    /// (el suelo espeja el mapa, no inventa biomas).
     #[test]
-    fn solo_la_colina_es_marron() {
+    fn cada_bioma_pinta_su_material() {
         let mut app = tablero_listo();
-        let color_llanura = Color::srgb(0.35, 0.55, 0.30);
-        let color_colina = Color::srgb(0.55, 0.45, 0.30);
-        let mut n_llanuras = 0;
-        let mut colina: Option<Vec3> = None;
+        let color_esperado = |terreno: &TipoTerreno| match terreno {
+            TipoTerreno::Llanura => Color::srgb(0.45, 0.68, 0.35),
+            TipoTerreno::Bosque => Color::srgb(0.18, 0.42, 0.22),
+            TipoTerreno::Montana => Color::srgb(0.52, 0.50, 0.48),
+            TipoTerreno::Agua => Color::srgb(0.18, 0.45, 0.78),
+            TipoTerreno::Casa => Color::srgb(0.75, 0.55, 0.35),
+        };
         let mut query = app
             .world_mut()
             .query::<(&CasillaVisual, &MeshMaterial2d<ColorMaterial>, &Transform)>();
         let materials = app.world().resource::<Assets<ColorMaterial>>();
+        let tablero = app.world().resource::<TableroTactico>();
+        let mut n = 0;
         for (_, material, t) in query.iter(app.world()) {
+            let coord = HexCoord::desde_pixel(
+                Vec2::new(t.translation.x, t.translation.y),
+                RADIO_HEXAGONO,
+            );
+            let terreno = tablero.casillas.get(&coord).unwrap_or_else(|| {
+                panic!(
+                    "la loseta ({}, {}) no tiene casilla logica debajo",
+                    coord.q, coord.r
+                )
+            });
             let color = materials
                 .get(&material.0)
                 .expect("material registrado")
                 .color;
-            if color == color_colina {
-                assert!(colina.is_none(), "no debe haber mas de una casilla colina");
-                colina = Some(t.translation);
-            } else {
-                assert_eq!(color, color_llanura, "toda casilla no-colina es llanura");
-                n_llanuras += 1;
-            }
+            assert_eq!(
+                color,
+                color_esperado(terreno),
+                "la loseta ({}, {}) pinta el material de su bioma",
+                coord.q,
+                coord.r
+            );
+            n += 1;
         }
-        assert_eq!(n_llanuras, 8);
-        let colina = colina.expect("existe la casilla colina");
-        let esperada = HexCoord::new(0, 1).a_pixel(RADIO_HEXAGONO);
-        assert!(
-            casi_iguales(colina.x, esperada.x) && casi_iguales(colina.y, esperada.y),
-            "la colina debe caer sobre el hex (0,1)"
-        );
+        assert_eq!(n, 61, "una loseta por casilla del mapa logico");
     }
 
-    /// Los 9 hexagonos comparten una unica `Handle<Mesh>`: la geometria se crea
+    /// Los 61 hexagonos comparten una unica `Handle<Mesh>`: la geometria se crea
     /// una sola vez en la GPU (paso 005), no una por casilla.
     #[test]
-    fn las_nueve_casillas_comparten_malla() {
+    fn las_sesenta_y_una_casillas_comparten_malla() {
         let mut app = tablero_listo();
         let mut query = app.world_mut().query::<(&CasillaVisual, &Mesh2d)>();
         let mut iter = query.iter(app.world());
         let primera = iter.next().expect("el tablero tiene casillas").1.0.id();
-        assert_eq!(iter.count(), 8);
+        assert_eq!(iter.count(), 60);
         let mut query = app.world_mut().query::<(&CasillaVisual, &Mesh2d)>();
         for (_, malla) in query.iter(app.world()) {
             assert_eq!(malla.0.id(), primera);
@@ -568,36 +578,48 @@ mod tests {
 
     /// El 007: `dibujar_tablero_inicial` no solo pinta — rellena el mapa logico
     /// (`TableroTactico`), que es lo que valida `sistema_movimiento_tactico` al
-    /// aceptar un destino. Este test cierra la deuda 1 del mapa de arquitectura.
+    /// aceptar un destino. Desde el plan 078 ese mapa es el procedural de campaña
+    /// (semilla 1042 = nivel 1): 61 casillas repartidas 19 Llanura / 22 Bosque /
+    /// 14 Montaña / 6 Agua, con las 5 zonas seguras del despliegue en Llanura.
     #[test]
     fn dibujar_tablero_rellena_el_mapa_logico() {
         let app = tablero_listo();
         let tablero = app.world().resource::<TableroTactico>();
         assert_eq!(
             tablero.casillas.len(),
-            9,
-            "el mapa logico debe tener 9 casillas"
+            61,
+            "el mapa procedural es el disco radio 4 (3·4² + 3·4 + 1 = 61)"
         );
-        for r in 0..3 {
-            for q in (0 - r)..(3 - r) {
-                let coord = HexCoord::new(q, r);
-                assert!(
-                    tablero.casillas.contains_key(&coord),
-                    "falta la casilla (q={q}, r={r}) en el mapa logico"
-                );
+        let mut recuento = [0; 4]; // Llanura, Bosque, Montana, Agua
+        for terreno in tablero.casillas.values() {
+            match terreno {
+                TipoTerreno::Llanura => recuento[0] += 1,
+                TipoTerreno::Bosque => recuento[1] += 1,
+                TipoTerreno::Montana => recuento[2] += 1,
+                TipoTerreno::Agua => recuento[3] += 1,
+                other => panic!("termino fuera del mapa procedural: {other:?}"),
             }
         }
         assert_eq!(
-            tablero.casillas.get(&HexCoord::new(0, 1)),
-            Some(&TipoTerreno::Montana),
-            "(0,1) es la unica casilla elevada del mapa de prueba"
+            recuento,
+            [19, 22, 14, 6],
+            "reparto de biomas del mapa de campaña con las 5 zonas seguras del WIP"
         );
-        let n_llanuras = tablero
-            .casillas
-            .values()
-            .filter(|t| **t == TipoTerreno::Llanura)
-            .count();
-        assert_eq!(n_llanuras, 8, "las otras 8 casillas son llanura");
+        for zona in [
+            HexCoord::new(-2, 3),
+            HexCoord::new(-1, 3),
+            HexCoord::new(0, 3),
+            HexCoord::new(2, -3),
+            HexCoord::new(1, -3),
+        ] {
+            assert_eq!(
+                tablero.casillas.get(&zona),
+                Some(&TipoTerreno::Llanura),
+                "la zona segura ({}, {}) nunca es Agua",
+                zona.q,
+                zona.r
+            );
+        }
     }
 
     // ---- Bloque 2: `sincronizar_visuales_unidades` (Update) -------------------
@@ -1030,7 +1052,8 @@ mod tests {
     // rojo por rango se fija en el bloque 4.c.
 
     /// App con el sistema de indicadores montado: el Startup de `tablero_listo`
-    /// rellena el mapa logico 3x3, aqui se suma la cola de iniciativa vacia y
+    /// rellena el mapa logico procedural (disco radio 4), aqui se suma la cola de
+    /// iniciativa vacia y
     /// `EntornoBatalla` — el sistema lo firma desde el plan 062 (la guarda pasa a
     /// `q_cambios.is_empty() && !cola.is_changed() && !entorno.is_changed()`).
     /// Arranca en Día·Despejado, donde el alcance efectivo coincide con el rango
@@ -1183,14 +1206,14 @@ mod tests {
 
     /// Mutar `PosicionHex` (lo que hace el movimiento tactico) reconstruye los
     /// anillos alrededor de la nueva posicion: los 6 viejos se despawnean y nacen
-    /// los 3 nuevos (si no se limpiaran, quedarian los 9).
+    /// los 6 nuevos (si no se limpiaran, quedarian 10).
     #[test]
     fn cambio_de_posicion_reconstruye_anillos_alrededor() {
         let mut app = app_indicadores();
         let unidad = unidad_en(&mut app, HexCoord::new(0, 1), 2);
         app.update();
 
-        // (0,1) es el centro del 3x3 de prueba: sus 6 vecinas existen todas
+        // (0,1) dentro del disco procedural: sus 6 vecinas existen todas
         let antes = posiciones_anillos(&mut app);
         assert_eq!(antes.len(), 6, "la unidad activa rodea sus 6 vecinos");
         for t in &antes {
@@ -1203,20 +1226,22 @@ mod tests {
         app.world_mut().get_mut::<PosicionHex>(unidad).unwrap().0 = HexCoord::new(1, 1);
         app.update();
 
-        // Los 6 vecinos de (1,1) son (2,1) (2,0) (1,0) (0,1) (0,2) (1,2); dentro
-        // del 3x3 de prueba solo existen (2,0), (1,0), (0,1) y (0,2). Si los 6
-        // viejos no se hubieran despawneado, quedarian 10.
+        // Los 6 vecinos de (1,1) — (2,1) (2,0) (1,0) (0,1) (0,2) (1,2) — existen
+        // todos en el disco radio 4. Si los 6 viejos no se hubieran despawneado,
+        // quedarian 10 (los conjuntos comparten (1,0) y (0,2)).
         let despues = posiciones_anillos(&mut app);
         assert_eq!(
             despues.len(),
-            4,
-            "los anillos viejos se despawnean y solo nacen los 4 vecinos que existen"
+            6,
+            "los anillos viejos se despawnean y nacen los 6 vecinos de (1,1)"
         );
         for vecino in [
+            HexCoord::new(2, 1),
             HexCoord::new(2, 0),
             HexCoord::new(1, 0),
             HexCoord::new(0, 1),
             HexCoord::new(0, 2),
+            HexCoord::new(1, 2),
         ] {
             let pixel = vecino.a_pixel(RADIO_HEXAGONO);
             assert!(
@@ -1274,12 +1299,12 @@ mod tests {
         );
     }
 
-    /// Solo se dibujan los vecinos que existen en el mapa logico: una unidad en
-    /// (0,0) genera 3 anillos, no 6, y cada uno cae sobre una casilla real.
+    /// Solo se dibujan los vecinos que existen en el mapa logico: una unidad en el
+    /// borde (4,0) genera 3 anillos, no 6, y cada uno cae sobre una casilla real.
     #[test]
     fn vecinos_fuera_del_mapa_se_filtran() {
         let mut app = app_indicadores();
-        unidad_en(&mut app, HexCoord::new(0, 0), 2);
+        unidad_en(&mut app, HexCoord::new(4, 0), 2);
 
         app.update();
 
@@ -1287,7 +1312,7 @@ mod tests {
         assert_eq!(
             posiciones.len(),
             3,
-            "de los 6 vecinos de (0,0), solo (1,0), (-1,1) y (0,1) existen en el 3x3"
+            "de los 6 vecinos de (4,0), solo (3,0), (4,-1) y (3,1) existen en el disco radio 4"
         );
         let tablero = app.world().resource::<TableroTactico>();
         for t in &posiciones {
@@ -1352,7 +1377,7 @@ mod tests {
     // coherente con el CASO C del movimiento). Desde el 013 el rojo ya no sale
     // de un match de vecinos sino del bucle de rango (4.c): con rango 1 el
     // resultado sobre el vecino enemigo es el mismo. Escala comun: activa en
-    // (0,1) con PA 2 — sus 6 vecinas existen todas en el mapa 3x3 de prueba.
+    // (0,1) con PA 2 — sus 6 vecinas existen todas en el disco procedural.
 
     /// Un ALIADO ocupa un vecino: esa casilla NO recibe anillo (movimiento la
     /// va a bloquear) y las demas 5 vecinas vacias siguen en cian. Sin este
@@ -1499,8 +1524,8 @@ mod tests {
     // escanea `obtener_casillas_en_rango(rango_ataque)` de la activa y pinta
     // rojo en cada casilla del disco con un ENEMIGO; el cian sigue siendo solo
     // la vecindad vacia (el rango abre el ataque, no el caminar). Escala comun:
-    // activa en (0,1) —el centro del 3x3— y la casilla (2,0) a distancia 2, que
-    // existe en el mapa de prueba; (-2,2) es la otra casilla a distancia 2 y
+    // activa en (0,1) y la casilla (2,0) a distancia 2, que existe en el disco
+    // procedural; (-2,2) es la otra casilla a distancia 2 y
     // sirve de testigo vacia.
 
     /// El contrato nuevo del 013: un arquero (rango 2) pinta ROJO a la enemiga
@@ -1686,7 +1711,7 @@ mod tests {
 
     /// App con la previsualizacion montada sobre un tablero **vacio** (ninguna
     /// casilla logica): los tests que necesitan rejilla la registran a mano con
-    /// `con_casilla_logica` o arrancan `preview_con_tablero_3x3`.
+    /// `con_casilla_logica` o arrancan `preview_con_tablero_procedural`.
     fn app_preview() -> App {
         let mut app = app_render();
         app.init_resource::<ColaIniciativa>()
@@ -1697,9 +1722,9 @@ mod tests {
     }
 
     /// Igual que `tablero_listo` pero con el sistema de previsualizacion ya
-    /// montado: el Startup rellena el 3x3 logico (`(0,1) = Montana`) y el primer
-    /// `update()` lo deja listo (sin ventana, el sistema sale limpio).
-    fn preview_con_tablero_3x3() -> App {
+    /// montado: el Startup rellena el mapa logico procedural (disco radio 4) y el
+    /// primer `update()` lo deja listo (sin ventana, el sistema sale limpio).
+    fn preview_con_tablero_procedural() -> App {
         let mut app = app_preview();
         app.add_systems(Startup, dibujar_tablero_inicial);
         app.update();
@@ -1736,9 +1761,9 @@ mod tests {
     fn puntos_ruta_por_color(app: &mut App) -> (Vec<Vec3>, Vec<Vec3>) {
         const VERDE: Color = Color::srgba(0.2, 0.95, 0.45, 0.80);
         const NARANJA: Color = Color::srgba(0.95, 0.55, 0.15, 0.70);
-        let mut query =
-            app.world_mut()
-                .query::<(&IndicadorRuta, &Transform, &MeshMaterial2d<ColorMaterial>)>();
+        let mut query = app
+            .world_mut()
+            .query::<(&IndicadorRuta, &Transform, &MeshMaterial2d<ColorMaterial>)>();
         let mut verde = vec![];
         let mut naranja = vec![];
         for (_, transform, material) in query.iter(app.world()) {
@@ -1764,29 +1789,34 @@ mod tests {
         app.world().resource::<HexagonHoverActual>().0
     }
 
-    /// Camino feliz: cursor sobre `(2,0)` desde la activa en `(0,0)` (coste 2 en
-    /// llanura, PA de sobra). Nacen los puntos de los DOS pasos entrados (el
-    /// indice 0 —la casilla propia— se salta), en verde, en la capa Z=6 y con el
-    /// hover registrado.
+    /// Camino feliz: cursor sobre `(2,0)` desde la activa en `(0,0)` (la ruta cruza
+    /// Bosque y Montana: coste 4, PA 6 de sobra). Nacen los puntos de los DOS pasos
+    /// entrados (el indice 0 —la casilla propia— se salta), en verde, en la capa
+    /// Z=6 y con el hover registrado.
     #[test]
     fn cursor_sobre_casilla_valida_pinta_la_ruta() {
-        let mut app = preview_con_tablero_3x3();
+        let mut app = preview_con_tablero_procedural();
         con_ventana(&mut app);
         con_camara(&mut app, Vec3::ZERO);
-        unidad_en(&mut app, HexCoord::new(0, 0), 3);
+        unidad_en(&mut app, HexCoord::new(0, 0), 6);
         cursor_en_hex(&mut app, HexCoord::new(2, 0));
 
         app.update();
 
         let (verde, naranja) = puntos_ruta_por_color(&mut app);
         assert!(naranja.is_empty(), "con PA de sobra la ruta es verde");
-        assert_eq!(verde.len(), 2, "la ruta pinta los pasos entrados, no el origen");
+        assert_eq!(
+            verde.len(),
+            2,
+            "la ruta pinta los pasos entrados, no el origen"
+        );
         let esperado = [HexCoord::new(1, 0), HexCoord::new(2, 0)];
         for casilla in esperado {
             let pixel = casilla.a_pixel(RADIO_HEXAGONO);
             assert!(
-                verde.iter().any(|t| casi_iguales(t.x, pixel.x)
-                    && casi_iguales(t.y, pixel.y)),
+                verde
+                    .iter()
+                    .any(|t| casi_iguales(t.x, pixel.x) && casi_iguales(t.y, pixel.y)),
                 "falta el punto de ruta en {:?}: {verde:?}",
                 casilla
             );
@@ -1795,17 +1825,20 @@ mod tests {
         for t in query.iter(app.world()) {
             // Solo interesa la capa de los puntos de ruta: los de casilla van en Z=0
             if t.translation.z > 0.5 {
-                assert_eq!(t.translation.z, 6.0, "la ruta va encima de los anillos cian");
+                assert_eq!(
+                    t.translation.z, 6.0,
+                    "la ruta va encima de los anillos cian"
+                );
             }
         }
         assert_eq!(hover(&app), Some(HexCoord::new(2, 0)));
     }
 
-    /// Misma ruta (coste 2) con PA 1: la previsualizacion NO esconde el camino,
-    /// lo pinta en naranja para avisar de que no alcanza.
+    /// Misma ruta (coste 4: Bosque + Montana) con PA 1: la previsualizacion NO
+    /// esconde el camino, lo pinta en naranja para avisar de que no alcanza.
     #[test]
     fn ruta_cara_con_pacos_de_menos_se_pinta_en_naranja() {
-        let mut app = preview_con_tablero_3x3();
+        let mut app = preview_con_tablero_procedural();
         con_ventana(&mut app);
         con_camara(&mut app, Vec3::ZERO);
         unidad_en(&mut app, HexCoord::new(0, 0), 1);
@@ -1822,16 +1855,19 @@ mod tests {
     /// (el cursor puede estar sobre cualquier parte de la ventana).
     #[test]
     fn cursor_fuera_del_tablero_no_pinta_nada() {
-        let mut app = preview_con_tablero_3x3();
+        let mut app = preview_con_tablero_procedural();
         con_ventana(&mut app);
         con_camara(&mut app, Vec3::ZERO);
         unidad_en(&mut app, HexCoord::new(0, 0), 3);
-        cursor_en(&mut app, Some(Vec2::new(100.0, 100.0))); // mundo (-540, 260): fuera del 3x3
+        cursor_en(&mut app, Some(Vec2::new(100.0, 100.0))); // mundo (-540, 260): fuera del disco radio 4
 
         app.update();
 
         let (verde, naranja) = puntos_ruta_por_color(&mut app);
-        assert!(verde.is_empty() && naranja.is_empty(), "fuera del mapa no hay ruta");
+        assert!(
+            verde.is_empty() && naranja.is_empty(),
+            "fuera del mapa no hay ruta"
+        );
         assert_eq!(hover(&app), None, "el hover se queda en None");
     }
 
@@ -1839,7 +1875,7 @@ mod tests {
     /// (`destino == pos_actual`) y no traza ruta — pero el hover SI se registra.
     #[test]
     fn cursor_sobre_la_propia_unidad_no_pinta() {
-        let mut app = preview_con_tablero_3x3();
+        let mut app = preview_con_tablero_procedural();
         con_ventana(&mut app);
         con_camara(&mut app, Vec3::ZERO);
         unidad_en(&mut app, HexCoord::new(0, 0), 3);
@@ -1848,7 +1884,10 @@ mod tests {
         app.update();
 
         let (verde, naranja) = puntos_ruta_por_color(&mut app);
-        assert!(verde.is_empty() && naranja.is_empty(), "la propia casilla no tiene ruta");
+        assert!(
+            verde.is_empty() && naranja.is_empty(),
+            "la propia casilla no tiene ruta"
+        );
         assert_eq!(hover(&app), Some(HexCoord::new(0, 0)));
     }
 
@@ -1856,7 +1895,7 @@ mod tests {
     /// `bando_jugador = false` corta la dibujo aunque el cursor este en buen sitio.
     #[test]
     fn turno_de_la_ia_no_pinta_ruta() {
-        let mut app = preview_con_tablero_3x3();
+        let mut app = preview_con_tablero_procedural();
         con_ventana(&mut app);
         con_camara(&mut app, Vec3::ZERO);
         let ia = app
@@ -1889,7 +1928,7 @@ mod tests {
     /// hover (ni panic por indexar `orden_unidades` vacia).
     #[test]
     fn cola_vacia_no_pinta_ni_panica() {
-        let mut app = preview_con_tablero_3x3();
+        let mut app = preview_con_tablero_procedural();
         con_ventana(&mut app);
         con_camara(&mut app, Vec3::ZERO);
         cursor_en_hex(&mut app, HexCoord::new(2, 0)); // sin unidades: la cola sigue vacia
@@ -1897,7 +1936,10 @@ mod tests {
         app.update();
 
         let (verde, naranja) = puntos_ruta_por_color(&mut app);
-        assert!(verde.is_empty() && naranja.is_empty(), "sin unidad activa no hay ruta");
+        assert!(
+            verde.is_empty() && naranja.is_empty(),
+            "sin unidad activa no hay ruta"
+        );
     }
 
     /// Destino existente pero sin camino (falta la casilla intermedia): el A*
@@ -1915,16 +1957,24 @@ mod tests {
         app.update();
 
         let (verde, naranja) = puntos_ruta_por_color(&mut app);
-        assert!(verde.is_empty() && naranja.is_empty(), "sin camino no hay ruta");
-        assert_eq!(hover(&app), Some(HexCoord::new(2, 0)), "el hover si se registra");
+        assert!(
+            verde.is_empty() && naranja.is_empty(),
+            "sin camino no hay ruta"
+        );
+        assert_eq!(
+            hover(&app),
+            Some(HexCoord::new(2, 0)),
+            "el hover si se registra"
+        );
     }
 
     /// Aliada ocupando el unico corredor `(1,0)`: la ruta esquiva por
-    /// `(0,1)`[Montana] → `(1,1)` → `(2,0)` y paga 1+2+1 = 4 PA (con PA 6 sale
-    /// verde). Los ocupadas son las mismas que consume `sistema_movimiento_tactico`.
+    /// `(0,1)`[Llanura] → `(1,1)`[Bosque] → `(2,0)`[Montana] y paga 1+2+2 = 5 PA
+    /// (con PA 6 sale verde). Los ocupadas son las mismas que consume
+    /// `sistema_movimiento_tactico`.
     #[test]
     fn aliado_bloquea_y_la_ruta_rodea() {
-        let mut app = preview_con_tablero_3x3();
+        let mut app = preview_con_tablero_procedural();
         con_ventana(&mut app);
         con_camara(&mut app, Vec3::ZERO);
         unidad_en(&mut app, HexCoord::new(0, 0), 6);
@@ -1934,14 +1984,19 @@ mod tests {
         app.update();
 
         let (verde, naranja) = puntos_ruta_por_color(&mut app);
-        assert!(naranja.is_empty(), "PA 6 >= coste 4 del rodeo: verde");
+        assert!(naranja.is_empty(), "PA 6 >= coste 5 del rodeo: verde");
         assert_eq!(verde.len(), 3, "el rodeo pinta sus tres pasos entrados");
-        let rodeo = [HexCoord::new(0, 1), HexCoord::new(1, 1), HexCoord::new(2, 0)];
+        let rodeo = [
+            HexCoord::new(0, 1),
+            HexCoord::new(1, 1),
+            HexCoord::new(2, 0),
+        ];
         for casilla in rodeo {
             let pixel = casilla.a_pixel(RADIO_HEXAGONO);
             assert!(
-                verde.iter().any(|t| casi_iguales(t.x, pixel.x)
-                    && casi_iguales(t.y, pixel.y)),
+                verde
+                    .iter()
+                    .any(|t| casi_iguales(t.x, pixel.x) && casi_iguales(t.y, pixel.y)),
                 "falta el punto del rodeo en {:?}: {verde:?}",
                 casilla
             );
@@ -1952,10 +2007,10 @@ mod tests {
     /// nacen los del nuevo hover: la previsualizacion no acumula fantasma.
     #[test]
     fn mover_el_cursor_redibuja_la_ruta() {
-        let mut app = preview_con_tablero_3x3();
+        let mut app = preview_con_tablero_procedural();
         con_ventana(&mut app);
         con_camara(&mut app, Vec3::ZERO);
-        unidad_en(&mut app, HexCoord::new(0, 0), 3);
+        unidad_en(&mut app, HexCoord::new(0, 0), 6);
         cursor_en_hex(&mut app, HexCoord::new(2, 0));
         app.update();
         assert_eq!(puntos_ruta_por_color(&mut app).0.len(), 2);
@@ -1968,7 +2023,9 @@ mod tests {
         assert_eq!(verde.len(), 1, "la ruta corta tiene un solo paso entrado");
         let pixel = HexCoord::new(1, 0).a_pixel(RADIO_HEXAGONO);
         assert!(
-            verde.iter().any(|t| casi_iguales(t.x, pixel.x) && casi_iguales(t.y, pixel.y)),
+            verde
+                .iter()
+                .any(|t| casi_iguales(t.x, pixel.x) && casi_iguales(t.y, pixel.y)),
             "el punto nuevo cae en (1,0): {verde:?}"
         );
         assert_eq!(hover(&app), Some(HexCoord::new(1, 0)));
@@ -1978,10 +2035,10 @@ mod tests {
     /// sistema no vuelve a dibujar (ni duplica los puntos del frame anterior).
     #[test]
     fn el_segundo_frame_sin_cambio_no_duplica() {
-        let mut app = preview_con_tablero_3x3();
+        let mut app = preview_con_tablero_procedural();
         con_ventana(&mut app);
         con_camara(&mut app, Vec3::ZERO);
-        unidad_en(&mut app, HexCoord::new(0, 0), 3);
+        unidad_en(&mut app, HexCoord::new(0, 0), 6);
         cursor_en_hex(&mut app, HexCoord::new(2, 0));
 
         app.update();
@@ -1997,22 +2054,28 @@ mod tests {
     #[test]
     fn sin_ventana_o_cursor_fuera_sale_limpio() {
         // (a) Sin ventana: la unidad y la camara existen, el sistema sale limpio.
-        let mut app = preview_con_tablero_3x3();
+        let mut app = preview_con_tablero_procedural();
         con_camara(&mut app, Vec3::ZERO);
         unidad_en(&mut app, HexCoord::new(0, 0), 3);
         app.update();
         let (verde, naranja) = puntos_ruta_por_color(&mut app);
-        assert!(verde.is_empty() && naranja.is_empty(), "sin ventana no hay cursor");
+        assert!(
+            verde.is_empty() && naranja.is_empty(),
+            "sin ventana no hay cursor"
+        );
 
         // (b) Ventana sin cursor dentro: `cursor_position()` devuelve None.
-        let mut app = preview_con_tablero_3x3();
+        let mut app = preview_con_tablero_procedural();
         con_ventana(&mut app);
         con_camara(&mut app, Vec3::ZERO);
         unidad_en(&mut app, HexCoord::new(0, 0), 3);
         cursor_en(&mut app, None);
         app.update();
         let (verde, naranja) = puntos_ruta_por_color(&mut app);
-        assert!(verde.is_empty() && naranja.is_empty(), "cursor fuera: nada que previsualizar");
+        assert!(
+            verde.is_empty() && naranja.is_empty(),
+            "cursor fuera: nada que previsualizar"
+        );
     }
 
     /// El clima entra en el color de la previsualizacion: ruta por Bosque con PA
@@ -2021,8 +2084,8 @@ mod tests {
     #[test]
     fn el_clima_embarrado_cambia_el_color_de_la_ruta() {
         for (clima, esperado_verde) in [
-            (ClimaActual::Despejado, true),  // coste 3 <= PA 3
-            (ClimaActual::Lluvia, false),    // coste 4 > PA 3: naranja
+            (ClimaActual::Despejado, true), // coste 3 <= PA 3
+            (ClimaActual::Lluvia, false),   // coste 4 > PA 3: naranja
         ] {
             let mut app = app_preview();
             app.world_mut().resource_mut::<EntornoBatalla>().clima = clima;
@@ -2045,7 +2108,11 @@ mod tests {
                 verde.len(),
                 naranja.len()
             );
-            assert_eq!(verde.len() + naranja.len(), 2, "la ruta se pinta con {clima:?}");
+            assert_eq!(
+                verde.len() + naranja.len(),
+                2,
+                "la ruta se pinta con {clima:?}"
+            );
         }
     }
 }

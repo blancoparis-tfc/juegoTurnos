@@ -7,7 +7,7 @@
 <line x1="230" y1="84" x2="230" y2="96" stroke="#4ade80" stroke-width="1.6"/>
 <polygon points="230,100 226.5,92 233.5,92" fill="#4ade80"/>
 <rect x="30" y="102" width="400" height="28" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
-<text x="230" y="120" font-size="10" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">2. dibujar_tablero_inicial · 9 casillas · colina en (0,1)</text>
+<text x="230" y="120" font-size="10" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">2. dibujar_tablero_inicial · 61 losetas · Llanura en (0,1)</text>
 <line x1="230" y1="130" x2="230" y2="142" stroke="#4ade80" stroke-width="1.6"/>
 <polygon points="230,146 226.5,138 233.5,138" fill="#4ade80"/>
 <rect x="30" y="148" width="400" height="28" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>

@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 668" width="100%" role="img" aria-label="una malla para 61 hexágonos: los datos viven en Assets, la entidad solo guarda el Handle">
+<style>text{font-family:system-ui,Segoe UI,Arial,sans-serif}</style>
+<defs>
+<marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 Z" fill="#94a3b8"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1180" height="668" rx="12" fill="#0f172a"/>
+<text x="30.0" y="40.0" font-size="16" fill="#e2e8f0" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">una malla para 61 hexágonos: los datos viven en Assets, la entidad solo guarda el Handle</text>
+<rect x="40.0" y="66.0" width="340.0" height="196.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="60.0" y="94.0" font-size="13" fill="#e2e8f0" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Assets&lt;Mesh&gt; — 3 instancias</text>
+<polygon transform="translate(115.0,168.0)" points="0,-26 22.516660498395403,-13.0 22.516660498395403,13.0 0,26 -22.516660498395403,13.0 -22.516660498395403,-13.0" fill="#73ad59" stroke="#334155" stroke-width="1.5"/>
+<circle cx="255.0" cy="152.0" r="21.0" fill="#e63333" stroke="#334155" stroke-width="1.5"/>
+<circle cx="315.0" cy="188.0" r="21.0" fill="#3399e6" stroke="#334155" stroke-width="1.5"/>
+<text x="60.0" y="226.0" font-size="10.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">hexágono RegularPolygon ×1 · círculo Circle ×2</text>
+<text x="60.0" y="244.0" font-size="10" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">los círculos: uno por sistema de spawn</text>
+<rect x="420.0" y="66.0" width="400.0" height="196.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="440.0" y="94.0" font-size="13" fill="#e2e8f0" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Assets&lt;ColorMaterial&gt; — 8 materiales</text>
+<rect x="445.0" y="112.0" width="58.0" height="22.0" rx="5" fill="#73ad59"/>
+<text x="474.0" y="148.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">llanura</text>
+<rect x="519.0" y="112.0" width="58.0" height="22.0" rx="5" fill="#2e6b38"/>
+<text x="548.0" y="148.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">bosque</text>
+<rect x="593.0" y="112.0" width="58.0" height="22.0" rx="5" fill="#85807a"/>
+<text x="622.0" y="148.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">montaña</text>
+<rect x="667.0" y="112.0" width="58.0" height="22.0" rx="5" fill="#2e73c7"/>
+<text x="696.0" y="148.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">agua</text>
+<rect x="741.0" y="112.0" width="58.0" height="22.0" rx="5" fill="#bf8c59"/>
+<text x="770.0" y="148.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">casa</text>
+<rect x="445.0" y="164.0" width="58.0" height="22.0" rx="5" fill="#e63333"/>
+<text x="474.0" y="200.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">enemigo</text>
+<rect x="563.0" y="164.0" width="58.0" height="22.0" rx="5" fill="#3399e6"/>
+<text x="592.0" y="200.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">héroe</text>
+<rect x="681.0" y="164.0" width="58.0" height="22.0" rx="5" fill="#33d966"/>
+<text x="710.0" y="200.0" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">veterano</text>
+<text x="440.0" y="232.0" font-size="10" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">materials.add(Color::srgb(..)) devuelve un Handle</text>
+<text x="440.0" y="248.0" font-size="10" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">5 de bioma + 3 de ficha</text>
+<rect x="860.0" y="66.0" width="280.0" height="196.0" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="880.0" y="94.0" font-size="13" fill="#38bdf8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Handle = referencia, no copia</text>
+<text x="880.0" y="124.0" font-size="11" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">clonar un Handle no duplica el asset;</text>
+<text x="880.0" y="144.0" font-size="11" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">el asset vive mientras exista al menos</text>
+<text x="880.0" y="164.0" font-size="11" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">un Handle fuerte (rustdoc de</text>
+<text x="880.0" y="184.0" font-size="11" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">bevy_asset::Handle, 0.20.1). Las 61</text>
+<text x="880.0" y="204.0" font-size="11" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">losetas: un Handle&lt;Mesh&gt; + 5 materiales</text>
+<text x="880.0" y="224.0" font-size="11" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">de bioma, para siempre.</text>
+<line x1="210.0" y1="262.0" x2="222.0" y2="292.0" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+<line x1="620.0" y1="262.0" x2="638.0" y2="292.0" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#flecha)"/>
+<text x="452.0" y="282.0" font-size="10" fill="#60a5fa" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">sólida: Mesh2d(handle)  ·  discontinua: MeshMaterial2d(handle)</text>
+<rect x="40.0" y="296.0" width="400.0" height="268.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="60.0" y="322.0" font-size="12" fill="#e2e8f0" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">las 61 losetas (semilla 1042)</text>
+<polygon transform="translate(149.9,448.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(161.2,428.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(172.5,409.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(183.7,389.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(195.0,370.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(161.2,467.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(172.5,448.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(183.7,428.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(195.0,409.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(206.2,389.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(217.5,370.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e73c7" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(172.5,487.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(183.7,467.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(195.0,448.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(206.2,428.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(217.5,409.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(228.7,389.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(240.0,370.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e73c7" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(183.7,506.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(195.0,487.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(206.2,467.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(217.5,448.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(228.7,428.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(240.0,409.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(251.3,389.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(262.5,370.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e73c7" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(195.0,526.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e73c7" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(206.2,506.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(217.5,487.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(228.7,467.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(240.0,448.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(251.3,428.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(262.5,409.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(273.8,389.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(285.0,370.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e73c7" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(217.5,526.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(228.7,506.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(240.0,487.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(251.3,467.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(262.5,448.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(273.8,428.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(285.0,409.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(296.3,389.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e73c7" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(240.0,526.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(251.3,506.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(262.5,487.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(273.8,467.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(285.0,448.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(296.3,428.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(307.5,409.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(262.5,526.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(273.8,506.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(285.0,487.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(296.3,467.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(307.5,448.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(318.8,428.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(285.0,526.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(296.3,506.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(307.5,487.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(318.8,467.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(330.1,448.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
+<text x="240.0" y="552.0" font-size="9.5" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">un Handle&lt;Mesh&gt; compartido + el material de su bioma</text>
+<rect x="480.0" y="296.0" width="316.0" height="122.0" rx="10" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="496.0" y="322.0" font-size="12" fill="#4ade80" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">CasillaVisual ×61</text>
+<text x="496.0" y="348.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Mesh2d → el MISMO hexágono</text>
+<text x="496.0" y="368.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">MeshMaterial2d → color del bioma</text>
+<text x="496.0" y="388.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">19 Llanura · 22 Bosque · 14 Montaña · 6 Agua</text>
+<rect x="816.0" y="296.0" width="316.0" height="122.0" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="832.0" y="322.0" font-size="12" fill="#38bdf8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Unidad: héroe (0,1)</text>
+<text x="832.0" y="348.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Mesh2d → círculo de desplegar_desde_reserva</text>
+<text x="832.0" y="368.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">MeshMaterial2d → azul srgb(0.2, 0.6, 0.9)</text>
+<text x="832.0" y="388.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Z = 10 sobre el suelo (Z = 0)</text>
+<rect x="480.0" y="434.0" width="316.0" height="122.0" rx="10" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="496.0" y="460.0" font-size="12" fill="#4ade80" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Unidad: arquero (0,2)</text>
+<text x="496.0" y="486.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Mesh2d → el MISMO círculo de la reserva</text>
+<text x="496.0" y="506.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">MeshMaterial2d → verde srgb(0.2, 0.85, 0.4)</text>
+<text x="496.0" y="526.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">distinto color, misma ficha</text>
+<rect x="816.0" y="434.0" width="316.0" height="122.0" rx="10" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<text x="832.0" y="460.0" font-size="12" fill="#f87171" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Unidad: enemigo (1,0)</text>
+<text x="832.0" y="486.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Mesh2d → círculo de configurar_escena</text>
+<text x="832.0" y="506.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">MeshMaterial2d → rojo srgb(0.9, 0.2, 0.2)</text>
+<text x="832.0" y="526.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">la reserva y el enemigo no comparten malla</text>
+<text x="40.0" y="596.0" font-size="11.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">total de la escena: 3 mallas y 8 materiales para 64 entidades dibujadas (61 losetas + 3 fichas).</text>
+<text x="40.0" y="616.0" font-size="11.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">el contrato del hexágono lo fija el test las_sesenta_y_una_casillas_comparten_malla</text>
+<text x="40.0" y="636.0" font-size="11.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">(batería de render, bloque 1): las 61 losetas apuntan al mismo Handle&lt;Mesh&gt;.</text>
+</svg>

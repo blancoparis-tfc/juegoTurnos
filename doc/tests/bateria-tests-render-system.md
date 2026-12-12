@@ -1,6 +1,6 @@
 # Batería de tests de `render_system.rs`
 
-> **Estado: ✅ implementada — 45 tests** en `render_system::tests` (de 245 totales del crate), en 5 bloques: el nacimiento del mapa de prueba (`dibujar_tablero_inicial`, Startup, 6 tests), la sincronización de fichas (`sincronizar_visuales_unidades`, Update, 4 tests), el *mouse picking* (`detectar_clic_tablero`, 8 tests reescritos el 2026-12-05 sobre el contrato del 007), los indicadores de rango (`actualizar_indicadores_rango`, Update: 6 tests del plan 037 + 4 tests por bando del plan 045 + **3 tests del disco rojo del 013**, 2026-12-10: el anillo rojo ya no es solo vecindad — alcanza a todo enemigo con `distancia ≤ rango_ataque` + **2 tests del 062**, 2026-12-11: la guarda reacciona al cambio de `EntornoBatalla` y el anillo rojo fotografía que aún no lee el alcance efectivo) y la **previsualización de ruta A* bajo el cursor** (`actualizar_previsualizacion_ruta`, docs 020/021, 12 tests del plan 074: hover → `HexagonHoverActual`, ruta con coste por terreno/clima/ocupadas y color verde/naranja según los PA). Qué es exactamente el «sprite» que se sincroniza está en [`el-sprite.md`](../conceptos/ecs/el-sprite.md).
+> **Estado: ✅ implementada — 45 tests** en `render_system::tests` (de 250 totales del crate), en 5 bloques: el nacimiento del mapa procedural (`dibujar_tablero_inicial`, Startup, 6 tests readaptados el 2026-12-12 en el plan 078 al contrato de las 61 losetas sin puente 3×3), la sincronización de fichas (`sincronizar_visuales_unidades`, Update, 4 tests), el *mouse picking* (`detectar_clic_tablero`, 8 tests reescritos el 2026-12-05 sobre el contrato del 007), los indicadores de rango (`actualizar_indicadores_rango`, Update: 6 tests del plan 037 + 4 tests por bando del plan 045 + **3 tests del disco rojo del 013**, 2026-12-10: el anillo rojo ya no es solo vecindad — alcanza a todo enemigo con `distancia ≤ rango_ataque` + **2 tests del 062**, 2026-12-11: la guarda reacciona al cambio de `EntornoBatalla` y el anillo rojo fotografía que aún no lee el alcance efectivo) y la **previsualización de ruta A* bajo el cursor** (`actualizar_previsualizacion_ruta`, docs 020/021, 12 tests del plan 074: hover → `HexagonHoverActual`, ruta con coste por terreno/clima/ocupadas y color verde/naranja según los PA). Qué es exactamente el «sprite» que se sincroniza está en [`el-sprite.md`](../conceptos/ecs/el-sprite.md).
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)).
 >
@@ -17,7 +17,7 @@ cargo test render_system::tests::nombre      # un test concreto
 ## Decisiones de diseño
 
 - **Tests inline (`#[cfg(test)] mod tests` dentro del archivo)**: igual que `hex_grid`, `game_systems` y `combat_system` — `hex_tactics` es un crate binario y Rust no permite tests de integración (`tests/`) contra un binario.
-- **`MinimalPlugins` + `Assets` a mano**: los tests de sistemas Bevy nunca usan `DefaultPlugins` (abriría ventana y audio). `MinimalPlugins` no trae `AssetPlugin`, así que `app_render()` inicializa `Assets<Mesh>` y `Assets<ColorMaterial>` con `init_resource` — es todo lo que necesitan los `ResMut<Assets<…>>` de los sistemas para correr headless. Desde el 007 también `TableroTactico`: `dibujar_tablero_inicial` lo pide como `ResMut` y lo rellena.
+- **`MinimalPlugins` + `Assets` a mano**: los tests de sistemas Bevy nunca usan `DefaultPlugins` (abriría ventana y audio). `MinimalPlugins` no trae `AssetPlugin`, así que `app_render()` inicializa `Assets<Mesh>` y `Assets<ColorMaterial>` con `init_resource` — es todo lo que necesitan los `ResMut<Assets<…>>` de los sistemas para correr headless. Desde el 007 también `TableroTactico`: `dibujar_tablero_inicial` lo pide como `ResMut` y lo rellena. Desde el plan 078 también `DatosCampana`: el sistema lo firma como `Res` para derivar la semilla del mapa procedural (`(nivel + 1) × 1042`; con el nivel 0 por defecto, semilla 1042).
 - **Se prueba el `World`, no la GPU**: no hay ventana ni framebuffer en los tests. Lo que se assertion es lo que el renderer *consumiría*: que cada casilla tenga `Mesh2d` + `MeshMaterial2d` + `Transform` con los handles y valores correctos. El dibujo real en pantalla lo valida la ventana del juego (doc 005, "ejemplos prácticos").
 - **Colores comparados exactos, posiciones con tolerancia `1e-3`** (helper `casi_iguales`, el mismo de `hex_grid::tests`): el color del `ColorMaterial` es el literal `Color::srgb` almacenado sin operaciones flotantes intermedias, así que admite `==`; los píxeles salen de `a_pixel` (flotantes) y se comparan con margen.
 - **El filtro `Changed<PosicionHex>` se fija observando el efecto**: en vez de meter las manos en los change-ticks de Bevy, el test mueve el `Transform` a mano entre dos `update()` y assertion que el sistema NO lo pisa en la segunda pasada. Es exactamente el contrato que necesitará la animación suave del doc 042.
@@ -28,38 +28,43 @@ cargo test render_system::tests::nombre      # un test concreto
 
 ## Bloque 1 — `dibujar_tablero_inicial` (Startup)
 
+Desde el plan 078 `dibujar_tablero_inicial` genera el mapa **completo** con el generador
+procedural (disco radio 4, semilla = nivel de campaña; 1042 en nivel 1): la malla visual y el
+mapa lógico son **el mismo disco** — el puente 3×3 del 077 desapareció. Los cinco primeros tests
+de este bloque fotografían las 61 losetas visuales; el sexto, el mapa lógico que las rellena.
+
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
-| `dibujar_tablero_genera_nueve_casillas` | Tras un `update()` con el sistema en `Startup`, hay exactamente 9 entidades con `CasillaVisual` | El mapa de prueba es 3×3 (`q ∈ (0−r)..(3−r)`, r = 0..3); un off-by-one en los rangos del bucle cambia el tamaño del mundo sin abrir la ventana. | [render-rejilla-3x3-colina.svg](bateria-tests/render-rejilla-3x3-colina.svg) |
-| `casillas_tienen_malla_material_y_transform` | Las 9 llevan los tres componentes: `Mesh2d`, `MeshMaterial2d<ColorMaterial>` y `Transform` | Sin malla no se dibuja, sin material sale invisible/negro, sin transform flota en el origen. Es la "triple firma" de una casilla visible. | [render-casillas_tienen_malla_material_y_transform.svg](bateria-tests/render-casillas_tienen_malla_material_y_transform.svg) |
-| `casillas_en_posiciones_pixel_esperadas` | Cada hex `(q,r)` de la rejilla tiene una casilla en `a_pixel(RADIO_HEXAGONO)` (y todas están en Z = 0) | Une la aritmética cúbica con la proyección: si `a_pixel` o el bucle de generación se contradicen, el tablero sale con huecos o solapado. Con 9 casillas y 9 posiciones esperadas, coverage sin duplicados. | [render-casillas_en_posiciones_pixel_esperadas.svg](bateria-tests/render-casillas_en_posiciones_pixel_esperadas.svg) |
-| `solo_la_colina_es_marron` | 8 casillas con el color llanura `srgb(0.35, 0.55, 0.30)` y una única colina `srgb(0.55, 0.45, 0.30)`, situada sobre el pixel del hex `(0,1)` | El terreno de prueba (paso 005) es el germen del futuro `TableroTactico`: fija que la excepción de terreno es exactamente una casilla y en el sitio que dice el comentario del código. | [render-solo_la_colina_es_marron.svg](bateria-tests/render-solo_la_colina_es_marron.svg) |
-| `las_nueve_casillas_comparten_malla` | Las 9 referencian el mismo `Handle<Mesh>` | La geometría del hexágono se sube a la GPU una sola vez (comentario "1. Creamos la geométrica base"); una malla por casilla multiplicaría el trabajo del renderer en mapas reales. | [render-las_nueve_casillas_comparten_malla.svg](bateria-tests/render-las_nueve_casillas_comparten_malla.svg) |
-| `dibujar_tablero_rellena_el_mapa_logico` | Tras el mismo Startup, `TableroTactico.casillas` tiene 9 claves, `(0,1) → TipoTerreno::Montana` y las otras 8 `Llanura` | Es la otra mitad del 007: el sistema no solo pinta, también da de alta el mapa **lógico** que valida `sistema_movimiento_tactico` al aceptar un destino. Cierra la deuda 1 del mapa de arquitectura. | [render-dibujar_tablero_rellena_el_mapa_logico.svg](bateria-tests/render-dibujar_tablero_rellena_el_mapa_logico.svg) |
+| `dibujar_tablero_genera_sesenta_y_una_casillas` | Tras un `update()` con el sistema en `Startup`, hay exactamente 61 entidades con `CasillaVisual` | El mapa procedural es el disco radio 4 (3·4² + 3·4 + 1 = 61); un off-by-one en los rangos del bucle cambia el tamaño del mundo sin abrir la ventana. | [render-dibujar_tablero_genera_sesenta_y_una_casillas.svg](bateria-tests/render-dibujar_tablero_genera_sesenta_y_una_casillas.svg) |
+| `casillas_tienen_malla_material_y_transform` | Las 61 llevan los tres componentes: `Mesh2d`, `MeshMaterial2d<ColorMaterial>` y `Transform` | Sin malla no se dibuja, sin material sale invisible/negro, sin transform flota en el origen. Es la "triple firma" de una casilla visible. | [render-casillas_tienen_malla_material_y_transform.svg](bateria-tests/render-casillas_tienen_malla_material_y_transform.svg) |
+| `casillas_en_posiciones_pixel_esperadas` | Cada hex `(q,r)` del disco radio 4 tiene una casilla en `a_pixel(RADIO_HEXAGONO)` (y todas están en Z = 0) | Une la aritmética cúbica con la proyección: si `a_pixel` o el bucle de generación se contradicen, el tablero sale con huecos o solapado. Con 61 casillas y 61 posiciones esperadas, coverage sin duplicados. | [render-casillas_en_posiciones_pixel_esperadas.svg](bateria-tests/render-casillas_en_posiciones_pixel_esperadas.svg) |
+| `cada_bioma_pinta_su_material` | Cada loseta cruza su `MeshMaterial2d` con el `TipoTerreno` del mapa lógico bajo su `Transform` (`desde_pixel` reconstruye la coord): los cinco colores de bioma exactos (`srgb` literales de llanura, bosque, montaña, agua y casa) | El suelo espeja el mapa, no inventa biomas: si el `match` de materiales se desincronizara del mapa lógico, la UX mentiría sobre el coste y la defensa del terreno que consume `sistema_movimiento_tactico`. | [render-cada_bioma_pinta_su_material.svg](bateria-tests/render-cada_bioma_pinta_su_material.svg) |
+| `las_sesenta_y_una_casillas_comparten_malla` | Las 61 referencian el mismo `Handle<Mesh>` | La geometría del hexágono se sube a la GPU una sola vez (comentario "1. Creamos la geométrica base"); una malla por casilla multiplicaría el trabajo del renderer en mapas reales. | [render-las_sesenta_y_una_casillas_comparten_malla.svg](bateria-tests/render-las_sesenta_y_una_casillas_comparten_malla.svg) |
+| `dibujar_tablero_rellena_el_mapa_logico` | Tras el mismo Startup, `TableroTactico.casillas` tiene **61 claves**: el disco procedural radio 4 (semilla 1042 = nivel 1 de campaña) repartido 19 Llanura / 22 Bosque / 14 Montaña / 6 Agua, con las 5 zonas seguras de despliegue del WIP `(-2,3) (-1,3) (0,3) (2,-3) (1,-3)` nunca Agua | Es la otra mitad del 007: el sistema no solo pinta, también da de alta el mapa **lógico** que valida `sistema_movimiento_tactico` al aceptar un destino. Desde el 078 ese mapa es el procedural de campaña sin puentes: malla visual y mapa lógico son el mismo disco | [render-dibujar_tablero_rellena_el_mapa_logico.svg](bateria-tests/render-dibujar_tablero_rellena_el_mapa_logico.svg) |
 
-![La rejilla 3×3 generada con la colina (0,1) marcada y los asserts del bloque](bateria-tests/render-rejilla-3x3-colina.svg)
+![El disco procedural radio 4 pintado con los biomas del mapa de campaña y las aserciones del conteo](bateria-tests/render-dibujar_tablero_genera_sesenta_y_una_casillas.svg)
 
-*Panel a: las 9 casillas con sus coordenadas cúbicas (verde = llanura, ámbar = la única colina); panel b: los valores exactos que assertion cada test — píxel `(43.3, -75.0)` para la colina, colores sRGB literales y malla compartida.*
+*El disco radio 4 (semilla 1042) con los cuatro biomas y las 5 zonas seguras del despliegue; el test afirma exactamente 61 entidades `CasillaVisual` — una por casilla del mapa lógico, sin duplicados ni sobrantes.*
 
 ![casillas_tienen_malla_material_y_transform](bateria-tests/render-casillas_tienen_malla_material_y_transform.svg)
 
-*`casillas_tienen_malla_material_y_transform`: Las 9 llevan los tres componentes: `Mesh2d`, `MeshMaterial2d<ColorMaterial>` y `Transform`.*
+*`casillas_tienen_malla_material_y_transform`: Las 61 llevan los tres componentes: `Mesh2d`, `MeshMaterial2d<ColorMaterial>` y `Transform`.*
 
 ![casillas_en_posiciones_pixel_esperadas](bateria-tests/render-casillas_en_posiciones_pixel_esperadas.svg)
 
-*`casillas_en_posiciones_pixel_esperadas`: Cada hex `(q,r)` de la rejilla tiene una casilla en `a_pixel(RADIO_HEXAGONO)` (y todas están en Z = 0).*
+*`casillas_en_posiciones_pixel_esperadas`: Cada hex `(q,r)` del disco radio 4 tiene una casilla en `a_pixel(RADIO_HEXAGONO)` (y todas están en Z = 0).*
 
-![solo_la_colina_es_marron](bateria-tests/render-solo_la_colina_es_marron.svg)
+![cada_bioma_pinta_su_material](bateria-tests/render-cada_bioma_pinta_su_material.svg)
 
-*`solo_la_colina_es_marron`: 8 casillas con el color llanura `srgb(0.35, 0.55, 0.30)` y una única colina `srgb(0.55, 0.45, 0.30)`, situada sobre el pixel del hex `(0,1)`.*
+*`cada_bioma_pinta_su_material`: los cinco materiales de bioma con sus colores `srgb` literales y el cruce por loseta — el color del `MeshMaterial2d` tiene que coincidir con el `TipoTerreno` que el mapa lógico tiene bajo su `Transform`.*
 
-![las_nueve_casillas_comparten_malla](bateria-tests/render-las_nueve_casillas_comparten_malla.svg)
+![las_sesenta_y_una_casillas_comparten_malla](bateria-tests/render-las_sesenta_y_una_casillas_comparten_malla.svg)
 
-*`las_nueve_casillas_comparten_malla`: Las 9 referencian el mismo `Handle<Mesh>`.*
+*`las_sesenta_y_una_casillas_comparten_malla`: Las 61 referencian el mismo `Handle<Mesh>`.*
 
 ![dibujar_tablero_rellena_el_mapa_logico](bateria-tests/render-dibujar_tablero_rellena_el_mapa_logico.svg)
 
-*`dibujar_tablero_rellena_el_mapa_logico`: Tras el mismo Startup, `TableroTactico.casillas` tiene 9 claves, `(0,1) → TipoTerreno::Montana` y las otras 8 `Llanura`.*
+*`dibujar_tablero_rellena_el_mapa_logico`: el mapa lógico es el mismo disco procedural (61 casillas, semilla 1042, reparto 19 Llanura / 22 Bosque / 14 Montaña / 6 Agua); las 5 zonas seguras del despliegue del WIP (punteadas en ámbar) nunca son Agua. Sin puente: malla visual y mapa lógico son el mismo disco.*
 
 
 ## Bloque 2 — `sincronizar_visuales_unidades` (Update)
@@ -159,8 +164,8 @@ Desde el plan 045 el color depende de **quién ocupa** la casilla (mismo contrat
 ocupación que el movimiento, bloque 6 de la batería de `game_systems`); desde el 013 el rojo
 recorre todo el disco de alcance, no solo la vecindad (bloque 4.c).
 
-El andamiaje (`app_indicadores`) reutiliza `tablero_listo()` (mapa lógico 3×3 relleno por el
-Startup) y suma una `ColaIniciativa`; `unidad_en()` spawncea la unidad con sus PA y la pone como
+El andamiaje (`app_indicadores`) reutiliza `tablero_listo()` (mapa lógico procedural —disco
+radio 4— relleno por el Startup) y suma una `ColaIniciativa`; `unidad_en()` spawncea la unidad con sus PA y la pone como
 `indice_actual = 0` (rango 1 por defecto); `ficha_en()` spawnea ocupantes sin tocar la cola;
 todas las unidades llevan `PerfilCombate` (helper `perfil(bando)` — la Query del sistema lo
 exige y lee el bando y el rango) y los anillos se clasifican por color con `anillos_por_color()`.
@@ -170,11 +175,11 @@ arqueras sin tocar los demás tests (espejo de los helpers del bloque 8 de `game
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
 | `sin_cambios_no_redibuja_anillos` | Sin `Changed<PosicionHex>`/`Changed<PuntosAccion>` ni cola modificada, el sistema sale por la ruta rápida: un `IndicadorRango` ajeno sobrevive intacto | Es el contrato de rendimiento: redibujar anillos cada fotograma sin trabajo nuevo sería basura; la traza «sin cambios… nada que redibujar» existe justo para depurar esto | [render-indicadores-sin-cambios.svg](bateria-tests/render-indicadores-sin-cambios.svg) |
-| `cambio_de_posicion_reconstruye_anillos_alrededor` | Unidad en (0,1) → 6 anillos con Z = 5.0; mutar `PosicionHex` a (1,1) → los 6 viejos se despawnean y nacen solo los 4 vecinos que existen | Es el camino del movimiento táctico: `game_systems` escribe la coordenada y este sistema la espeja en anillos. Si la limpieza fallara, quedarían 10 anillos fantasma | [render-indicadores-reconstruccion.svg](bateria-tests/render-indicadores-reconstruccion.svg) |
+| `cambio_de_posicion_reconstruye_anillos_alrededor` | Unidad en (0,1) → 6 anillos con Z = 5.0; mutar `PosicionHex` a (1,1) → los viejos se despawnean y nacen 6 alrededor de (1,1) | Es el camino del movimiento táctico: `game_systems` escribe la coordenada y este sistema la espeja en anillos. Si la limpieza fallara, quedarían 10 anillos (los conjuntos comparten (1,0) y (0,2)) | [render-indicadores-reconstruccion.svg](bateria-tests/render-indicadores-reconstruccion.svg) |
 | `cola_vacia_solo_limpia_sin_dibujar` | Cola de iniciativa vacía → se borran los anillos viejos y no nace ninguno | Fija el estado «nadie en turno»: el sistema limpia ANTES de mirar la cola, así el tablero queda coherente sin unidad activa | [render-indicadores-cola-vacia.svg](bateria-tests/render-indicadores-cola-vacia.svg) |
 | `unidad_activa_sin_pa_solo_limpia` | La unidad de `indice_actual` con `PuntosAccion.actuales = 0` → solo limpieza | Gastar el último PA señala `Changed<PuntosAccion>` y el sistema retira el rango: el tablero no debe sugerir movimientos imposibles | [render-indicadores-sin-pa.svg](bateria-tests/render-indicadores-sin-pa.svg) |
-| `vecinos_fuera_del_mapa_se_filtran` | Unidad en (0,0) → 3 anillos (no 6), y cada uno reconstruye con `desde_pixel` una casilla de `tablero.casillas` | `obtener_todos_los_vecinos` siempre devuelve 6; el mapa lógico decide cuántas se dibujan. Cierra el círculo `a_pixel`/`desde_pixel` | [render-indicadores-vecinos-fuera.svg](bateria-tests/render-indicadores-vecinos-fuera.svg) |
-| `anillos_comparten_malla_y_material` | Los 6 anillos (vecinos vacíos) apuntan a un único `Handle<Mesh>` y `Handle<ColorMaterial`, con el color exacto `srgba(0.1, 0.85, 0.95, 0.55)` | El mismo contrato que `las_nueve_casillas_comparten_malla`: una malla por anillo multiplicaría la subida a GPU en mapas reales. Desde el 045 hay dos materiales registrados (cian/rojo) pero con vecinos vacíos solo se usa el cian | [render-indicadores-malla-compartida.svg](bateria-tests/render-indicadores-malla-compartida.svg) |
+| `vecinos_fuera_del_mapa_se_filtran` | Unidad en (4,0) → 3 anillos —(3,0), (4,-1) y (3,1)— y cada uno reconstruye con `desde_pixel` una casilla de `tablero.casillas`; (5,0), (4,1) y (5,-1) quedan fuera del disco radio 4 | `obtener_todos_los_vecinos` siempre devuelve 6; el mapa lógico decide cuántas se dibujan. Cierra el círculo `a_pixel`/`desde_pixel` | [render-indicadores-vecinos-fuera.svg](bateria-tests/render-indicadores-vecinos-fuera.svg) |
+| `anillos_comparten_malla_y_material` | Los 6 anillos (vecinos vacíos) apuntan a un único `Handle<Mesh>` y `Handle<ColorMaterial`, con el color exacto `srgba(0.1, 0.85, 0.95, 0.55)` | El mismo contrato que `las_sesenta_y_una_casillas_comparten_malla`: una malla por anillo multiplicaría la subida a GPU en mapas reales. Desde el 045 hay dos materiales registrados (cian/rojo) pero con vecinos vacíos solo se usa el cian | [render-indicadores-malla-compartida.svg](bateria-tests/render-indicadores-malla-compartida.svg) |
 | `vecino_aliado_bloquea_el_anillo` | Un aliado ocupa un vecino: esa casilla **no** recibe anillo y las otras 5 vecinas vacías siguen en cian | Fija que el aliado no recibe anillo: el cian sale solo de casillas vacías y el rojo solo de enemigos (contrato hermanado con el CASO C de `game_systems`) | [render-indicadores-aliado-bloquea.svg](bateria-tests/render-indicadores-aliado-bloquea.svg) |
 | `vecino_enemigo_recibe_anillo_rojo` | Un enemigo ocupa un vecino: recibe el anillo **rojo** `srgba(0.95, 0.2, 0.2, 0.70)` (exacto) y las 5 vecinas vacías siguen en cian | Fija el contraste cian/rojo: si la guarda de bando fallara, el jugador caminaría sobre enemigos o atacaría a los suyos a la vista | [render-indicadores-enemigo-rojo.svg](bateria-tests/render-indicadores-enemigo-rojo.svg) |
 | `aliado_y_enemigo_juntos_recalculan_el_rango` | Aliado en (1,0) y enemiga en (0,0) a la vez: 4 cian + 1 rojo sobre la enemiga y nada sobre el aliado | Los tres desenlaces en un solo fotograma: los dos bucles (cian por vecindad, rojo por rango) tienen que clasificar cada casilla de forma independiente | [render-indicadores-aliado-y-enemigo.svg](bateria-tests/render-indicadores-aliado-y-enemigo.svg) |
@@ -184,9 +189,9 @@ arqueras sin tocar los demás tests (espejo de los helpers del bloque 8 de `game
 
 *Panel a: los tres fotogramas del test — el nº1 consume el «cambio» de la cola recién creada, el nº2 y el nº3 salen por la ruta rápida (`q_cambios` vacío y cola intacta). Panel b: un `IndicadorRango` pintado a mano sobrevive al update nº3: el sistema no borra ni pisa anillos ajenos (`posiciones_anillos().len() == 1`).*
 
-![Antes y después de mutar PosicionHex: 6 anillos en (0,1) se convierten en 4 alrededor de (1,1)](bateria-tests/render-indicadores-reconstruccion.svg)
+![Antes y después de mutar PosicionHex: los 6 anillos de (0,1) se convierten en 6 alrededor de (1,1)](bateria-tests/render-indicadores-reconstruccion.svg)
 
-*Panel a: la unidad activa en el centro del 3×3 con sus 6 vecinas anilladas (Z = 5.0). Panel b: tras `get_mut::<PosicionHex>().0 = (1,1)`, los 6 anillos viejos se despawnean (punteados grises) y solo nacen los 4 vecinos de (1,1) que existen en el mapa — (2,1) y (1,2) quedan fuera.*
+*Panel a: la unidad activa con sus 6 vecinas anilladas (Z = 5.0). Panel b: tras `get_mut::<PosicionHex>().0 = (1,1)`, los anillos viejos se despawnean (punteados grises donde no comparten celda) y nacen 6 alrededor de (1,1) — en el disco procedural radio 4 todas sus vecinas existen.*
 
 ![Cola de iniciativa vacía: solo limpieza, sin dibujar](bateria-tests/render-indicadores-cola-vacia.svg)
 
@@ -196,18 +201,18 @@ arqueras sin tocar los demás tests (espejo de los helpers del bloque 8 de `game
 
 *La unidad de `indice_actual = 0` agotó sus puntos de acción (`PA 0/3`), lo que señala `Changed<PuntosAccion>`: el sistema reacciona, retira los anillos del paso anterior y no dibuja ninguno — el tablero no debe sugerir movimientos imposibles.*
 
-![Filtrado de vecinos: la unidad en (0,0) genera 3 anillos, no 6](bateria-tests/render-indicadores-vecinos-fuera.svg)
+![Filtrado de vecinos: la unidad en (4,0) genera 3 anillos, no 6](bateria-tests/render-indicadores-vecinos-fuera.svg)
 
-*Los 6 vecinos de (0,0) son (1,0), (1,-1), (0,-1), (-1,0), (-1,1) y (0,1); el tablero de prueba (r = 0..2, q en (0-r)..(3-r)) solo contiene tres de ellos. El assert cruzado `desde_pixel(anillo) → tablero.casillas` garantiza que ningún anillo cae sobre una casilla inexistente.*
+*Los 6 vecinos de (4,0) son (5,0), (3,0), (4,1), (4,-1), (5,-1) y (3,1); en el disco procedural radio 4 solo existen los tres últimos. El assert cruzado `desde_pixel(anillo) → tablero.casillas` garantiza que ningún anillo cae sobre una casilla inexistente.*
 
 ![Un solo Handle de malla y de material para todos los anillos](bateria-tests/render-indicadores-malla-compartida.svg)
 
-*Panel a: los 6 anillos idénticos alrededor de (0,1). Panel b: todos apuntan al mismo `Handle<Mesh>` (un `Annulus(32.5, 41.0)` creado una vez) y al mismo `Handle<ColorMaterial>` cian con alpha 0.55 — el mismo contrato que `las_nueve_casillas_comparten_malla`: una malla por anillo multiplicaría la subida a GPU en mapas reales.*
+*Panel a: los 6 anillos idénticos alrededor de (0,1). Panel b: todos apuntan al mismo `Handle<Mesh>` (un `Annulus(32.5, 41.0)` creado una vez) y al mismo `Handle<ColorMaterial>` cian con alpha 0.55 — el mismo contrato que `las_sesenta_y_una_casillas_comparten_malla`: una malla por anillo multiplicaría la subida a GPU en mapas reales.*
 
 ### Bloque 4.b — Indicadores por bando (plan 045)
 
-Escala común: activa en **(0,1)** con PA 2 — sus 6 vecinas existen todas en el mapa 3×3 — y
-ocupantes spawnedados con `ficha_en`. Los anillos se clasifican por el color de su material con
+Escala común: activa en **(0,1)** con PA 2 — sus 6 vecinas existen todas en el disco
+procedural— y ocupantes spawnedados con `ficha_en`. Los anillos se clasifican por el color de su material con
 `anillos_por_color()`, que peta ante un tercer color inesperado.
 
 ![Un aliado bloquea su casilla: 5 anillos cian y nada sobre el aliado](bateria-tests/render-indicadores-aliado-bloquea.svg)
@@ -231,9 +236,9 @@ ocupantes spawnedados con `ficha_en`. Los anillos se clasifican por el color de 
 Desde el 013 el anillo rojo ya no lo pinta solo la vecindad: el bucle 2 recorre
 `obtener_casillas_en_rango(rango_ataque)` de la activa y pinta rojo en cada casilla del
 disco con un **enemigo**; el cian sigue siendo solo la vecindad vacía (el rango abre el
-ataque, no el caminar). Escala común: activa en **(0,1)** —el centro del 3×3— y la casilla
-**(2,0)**, a distancia 2, que existe en el mapa de prueba; **(-2,2)** es la otra casilla del
-mapa a distancia 2 y sirve de testigo vacía. El andamiaje suma `unidad_en_con_rango()` y
+ataque, no el caminar). Escala común: activa en **(0,1)** y la casilla
+**(2,0)**, a distancia 2, que existe en el disco procedural; **(-2,2)** es la otra casilla
+vacía a distancia 2 y sirve de testigo. El andamiaje suma `unidad_en_con_rango()` y
 `perfil_con_rango(bando, rango)` (espejo de los helpers del bloque 8 de `game_systems`).
 
 | Test | Qué comprueba | Por qué importa | Figura |
@@ -254,9 +259,11 @@ mapa a distancia 2 y sirve de testigo vacía. El andamiaje suma `unidad_en_con_r
 
 *`aliado_a_distancia_dos_no_recibe_anillo`: la aliada de (2,0) cae dentro del disco rojo de la arquera, pero el bucle compara bandos: aliada → sin anillo.*
 
-> **Nota del medidor**: el mapa de prueba es triangular (no rectangular), así que «6 anillos»
-> solo se cumple en el hex central (0,1); los tests que usan (0,0) y (1,1) assertion sus
-> conteos exactos (3 y 4) a propósito: fijan el filtro del mapa.
+> **Nota del medidor**: desde el 078 el mapa es el disco procedural radio 4, y todo hex con
+> distancia ≤ 3 al centro tiene sus 6 vecinas dentro — los «6 anillos» se cumplen en cualquier
+> casilla interior. Los conteos exactos de los tests de este bloque (4 cian + 1 rojo, etc.)
+> vienen de las **ocupaciones**, no del recorte del mapa; el filtrado por borde lo fija
+> `vecinos_fuera_del_mapa_se_filtran` (unidad en (4,0) → 3 anillos).
 
 ### Bloque 4.d — El indicador reacciona al entorno (guarda + recorte, doc 014 §3, planes 062/063)
 
@@ -266,7 +273,7 @@ lo que hace `actualizar_entorno_ronda` cuando cae la noche — reconstruye los a
 aunque ninguna unidad se haya movido. Desde el **063** el disco rojo **sí** lee
 `calcular_rango_efectivo`: de noche o con Niebla los anillos se recortan al alcance
 efectivo (mitad visual del doc 014 §3 cableada; la trampa del 062 falló a propósito al
-cablearse y se invirtió). Escala común: activa en **(0,1)** —el centro del 3×3— y el
+cablearse y se invirtió). Escala común: activa en **(0,1)** y el
 helper `entidades_anillos()` compara identidades de `Entity` (con generación, inmune al
 reciclado de Bevy) porque la geometría no cambia.
 
@@ -293,21 +300,22 @@ los PA alcanzan el coste de la ruta, **naranja** `srgba(0.95, 0.55, 0.15)` si no
 previsualización avisa, no esconde. Las salidas limpias (sin ventana, cursor fuera, sin cámara,
 hover `None`, cola vacía, turno de la IA, propia casilla, ruta `None`) son el contrato del
 bloque, y el early-return de optimización (`hover igual && !cola.is_changed()`) se fija con el
-test del segundo frame. Escala común: el 3×3 de `tablero_listo` (`(0,1) = Montana`) vía
-`preview_con_tablero_3x3()`, o tableros propios con `con_casilla_logica`; activa con
+test del segundo frame. Escala común: el disco procedural radio 4 de `tablero_listo` vía
+`preview_con_tablero_procedural()` (terreno semilla 1042: `(0,0)` y `(1,0)` Bosque, `(2,0)`
+Montana, `(0,1)` Llanura), o tableros propios con `con_casilla_logica`; activa con
 `unidad_en`, ocupantes con `ficha_en`; los píxeles de los puntos se comparan contra
 `a_pixel(RADIO_HEXAGONO)` con tolerancia y los colores, exactos.
 
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
-| `cursor_sobre_casilla_valida_pinta_la_ruta` | Cursor en `(2,0)` desde la activa en `(0,0)`: 2 puntos verdes (los pasos entrados, el origen se salta) en los píxeles de `(1,0)`/`(2,0)`, capa Z=6 y `HexagonHoverActual == Some((2,0))` | Es el camino feliz del 020/021 visto desde el render: si el skip del índice 0 fallara, la ruta pintaría encima de la ficha; si la capa Z cambiara, quedaría bajo los anillos cian | [render-cursor_sobre_casilla_valida_pinta_la_ruta.svg](bateria-tests/render-cursor_sobre_casilla_valida_pinta_la_ruta.svg) |
-| `ruta_cara_con_pacos_de_menos_se_pinta_en_naranja` | Misma ruta (coste 2) con PA 1: 2 puntos **naranjas** y 0 verdes | Fija la mitad «aviso» del color: sin esto, un refactor que pintara todo en verde regalaría movimiento falso al jugador | [render-ruta_cara_con_pacos_de_menos_se_pinta_en_naranja.svg](bateria-tests/render-ruta_cara_con_pacos_de_menos_se_pinta_en_naranja.svg) |
+| `cursor_sobre_casilla_valida_pinta_la_ruta` | Cursor en `(2,0)` desde la activa en `(0,0)` con **PA 6** (la ruta cruza Bosque y Montana: coste 4): 2 puntos verdes (los pasos entrados, el origen se salta) en los píxeles de `(1,0)`/`(2,0)`, capa Z=6 y `HexagonHoverActual == Some((2,0))` | Es el camino feliz del 020/021 visto desde el render: si el skip del índice 0 fallara, la ruta pintaría encima de la ficha; si la capa Z cambiara, quedaría bajo los anillos cian | [render-cursor_sobre_casilla_valida_pinta_la_ruta.svg](bateria-tests/render-cursor_sobre_casilla_valida_pinta_la_ruta.svg) |
+| `ruta_cara_con_pacos_de_menos_se_pinta_en_naranja` | Misma ruta (coste 4) con PA 1: 2 puntos **naranjas** y 0 verdes | Fija la mitad «aviso» del color: sin esto, un refactor que pintara todo en verde regalaría movimiento falso al jugador | [render-ruta_cara_con_pacos_de_menos_se_pinta_en_naranja.svg](bateria-tests/render-ruta_cara_con_pacos_de_menos_se_pinta_en_naranja.svg) |
 | `cursor_fuera_del_tablero_no_pinta_nada` | Cursor en un píxel sin casilla registrada: hover `None` y 0 puntos | El `TableroTactico` manda sobre la rejilla infinita de `desde_pixel`: sin esto, el hover «pintaría» hexes inexistentes | [render-cursor_fuera_del_tablero_no_pinta_nada.svg](bateria-tests/render-cursor_fuera_del_tablero_no_pinta_nada.svg) |
 | `cursor_sobre_la_propia_unidad_no_pinta` | Cursor sobre la casilla de la activa: 0 puntos pero hover `Some` | La ruta trivial de coste 0 (la fija `orden_a_la_propia_casilla_no_cobra_nada` en `game_systems`) no debe dibujarse como si fuera un viaje | [render-cursor_sobre_la_propia_unidad_no_pinta.svg](bateria-tests/render-cursor_sobre_la_propia_unidad_no_pinta.svg) |
 | `turno_de_la_ia_no_pinta_ruta` | Activa con `bando_jugador = false`: 0 puntos | El hover es UX del jugador; en turno de la IA la previsualización debe callarse (mismo criterio que el CASO C del movimiento) | [render-turno_de_la_ia_no_pinta_ruta.svg](bateria-tests/render-turno_de_la_ia_no_pinta_ruta.svg) |
 | `cola_vacia_no_pinta_ni_panica` | Cursor válido sin ninguna unidad en la cola: 0 puntos, sin panic | Indexar `orden_unidades` con la cola vacía paniquearía en Update; la guarda `is_empty()` es la que lo evita | [render-cola_vacia_no_pinta_ni_panica.svg](bateria-tests/render-cola_vacia_no_pinta_ni_panica.svg) |
 | `destino_inalcanzable_no_pinta` | Tablero con `(0,0)` y `(2,0)` pero sin `(1,0)`: el A* devuelve `None` → 0 puntos, hover registrado | Ejercita el `None` del pathfinding a través del render: un `unwrap` del `Option` paniquearía en cada frame con el cursor puesto | [render-destino_inalcanzable_no_pinta.svg](bateria-tests/render-destino_inalcanzable_no_pinta.svg) |
-| `aliado_bloquea_y_la_ruta_rodea` | Aliada en `(1,0)`: la ruta esquiva por `(0,1)`[Montaña]→`(1,1)`→`(2,0)` y paga 4 PA (PA 6 → verde, 3 puntos en el rodeo) | Las ocupadas del render son las mismas que consume `sistema_movimiento_tactico`: lo que se previsualiza debe ser lo que se ejecutará (GDD 07, «rodeo») | [render-aliado_bloquea_y_la_ruta_rodea.svg](bateria-tests/render-aliado_bloquea_y_la_ruta_rodea.svg) |
+| `aliado_bloquea_y_la_ruta_rodea` | Aliada en `(1,0)`: la ruta esquiva por `(0,1)`[Llanura]→`(1,1)`[Bosque]→`(2,0)`[Montana] y paga 5 PA (PA 6 → verde, 3 puntos en el rodeo) | Las ocupadas del render son las mismas que consume `sistema_movimiento_tactico`: lo que se previsualiza debe ser lo que se ejecutará (GDD 07, «rodeo») | [render-aliado_bloquea_y_la_ruta_rodea.svg](bateria-tests/render-aliado_bloquea_y_la_ruta_rodea.svg) |
 | `mover_el_cursor_redibuja_la_ruta` | Dos `update()`: al pasar el cursor de `(2,0)` a `(1,0)` los puntos viejos se despawnean y nace el nuevo | Sin limpieza, el tablero se llenaría de fantasma cada vez que el jugador pasea el ratón; es el contrato «borrar y volver a pintar» del sistema | [render-mover_el_cursor_redibuja_la_ruta.svg](bateria-tests/render-mover_el_cursor_redibuja_la_ruta.svg) |
 | `el_segundo_frame_sin_cambio_no_duplica` | Mismo hover y cola sin cambios entre dos `update()`: siguen 2 puntos, no 4 | Fija el early-return de optimización: sin él, cada frame duplicaría los puntos de la ruta (60 spawns/segundo) | [render-el_segundo_frame_sin_cambio_no_duplica.svg](bateria-tests/render-el_segundo_frame_sin_cambio_no_duplica.svg) |
 | `sin_ventana_o_cursor_fuera_sale_limpio` | Dos sub-Apps: sin ventana primaria y con `cursor_position() == None` | Las dos guardas de entrada del sistema (las mismas del bloque 3): sin ellas, `.single()`/`unwrap` paniquearían en cada arranque headless | [render-sin_ventana_o_cursor_fuera_sale_limpio.svg](bateria-tests/render-sin_ventana_o_cursor_fuera_sale_limpio.svg) |
@@ -315,7 +323,7 @@ test del segundo frame. Escala común: el 3×3 de `tablero_listo` (`(0,1) = Mont
 
 ![Cursor sobre casilla válida pinta la ruta](bateria-tests/render-cursor_sobre_casilla_valida_pinta_la_ruta.svg)
 
-*`cursor_sobre_casilla_valida_pinta_la_ruta`: camino feliz — activa en `(0,0)`, cursor en `(2,0)`: dos puntos verdes en los pasos entrados `(1,0)`/`(2,0)`, capa Z=6 y hover registrado en `HexagonHoverActual`.*
+*`cursor_sobre_casilla_valida_pinta_la_ruta`: camino feliz — activa en `(0,0)` con PA 6, cursor en `(2,0)` (coste 4 por Bosque + Montana): dos puntos verdes en los pasos entrados `(1,0)`/`(2,0)`, capa Z=6 y hover registrado en `HexagonHoverActual`.*
 
 ![Ruta cara con pacos de menos se pinta en naranja](bateria-tests/render-ruta_cara_con_pacos_de_menos_se_pinta_en_naranja.svg)
 
@@ -343,7 +351,7 @@ test del segundo frame. Escala común: el 3×3 de `tablero_listo` (`(0,1) = Mont
 
 ![Aliado bloquea y la ruta rodea](bateria-tests/render-aliado_bloquea_y_la_ruta_rodea.svg)
 
-*`aliado_bloquea_y_la_ruta_rodea`: la aliada en `(1,0)` força el rodeo por `(0,1)`→`(1,1)`→`(2,0)` (4 PA: Montana + dos llanuras) — lo mismo que ejecutaría el movimiento real.*
+*`aliado_bloquea_y_la_ruta_rodea`: la aliada en `(1,0)` força el rodeo por `(0,1)`→`(1,1)`→`(2,0)` (5 PA: Llanura + Bosque + Montana) — lo mismo que ejecutaría el movimiento real.*
 
 ![Mover el cursor redibuja la ruta](bateria-tests/render-mover_el_cursor_redibuja_la_ruta.svg)
 

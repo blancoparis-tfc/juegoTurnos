@@ -398,7 +398,7 @@ ocupando el corredor**. El coste por terreno y clima que se cobra aquí ya lo fi
 - **Números redondos**: PA 2/3, mantenimiento 12/20, ingresos 30 — todas las aserciones salen de memoria.
 - **El teclado se simula, no se esquiva**: los tests de `detectar_input_fin_turno` insertan `ButtonInput<KeyCode>` a mano y llaman a `press(KeyCode::Space)` — la pulsación nace **antes** del `update()` y el sistema la consume con `Res<ButtonInput>` (API verificada contra Bevy 0.20.1 con bevy-manual).
 - **Dos espías para dos mensajes**: `FinsDeTurnoDetectados` y `FinsDeRondaDetectados` cuentan por separado lo que viaja por el correo; el contrato «el reader no repite» se comprueba con dos `update()` seguidos y una aserción del estado (`indice_actual`), nunca por logs. El espía de ronda lo reutiliza el Bloque 7 para comprobar el cierre que emite la purga de cola.
-- **El Bloque 7 no spawnea combatientes**: `limpiar_cola_iniciativa` solo compara `Entity` contra la cola, así que `unidad_de_cola` crea fichas mínimas (marcador + `Estadisticas`); la muerte *de verdad* (daño → `EventoUnidadEliminada`) se ejercita end-to-end en la batería de `main` (`el_enemigo_de_la_escena_muere_en_dos_golpes`).
+- **El Bloque 7 no spawnea combatientes**: `limpiar_cola_iniciativa` solo compara `Entity` contra la cola, así que `unidad_de_cola` crea fichas mínimas (marcador + `Estadisticas`); la muerte *de verdad* (daño → `EventoUnidadEliminada`) se ejercita end-to-end en la batería de `main` (`el_enemigo_de_la_escena_muere_en_tres_golpes`).
 
 ## Qué NO cubre todavía
 

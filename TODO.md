@@ -22,7 +22,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Añadir `obtener_todos_los_vecinos()` (los 6 vecinos de una casilla) — 2026-11-30
 
 ### Tablero Táctico
-- [x] Definir enum `TipoTerreno` (Llanura, Bosque, Montana, Casa)
+- [x] Definir enum `TipoTerreno` (Llanura, Bosque, Montana, Casa y, desde el generador procedural del 075, **Agua**)
 - [x] Crear estructura `TableroTactico` con HashMap
 - [ ] Implementar método `obtener_terreno(&self, coord: &HexCoord) -> Option<&TipoTerreno>` — `TableroTactico` hoy solo tiene el campo `casillas`; el paso 010 añade el acceso → 2026-11-30
 - [ ] Añadir soporte para unidades en el tablero (ocupación por casilla) → paso 010 → en parte hecho: `sistema_movimiento_tactico` ya comprueba la ocupación del destino deduciéndola de las `PosicionHex` (aliado bloquea, enemigo dispara `EventoAtaque`; plan 044), pero sigue sin haber un registro de ocupación por casilla; **`EventoAtaque` ya se consume en la partida real** (el enemigo del doc 010 muere y `gestionar_bajas` lo despawnea, plan 046 — y la purga de `ColaIniciativa` tras la muerte ya existe: `limpiar_cola_iniciativa`, doc 011, plan 049); quedan pendientes los ingresos reales de casas y la IA enemiga — 2026-12-08
@@ -38,7 +38,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Sistemas `procesar_combate` (resuelve ataques, daño, last-hit, XP, guarda de contraataque del 012) y `gestionar_bajas` (limpia el tablero al morir una unidad)
 - [x] Tests de combate → **49 tests en `combat_system::tests`** (rasgos, altura, flanqueo, suelo de daño, cursor del reader, el bloque 7 de subida de nivel del plan 067 y el bloque 8 de desbloqueo de rasgos del plan 068), documentados en `doc/tests/bateria-tests-combat-system.md`
 - [x] Registrar los sistemas y mensajes de combate en `main.rs` (hoy `combat_system` está escrito y testado pero **no montado** en el `App`) → montados: `procesar_combate` + `gestionar_bajas` en `Update` y los 2 mensajes con `add_message` — 2026-12-08
-- [x] Cobertura de la muerte **en la escena real** → `el_enemigo_de_la_escena_muere_en_dos_golpes` (batería de `main`, plan 047): la cadena `gatillo → procesar_combate → gestionar_bajas` sobre las unidades de `configurar_escena` — golpe 1 deja al enemigo en 20 HP, golpe 2 lo despawnea y deja 60 XP al héroe; además `el_enemigo_tiene_sus_estadisticas` fija los números del doc 010 — 2026-12-08
+- [x] Cobertura de la muerte **en la escena real** → `el_enemigo_de_la_escena_muere_en_tres_golpes` (batería de `main`, plan 047 readaptado en 078): la cadena `gatillo → procesar_combate → limpiar_cola_iniciativa → gestionar_bajas` sobre las unidades reales — con el mapa procedural (héroe en Llanura, enemigo en Bosque +5 def) el daño es 21 por golpe: 50 → 29 → 8 → 0 y 70 XP al héroe; además `el_enemigo_tiene_sus_estadisticas` fija los números del doc 010 — 2026-12-12
 - [x] Contraataque como sistema propio (`sistema_contraataques`, doc 012) → la mecánica está implementada, pero vive **dentro de `procesar_combate`** y no como sistema propio (la víctima supervivente a distancia 1 contraataca con `es_contraataque: true`, ×0.75; plan 054, bloque 5 de la batería de combate) — 2026-12-12
 - [x] Combate a distancia (doc 013) y bonos de terreno (doc 014) → 013: puerta CASO A con el `rango_ataque` de la activa (`game_systems.rs:196`), `obtener_casillas_en_rango` (`hex_grid.rs:185`), disco rojo de alcance (`render_system.rs:284`) y resolución sin contraataque a distancia (`combat_system.rs:239`) con penalización de lluvia (`:156`); 014: `environment_system.rs` (17 tests, planes 059–063). Matiz: el ítem hablaba de «proyección de línea», pero el doc 013 no la pide — el alcance es un disco hexagonal por distancia — 2026-12-12
 - [x] Subida de nivel (doc 017): `procesar_subida_nivel` (`src/combat_system.rs:323`) — umbral `100 × (nivel + 1)` con excedente conservado y bucle `while`, bonos permanentes héroes `(15,4,2)` / regulares `(10,3,1)`, curación «adrenalina» topada en vida máxima, gate `Changed<Experiencia>` y `.after(procesar_combate)` en `main.rs` (mismo fotograma del golpe que dio la XP); 6 tests de unidad (bloque 7 de la batería de combate) + `el_last_hit_subde_nivel_en_el_mismo_frame` en la escena real (plan 067) — 2026-12-11
@@ -59,13 +59,13 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Configurar sistema de coordenadas para hexágonos → `a_pixel()` **y su inversa `desde_pixel()`** implementados y testados (bloques 6 y 7 de la batería); el puente ventana → mundo del paso 006 ya existe (`detectar_clic_tablero`, que desde el 007 emite `EventoOrdenMovimiento` en vez de escribir `CasillaBajoCursor`); cámara y sistemas ya están enganchados en `main.rs` (plan 041) — 2026-12-08
 
 ### Integración con Bevy (conectar lo ya escrito)
-- [x] Registrar recursos en `App`: `.init_resource::<ColaIniciativa>()` y `.init_resource::<TesoreriaJugador>()` → ya están los 3 (`main.rs:54-56`) — 2026-12-08
-- [x] Registrar sistemas en `App`: los **21** en `main.rs`: `Startup` encadenado (`configurar_escena`, `dibujar_tablero_inicial`, `desplegar_desde_reserva`, `calcular_linea_de_tiempo`, `configurar_hud_tactico`, planes 041/046/066/069) + 16 en `Update` (quince en tupla suelta y `procesar_subida_nivel` con `.after(procesar_combate)`, planes 067/069) — 2026-12-12
-- [x] Crear/spawnar unidades de prueba (entidades con `Unidad`, `PosicionHex`, `Estadisticas`, `PuntosAccion`) → `configurar_escena` spawna héroe `(0,1)`, soldado `(0,2)` y enemigo `(1,0)` en la app real (planes 041/046; 8 tests en `doc/tests/bateria-tests-main.md`, incluida la muerte end-to-end del enemigo, plan 047) — 2026-12-08
-- [x] Definir el orden de ejecución de los sistemas (iniciativa antes que movimiento) → `calcular_linea_de_tiempo` en `Startup` corre antes que todo `Update`; de los 16 de `Update`, quince siguen en tupla suelta (deuda 2 del mapa), la excepción es `procesar_subida_nivel` con `.after(procesar_combate)` (plan 067) — 2026-12-12
+- [x] Registrar recursos en `App`: `.init_resource::<ColaIniciativa>()` y `.init_resource::<TesoreriaJugador>()` → ya están los **6** (`main.rs:67-72`: tesorería, cola, tablero, entorno, campaña y hover) — 2026-12-12
+- [x] Registrar sistemas en `App`: los **22** en `main.rs`: `Startup` encadenado (`configurar_escena`, `dibujar_tablero_inicial`, `desplegar_desde_reserva`, `calcular_linea_de_tiempo`, `configurar_hud_tactico`, planes 041/046/066/069) + 17 en `Update` (dieciséis en tupla suelta y `procesar_subida_nivel` con `.after(procesar_combate)`, planes 067/069) — 2026-12-12
+- [x] Crear/spawnar unidades de prueba (entidades con `Unidad`, `PosicionHex`, `Estadisticas`, `PuntosAccion`) → `configurar_escena` spawna cámara y enemigo `(1,0)`; la reserva del jugador (héroe `(0,1)` y arquero `(0,2)`) la despliega `desplegar_desde_reserva` (planes 041/046/066; 10 tests en `doc/tests/bateria-tests-main.md`, incluida la muerte end-to-end del enemigo, plan 047 readaptado en 078) — 2026-12-12
+- [x] Definir el orden de ejecución de los sistemas (iniciativa antes que movimiento) → `calcular_linea_de_tiempo` en `Startup` corre antes que todo `Update`; de los 17 de `Update`, dieciséis siguen en tupla suelta (deuda 2 del mapa), la excepción es `procesar_subida_nivel` con `.after(procesar_combate)` (plan 067) — 2026-12-12
 
 ### Componentes Gráficos
-- [x] Crear componente `HexTile` para renderizar casillas → en el roadmap se llama `CasillaVisual` (doc 005); existe en `render_system.rs:25` y lo spawnea `dibujar_tablero_inicial` — 2026-12-08
+- [x] Crear componente `HexTile` para renderizar casillas → en el roadmap se llama `CasillaVisual` (doc 005); existe en `render_system.rs:28` y lo spawnea `dibujar_tablero_inicial` (una por loseta del mapa procedural, plan 078) — 2026-12-12
 - [ ] Implementar shaders personalizados para hexágonos → no previsto: Bevy lo resuelve con `RegularPolygon` + `ColorMaterial` (docs 005 y 048) → 2026-11-30
 - [ ] Añadir soporte para diferentes texturas por tipo de terreno → diseñado en 039 y 048 (Kenney Hexagon Pack, CC0) → 2026-11-30
 - [ ] Crear sistema de selección visual (resaltado) → los anillos de rango ya existen con dos colores (`actualizar_indicadores_rango`: cian mover, rojo atacar, aliado bloqueado — planes 037/045, docs 008/013); queda pendiente el resaltado de la ficha seleccionada en sí
@@ -81,7 +81,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 
 ### Algoritmos de Ruta
 - [x] Añadir dependencia `pathfinding` (4.17.0 en `Cargo.toml`)
-- [ ] Implementar búsqueda A* para movimiento hexagonal — la dependencia está declarada pero **no se usa aún** en `src/` → 2026-11-30 (docs 020–021)
+- [x] Implementar búsqueda A* para movimiento hexagonal → `calcular_ruta_hexagonal` (`pathfinding_system.rs:29`, `pathfinding::prelude::astar`) cableada en el movimiento de un clic (CASO B, plan 073) y en la previsualización bajo el cursor (plan 074); 18 tests en `doc/tests/bateria-tests-pathfinding-system.md` — 2026-12-12 (docs 020–021)
 - [ ] Crear sistema de obstáculos dinámicos
 - [ ] Añadir soporte para costos variables por terreno
 
@@ -117,11 +117,11 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 - [x] Testear operadores matemáticos (+, -) → solo `+` tiene tests (la resta aún no está implementada)
 - [x] Batería completa de `hex_grid` → **37 tests** (distancia cúbica, vecinos y `VECINOS_DIRECCIONALES`, operador `+`, invariante, uso como clave de HashMap y proyección `a_pixel`), ver `doc/tests/bateria-tests-hex-grid.md` — recuento de 2026-12-12
 - [x] Tests de la inversa `desde_pixel` / `redondeo_cubico` → **8 tests nuevos (bloque 7)**: valores del paso 006, ida y vuelta en disco radio 3 con dos radios, invariante y casilla más cercana por fuerza bruta sobre 1936 puntos, eje de mayor error, empates, signo de `y` y vértice común — 2026-12-05
-- [x] Tests del picking `detectar_clic_tablero` → **8 tests en `render_system::tests` (bloque 3)** reescritos el 2026-12-05 sobre el contrato del 007: ya no se observa `CasillaBajoCursor` sino el mensaje `EventoOrdenMovimiento` capturado por el espía `OrdenesCapturadas`, con ventana y cámara ortográfica de mentira headless; los 4 early-returns (sin pulsación/ventana/cámara, cursor fuera), centro de casilla, casilla más cercana ±20 px con espejo de `y`, cámara desplazada +87 px y dos cámaras — ver `doc/tests/bateria-tests-render-system.md` (la batería suma 33 tests hoy)
+- [x] Tests del picking `detectar_clic_tablero` → **8 tests en `render_system::tests` (bloque 3)** reescritos el 2026-12-05 sobre el contrato del 007: ya no se observa `CasillaBajoCursor` sino el mensaje `EventoOrdenMovimiento` capturado por el espía `OrdenesCapturadas`, con ventana y cámara ortográfica de mentira headless; los 4 early-returns (sin pulsación/ventana/cámara, cursor fuera), centro de casilla, casilla más cercana ±20 px con espejo de `y`, cámara desplazada +87 px y dos cámaras — ver `doc/tests/bateria-tests-render-system.md` (la batería suma **45 tests** hoy, con el bloque 1 readaptado al mapa procedural de 61 losetas en el plan 078)
 
 ### Tests de Integración
 - [ ] Crear tests para pathfinding básico
-- [x] Testear sistema de turnos simple → **39 tests en `game_systems::tests`** (iniciativa, movimiento/PA con sus 4 puertas del 007, ocupación del destino por bando — aliado bloquea / enemigo `EventoAtaque` — plan 044, cola vacía, unidad activa, dos órdenes por frame, cursor del reader, economía y avance de turno) con `App` + `MinimalPlugins`, documentados en `doc/tests/bateria-tests-game-systems.md` — recuento de 2026-12-12
+- [x] Testear sistema de turnos simple → **46 tests en `game_systems::tests`** (iniciativa, movimiento/PA con sus 4 puertas del 007, ocupación del destino por bando — aliado bloquea / enemigo `EventoAtaque` — plan 044, cola vacía, unidad activa, dos órdenes por frame, cursor del reader, economía, avance de turno y la ruta A* de un clic del 073) con `App` + `MinimalPlugins`, documentados en `doc/tests/bateria-tests-game-systems.md` — recuento de 2026-12-12
 - [ ] Verificar renderizado de tablero pequeño
 - [x] Testear carga/guardado de partidas → **15 tests en `save_system::tests`** (F5/F9 emiten sus mensajes, otra tecla no emite, solo el bando jugador guarda, nombra al héroe y numera veteranos, copia la tesorería y fatiga, escribe el `.ron` en disco, ida y vuelta restaura el estado, corrupto/ausente no rompe, sin eventos no toca disco, más el bloque 4 del despliegue de veteranos del plan 066), con serialización de disco por mutex global y limpieza del `.ron`; documentados en `doc/tests/bateria-tests-save-system.md` con 15 SVGs — recuento de 2026-12-12
 
@@ -174,16 +174,17 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 
 ## 🎯 Próximos Pasos Sugeridos
 
-> La Parte 1 (docs 001–019) está completa: todo está montado en `main.rs` (21 sistemas),
-> el movimiento por ratón, el avance de turno, la casilla visual y el renderizado ya
-> existen — los ítems que ocupaban esta lista hasta 2026-12-12 se han eliminado.
+> La Parte 1 (docs 001–019) está completa y la Parte 2 arrancó: todo está montado en
+> `main.rs` (22 sistemas), el movimiento por ratón con ruta A*, la reserva desplegada,
+> el HUD, el guardado y el tablero procedural ya existen — los ítems que ocupaban
+> esta lista hasta 2026-12-12 se han eliminado.
 
-1. **Prioridad Alta**: Parte 2 (`doc/Parte2-motor-ia/`): A* con costes por terreno/clima (docs 020–021) — la dependencia `pathfinding` sigue declarada pero sin usar en `src/`.
-2. **Prioridad Alta**: cámara completa (paneo WASD/flechas y zoom del doc 024); hoy solo existe la `Camera2d` estática del plan 041.
+1. **Prioridad Alta**: cámara completa (paneo WASD/flechas y zoom del doc 024); hoy solo existe la `Camera2d` estática del plan 041. (El A* de los docs 020–021 ya está cableado: `calcular_ruta_hexagonal`, planes 073/074.)
+2. **Prioridad Alta**: alinear las **zonas seguras** del generador: el WIP fuerza 5 coordenadas y el GDD 01 / la batería de `map_generator` usan 9 (decisión D5 del plan 078, queda apuntado).
 3. **Prioridad Media**: IA enemiga (doc 023) — el enemigo de prueba sigue pasivo.
 4. **Prioridad Media**: deudas vivas del mapa de arquitectura: orden de los sistemas de `Update` (deuda 2) y los clics del HUD sobre el tablero (deuda 16).
 5. **Prioridad Baja**: operadores `-` y multiplicación escalar, rustdoc público (`cargo doc`).
 
 ---
 
-Última actualización: 12 de diciembre de 2026 (plan 070: sync de estado tras completar la Parte 1). Recuento contra `src/`: `hex_grid.rs` 37 + `game_systems.rs` 39 + `combat_system.rs` 49 + `render_system.rs` 33 + `main.rs` 10 + `environment_system.rs` 17 + `save_system.rs` 15 + `ui_system.rs` 8 = **208 passed, 0 failed**. Los 19 pasos de la Parte 1 están implementados (tabla de estado en `doc/Parte1-Esqueleto/readme.md`); los docs de paso van por 048 y el código por 019 — la Parte 2 arranca en el paso 020 (A*).
+Última actualización: 12 de diciembre de 2026 (plan 078: suite readaptada al tablero procedural). Recuento contra `src/`: `hex_grid.rs` 37 + `game_systems.rs` 46 + `combat_system.rs` 49 + `render_system.rs` 45 + `main.rs` 10 + `environment_system.rs` 17 + `save_system.rs` 15 + `ui_system.rs` 8 + `pathfinding_system.rs` 18 + `map_generator.rs` 5 = **250 passed, 0 failed**. El generador procedural está **cableado**: `dibujar_tablero_inicial` rellena `TableroTactico` con el disco radio 4 (semilla `(nivel+1)×1042`, 5 zonas de despliegue seguras) y spawnea las 61 losetas visuales con material por bioma (plan 078). Los 19 pasos de la Parte 1 están implementados (tabla de estado en `doc/Parte1-Esqueleto/readme.md`); los docs de paso van por 048 y el código cubre ya parte de la Parte 2 (A* 073/074, HUD 069, guardado 065/066, generador 075).

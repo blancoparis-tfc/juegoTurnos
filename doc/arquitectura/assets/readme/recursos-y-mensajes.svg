@@ -24,14 +24,14 @@
 <text x="735.0" y="104.0" font-size="13" fill="#f59e0b" text-anchor="middle">TableroTactico</text>
 <text x="616.0" y="135.0" font-size="11" fill="#94a3b8" text-anchor="start">game_systems.rs:63</text>
 <text x="616.0" y="165.0" font-size="12" fill="#94a3b8" text-anchor="start">escribe:</text>
-<text x="616.0" y="185.0" font-size="12" fill="#4ade80" text-anchor="start">dibujar_tablero (render:104, Startup)</text>
+<text x="616.0" y="185.0" font-size="12" fill="#4ade80" text-anchor="start">dibujar_tablero (render:85, Startup)</text>
 <text x="616.0" y="212.0" font-size="12" fill="#94a3b8" text-anchor="start">lee:</text>
 <text x="616.0" y="232.0" font-size="12" fill="#4ade80" text-anchor="start">movimiento, indicadores, bono, despliegue</text>
 <text x="616.0" y="250.0" font-size="12" fill="#4ade80" text-anchor="start">y previsualización de ruta (074)</text>
 <rect x="890.0" y="60.0" width="270.0" height="200.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <path d="M20,0 L194,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(915.0,87.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="1025.0" y="104.0" font-size="13" fill="#f59e0b" text-anchor="middle">CasillaBajoCursor</text>
-<text x="906.0" y="135.0" font-size="11" fill="#94a3b8" text-anchor="start">render_system.rs:44</text>
+<text x="906.0" y="135.0" font-size="11" fill="#94a3b8" text-anchor="start">render_system.rs:45</text>
 <text x="906.0" y="165.0" font-size="12" fill="#94a3b8" text-anchor="start">escribe:</text>
 <text x="906.0" y="185.0" font-size="12" fill="#4ade80" text-anchor="start">nadie (el 007 lo retiro)</text>
 <text x="906.0" y="212.0" font-size="12" fill="#94a3b8" text-anchor="start">lee:</text>
@@ -48,7 +48,7 @@
 <rect x="600.0" y="280.0" width="270.0" height="200.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <path d="M20,0 L194,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(625.0,307.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="735.0" y="324.0" font-size="13" fill="#f59e0b" text-anchor="middle">HexagonHoverActual</text>
-<text x="616.0" y="355.0" font-size="11" fill="#94a3b8" text-anchor="start">render_system.rs:49</text>
+<text x="616.0" y="355.0" font-size="11" fill="#94a3b8" text-anchor="start">render_system.rs:50</text>
 <text x="616.0" y="385.0" font-size="12" fill="#94a3b8" text-anchor="start">escribe:</text>
 <text x="616.0" y="405.0" font-size="12" fill="#4ade80" text-anchor="start">previsualización de ruta (074)</text>
 <text x="616.0" y="432.0" font-size="12" fill="#94a3b8" text-anchor="start">lee:</text>

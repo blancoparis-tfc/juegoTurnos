@@ -272,9 +272,10 @@ pub fn desplegar_desde_reserva(
         };
         let costo_mantenimiento = if veterano.es_heroe { 0 } else { 10 };
 
-        // La elevación la manda el terreno del tablero: `(0,1)` es Montana (la colina
-        // del mapa de prueba), así que el héroe desplegado allí recupera el +15 % de
-        // altura en combate (doc 010 §4). El resto de zonas del tablero son Llanura.
+        // La elevación la manda el terreno del tablero: en el mapa procedural de
+        // campaña (semilla 1042) las tres zonas de despliegue son Llanura, así que
+        // la escuadra base nace en bajo; si alguna zona cayera sobre Montana, el
+        // héroe recuperaría el +15 % de altura en combate (doc 010 §4).
         let elevacion = match tablero.casillas.get(&coord_despliegue) {
             Some(TipoTerreno::Montana) => Elevacion::Colina,
             _ => Elevacion::Llanura,

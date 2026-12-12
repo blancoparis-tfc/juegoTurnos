@@ -73,9 +73,10 @@ Cuatro carriles, todos en `Update`:
    `EventoUnidadEliminada` → `limpiar_cola_iniciativa`
    retira a la víctima de la cola de iniciativa (doc 011, plan 049) →
    `gestionar_bajas` despawnea la ficha. La cadena completa ocurre en la app real
-   desde el plan 046 (el enemigo del doc 010 muere en 2 clics del héroe) y está
-   verificada end-to-end por el test `el_enemigo_de_la_escena_muere_en_dos_golpes`
-   (planes 047/049, incluida la purga de la cola).
+   desde el plan 046 (el enemigo del doc 010 muere en 3 golpes del héroe —21 de
+   daño por golpe sobre el mapa procedural—) y está verificada end-to-end por el
+   test `el_enemigo_de_la_escena_muere_en_tres_golpes` (planes 047/049,
+   readaptado en el 078, incluida la purga de la cola).
 4. **Visuals**: `sincronizar_visuales_unidades` y `actualizar_indicadores_rango`
    reaccionan a `Changed<…>` — y los indicadores también al cambio de
    `EntornoBatalla`: cuando cae la noche redibujan los anillos recortados
