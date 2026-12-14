@@ -1,0 +1,33 @@
+<svg viewBox="0 0 640 272" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="640" height="272" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="14" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">La HUD</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Barra superior y ficha de la unidad activa — boceto del layout real (textos exactos de ui_system.rs)</text>
+<rect x="24" y="62" width="592" height="178" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1.5"/>
+<rect x="24" y="62" width="592" height="24" rx="8" fill="#1e293b"/>
+<rect x="24" y="74" width="592" height="12" rx="0" fill="#1e293b"/>
+<text x="36" y="78" font-size="9.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Oro: 50  |  Ronda: 1  |  Momento: Día  |  Clima: Despejado  |  [Espacio] Fin Turno  [F5] Guardar</text>
+<polygon points="430,113 444.7,121.5 444.7,138.5 430,147 415.3,138.5 415.3,121.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="468,113 482.7,121.5 482.7,138.5 468,147 453.3,138.5 453.3,121.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="449,146 463.7,154.5 463.7,171.5 449,180 434.3,171.5 434.3,154.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="505,146 519.7,154.5 519.7,171.5 505,180 490.3,171.5 490.3,154.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="468,179 482.7,187.5 482.7,204.5 468,213 453.3,204.5 453.3,187.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<circle cx="430" cy="130" r="7" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="423" y1="130" x2="437" y2="130" stroke="#0f172a" stroke-width="1.2"/>
+<line x1="430" y1="123" x2="430" y2="137" stroke="#0f172a" stroke-width="1.2"/>
+<circle cx="505" cy="163" r="7" fill="#f87171" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="498" y1="163" x2="512" y2="163" stroke="#0f172a" stroke-width="1.2"/>
+<line x1="505" y1="156" x2="505" y2="170" stroke="#0f172a" stroke-width="1.2"/>
+<rect x="40" y="100" width="260" height="122" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="52" y="122" font-size="10" fill="#38bdf8" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">TURNO ACTIVO (ALIADO)</text>
+<text x="52" y="142" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Nivel: 0 (0/100 XP)</text>
+<text x="52" y="162" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Vida (PV): 100/100  |  PA: 2/2</text>
+<text x="52" y="182" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Ataque: 25  |  Defensa: 10  |  Alcance: 1</text>
+<text x="52" y="202" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Rasgos: [InfanteriaLigera]</text>
+<line x1="330" y1="52" x2="330.0" y2="53.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="330.0,60.0 326.0,53.0 334.0,53.0" fill="#64748b"/>
+<text x="340" y="56" font-size="9" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">barra superior: contexto y teclas</text>
+<line x1="330" y1="248" x2="305.5" y2="228.4" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="300.0,224.0 308.0,225.2 303.0,231.5" fill="#64748b"/>
+<text x="300" y="256" font-size="9" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">ficha de la unidad con el turno</text>
+<text x="16" y="262" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">doc/manual-usuario · fuente: src/ui_system.rs:100-138</text>
+</svg>

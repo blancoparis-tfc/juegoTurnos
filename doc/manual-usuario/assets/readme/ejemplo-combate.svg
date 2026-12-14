@@ -1,0 +1,36 @@
+<svg viewBox="0 0 640 340" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="640" height="340" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="14" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Ejemplo de combate: la primera batalla</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">El héroe [Infantería Ligera] ataca al enemigo [Distancia] que pisa Bosque — escenario real inicial</text>
+<polygon points="140,148 159.1,159.0 159.1,181.0 140,192 120.9,181.0 120.9,159.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon points="178.1051177665153,148 197.2,159.0 197.2,181.0 178.1051177665153,192 159.1,181.0 159.1,159.0" fill="#16281c" stroke="#2d4a32" stroke-width="1.5"/>
+<circle cx="140" cy="170" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="131" y1="170" x2="149" y2="170" stroke="#0f172a" stroke-width="1.2"/>
+<line x1="140" y1="161" x2="140" y2="179" stroke="#0f172a" stroke-width="1.2"/>
+<circle cx="178.1051177665153" cy="170" r="9" fill="#f87171" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="169.1051177665153" y1="170" x2="187.1051177665153" y2="170" stroke="#0f172a" stroke-width="1.2"/>
+<line x1="178.1051177665153" y1="161" x2="178.1051177665153" y2="179" stroke="#0f172a" stroke-width="1.2"/>
+<line x1="136" y1="134" x2="175.1" y2="134.0" stroke="#f59e0b" stroke-width="2"/>
+<polygon points="182.1,134.0 175.1,138.0 175.1,130.0" fill="#f59e0b"/>
+<text x="112" y="168" font-size="9.5" fill="#38bdf8" font-weight="bold" text-anchor="end" font-family="system-ui, -apple-system, sans-serif">Héroe · 25 daño</text>
+<text x="112" y="182" font-size="8.5" fill="#64748b" font-weight="normal" text-anchor="end" font-family="system-ui, -apple-system, sans-serif">[Infantería Ligera]</text>
+<text x="206.1051177665153" y="168" font-size="9.5" fill="#f87171" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Enemigo · 50 PV</text>
+<text x="206.1051177665153" y="182" font-size="8.5" fill="#4ade80" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Bosque: +5 def</text>
+<text x="140" y="210" font-size="8.5" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Llanura</text>
+<circle cx="300" cy="75" r="3.5" fill="#38bdf8"/>
+<text x="312" y="78" font-size="10" fill="#38bdf8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Ventaja de rasgo: Infantería &gt; Distancia → +25 %</text>
+<circle cx="300" cy="99" r="3.5" fill="#94a3b8"/>
+<text x="312" y="102" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Daño bruto = round(25 × 1.25) = 31</text>
+<circle cx="300" cy="123" r="3.5" fill="#f59e0b"/>
+<text x="312" y="126" font-size="10" fill="#f59e0b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Defensa efectiva = 5 + 5 (bosque) = 10</text>
+<circle cx="300" cy="147" r="3.5" fill="#94a3b8"/>
+<text x="312" y="150" font-size="10" fill="#f8fafc" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Daño final = 31 − 10 = 21  (suelo mínimo: 1)</text>
+<text x="300" y="182" font-size="9.5" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Vida del enemigo:</text>
+<rect x="410" y="172" width="180" height="12" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+<rect x="410" y="172" width="180.0" height="12" rx="6" fill="#f87171"/>
+<text x="500.0" y="198" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">50 → 29 → 8 → 0 (tres golpes)</text>
+<text x="300" y="226" font-size="10" fill="#4ade80" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">XP del héroe: +10 + 10 + 50 (golpe de gracia) = 70</text>
+<rect x="300" y="242" width="190" height="22" rx="11" fill="#4ade80"/>
+<text x="395" y="257" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">21 de daño por golpe</text>
+<text x="16" y="330" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">doc/manual-usuario · escena de src/main.rs · números del test el_enemigo_de_la_escena_muere_en_tres_golpes</text>
+</svg>
