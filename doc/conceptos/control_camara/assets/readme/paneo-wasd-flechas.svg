@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 250" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="560" height="250" rx="12" fill="#0f172a"/>
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">Paneo con WASD / flechas: mover_camara_teclado (paso 024, Update)</text>
+
+  <defs>
+    <marker id="flecha" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0,0 8,4 0,8" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <!-- fila de pipeline: 5 cajas -->
+  <line x1="106" y1="88" x2="120" y2="88" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <line x1="216" y1="88" x2="230" y2="88" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <line x1="326" y1="88" x2="340" y2="88" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+  <line x1="436" y1="88" x2="450" y2="88" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+  <rect x="14" y="56" width="92" height="64" rx="8" fill="#1e293b" stroke="#60a5fa"/>
+  <text x="60" y="76" text-anchor="middle" fill="#f8fafc" font-size="8.5" font-weight="bold">W A S D / flechas</text>
+  <text x="60" y="92" text-anchor="middle" fill="#94a3b8" font-size="7">ButtonInput&lt;KeyCode&gt;</text>
+  <text x="60" y="104" text-anchor="middle" fill="#94a3b8" font-size="7">pressed (continuo)</text>
+
+  <rect x="124" y="56" width="92" height="64" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="170" y="76" text-anchor="middle" fill="#f8fafc" font-size="8.5" font-weight="bold">dirección Vec2</text>
+  <text x="170" y="92" text-anchor="middle" fill="#94a3b8" font-size="7">−1..+1 por eje:</text>
+  <text x="170" y="104" text-anchor="middle" fill="#94a3b8" font-size="7">W +y · S −y · A −x · D +x</text>
+
+  <rect x="234" y="56" width="92" height="64" rx="8" fill="#1e293b" stroke="#4ade80"/>
+  <text x="280" y="76" text-anchor="middle" fill="#f8fafc" font-size="8.5" font-weight="bold">normalize()</text>
+  <text x="280" y="92" text-anchor="middle" fill="#94a3b8" font-size="7">módulo 1 en las 8</text>
+  <text x="280" y="104" text-anchor="middle" fill="#94a3b8" font-size="7">direcciones (no √2)</text>
+
+  <rect x="344" y="56" width="92" height="64" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="390" y="76" text-anchor="middle" fill="#f8fafc" font-size="8.5" font-weight="bold">× 550 px/s</text>
+  <text x="390" y="92" text-anchor="middle" fill="#94a3b8" font-size="7">× ortho.scale:</text>
+  <text x="390" y="104" text-anchor="middle" fill="#94a3b8" font-size="6.5">alejado = más rápido</text>
+
+  <rect x="454" y="56" width="92" height="64" rx="8" fill="#1e293b" stroke="#f59e0b"/>
+  <text x="500" y="76" text-anchor="middle" fill="#f8fafc" font-size="8.5" font-weight="bold">× delta_secs()</text>
+  <text x="500" y="92" text-anchor="middle" fill="#94a3b8" font-size="7">px/s, no px/frame:</text>
+  <text x="500" y="104" text-anchor="middle" fill="#94a3b8" font-size="6.5">misma velocidad a</text>
+  <text x="500" y="114" text-anchor="middle" fill="#94a3b8" font-size="6.5">cualquier FPS</text>
+
+  <!-- flecha al resultado -->
+  <path d="M 500 120 L 500 142 L 300 142 L 300 156" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
+
+  <rect x="150" y="160" width="300" height="44" rx="8" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="300" y="180" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="bold">Transform.translation.x/y += desplazamiento</text>
+  <text x="300" y="194" text-anchor="middle" fill="#94a3b8" font-size="7.5">la cámara se mueve; el tablero se queda quieto</text>
+
+  <text x="14" y="232" fill="#64748b" font-size="8">Una sola cámara: .single_mut() sobre With&lt;Camera2d&gt; — con dos cámaras (minimapa, 044) haría falta filtrar.</text>
+</svg>

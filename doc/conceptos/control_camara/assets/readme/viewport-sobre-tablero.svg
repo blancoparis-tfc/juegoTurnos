@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 260" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="560" height="260" rx="12" fill="#0f172a"/>
+  <text x="14" y="22" fill="#f8fafc" font-size="12" font-weight="bold">La ventana como viewport sobre el tablero (esquemático)</text>
+
+  <!-- viewport zoomed out (dashed): mismo centro, scale mayor -->
+  <rect x="24" y="48" width="272" height="194" rx="4" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="160" y="44" text-anchor="middle" fill="#f59e0b" font-size="8">rueda abajo → scale mayor → más mapa visible</text>
+
+  <!-- tablero de ejemplo: disco radio 2 (19 hexágonos), centro (160, 145) -->
+  <g fill="#1e293b" stroke="#334155" stroke-width="1">
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(134,100)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(160,100)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(186,100)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(121,122.5)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(147,122.5)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(173,122.5)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(199,122.5)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(108,145)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(134,145)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(186,145)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(212,145)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(121,167.5)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(147,167.5)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(173,167.5)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(199,167.5)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(134,190)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(160,190)"/>
+    <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(186,190)"/>
+  </g>
+  <!-- hexágono central (0,0) resaltado -->
+  <polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" transform="translate(160,145)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+
+  <!-- viewport actual (sólido) -->
+  <rect x="75" y="80" width="170" height="130" rx="4" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="160" y="224" text-anchor="middle" fill="#38bdf8" font-size="8">viewport actual (scale 1.0)</text>
+
+  <!-- retícula del centro de cámara -->
+  <line x1="150" y1="145" x2="170" y2="145" stroke="#38bdf8" stroke-width="1.5"/>
+  <line x1="160" y1="135" x2="160" y2="155" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="168" y="132" fill="#38bdf8" font-size="7">translation</text>
+
+  <!-- columna derecha: controles -->
+  <g font-size="9" font-weight="bold" fill="#f8fafc" text-anchor="middle">
+    <rect x="352" y="52" width="22" height="22" rx="3" fill="#1e293b" stroke="#334155"/>
+    <text x="363" y="67">W</text>
+    <rect x="328" y="78" width="22" height="22" rx="3" fill="#1e293b" stroke="#334155"/>
+    <text x="339" y="93">A</text>
+    <rect x="352" y="78" width="22" height="22" rx="3" fill="#1e293b" stroke="#334155"/>
+    <text x="363" y="93">S</text>
+    <rect x="376" y="78" width="22" height="22" rx="3" fill="#1e293b" stroke="#334155"/>
+    <text x="387" y="93">D</text>
+  </g>
+  <text x="328" y="118" fill="#94a3b8" font-size="8">WASD / flechas mueven el rectángulo</text>
+  <text x="328" y="130" fill="#38bdf8" font-size="8">Transform.translation (el centro)</text>
+
+  <text x="328" y="160" fill="#f8fafc" font-size="9" font-weight="bold">Rueda del ratón</text>
+  <text x="328" y="174" fill="#94a3b8" font-size="8">cambia el tamaño del rectángulo:</text>
+  <text x="328" y="186" fill="#f59e0b" font-size="8">OrthographicProjection.scale</text>
+  <text x="328" y="198" fill="#94a3b8" font-size="8">scale menor = más cerca (recorta mundo)</text>
+
+  <text x="14" y="252" fill="#64748b" font-size="8">Tablero de ejemplo: disco radio 2 (19 hexágonos). El real del 022 es radio 4 (61 hexágonos), que exige este control.</text>
+</svg>
