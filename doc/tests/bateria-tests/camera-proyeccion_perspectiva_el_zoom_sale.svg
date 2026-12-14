@@ -1,0 +1,21 @@
+<svg viewBox="0 0 460 235" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="235" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Proyección no ortográfica: el zoom sale</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">el zoom solo actúa sobre OrthographicProjection; con Perspective retorna limpio</text>
+<rect x="60" y="80" width="140" height="26" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="130" y="97" font-size="10" fill="#94a3b8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Projection::Perspective</text>
+<line x1="130" y1="108" x2="130.0" y2="117.0" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,3"/>
+<polygon points="130.0,124.0 126.0,117.0 134.0,117.0" fill="#64748b"/>
+<rect x="122" y="128" width="16" height="24" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<line x1="130" y1="131" x2="130" y2="137" stroke="#38bdf8" stroke-width="2"/>
+<line x1="130" y1="140" x2="130.0" y2="147.0" stroke="#38bdf8" stroke-width="2"/>
+<polygon points="130.0,154.0 126.0,147.0 134.0,147.0" fill="#38bdf8"/>
+<rect x="80" y="170" width="100" height="22" rx="11" fill="#4ade80"/>
+<text x="130" y="185" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">return limpio</text>
+<text x="250" y="80" font-size="9.5" fill="#64748b" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">let Orthographic else return`</text>
+<text x="250" y="97" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">la rueda se descarta</text>
+<text x="250" y="114" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">la proyección queda intacta</text>
+<rect x="250" y="150" width="194" height="20" rx="10.0" fill="#4ade80"/>
+<text x="347.0" y="163.2" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">zoom inerte</text>
+<text x="16" y="224" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">camera_system.rs · figura de la batería doc/tests/bateria-tests-camera-system.md</text>
+</svg>

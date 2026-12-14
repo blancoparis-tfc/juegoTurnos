@@ -1,0 +1,29 @@
+<svg viewBox="0 0 460 235" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="235" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Las flechas son equivalentes a WASD</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ArrowUp produce el mismo desplazamiento que KeyW: misma dirección normalizada</text>
+<line x1="90" y1="120" x2="200" y2="120" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="145" y1="65" x2="145" y2="175" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+<rect x="30" y="80" width="34" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="47.0" y="95" font-size="10" fill="#e2e8f0" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">W</text>
+<text x="47.0" y="114" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">KeyW</text>
+<rect x="30" y="130" width="34" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="47.0" y="145" font-size="10" fill="#e2e8f0" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">↑</text>
+<text x="47.0" y="164" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">ArrowUp</text>
+<line x1="70" y1="91" x2="126.0" y2="91.0" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,3"/>
+<polygon points="133.0,91.0 126.0,95.0 126.0,87.0" fill="#64748b"/>
+<line x1="70" y1="141" x2="126.0" y2="141.0" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,3"/>
+<polygon points="133.0,141.0 126.0,145.0 126.0,137.0" fill="#64748b"/>
+<line x1="145" y1="130" x2="145.0" y2="92.0" stroke="#f59e0b" stroke-width="2"/>
+<polygon points="145.0,85.0 149.0,92.0 141.0,92.0" fill="#f59e0b"/>
+<circle cx="145" cy="130" r="8" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="137" y1="130" x2="153" y2="130" stroke="#0f172a" stroke-width="1.2"/>
+<line x1="145" y1="122" x2="145" y2="138" stroke="#0f172a" stroke-width="1.2"/>
+<text x="155" y="80" font-size="9" fill="#f59e0b" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">+9.17</text>
+<text x="250" y="80" font-size="9.5" fill="#64748b" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">ArrowUp` ≡ `KeyW`</text>
+<text x="250" y="97" font-size="9.5" fill="#64748b" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">direccion = (0, +1)` en ambas</text>
+<text x="250" y="114" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">misma magnitud: 550 × 1/60</text>
+<rect x="250" y="150" width="194" height="20" rx="10.0" fill="#4ade80"/>
+<text x="347.0" y="163.2" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">flecha arriba ≡ W</text>
+<text x="16" y="224" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">camera_system.rs · figura de la batería doc/tests/bateria-tests-camera-system.md</text>
+</svg>

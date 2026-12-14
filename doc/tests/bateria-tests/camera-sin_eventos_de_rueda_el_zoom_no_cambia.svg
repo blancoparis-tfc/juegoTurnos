@@ -1,0 +1,19 @@
+<svg viewBox="0 0 460 235" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="235" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Sin eventos de rueda el zoom no cambia</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">MessageReader vacío: el bucle no itera y la escala queda intacta</text>
+<rect x="30" y="100" width="200" height="8" rx="4" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+<line x1="30.0" y1="108" x2="30.0" y2="113" stroke="#64748b" stroke-width="1"/>
+<text x="30.0" y="124" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">0.45</text>
+<line x1="230.0" y1="108" x2="230.0" y2="113" stroke="#64748b" stroke-width="1"/>
+<text x="230.0" y="124" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">2.50</text>
+<circle cx="112.9" cy="104" r="5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<text x="112.9268292682927" y="92" font-size="9" fill="#38bdf8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">1.30</text>
+<text x="130" y="155" font-size="9" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">sin MouseWheel escrito</text>
+<text x="250" y="80" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ningún evento en la cola</text>
+<text x="250" y="97" font-size="9.5" fill="#64748b" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">ev_rueda.read()` vacío</text>
+<text x="250" y="114" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">cero iteraciones del bucle</text>
+<rect x="250" y="150" width="194" height="20" rx="10.0" fill="#4ade80"/>
+<text x="347.0" y="163.2" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">escala 1.3 intacta</text>
+<text x="16" y="224" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">camera_system.rs · figura de la batería doc/tests/bateria-tests-camera-system.md</text>
+</svg>

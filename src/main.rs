@@ -1,4 +1,5 @@
 mod ai_system;
+mod camera_system;
 mod combat_system;
 mod environment_system;
 mod game_systems;
@@ -10,6 +11,8 @@ mod save_system; // el archivo hex_grid.rs existe, pero Rust no lo conoce si no 
 mod ui_system; // el HUD táctico del doc 019 (plan 069)
 use crate::ai_system::TemporizadorIA;
 use crate::ai_system::procesar_turno_ia;
+use crate::camera_system::mover_camara_teclado;
+use crate::camera_system::zoom_camara_raton;
 use crate::combat_system::EventoAtaque;
 use crate::combat_system::EventoSubidaNivel;
 use crate::combat_system::EventoUnidadEliminada;
@@ -113,6 +116,9 @@ fn main() {
                 sistema_cargar_campana,
                 actualizar_hud_tactico, // <-- refresca los textos en pantalla en tiempo real
                 procesar_turno_ia,      // <-- IA enemiga autónoma (doc 023, plan 079)
+                // El zoom de la camara
+                mover_camara_teclado,
+                zoom_camara_raton,
             ),
         )
         // La subida de nivel se resuelve en el mismo fotograma del golpe que dio la XP
@@ -145,7 +151,12 @@ fn configurar_escena(
     mut materials: ResMut<Assets<ColorMaterial>>,
 ) {
     commands.spawn(Camera2d);
-    spawn_unidades_del_escenario(ESCENARIO_INICIAL, &mut commands, &mut meshes, &mut materials);
+    spawn_unidades_del_escenario(
+        ESCENARIO_INICIAL,
+        &mut commands,
+        &mut meshes,
+        &mut materials,
+    );
 }
 
 /// Reparte las unidades enemigas iniciales según el escenario elegido (plan 080).
@@ -698,7 +709,10 @@ mod tests {
             .world()
             .get::<Estadisticas>(enemigo)
             .expect("el enemigo sobrevive al segundo golpe");
-        assert_eq!(stats.vida_actual, 8, "29 − 21: el tercer golpe será el mortal");
+        assert_eq!(
+            stats.vida_actual, 8,
+            "29 − 21: el tercer golpe será el mortal"
+        );
 
         // Golpe 3: la vida llega a 0 → muerte → despawn y +50 XP de last-hit.
         app.insert_resource(GolpePendiente {
@@ -1062,7 +1076,10 @@ mod tests {
             (65, 65),
             "el capitán nace con 65 HP"
         );
-        assert_eq!(stats.velocidad, 16, "el capitán abre la batalla antes que el héroe (15)");
+        assert_eq!(
+            stats.velocidad, 16,
+            "el capitán abre la batalla antes que el héroe (15)"
+        );
         let pa = app
             .world()
             .get::<PuntosAccion>(capitan)
@@ -1082,10 +1099,7 @@ mod tests {
             "la Caballería gana el triángulo a la Infantería del héroe"
         );
         assert!(!perfil.bando_jugador);
-        let elev = app
-            .world()
-            .get::<Elevacion>(capitan)
-            .expect("Elevacion");
+        let elev = app.world().get::<Elevacion>(capitan).expect("Elevacion");
         assert!(
             matches!(elev, Elevacion::Montana),
             "el capitán nace en alto: +15% de altura contra el héroe en llanura"
@@ -1155,8 +1169,15 @@ mod tests {
         app.update();
 
         let cola = app.world().resource::<ColaIniciativa>();
-        assert_eq!(cola.orden_unidades.len(), 3, "capitán + héroe + soldado en la cola");
+        assert_eq!(
+            cola.orden_unidades.len(),
+            3,
+            "capitán + héroe + soldado en la cola"
+        );
         assert_eq!(cola.orden_unidades[0], capitan, "el capitán actúa primero");
-        assert_eq!(cola.indice_actual, 0, "el turno empieza por la unidad más rápida");
+        assert_eq!(
+            cola.indice_actual, 0,
+            "el turno empieza por la unidad más rápida"
+        );
     }
 }

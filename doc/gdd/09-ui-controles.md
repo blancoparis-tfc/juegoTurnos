@@ -15,7 +15,7 @@ ficha de unidad, plan 069) ✅ (`src/ui_system.rs`); el 032 sigue 📝.
 | **H** | habilidad especial de la unidad activa (2 PA) |
 | **WASD / flechas** | panear cámara (550 px/s × zoom, normalizado en diagonal) |
 | **Rueda** | zoom ortográfico, acotado **0.45 – 2.50** (rueda línea ×0.12, pixel ×0.002) |
-| **C** (opcional) | recentrar cámara en (0,0) |
+| **C** | recentrar cámara en (0,0) — solo traslación, la escala del zoom se conserva (doc 024 «Centrado Rápido», planes 082/083) |
 | **Clic/arrastre en minimapa** | centrar/panear cámara; nunca ordena tropas |
 | **1 / 2 / 3** | tienda solo en pantalla de Victoria (ver 05) |
 | **Enter** | siguiente mapa tras victoria (ver 08) |
@@ -23,6 +23,11 @@ ficha de unidad, plan 069) ✅ (`src/ui_system.rs`); el 032 sigue 📝.
 | **M** | mute de música sin reiniciar pista (ver 10) |
 
 La cámara no rompe el picking: clics y previsualización usan `viewport_to_world_2d`, exactos a cualquier zoom.
+
+**Cámara implementada** (doc 024, planes 082/083): `mover_camara_teclado` (paneo WASD/flechas a
+550 px/s × escala, `normalize()` en diagonal, `C` recentra a (0,0)) y `zoom_camara_raton`
+(rueda Line ×0.12 / Pixel ×0.002, clamp 0.45–2.50) en `src/camera_system.rs`, cableadas en el
+`Update` de `main.rs`. 19 tests en [`bateria-tests-camera-system.md`](../tests/bateria-tests-camera-system.md).
 
 ## 🔵 Indicadores del turno
 

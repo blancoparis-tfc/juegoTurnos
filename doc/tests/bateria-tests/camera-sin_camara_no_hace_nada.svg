@@ -1,0 +1,24 @@
+<svg viewBox="0 0 460 235" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="235" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Sin cámara no hace nada</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ambos sistemas salen limpios por single_mut(): teclas y rueda no paniquean</text>
+<rect x="34" y="80" width="34" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="51.0" y="95" font-size="10" fill="#e2e8f0" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">W</text>
+<text x="51.0" y="114" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">KeyW</text>
+<rect x="90" y="120" width="16" height="24" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<line x1="98" y1="123" x2="98" y2="129" stroke="#38bdf8" stroke-width="2"/>
+<line x1="98" y1="132" x2="98.0" y2="139.0" stroke="#38bdf8" stroke-width="2"/>
+<polygon points="98.0,146.0 94.0,139.0 102.0,139.0" fill="#38bdf8"/>
+<rect x="170" y="80" width="120" height="26" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="230" y="97" font-size="10" fill="#94a3b8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Query: 0 cámaras</text>
+<line x1="230" y1="108" x2="230.0" y2="119.0" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3,3"/>
+<polygon points="230.0,126.0 226.0,119.0 234.0,119.0" fill="#64748b"/>
+<rect x="180" y="132" width="100" height="22" rx="11" fill="#4ade80"/>
+<text x="230" y="147" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">return limpio</text>
+<text x="250" y="80" font-size="9.5" fill="#64748b" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">q_camara.single_mut()` → Err</text>
+<text x="250" y="97" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">el `let Ok(..) else return`</text>
+<text x="250" y="114" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">absorbe la ausencia</text>
+<rect x="250" y="150" width="194" height="20" rx="10.0" fill="#4ade80"/>
+<text x="347.0" y="163.2" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">sin pánico</text>
+<text x="16" y="224" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">camera_system.rs · figura de la batería doc/tests/bateria-tests-camera-system.md</text>
+</svg>

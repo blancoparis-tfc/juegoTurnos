@@ -1,0 +1,26 @@
+<svg viewBox="0 0 460 235" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="235" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">C no toca la escala del zoom</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">tras un zoom a 0.88, C recentra solo la traslación: la escala se conserva</text>
+<line x1="55" y1="120" x2="195" y2="120" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="125" y1="50" x2="125" y2="190" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+<rect x="34" y="70" width="30" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="49.0" y="85" font-size="10" fill="#e2e8f0" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">C</text>
+<text x="49.0" y="104" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">KeyC</text>
+<line x1="169" y1="90" x2="130.8" y2="116.1" stroke="#f59e0b" stroke-width="2"/>
+<polygon points="125.0,120.0 128.5,112.8 133.0,119.4" fill="#f59e0b"/>
+<circle cx="169" cy="90" r="8" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="161" y1="90" x2="177" y2="90" stroke="#0f172a" stroke-width="1.2"/>
+<line x1="169" y1="82" x2="169" y2="98" stroke="#0f172a" stroke-width="1.2"/>
+<circle cx="125" cy="120" r="8" fill="#4ade80" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="117" y1="120" x2="133" y2="120" stroke="#0f172a" stroke-width="1.2"/>
+<line x1="125" y1="112" x2="125" y2="128" stroke="#0f172a" stroke-width="1.2"/>
+<rect x="300" y="178" width="84" height="20" rx="10" fill="#f59e0b"/>
+<text x="342" y="192" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">escala 0.88</text>
+<text x="250" y="80" font-size="9.5" fill="#64748b" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">rueda arriba → 0.88`</text>
+<text x="250" y="97" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">luego `C` en el mismo frame</text>
+<text x="250" y="114" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">solo translation a (0, 0)</text>
+<rect x="250" y="150" width="194" height="20" rx="10.0" fill="#4ade80"/>
+<text x="347.0" y="163.2" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">traslación 0 · escala 0.88</text>
+<text x="16" y="224" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">camera_system.rs · figura de la batería doc/tests/bateria-tests-camera-system.md</text>
+</svg>

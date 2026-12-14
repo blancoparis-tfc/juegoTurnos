@@ -1,0 +1,19 @@
+<svg viewBox="0 0 460 235" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="235" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Sin pulsar C no recentra</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">la tecla es just_pressed: sin pulsación, la traslación desplazada se conserva</text>
+<line x1="55" y1="120" x2="195" y2="120" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="125" y1="50" x2="125" y2="190" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="169" y1="90" x2="130.8" y2="116.1" stroke="#f59e0b" stroke-width="2"/>
+<polygon points="125.0,120.0 128.5,112.8 133.0,119.4" fill="#f59e0b"/>
+<circle cx="169" cy="90" r="8" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="161" y1="90" x2="177" y2="90" stroke="#0f172a" stroke-width="1.2"/>
+<line x1="169" y1="82" x2="169" y2="98" stroke="#0f172a" stroke-width="1.2"/>
+<text x="181" y="82" font-size="9" fill="#94a3b8" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">(120, −80)</text>
+<text x="250" y="80" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">sin tecla pulsada</text>
+<text x="250" y="97" font-size="9.5" fill="#64748b" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">direccion == Vec2::ZERO` → sin cambio</text>
+<text x="250" y="114" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">la escala del zoom NO se toca</text>
+<rect x="250" y="150" width="194" height="20" rx="10.0" fill="#4ade80"/>
+<text x="347.0" y="163.2" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">(120, −80) intacta</text>
+<text x="16" y="224" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">camera_system.rs · figura de la batería doc/tests/bateria-tests-camera-system.md</text>
+</svg>

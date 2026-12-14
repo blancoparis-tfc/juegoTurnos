@@ -69,13 +69,13 @@ escaladas y habilidades activas.
 
 ---
 
-## 📊 Estado de implementación (recuento 2026-12-12)
+## 📊 Estado de implementación (recuento 2026-12-14)
 
 Cruce de los 13 pasos de esta guía contra el código real: módulos de `src/` (incluidos
 `pathfinding_system.rs` y `map_generator.rs`, que **no existían** al final de la Parte 1), planes
-de sesión en [`doc/todo/opencode/`](../todo/opencode/) (071–079), baterías de
-[`doc/tests/`](../tests/) (276 tests en verde) y [`TODO.md`](../../TODO.md).
-**Hechos: 3 (020–021, 023) · Parcial: 1 (022) · Sin empezar: 9 (024–032).**
+de sesión en [`doc/todo/opencode/`](../todo/opencode/) (071–079, 081–083), baterías de
+[`doc/tests/`](../tests/) (295 tests en verde) y [`TODO.md`](../../TODO.md).
+**Hechos: 4 (020–021, 023, 024) · Parcial: 1 (022) · Sin empezar: 8 (025–032).**
 
 | Paso | Tema | Estado | Dónde está / dónde hay que hacerlo |
 |:----:|------|:------:|------------------------------------|
@@ -83,7 +83,7 @@ de sesión en [`doc/todo/opencode/`](../todo/opencode/) (071–079), baterías d
 | 021 | Previsualización de ruta | ✅ | `src/render_system.rs` — `actualizar_previsualizacion_ruta` (`:309`, plan 074): puntos de ruta bajo el cursor en Z=6, verdes con PA de sobra y naranjas sin ellos; incluye la guarda de bando (`turno_de_la_ia_no_pinta_ruta`). 12 tests en el bloque 5 de [`bateria-tests-render-system.md`](../tests/bateria-tests-render-system.md) |
 | 022 | Generación procedural | 🟡 | Generador **hecho y cableado**: `src/map_generator.rs` (semilla `(nivel+1)×1042`, biomas por bandas de umbral, 5 tests en [`bateria-tests-map-generator.md`](../tests/bateria-tests-map-generator.md)) + `dibujar_tablero_inicial` (`src/render_system.rs:67`) rellena `TableroTactico` y spawnea las 61 losetas (planes 075/078). **Queda**: alinear las zonas seguras — el generador fuerza 5 coordenadas y el GDD 01 define 9 (decisión D5 del plan 078, apuntado en `TODO.md` como prioridad alta) |
 | 023 | IA enemiga | ✅ | `src/ai_system.rs` — `procesar_turno_ia` (plan 079): el bando enemigo (`bando_jugador == false`) actúa solo bajo el reloj `TemporizadorIA` (0.6 s por pulso) con prioridades P1 atacar en rango (1 PA), P2 avanzar con A* (tantos pasos como PA y coste de terreno permitan) y P3 fin de turno; reutiliza los mensajes `EventoAtaque`/`EventoFinTurno` del motor de Parte 1. 23 tests en [`bateria-tests-ai-system.md`](../tests/bateria-tests-ai-system.md) |
-| 024 | Cámara WASD + zoom | ❌ | Solo existe la `Camera2d` estática de `configurar_escena` (plan 041, `src/main.rs:141`). Faltan paneo (`WASD`/flechas) y zoom (rueda); prioridad alta en `TODO.md`. El picking ya respeta el desplazamiento de cámara (`camara_desplazada_cambia_la_orden_emitida`), así que el cableado es aditivo |
+| 024 | Cámara WASD + zoom | ✅ | `src/camera_system.rs` — `mover_camara_teclado` (paneo WASD/flechas a 550 px/s × escala con `normalize()` en diagonal y `C` recentra a (0,0)) y `zoom_camara_raton` (rueda Line ×0.12 / Pixel ×0.002, clamp 0.45–2.50), cableadas en el `Update` de `main.rs` (planes 082/083). 19 tests en [`bateria-tests-camera-system.md`](../tests/bateria-tests-camera-system.md). El picking ya respetaba el desplazamiento (`camara_desplazada_cambia_la_orden_emitida`), así que el cableado fue aditivo |
 | 025 | Números flotantes | ❌ | No hay ni `EventoTextoFlotante` ni `Text2d`: `src/combat_system.rs:372` solo tiene un comentario que anticipa el evento («por si la interfaz quiere mostrar un texto flotante»). Los 8 mensajes registrados en `main.rs` no lo incluyen |
 | 026 | Barras de vida | ❌ | Sin jerarquía `ChildOf` para barras; la vida solo se ve como texto en el panel de la unidad del HUD (plan 069) |
 | 027 | Victoria/derrota | ❌ | Sin máquina de estados ni cartel: aniquilar un bando no termina la batalla (la partida sigue con cola y economía vivas). Depende del detector de bajas del 011, ya probado |
@@ -99,8 +99,9 @@ Notas del recuento:
   plan 079): marca 020, 021 y 023 como ✅ y 022 como 🟡 (las zonas seguras pendientes).
 * El test `turno_de_la_ia_no_pinta_ruta` (bloque 5 de render) ya es literal desde el 023: la
   IA existe y ese test fija la guarda `bando_jugador = false` de la previsualización.
-* Orden estricto de la guía: el siguiente paso es el **024** (cámara WASD + zoom). `TODO.md` marca
-  como prioridades altas la cámara completa (024) y la alineación de zonas seguras (cierre del 022).
+* Orden estricto de la guía: el siguiente paso es el **025** (números flotantes de combate). `TODO.md`
+  deja como única prioridad alta la alineación de zonas seguras (cierre del 022); la cámara (024)
+  quedó cableada el 2026-12-14 (planes 082/083).
 * Los módulos `pathfinding_system.rs` y `map_generator.rs` no aparecen en el árbol de
   «Resultado final» de la Parte 1 (se escribió antes de existan); la fotografía viva del registro
   está en [`doc/arquitectura/readme.md`](../arquitectura/readme.md).

@@ -1,0 +1,21 @@
+<svg viewBox="0 0 460 235" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="235" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Dos cámaras: single_mut sale sin pánico</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">la query exige una sola cámara; con dos, ambos sistemas retornan sin tocar nada</text>
+<circle cx="80" cy="110" r="8" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="72" y1="110" x2="88" y2="110" stroke="#0f172a" stroke-width="1.2"/>
+<line x1="80" y1="102" x2="80" y2="118" stroke="#0f172a" stroke-width="1.2"/>
+<circle cx="150" cy="110" r="8" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="142" y1="110" x2="158" y2="110" stroke="#0f172a" stroke-width="1.2"/>
+<line x1="150" y1="102" x2="150" y2="118" stroke="#0f172a" stroke-width="1.2"/>
+<text x="80" y="140" font-size="9" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">cámara 1</text>
+<text x="150" y="140" font-size="9" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">cámara 2</text>
+<rect x="60" y="160" width="130" height="22" rx="11" fill="#f87171"/>
+<text x="125" y="175" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">single_mut → Err</text>
+<text x="250" y="80" font-size="9.5" fill="#64748b" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">With&lt;Camera2d&gt;` × 2</text>
+<text x="250" y="97" font-size="9.5" fill="#64748b" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">.single_mut()` falla</text>
+<text x="250" y="114" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ni traducción ni escala</text>
+<rect x="250" y="150" width="194" height="20" rx="10.0" fill="#4ade80"/>
+<text x="347.0" y="163.2" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">ninguna se mueve</text>
+<text x="16" y="224" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">camera_system.rs · figura de la batería doc/tests/bateria-tests-camera-system.md</text>
+</svg>

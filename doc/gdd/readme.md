@@ -97,7 +97,7 @@ Cada uno de los 48 pasos alimenta una o varias secciones del GDD (verificación 
 | 021 | Previsualización de ruta | 07 · 09 | ✅ |
 | 022 | Generación procedural por semilla | 01 | 🟡 (parcial: 5 zonas seguras vs 9 del diseño) |
 | 023 | IA enemiga por prioridades | 07 | ✅ |
-| 024 | Cámara WASD + zoom | 09 | 📝 (existe la `Camera2d` estática del plan 041; faltan paneo y zoom) |
+| 024 | Cámara WASD + zoom | 09 | ✅ (`src/camera_system.rs`: paneo WASD/flechas + rueda + `C` recentra, planes 082/083; 19 tests en [`bateria-tests-camera-system.md`](../tests/bateria-tests-camera-system.md)) |
 | 025 | Números flotantes | 03 | 📝 |
 | 026 | Barras de vida | 03 | 📝 |
 | 027 | Victoria/derrota, +100 Oro | 08 · 05 | 📝 |

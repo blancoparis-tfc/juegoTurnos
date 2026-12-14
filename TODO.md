@@ -55,7 +55,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 ### Configuración Básica
 - [x] Configurar ventana principal (1280x720)
 - [x] Establecer título "Proyecto Hex-tactics" (el typo «Hex-tactis» se corrigió en el plan 041)
-- [x] Añadir sistema de cámaras ortográficas — `configurar_escena` spawnea la `Camera2d` (plan 041); el zoom del doc 024 sigue pendiente — 2026-12-08
+- [x] Añadir sistema de cámaras ortográficas - `configurar_escena` spawnea la `Camera2d` (plan 041); el paneo WASD/flechas, el zoom de rueda y el `C` recentra del doc 024 cableados el 2026-12-14 (`src/camera_system.rs`, planes 082/083) - 2026-12-14
 - [x] Configurar sistema de coordenadas para hexágonos → `a_pixel()` **y su inversa `desde_pixel()`** implementados y testados (bloques 6 y 7 de la batería); el puente ventana → mundo del paso 006 ya existe (`detectar_clic_tablero`, que desde el 007 emite `EventoOrdenMovimiento` en vez de escribir `CasillaBajoCursor`); cámara y sistemas ya están enganchados en `main.rs` (plan 041) — 2026-12-08
 
 ### Integración con Bevy (conectar lo ya escrito)
@@ -141,7 +141,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 ## 🚀 Features Avanzadas (Futuro)
 
 ### Mejoras Gráficas
-- [ ] Implementar zoom y panorámica en el tablero → diseñado en el doc 024 (pendiente de implementar) → 2026-11-30
+- [x] Implementar zoom y panorámica en el tablero → `src/camera_system.rs` (`mover_camara_teclado` + `zoom_camara_raton` + tecla `C` recentra), cableadas en el `Update` de `main.rs`; 19 tests en `doc/tests/bateria-tests-camera-system.md` → 2026-12-14
 - [ ] Añadir efectos visuales para movimientos/ataques → números flotantes, doc 025 → 2026-11-30
 - [ ] Crear sistema de animaciones para unidades → sprite sheets, docs 040 y 042 → 2026-11-30
 - [ ] Implementar iluminación dinámica
@@ -179,11 +179,10 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 > el HUD, el guardado, el tablero procedural y la IA enemiga ya existen — los ítems que ocupaban
 > esta lista hasta 2026-12-12 se han eliminado.
 
-1. **Prioridad Alta**: cámara completa (paneo WASD/flechas y zoom del doc 024); hoy solo existe la `Camera2d` estática del plan 041. (El A* de los docs 020–021 ya está cableado: `calcular_ruta_hexagonal`, planes 073/074.)
-2. **Prioridad Alta**: alinear las **zonas seguras** del generador: el WIP fuerza 5 coordenadas y el GDD 01 / la batería de `map_generator` usan 9 (decisión D5 del plan 078, queda apuntado).
-3. **Prioridad Media**: deudas vivas del mapa de arquitectura: orden de los sistemas de `Update` (deuda 2) y los clics del HUD sobre el tablero (deuda 16).
-4. **Prioridad Baja**: operadores `-` y multiplicación escalar, rustdoc público (`cargo doc`).
+1. **Prioridad Alta**: alinear las **zonas seguras** del generador: el WIP fuerza 5 coordenadas y el GDD 01 / la batería de `map_generator` usan 9 (decisión D5 del plan 078, queda apuntado). (La cámara del doc 024 ya está cableada: `src/camera_system.rs`, planes 082/083.)
+2. **Prioridad Media**: deudas vivas del mapa de arquitectura: orden de los sistemas de `Update` (deuda 2) y los clics del HUD sobre el tablero (deuda 16).
+3. **Prioridad Baja**: operadores `-` y multiplicación escalar, rustdoc público (`cargo doc`).
 
 ---
 
-Última actualización: 12 de diciembre de 2026 (plan 080: escenario inicial conmutable). Recuento contra `src/`: `hex_grid.rs` 37 + `game_systems.rs` 46 + `combat_system.rs` 49 + `render_system.rs` 45 + `main.rs` 13 + `environment_system.rs` 17 + `save_system.rs` 15 + `ui_system.rs` 8 + `pathfinding_system.rs` 18 + `map_generator.rs` 5 + `ai_system.rs` 23 = **276 passed, 0 failed**. El escenario inicial es conmutable por código (`ESCENARIO_INICIAL`, plan 080): `Actual` mantiene al enemigo del doc 010 e `IaConVentaja` spawnea al «capitán emboscado» (vel 16, `[Cabelleria]`, `Montana`, 65/20/7) que abre la línea de iniciativa. La IA enemiga está **cableada**: `procesar_turno_ia` (última de la tupla de `Update`) automatiza el bando enemigo con prioridades atacar/avanzar/fin de turno bajo el reloj `TemporizadorIA` (0.6 s por pulso, plan 079). El generador procedural sigue cableado: `dibujar_tablero_inicial` rellena `TableroTactico` con el disco radio 4 (semilla `(nivel+1)×1042`, 5 zonas de despliegue seguras) y spawnea las 61 losetas visuales con material por bioma (plan 078). Los 19 pasos de la Parte 1 están implementados (tabla de estado en `doc/Parte1-Esqueleto/readme.md`); los docs de paso van por 048 y el código cubre ya parte de la Parte 2 (A* 073/074, HUD 069, guardado 065/066, generador 075, IA 079).
+Última actualización: 14 de diciembre de 2026 (planes 082/083: cámara del doc 024 cableada). Recuento contra `src/`: `hex_grid.rs` 37 + `game_systems.rs` 46 + `combat_system.rs` 49 + `render_system.rs` 45 + `main.rs` 13 + `environment_system.rs` 17 + `save_system.rs` 15 + `ui_system.rs` 8 + `pathfinding_system.rs` 18 + `map_generator.rs` 5 + `ai_system.rs` 23 + `camera_system.rs` 19 = **295 passed, 0 failed**. La cámara está **cableada**: `mover_camara_teclado` (paneo WASD/flechas a 550 px/s × escala con `normalize()` en diagonal y `C` recentra a (0,0)) y `zoom_camara_raton` (rueda Line ×0.12 / Pixel ×0.002, clamp 0.45–2.50) en `src/camera_system.rs`, últimas de la tupla de `Update` (planes 082/083). El escenario inicial es conmutable por código (`ESCENARIO_INICIAL`, plan 080): `Actual` mantiene al enemigo del doc 010 e `IaConVentaja` spawnea al «capitán emboscado» (vel 16, `[Cabelleria]`, `Montana`, 65/20/7) que abre la línea de iniciativa. La IA enemiga está **cableada**: `procesar_turno_ia` automatiza el bando enemigo con prioridades atacar/avanzar/fin de turno bajo el reloj `TemporizadorIA` (0.6 s por pulso, plan 079). El generador procedural sigue cableado: `dibujar_tablero_inicial` rellena `TableroTactico` con el disco radio 4 (semilla `(nivel+1)×1042`, 5 zonas de despliegue seguras) y spawnea las 61 losetas visuales con material por bioma (plan 078). Los 19 pasos de la Parte 1 están implementados (tabla de estado en `doc/Parte1-Esqueleto/readme.md`); los docs de paso van por 048 y el código cubre ya parte de la Parte 2 (A* 073/074, HUD 069, guardado 065/066, generador 075, IA 079, cámara 082/083).
