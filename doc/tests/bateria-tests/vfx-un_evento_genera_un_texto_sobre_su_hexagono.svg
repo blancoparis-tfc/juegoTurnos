@@ -1,0 +1,20 @@
+<svg viewBox="0 0 460 235" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="235" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Un evento genera un texto sobre su hexágono</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">el aviso nace 18 px sobre el centro en píxel de (1,0), en la capa Z=20</text>
+<g transform="translate(100,140)">
+<polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+</g>
+<text x="100" y="168" font-size="8.5" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">casilla (1,0)</text>
+<text x="100" y="103" font-size="14" fill="#f87171" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">−30</text>
+<line x1="100" y1="132" x2="100" y2="112" stroke="#f59e0b" stroke-width="1.5"/>
+<polygon points="100,106 103.5,112 96.5,112" fill="#f59e0b"/>
+<text x="112" y="122" font-size="8.5" fill="#f59e0b" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">+18 px</text>
+<text x="230" y="80" font-size="9.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Text2d("-30")</text>
+<text x="230" y="97" font-size="9.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">TextColor(rojo del evento)</text>
+<text x="230" y="114" font-size="9.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">TextFont { font_size: Px(20.0) }</text>
+<text x="230" y="131" font-size="9.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Transform(x, y+18, 20)</text>
+<rect x="230" y="150" width="214" height="20" rx="10" fill="#4ade80"/>
+<text x="337" y="163.5" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">1 entidad · Z=20, por encima de las fichas</text>
+<text x="16" y="224" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">vfx_system.rs · figura de la batería doc/tests/bateria-tests-vfx-system.md</text>
+</svg>

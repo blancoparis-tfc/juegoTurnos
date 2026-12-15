@@ -9,6 +9,7 @@ mod pathfinding_system;
 mod render_system;
 mod save_system; // el archivo hex_grid.rs existe, pero Rust no lo conoce si no lo declaras
 mod ui_system; // el HUD táctico del doc 019 (plan 069)
+mod vfx_system; // los números flotantes del doc 025 (todavía sin registrar en el App)
 use crate::ai_system::TemporizadorIA;
 use crate::ai_system::procesar_turno_ia;
 use crate::camera_system::mover_camara_teclado;
@@ -48,6 +49,8 @@ use bevy::log::{Level, LogPlugin};
 use bevy::prelude::*;
 use save_system::*;
 use ui_system::*;
+use vfx_system::*;
+
 fn main() {
     App::new()
         // Carga los plugins básicos (Ventana, renderizado,inputs) y fija el canal de trazas.
@@ -85,6 +88,7 @@ fn main() {
         .add_message::<EventoFinTurno>() // <-- Fin de la activación de una unidad (Espacio)
         .add_message::<EventoFinRondaGlobal>() // <-- Toda la cola ha actuado (la lee sistema_economia_ronda)
         .add_message::<EventoSubidaNivel>()
+        .add_message::<EventoTextoFlotante>()
         .add_systems(
             Startup,
             (
@@ -96,6 +100,10 @@ fn main() {
             )
                 .chain(),
         )
+        // Núcleo de turnos y combate: el clic y el input de fin de turno se leen
+        // antes de que los sistemas reaccionen; el movimiento resuelve las órdenes
+        // antes de que se resuelvan los combates; las bajas y la limpieza de la cola
+        // van después del combate; los visuales se sincronizan al final del frame.
         .add_systems(
             Update,
             (
@@ -105,20 +113,35 @@ fn main() {
                 sistema_movimiento_tactico,
                 sistema_economia_ronda,
                 procesar_combate,
-                limpiar_cola_iniciativa,
-                gestionar_bajas,
-                sincronizar_visuales_unidades,
+                limpiar_cola_iniciativa.after(procesar_combate),
+                gestionar_bajas.after(procesar_combate),
+                sincronizar_visuales_unidades.after(gestionar_bajas),
                 actualizar_indicadores_rango,
                 actualizar_previsualizacion_ruta,
                 actualizar_entorno_ronda,
+            ),
+        )
+        // Persistencia, HUD, IA y cámara: sin dependencias entre ellos ni con el
+        // núcleo; se agrupan separados para no superar el límite de 20 de la tupla.
+        .add_systems(
+            Update,
+            (
                 detectar_input_guardado,
                 sistema_guardar_campana,
                 sistema_cargar_campana,
-                actualizar_hud_tactico, // <-- refresca los textos en pantalla en tiempo real
-                procesar_turno_ia,      // <-- IA enemiga autónoma (doc 023, plan 079)
-                // El zoom de la camara
+                actualizar_hud_tactico,
+                procesar_turno_ia,
                 mover_camara_teclado,
                 zoom_camara_raton,
+            ),
+        )
+        // Efectos visuales: el texto flotante se genera al leer mensajes y se anima
+        // después, en el mismo frame.
+        .add_systems(
+            Update,
+            (
+                generar_textos_flotantes,
+                animar_textos_flotantes.after(generar_textos_flotantes),
             ),
         )
         // La subida de nivel se resuelve en el mismo fotograma del golpe que dio la XP
@@ -400,6 +423,7 @@ mod tests {
             .add_message::<EventoUnidadEliminada>()
             .add_message::<EventoFinRondaGlobal>()
             .add_message::<EventoSubidaNivel>()
+            .add_message::<EventoTextoFlotante>()
             .init_resource::<FinsDeRondaDetectados>()
             .init_resource::<NivelesDetectados>()
             .init_resource::<EntornoBatalla>()

@@ -142,7 +142,7 @@ Lista de tareas pendientes para completar el desarrollo del motor táctico hexag
 
 ### Mejoras Gráficas
 - [x] Implementar zoom y panorámica en el tablero → `src/camera_system.rs` (`mover_camara_teclado` + `zoom_camara_raton` + tecla `C` recentra), cableadas en el `Update` de `main.rs`; 19 tests en `doc/tests/bateria-tests-camera-system.md` → 2026-12-14
-- [ ] Añadir efectos visuales para movimientos/ataques → números flotantes, doc 025 → 2026-11-30
+- [x] Añadir efectos visuales para movimientos/ataques → números flotantes, doc 025 → 2026-12-15 (módulo `vfx_system` + 11 tests — plan 085; cableado en `main.rs` y emisor en combate: «−X»/«¡FLANQUEO!» rojo en `procesar_combate` y «¡NIVEL!» dorado en `procesar_subida_nivel`)
 - [ ] Crear sistema de animaciones para unidades → sprite sheets, docs 040 y 042 → 2026-11-30
 - [ ] Implementar iluminación dinámica
 

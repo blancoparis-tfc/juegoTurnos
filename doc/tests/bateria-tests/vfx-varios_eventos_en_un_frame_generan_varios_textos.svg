@@ -1,0 +1,34 @@
+<svg viewBox="0 0 460 235" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="235" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Varios eventos en un frame generan varios textos</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">el bucle read() procesa los tres: daño, flanqueo y cura a la vez</text>
+<rect x="60" y="58" width="70" height="18" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+<text x="95" y="70.5" font-size="8.5" fill="#38bdf8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">evento 1</text>
+<rect x="195" y="58" width="70" height="18" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="1"/>
+<text x="230" y="70.5" font-size="8.5" fill="#f59e0b" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">evento 2</text>
+<rect x="330" y="58" width="70" height="18" rx="4" fill="#1e293b" stroke="#4ade80" stroke-width="1"/>
+<text x="365" y="70.5" font-size="8.5" fill="#4ade80" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">evento 3</text>
+<line x1="95" y1="76" x2="95" y2="96" stroke="#64748b" stroke-width="1"/>
+<polygon points="95,102 98.5,96 91.5,96" fill="#64748b"/>
+<line x1="230" y1="76" x2="230" y2="96" stroke="#64748b" stroke-width="1"/>
+<polygon points="230,102 233.5,96 226.5,96" fill="#64748b"/>
+<line x1="365" y1="76" x2="365" y2="96" stroke="#64748b" stroke-width="1"/>
+<polygon points="365,102 368.5,96 361.5,96" fill="#64748b"/>
+<text x="95" y="122" font-size="13" fill="#f87171" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">−30</text>
+<text x="230" y="122" font-size="11" fill="#f59e0b" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">¡FLANQUEO!</text>
+<text x="365" y="122" font-size="13" fill="#4ade80" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">+15</text>
+<g transform="translate(95,155)">
+<polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+</g>
+<g transform="translate(230,155)">
+<polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+</g>
+<g transform="translate(365,155)">
+<polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+</g>
+<text x="95" y="183" font-size="8.5" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">(1,0)</text>
+<text x="230" y="183" font-size="8.5" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">(0,1)</text>
+<text x="365" y="183" font-size="8.5" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">(-1,0)</text>
+<text x="230" y="204" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">3 eventos encojados juntos → 3 entidades, cada una sobre su casilla</text>
+<text x="16" y="224" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">vfx_system.rs · figura de la batería doc/tests/bateria-tests-vfx-system.md</text>
+</svg>

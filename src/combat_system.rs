@@ -1,6 +1,7 @@
 use crate::environment_system::{EntornoBatalla, obtener_bono_defensa_terreno};
 use crate::game_systems::{EconomiaUnidad, Estadisticas, PosicionHex, TableroTactico, Unidad};
 use crate::hex_grid::HexCoord;
+use crate::vfx_system::EventoTextoFlotante;
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
@@ -117,6 +118,7 @@ pub fn procesar_combate(
     mut query_estado: Query<(&mut Estadisticas, &mut Experiencia), With<Unidad>>,
     tablero: Res<TableroTactico>, // <- Para consultar el terreno del defensor
     entorno: Res<EntornoBatalla>, // <- Para consulta lluvia/ noche
+    mut ev_vfx: MessageWriter<EventoTextoFlotante>,
 ) {
     // .read() entrega solo los eventos no consumidos por este sistema (cursor propio)
     for evento in eventos_ataque.read() {
@@ -200,6 +202,19 @@ pub fn procesar_combate(
         // .max(1): suelo de daño — un defensor muy tanque no puede curarse restando negativo.
         let dano_bruto = (perfil_atk.dano_base as f32 * multiplicador_dano).round() as i32;
         let dano_final = (dano_bruto - defensa_efectiva).max(1); // Mínimo 1 de daño
+
+        // Lanzar el mensaje animado
+        let mensaje_dano = if flanqueado {
+            format!("-{} ¡FLANQUEO!", dano_final)
+        } else {
+            format!("-{}", dano_final)
+        };
+        ev_vfx.write(EventoTextoFlotante {
+            coord: pos_def.0,
+            mensaje: mensaje_dano,
+            color: Color::srgb(1.0, 0.25, 0.25),
+        });
+        // Fin de lanzar el mensaje animado
 
         // Aplicamos el daño al defensor (get_mut escribe EN el mundo: otros sistemas ven la vida nueva)
         let mut murio = false;
@@ -328,12 +343,14 @@ pub fn procesar_subida_nivel(
             &mut Estadisticas,
             &mut PerfilCombate,
             &EconomiaUnidad,
+            &PosicionHex,
         ),
         (With<Unidad>, Changed<Experiencia>),
     >,
     mut eventos_nivel: MessageWriter<EventoSubidaNivel>,
+    mut ev_vfx: MessageWriter<EventoTextoFlotante>,
 ) {
-    for (entidad, mut xp, mut stats, mut perfil, econ) in query.iter_mut() {
+    for (entidad, mut xp, mut stats, mut perfil, econ, pos) in query.iter_mut() {
         let mut umbral = xp.xp_para_siguiente_nivel();
 
         // Usamos un bucle 'while' por si una unidad gana tanta XP de golpe que sube 2 niveles
@@ -365,6 +382,12 @@ pub fn procesar_subida_nivel(
                 bono_dano,
                 bono_defensa
             );
+
+            ev_vfx.write(EventoTextoFlotante {
+                coord: pos.0,
+                mensaje: format!("¡NIVEL {}!", xp.nivel),
+                color: Color::srgb(1.0, 0.85, 0.15), // Dorado brillante
+            });
 
             // Evaluamos si este nivel desbloquea un nuevo rasgo de combate
             evaluar_desbloqueo_rasgos(&mut perfil, xp.nivel, econ.es_heroe);
@@ -488,6 +511,7 @@ mod tests {
         app.add_plugins(MinimalPlugins)
             .add_message::<EventoAtaque>()
             .add_message::<EventoUnidadEliminada>()
+            .add_message::<EventoTextoFlotante>()
             .init_resource::<MuertesDetectadas>()
             .init_resource::<TableroTactico>()
             .init_resource::<EntornoBatalla>()
@@ -1470,6 +1494,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .add_message::<EventoSubidaNivel>()
+            .add_message::<EventoTextoFlotante>()
             .init_resource::<SubidasDetectadas>()
             .add_systems(Update, (procesar_subida_nivel, contador_subidas).chain());
         app

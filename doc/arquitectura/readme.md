@@ -1,12 +1,14 @@
 # Mapa de arquitectura ECS — componentes, recursos y mensajes
 
-> **Fotografía del código tomada el 2026-12-12** (plan 080: 276 tests en verde). Desde la
-> fotografía anterior (plan 079, 273 tests) el cambio es acotado: el flag de código
-> `ESCENARIO_INICIAL` (enum `EscenarioInicial`) conmuta la escena entre el enemigo del doc 010
-> (`Actual`, el defecto) y el «capitán emboscado» (`IaConVentaja`: vel 16, `[Cabelleria]`,
-> `Montana`, 65/20/7) vía `spawn_unidades_del_escenario`. Antes, el plan 079 metió al `App`
-> la **IA enemiga autónoma** del doc 023 (`procesar_turno_ia` + `TemporizadorIA`), y los
-> planes 070–078 trajeron la ruta A*, el disco procedural y el salto de `pathfinding` a 4.17.0.
+> **Fotografía del código tomada el 2026-12-15** (plan 085: 306 tests en verde). Desde la
+> fotografía anterior (plan 080, 276 tests) el cambio es el **canal de números flotantes del
+> doc 025**: el módulo `vfx_system` (`EventoTextoFlotante` + `TextoFlotanteAnimado` +
+> `generar_textos_flotantes`/`animar_textos_flotantes`, 11 tests) ya está **registrado** en
+> `main.rs` (`add_message` + los dos sistemas en `Update`) y tiene **emisor** en combate —
+> `procesar_combate` escribe su «−X» rojo (con «¡FLANQUEO!») y `procesar_subida_nivel` el
+> «¡NIVEL!» dorado. Antes, el plan 080 conmutaba la escena con el flag `ESCENARIO_INICIAL`
+> (enum `EscenarioInicial`) y el plan 079 metió al `App` la **IA enemiga autónoma** del doc 023
+> (`procesar_turno_ia` + `TemporizadorIA`).
 > La fuente de verdad es `src/`: este documento la
 > describe con `archivo:línea`, y [AGENTS.md → «Mapa de arquitectura ECS»](../../AGENTS.md) obliga
 > a actualizarlo **en el mismo commit** de cualquier cambio que lo afecte. Al final tienes el
@@ -22,9 +24,12 @@ sistemas que los leen/escriben y las relaciones entre ellos. No es teoría (eso 
 El mapa general se lee por forma (rectángulo = componente, píldora = recurso, óvalo azul =
 mensaje, rombo = tipo puro) y por color de arista (verde sólido = la usa hoy; discontinua = la
 traerá el paso indicado). El WIP del paso 007 ya conectó buena parte del grafo y el plan 041 cerró
-el arranque: **`main.rs` registra los 25 sistemas (5 encadenados en `Startup` + 20 en `Update`),
-7 de los 8 recursos propios y los 8 mensajes** (el octavo, `CasillaBajoCursor`, está muerto: deuda
-8) — lo que falta, y algún fallo que eso arrastra, está listado en la sección 7.
+el arranque: **`main.rs` registra los 27 sistemas (5 encadenados en `Startup` + 22 en `Update`),
+7 de los 8 recursos propios y los 9 mensajes** (el recurso muerto, `CasillaBajoCursor`, es deuda
+8). El noveno mensaje (`EventoTextoFlotante`, doc 025) y sus dos sistemas **ya están
+registrados** —cableado con su emisor en combate—; lo que sigue abierto es que `EventoSubidaNivel`
+nace sin lector (deuda 15). Lo que falta, y algún fallo que eso arrastra, está listado en la
+sección 7.
 
 ---
 
@@ -46,8 +51,8 @@ el arranque: **`main.rs` registra los 25 sistemas (5 encadenados en `Startup` + 
 | `detectar_input_fin_turno` | `game_systems.rs:341` | `Update`, **antes que `gestionar_avance_turno`** | `Res<ButtonInput<KeyCode>>`, `MessageWriter<EventoFinTurno>` | ✓ Update (plan 038) | batería de `game_systems` bloque 5 (2) |
 | `gestionar_avance_turno` | `game_systems.rs:353` | `Update`, **tras `detectar_input_fin_turno`** | `MessageReader<EventoFinTurno>`, `MessageWriter<EventoFinRondaGlobal>`, `ResMut<ColaIniciativa>` | ✓ Update (plan 038) | batería de `game_systems` bloque 5 (5) |
 | `limpiar_cola_iniciativa` | `game_systems.rs:396` | `Update`, **tras `procesar_combate` y antes que `gestionar_bajas`** | `MessageReader<EventoUnidadEliminada>`, `MessageWriter<EventoFinRondaGlobal>`, `ResMut<ColaIniciativa>` (retira a la víctima de `orden_unidades` y reajusta `indice_actual`: delante → `−1`; era la última/en su turno → 0 + `EventoFinRondaGlobal`; cola vacía → 0 y salida temprana; ajena a la cola → sin efecto) | ✓ Update (plan 049, doc 011) | batería de `game_systems` bloque 7 (5) + integración de escena real en [batería de `main`](../tests/bateria-tests-main.md) (planes 049 y 050) |
-| `procesar_combate` | `combat_system.rs:110` | `Update`, **antes que `gestionar_bajas`** | `MessageReader<EventoAtaque>`, `MessageWriter<EventoUnidadEliminada>`, `Commands` (encola con `commands.queue` el contraataque del defensor supervivente: distancia 1, `es_contraataque: true`, daño ×0.75 y sin flanqueo — doc 012), `Query<(&PosicionHex, &PerfilCombate, &Elevacion), With<Unidad>>`, `Query<(&mut Estadisticas, &mut Experiencia), With<Unidad>>`, `Res<EntornoBatalla>` (lluvia ×0.80 al rasgo Distancia y bono plano de defensa por terreno del defensor — planes 060/063) | ✓ Update (sin encadenar: ver deuda 2) | [batería de combate](../tests/bateria-tests-combat-system.md) (27) + integración de escena real en [batería de `main`](../tests/bateria-tests-main.md) (plan 047) |
-| `procesar_subida_nivel` | `combat_system.rs:323` | `Update`, **tras `procesar_combate`** (`.after`, plan 067: la subida resuelve en el mismo fotograma del golpe que dio la XP — GDD 04) | `Query<(Entity, &mut Experiencia, &mut Estadisticas, &mut PerfilCombate, &EconomiaUnidad), (With<Unidad>, Changed<Experiencia>)>`, `MessageWriter<EventoSubidaNivel>` (umbral `100 × (nivel + 1)` con excedente conservado; bucle `while` multi-nivel; bonos permanentes héroes `(15, 4, 2)` / regulares `(10, 3, 1)`; curación «adrenalina» `+bono_vida + 10` topada en `vida_maxima`; traza 🎉 y un evento por nivel; y por cada nivel pasado llama a `evaluar_desbloqueo_rasgos`: hito 2 segunda especialización, hito 4 maestro de héroe — doc 018, plan 068) | ✓ Update (`.after(procesar_combate)`, plan 067) | [batería de combate](../tests/bateria-tests-combat-system.md) bloques 7 (6) y 8 (7, plan 068) + integración de escena real en [batería de `main`](../tests/bateria-tests-main.md) (plan 067) |
+| `procesar_combate` | `combat_system.rs:111` | `Update`, **antes que `gestionar_bajas`** | `MessageReader<EventoAtaque>`, `MessageWriter<EventoUnidadEliminada>`, `MessageWriter<EventoTextoFlotante>` (escribe el «−X» rojo —con «¡FLANQUEO!» si lo hubo— sobre la casilla del defensor, doc 025), `Commands` (encola con `commands.queue` el contraataque del defensor supervivente: distancia 1, `es_contraataque: true`, daño ×0.75 y sin flanqueo — doc 012), `Query<(&PosicionHex, &PerfilCombate, &Elevacion), With<Unidad>>`, `Query<(&mut Estadisticas, &mut Experiencia), With<Unidad>>`, `Res<EntornoBatalla>` (lluvia ×0.80 al rasgo Distancia y bono plano de defensa por terreno del defensor — planes 060/063) | ✓ Update (sin encadenar: ver deuda 2) | [batería de combate](../tests/bateria-tests-combat-system.md) (27) + integración de escena real en [batería de `main`](../tests/bateria-tests-main.md) (plan 047) |
+| `procesar_subida_nivel` | `combat_system.rs:338` | `Update`, **tras `procesar_combate`** (`.after`, plan 067: la subida resuelve en el mismo fotograma del golpe que dio la XP — GDD 04) | `Query<(Entity, &mut Experiencia, &mut Estadisticas, &mut PerfilCombate, &EconomiaUnidad, &PosicionHex), (With<Unidad>, Changed<Experiencia>)>`, `MessageWriter<EventoSubidaNivel>`, `MessageWriter<EventoTextoFlotante>` (escribe el «¡NIVEL n!» dorado sobre la casilla de la unidad, doc 025) (umbral `100 × (nivel + 1)` con excedente conservado; bucle `while` multi-nivel; bonos permanentes héroes `(15, 4, 2)` / regulares `(10, 3, 1)`; curación «adrenalina» `+bono_vida + 10` topada en `vida_maxima`; traza 🎉 y un evento por nivel; y por cada nivel pasado llama a `evaluar_desbloqueo_rasgos`: hito 2 segunda especialización, hito 4 maestro de héroe — doc 018, plan 068) | ✓ Update (`.after(procesar_combate)`, plan 067) | [batería de combate](../tests/bateria-tests-combat-system.md) bloques 7 (6) y 8 (7, plan 068) + integración de escena real en [batería de `main`](../tests/bateria-tests-main.md) (plan 067) |
 | `gestionar_bajas` | `combat_system.rs:309` | `Update` | `MessageReader<EventoUnidadEliminada>` + `Query`/`Commands` para despawn | ✓ Update (sin encadenar: ver deuda 2) | batería de combate bloque 4 (1) + integración de escena real en [batería de `main`](../tests/bateria-tests-main.md) (plan 047) |
 | `actualizar_entorno_ronda` | `environment_system.rs:87` | `Update` | `MessageReader<EventoFinRondaGlobal>`, `ResMut<EntornoBatalla>` (avanza `ronda_actual` por evento y alterna Día↔Noche cada 3 rondas: `(ronda - 1) % 3 == 0`; el clima no lo toca — nadie lo activa aún, GDD 06) | ✓ Update (plan 062) | [batería de `environment_system`](../tests/bateria-tests-environment-system.md) bloque 5 (6) |
 | `detectar_input_guardado` | `save_system.rs:57` | `Update` | `Res<ButtonInput<KeyCode>>`, `MessageWriter<EventoGuardarCampana>`, `MessageWriter<EventoCargarCampana>` (F5 guarda, F9 carga — doc 015 / GDD 04) | ✓ Update | [batería de `save_system`](../tests/bateria-tests-save-system.md) bloque 1 (3) |
@@ -57,6 +62,8 @@ el arranque: **`main.rs` registra los 25 sistemas (5 encadenados en `Startup` + 
 | `procesar_turno_ia` | `ai_system.rs:52` | `Update` | `Res<Time>`, `ResMut<TemporizadorIA>`, `Res<ColaIniciativa>`, `Res<TableroTactico>`, `Res<EntornoBatalla>`, `Query<(Entity, &mut PosicionHex, &Estadisticas, &mut PuntosAccion, &PerfilCombate), With<Unidad>>`, `MessageWriter<EventoAtaque>`, `MessageWriter<EventoFinTurno>` (doc 023 / GDD 07, plan 079: puerta el pulso de reflexión `TemporizadorIA` (0.6 s; los tests instalan uno de 0 s); guardas: cola vacía o índice fuera de rango, activa sin componentes y turno del jugador (reinicia el reloj); tres prioridades — P1 atacar al objetivo de **menos vida** dentro de `calcular_rango_efectivo` (gasta 1 PA, emite `EventoAtaque`), P2 avanzar con A* (`calcular_ruta_hexagonal`) hacia la casilla libre más barata alrededor del enemigo más cercano (tantos pasos como PA permitan, puerta `>=`, esquiva agua y ocupadas), P3 fin de turno (`EventoFinTurno`) si no hay objetivos, no hay ruta o no puede pagar; **un único fin de turno por activación**) | ✓ Update (plan 079) | [batería de `ai_system`](../tests/bateria-tests-ai-system.md) (23) |
 | `mover_camara_teclado` | `camera_system.rs:16` | `Update` (planes 082/083) | `Res<Time>`, `Res<ButtonInput<KeyCode>>`, `Query<(&mut Transform, &Projection), With<Camera2d>>` (doc 024 / GDD 09: paneo WASD/flechas a 550 px/s × escala con `normalize()` en diagonal; el `C` opcional recentra la traslación a (0,0) — solo traslación, la escala se conserva, plan 083; guarda: `single_mut()` sale limpio con cero o dos cámaras) | ✓ Update (planes 082/083) | [batería de `camera_system`](../tests/bateria-tests-camera-system.md) (19) |
 | `zoom_camara_raton` | `camera_system.rs:74` | `Update` (plan 082) | `MessageReader<MouseWheel>`, `Query<&mut Projection, With<Camera2d>>` (doc 024 / GDD 09: escala ortográfica − impulso, `Line` ×0.12 / `Pixel` ×0.002, clamp 0.45–2.50; sale limpio sin cámara o con proyección no ortográfica) | ✓ Update (plan 082) | [batería de `camera_system`](../tests/bateria-tests-camera-system.md) (19) |
+| `generar_textos_flotantes` | `vfx_system.rs:30` | `Update` (doc 025) | `Commands`, `MessageReader<EventoTextoFlotante>` (un `Text2d` por evento del correo: mensaje y color del evento, fuente `FontSize::Px(20.0)`, nace en `coord.a_pixel(RADIO_HEXAGONO)` + (0, 18, 20) — la capa Z=20 de los avisos — con `TextoFlotanteAnimado` que lleva el temporizador de 1.1 s `Once` y la velocidad de 45 px/s del GDD 03) | ✓ Update (doc 025) | [batería de `vfx_system`](../tests/bateria-tests-vfx-system.md) bloque 1 (5) |
+| `animar_textos_flotantes` | `vfx_system.rs:59` | `Update` (doc 025) | `Commands`, `Res<Time>`, `Query<(Entity, &mut TextoFlotanteAnimado, &mut Transform, &mut TextColor)>` (tictaca el temporizador con `time.delta()`, sube `y` en `velocidad_subida × delta_secs`, fija el alfa en `1 − fraction` clampado y despawnea la entidad en `just_finished()` — la limpieza del aviso) | ✓ Update (`.after(generar_textos_flotantes)`, doc 025) | [batería de `vfx_system`](../tests/bateria-tests-vfx-system.md) bloques 2-3 (6) |
 
 ## 2. Componentes (`#[derive(Component)]`)
 
@@ -76,6 +83,7 @@ el arranque: **`main.rs` registra los 25 sistemas (5 encadenados en `Startup` + 
 | `IndicadorRuta` (marcador) | `render_system.rs:35` | `actualizar_previsualizacion_ruta` (spawn de puntos de ruta: un círculo por paso entrado, el destino más grande; verde `srgba(0.2, 0.95, 0.45, 0.80)` si los PA alcanzo el coste de la ruta, naranja `srgba(0.95, 0.55, 0.15, 0.70)` si no; Z=6, encima de los anillos cian) | `actualizar_previsualizacion_ruta` (limpia los viejos antes de redibujar — `q_ruta_vieja`) | batería de render bloque 5 (12, plan 074) |
 | `TextoInfoEntorno` (marcador) | `ui_system.rs:10` | `configurar_hud_tactico` (lo spawnea con el `Text` dorado de la barra superior) | `actualizar_hud_tactico` (filtro `With<TextoInfoEntorno>` de su query) | [batería de `ui_system`](../tests/bateria-tests-ui-system.md) bloque 1 |
 | `TextoInfoUnidad` (marcador) | `ui_system.rs:13` | `configurar_hud_tactico` (lo spawnea con el `Text` de la ficha de la unidad) | `actualizar_hud_tactico` (filtro `With<TextoInfoUnidad>` de su query) | [batería de `ui_system`](../tests/bateria-tests-ui-system.md) bloque 1 |
+| `TextoFlotanteAnimado` | `vfx_system.rs:19` | `generar_textos_flotantes` (lo spawnea con el temporizador de 1.1 s `Once` y `velocidad_subida: 45.0`), y los tests con `texto_manual` (velocidades y duraciones a mano) | `animar_textos_flotantes` (tictaca `temporizador`, sube la `Transform` y funde el `TextColor`; despawnea al cumplir el ciclo) | [batería de `vfx_system`](../tests/bateria-tests-vfx-system.md) bloques 1-3 |
 
 Tipos puros sin `Component`: `RasgoCombate` (`combat_system.rs:18`, valor dentro de
 `PerfilCombate.rasgos` y viajero en `VeteranoGuardado.rasgos`); su triángulo incluye desde el
@@ -114,11 +122,12 @@ sección 4.
 | `EventoOrdenMovimiento` | `game_systems.rs:68` | `detectar_clic_tablero` (registrado en `main.rs`; la app ya tiene `Camera2d` desde el plan 041: el clic real emite la orden) | `sistema_movimiento_tactico` | cadena completa en tests ([render bloque 3](../tests/bateria-tests-render-system.md) + [batería de `game_systems`](../tests/bateria-tests-game-systems.md)) |
 | `EventoFinTurno` | `game_systems.rs:74` | `detectar_input_fin_turno` (registrado en `main.rs`; Espacio del jugador), `procesar_turno_ia` (P3: cede el turno cuando no hay objetivos, no hay ruta o no puede pagar — también con 0 PA —, plan 079) | `gestionar_avance_turno` | cadena completa en tests ([batería de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 5 + [batería de `ai_system`](../tests/bateria-tests-ai-system.md) y su integración encadenada con `.after(procesar_turno_ia)`) |
 | `EventoFinRondaGlobal` | `game_systems.rs:78` | `gestionar_avance_turno` (`MessageWriter`, al agotarse la cola de iniciativa), `limpiar_cola_iniciativa` (`MessageWriter`, si muere la última unidad en su turno — plan 049) | `sistema_economia_ronda` (mantenimiento + ingresos + reset de PA, plan 040), `actualizar_entorno_ronda` (avanza ronda y alterna Día↔Noche, plan 062) | cadena completa en tests (bloques 4-5 y 7 de la batería de `game_systems` + bloque 5 de la de `environment_system`) |
-| `EventoAtaque` | `combat_system.rs:77` | `sistema_movimiento_tactico` (CASO A: el destino del clic lo ocupa un enemigo a `distancia ≤ rango_ataque`; el `MessageWriter` ya está en la firma desde el plan 044), `procesar_combate` (contraataque del defensor supervivente, encolado con `commands.queue` y bandera `es_contraataque` — doc 012), `procesar_turno_ia` (P1: ataque al objetivo de menos vida dentro de `calcular_rango_efectivo`, plan 079) | `procesar_combate` | cadena completa en tests (bloques 6 y 8 de `game_systems` emite, batería de combate consume; bloque 5 de la batería de combate cubre el contraataque; la IA lo emite y la integración de `ai_system` lo resuelve end-to-end) |
-| `EventoUnidadEliminada` | `combat_system.rs:87` | `procesar_combate` (`MessageWriter`) | `gestionar_bajas`, `limpiar_cola_iniciativa` (plan 049) | cadena completa en tests |
-| `EventoSubidaNivel` | `combat_system.rs:94` | `procesar_subida_nivel` (`MessageWriter`, un evento por nivel subido — plan 067) | **nadie aún**: los textos flotantes dorados son del doc 025 | solo espías en tests (`SubidasDetectadas` en el bloque 7 de combate, `NivelesDetectados` en `main`); sin lector en juego — deuda 15 |
+| `EventoAtaque` | `combat_system.rs:78` | `sistema_movimiento_tactico` (CASO A: el destino del clic lo ocupa un enemigo a `distancia ≤ rango_ataque`; el `MessageWriter` ya está en la firma desde el plan 044), `procesar_combate` (contraataque del defensor supervivente, encolado con `commands.queue` y bandera `es_contraataque` — doc 012), `procesar_turno_ia` (P1: ataque al objetivo de menos vida dentro de `calcular_rango_efectivo`, plan 079) | `procesar_combate` | cadena completa en tests (bloques 6 y 8 de `game_systems` emite, batería de combate consume; bloque 5 de la batería de combate cubre el contraataque; la IA lo emite y la integración de `ai_system` lo resuelve end-to-end) |
+| `EventoUnidadEliminada` | `combat_system.rs:88` | `procesar_combate` (`MessageWriter`) | `gestionar_bajas`, `limpiar_cola_iniciativa` (plan 049) | cadena completa en tests |
+| `EventoSubidaNivel` | `combat_system.rs:95` | `procesar_subida_nivel` (`MessageWriter`, un evento por nivel subido — plan 067) | **nadie aún**: el cartel dorado de subida ya no depende de este evento — lo emite `procesar_subida_nivel` como `EventoTextoFlotante` (doc 025 cableado) —, así que `EventoSubidaNivel` queda sin lector | solo espías en tests (`SubidasDetectadas` en el bloque 7 de combate, `NivelesDetectados` en `main`); sin lector en juego — deuda 15 |
 | `EventoGuardarCampana` | `save_system.rs:45` | `detectar_input_guardado` (F5; el guardado automático de la victoria del GDD 08 aún no existe — deuda 14) | `sistema_guardar_campana` | cadena completa en tests ([batería de `save_system`](../tests/bateria-tests-save-system.md) bloques 1-2) |
 | `EventoCargarCampana` | `save_system.rs:48` | `detectar_input_guardado` (F9; el F9 de la derrota del GDD 08 aún no existe — deuda 14) | `sistema_cargar_campana` | cadena completa en tests ([batería de `save_system`](../tests/bateria-tests-save-system.md) bloques 1 y 3) |
+| `EventoTextoFlotante` | `vfx_system.rs:10` | `procesar_combate` (el «−X» rojo —o «−X ¡FLANQUEO!»— sobre la casilla del defensor) y `procesar_subida_nivel` (el «¡NIVEL n!» dorado sobre la unidad subida), doc 025; los tests también encojen el evento a mano con `write_message` | `generar_textos_flotantes` (un `Text2d` por evento) | **registrado**: `add_message` + los dos sistemas en el `Update` de `main.rs` (doc 025 cableado) — [batería de `vfx_system`](../tests/bateria-tests-vfx-system.md) (11, plan 085) |
 
 En los tests los mensajes se registran con `add_message::<M>()` y se emiten desde sistemas
 gatillo (ver `gatillo_ataque` en la bateria de combate, `emisor_orden` / `emisor_fin_turno`
@@ -173,11 +182,12 @@ en `game_systems::tests`).
   + XP en `Experiencia` → si la vida llega a 0, `EventoUnidadEliminada` →
   `limpiar_cola_iniciativa` (retira a la víctima de `ColaIniciativa` y reajusta `indice_actual`;
   doc 011, plan 049 — deuda 12 cerrada) → `gestionar_bajas`
-  (despawn de la ficha). En el mismo fotograma, `procesar_subida_nivel` (`.after(procesar_combate)`,
-  plan 067) convierte la XP superada en bonos permanentes y, por cada nivel pasado, desbloquea
-   rasgos en los hitos 2/4 (`evaluar_desbloqueo_rasgos`, doc 018, plan 068); además emite
-   `EventoSubidaNivel` (sin lector
-  aún: deuda 15). La cadena completa sobre las unidades de la escena
+  (despawn de la ficha). `procesar_combate` escribe además el «−X» rojo (con «¡FLANQUEO!») sobre la
+  casilla del defensor vía `EventoTextoFlotante` (doc 025). En el mismo fotograma,
+  `procesar_subida_nivel` (`.after(procesar_combate)`, plan 067) convierte la XP superada en bonos
+  permanentes y, por cada nivel pasado, desbloquea rasgos en los hitos 2/4
+  (`evaluar_desbloqueo_rasgos`, doc 018, plan 068); emite el «¡NIVEL!» dorado por `EventoTextoFlotante`
+  y también `EventoSubidaNivel` (que sigue sin lector: deuda 15). La cadena completa sobre las unidades de la escena
   real está verificada por `el_enemigo_de_la_escena_muere_en_tres_golpes` (plan 047, readaptado
   en el 078 al mapa procedural) y `el_last_hit_subde_nivel_en_el_mismo_frame` (plan 067).
 - **Cadena del avance de turno** (plan 038; cierre con plan 040): Espacio →
@@ -227,16 +237,18 @@ en `game_systems::tests`).
    verifica las 61 claves del disco procedural, el reparto de biomas 19/22/14/6 y que las 5 zonas
    de despliegue seguras nunca son Agua ([batería de render](../tests/bateria-tests-render-system.md),
    bloque 1).
-2. **Orden de sistemas no fijado en `Update`**: los dieciocho registrados en `Update` van
-    diecisiete en una tupla suelta, sin `.chain()` ni `before/after` (la cadena de `Startup` sí
-    está encadenada desde el plan 041); las excepciones son `procesar_subida_nivel`, con
-    `.after(procesar_combate)` desde el plan 067 (el GDD 04 exige la subida en el mismo fotograma
-    del golpe que dio la XP), y `procesar_turno_ia` (plan 079), el último de la tupla: sus
-    `EventoAtaque`/`EventoFinTurno` los consumen `procesar_combate`/`gestionar_avance_turno`
-    en el mismo fotograma o en el siguiente según el orden que elija Bevy — el mismo patrón de
-    deuda 2 que tuvo `EventoFinRondaGlobal` antes del plan 040. `AGENTS.md` exige
-    `calcular_linea_de_tiempo` antes que `sistema_movimiento_tactico` (hoy se cumple por etapa:
-    `Startup` corre antes que todo `Update`) y el picking debe ir **tras
+2. **Orden de sistemas mayormente no fijado en `Update`**: de los veintidós registrados en `Update`,
+    el cableado del doc 025 fijó con `.after()` la cadena de limpieza posterior al combate —
+    `limpiar_cola_iniciativa` y `gestionar_bajas` tras `procesar_combate`, y
+    `sincronizar_visuales_unidades` tras `gestionar_bajas` — y el par de vfx
+    (`animar_textos_flotantes` tras `generar_textos_flotantes`); `procesar_subida_nivel` ya iba con
+    `.after(procesar_combate)` desde el plan 067 (el GDD 04 exige la subida en el mismo fotograma del
+    golpe que dio la XP). El resto va en tuplas sueltas sin `.chain()` ni `before/after`: en particular
+    `procesar_turno_ia` (plan 079), cuyos `EventoAtaque`/`EventoFinTurno` los consumen
+    `procesar_combate`/`gestionar_avance_turno` en el mismo fotograma o en el siguiente según el orden
+    que elija Bevy — el mismo patrón de deuda 2 que tuvo `EventoFinRondaGlobal` antes del plan 040.
+    `AGENTS.md` exige `calcular_linea_de_tiempo` antes que `sistema_movimiento_tactico` (hoy se cumple
+    por etapa: `Startup` corre antes que todo `Update`) y el picking debe ir **tras
     `TransformSystems::Propagate`**.
 3. ~~**Faltan dos registros**: `dibujar_tablero_inicial` y `calcular_linea_de_tiempo`~~ —
    **cerrada el 2026-12-08** (plan 041): los tres sistemas del arranque
@@ -291,10 +303,14 @@ en `game_systems::tests`).
     (`save_system.rs:13`) mientras el doc 015 y el GDD 04 escriben `campana_guardada.ron`: la
     discrepancia se deja apuntada (decisión del humano, plan 065).
 15. **`EventoSubidaNivel` nace sin lector** (doc 025): `procesar_subida_nivel` emite un evento por
-    nivel subido (plan 067), pero en el juego nadie lo consume — los textos flotantes dorados que
-    lo ilustran pertenecen al doc 025. Mismo patrón que tuvo `EventoFinRondaGlobal` antes del plan
-    040: los espías de los tests (`SubidasDetectadas`, `NivelesDetectados`) verifican la emisión,
-    el lector real llegará con la UI.
+    nivel subido (plan 067), pero en el juego nadie lo consume. **Cierre parcial (cableado del doc 025
+    sobre el plan 085)**: el canal de números flotantes ya existe, está registrado en `main.rs`
+    (`add_message` + `generar_textos_flotantes`/`animar_textos_flotantes`) y tiene emisor —
+    `procesar_combate` escribe su «−X» rojo (con «¡FLANQUEO!») y `procesar_subida_nivel` el «¡NIVEL!»
+    dorado, ambos por `EventoTextoFlotante`. El texto dorado de subida ya **no** depende de
+    `EventoSubidaNivel`, así que la deuda se reduce a que este evento siga sin lector (los espías de
+    test `SubidasDetectadas`/`NivelesDetectados` verifican la emisión): o lo consume una UI futura o se
+    retira.
 16. **El HUD se come los clics del tablero** (GDD 09 / doc 046): la raíz del HUD cubre el 100 % de
     la ventana y `detectar_clic_tablero` no comprueba si el cursor está sobre la UI — un clic sobre
     un panel emite también la orden de movimiento de la casilla que hay debajo. El GDD 09 pide que
@@ -306,22 +322,22 @@ en `game_systems::tests`).
 Desde la raiz del repo (los numeros de linea de las tablas deben coincidir con estos greps):
 
 ```powershell
-# recuento por categoria: 30 propias (14 Component + 8 Resource + 8 Message)
+# recuento por categoria: 32 propias (15 Component + 8 Resource + 9 Message)
 # + 20 andamios de test (OrdenPrueba, MuertesDetectadas y SubidasDetectadas en
 #   combat_system; OrdenPendiente, OrdenesPendientes, FinsDeTurnoPendientes,
 #   FinsDeTurnoDetectados, FinsDeRondaDetectados, AtaquesDetectados y MuertesPendientes
 #   en game_systems; OrdenesCapturadas en render_system; GolpePendiente,
 #   FinsDeRondaDetectados, NivelesDetectados y LanzarEscenario en main.rs; GuardadosDetectadas,
 #   CargasDetectadas, OrdenGuardar y OrdenCargar en save_system; EspiaIA en
-#   ai_system) = 50 lineas
+#   ai_system) = 52 lineas
 Select-String -Path src\*.rs -Pattern "derive\((Component|Resource|Message)"
-# debe listar las 18 lineas de registro de PRODUCCION de main.rs (7 init_resource
-# + 8 add_message + 3 add_systems: el Startup encadenado con 5 sistemas, la tupla
-# suelta de Update con los 17 —procesar_turno_ia el último— y procesar_subida_nivel
-# con .after(procesar_combate)) y cuadrar con la columna «Registrado en main.rs»
-# de la seccion 1.
+# debe listar las 21 lineas de registro de PRODUCCION de main.rs (7 init_resource
+# + 9 add_message + 5 add_systems: el Startup encadenado con 5 sistemas y cuatro tuplas
+# de Update — el nucleo de turnos/combate, persistencia/HUD/IA/camara, el par de vfx y
+# procesar_subida_nivel con .after(procesar_combate)—) y cuadrar con la columna
+# «Registrado en main.rs» de la seccion 1.
 # Ojo: el grep en bruto tambien pilla el modulo #[cfg(test)] de main.rs (cada test
-# monta su App con init_resource/add_systems), asi que cuenta mas lineas de las 18;
+# monta su App con init_resource/add_systems), asi que cuenta mas lineas de las 21;
 # las filas de test no van a la tabla.
 Select-String -Path src\main.rs -Pattern "add_systems|add_message|init_resource"
 ```

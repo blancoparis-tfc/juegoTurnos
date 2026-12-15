@@ -1,0 +1,21 @@
+<svg viewBox="0 0 460 235" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="235" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">El texto desaparece al cumplir su ciclo</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">vivo a los 1.0 s; al cruzar 1.1 s el just_finished() lo despawnea</text>
+<text x="110" y="86" font-size="13" fill="#f87171" font-weight="bold" text-anchor="middle" text-opacity="0.35" font-family="system-ui, -apple-system, sans-serif">−30</text>
+<text x="110" y="102" font-size="8.5" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">60 frames · alfa ≈ 0.09</text>
+<g transform="translate(370,82)">
+<polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4,3"/>
+</g>
+<text x="370" y="112" font-size="8.5" fill="#f87171" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">✗ despawn (70 frames)</text>
+<rect x="40" y="130" width="348" height="14" rx="7" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+<rect x="40" y="130" width="348" height="14" rx="7" fill="#4ade80" fill-opacity="0.55"/>
+<rect x="388" y="130" width="32" height="14" rx="7" fill="#f87171" fill-opacity="0.6"/>
+<line x1="388" y1="126" x2="388" y2="148" stroke="#f87171" stroke-width="1.5"/>
+<text x="40" y="160" font-size="8.5" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">0 s</text>
+<text x="388" y="160" font-size="8.5" fill="#f87171" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">1.1 s</text>
+<text x="420" y="160" font-size="8.5" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">1.2 s</text>
+<text x="214" y="124" font-size="8.5" fill="#4ade80" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">vivo (el temporizador tickea)</text>
+<text x="40" y="182" font-size="9.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="ui-monospace, Consolas, monospace">if just_finished() { commands.entity(entidad).despawn() }</text>
+<text x="16" y="224" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">vfx_system.rs · figura de la batería doc/tests/bateria-tests-vfx-system.md</text>
+</svg>

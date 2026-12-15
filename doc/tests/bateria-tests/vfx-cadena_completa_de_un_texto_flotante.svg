@@ -1,0 +1,32 @@
+<svg viewBox="0 0 460 250" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="250" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Cadena completa de un texto flotante</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">evento → spawn → subida y fundido → despawn (tiempo falseado 1/60)</text>
+<rect x="20" y="58" width="130" height="120" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+<text x="85" y="76" font-size="9" fill="#94a3b8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">frame 1 · nace</text>
+<g transform="translate(85,130)">
+<polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+</g>
+<text x="85" y="112" font-size="13" fill="#f87171" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">−30</text>
+<text x="85" y="168" font-size="8.5" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">sobre (1,0), α = 1.0</text>
+<rect x="165" y="58" width="130" height="120" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+<text x="230" y="76" font-size="9" fill="#94a3b8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">frame 34 · mitad</text>
+<g transform="translate(230,138)">
+<polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+</g>
+<text x="230" y="118" font-size="13" fill="#f87171" fill-opacity="0.5" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">−30</text>
+<text x="230" y="168" font-size="8.5" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">α = 0.5, +24.75 px</text>
+<rect x="310" y="58" width="130" height="120" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+<text x="375" y="76" font-size="9" fill="#94a3b8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">frame 72 · limpio</text>
+<g transform="translate(375,130)">
+<polygon points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4,3"/>
+</g>
+<text x="375" y="168" font-size="8.5" fill="#4ade80" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">0 textos ✓</text>
+<line x1="150" y1="118" x2="163" y2="118" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="169,118 161,114 161,122" fill="#64748b"/>
+<line x1="295" y1="118" x2="308" y2="118" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="314,118 306,114 306,122" fill="#64748b"/>
+<text x="230" y="198" font-size="9" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">el animador ve el texto desde el frame siguiente al del spawn</text>
+<text x="230" y="214" font-size="9.5" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">y: pixel.y + 18 + 33 × 0.75 = pixel.y + 42.75</text>
+<text x="16" y="239" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">vfx_system.rs · figura de la batería doc/tests/bateria-tests-vfx-system.md</text>
+</svg>

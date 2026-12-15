@@ -4,8 +4,8 @@
 
 Los pasos 004–014 están implementados: `procesar_combate` / `gestionar_bajas` (`src/combat_system.rs`,
 49 tests en la batería de combate), clic contextual (`src/game_systems.rs`), anillos (`src/render_system.rs`)
-y modificadores de entorno (`src/environment_system.rs`). Quedan 📝 el feedback visual (025/026) y las
-habilidades (031).
+y modificadores de entorno (`src/environment_system.rs`). Los números flotantes del feedback visual
+(025) ya están (`src/vfx_system.rs`); quedan 📝 las barras de vida (026) y las habilidades (031).
 
 ## 🖱️ El clic decide (010, 013) ✅
 
@@ -91,7 +91,7 @@ Tecla **`H`**, solo humano, exige **≥2 PA** (se anula si la unidad ya se movi�
 ## 📈 Experiencia de combate
 
 - XP: **+50** por golpe de gracia, **+10** por impacto sin muerte ✅ (en `procesar_combate`; ver 04 para niveles, también ✅).
-- **Números flotantes** (025) 📝: cada golpe muestra `−X` rojo subiendo a 45 px/s durante **1.1 s** en Z=20; «¡FLANQUEO!» añadido al mensaje; nivel up en dorado. Canal desacoplado `EventoTextoFlotante`.
+- **Números flotantes** (025) ✅: cada golpe muestra `−X` rojo subiendo a 45 px/s durante **1.1 s** en Z=20; «¡FLANQUEO!» añadido al mensaje; nivel up en dorado. Canal desacoplado `EventoTextoFlotante` (`src/vfx_system.rs`, cableado en `main.rs` y con emisor en `procesar_combate`/`procesar_subida_nivel`).
 - **Barras de vida** (026) 📝: hijas de cada ficha (anchura `1.1·R`, alto 6, Y `−0.58·R`), vaciado de derecha a izquierda, semáforo: verde >50 %, amarillo 25–50 %, rojo <25 %. Reactivas a `Changed<Estadisticas>`.
 
 ## Roster de ejemplo del esqueleto (001/009/010/013) ✅

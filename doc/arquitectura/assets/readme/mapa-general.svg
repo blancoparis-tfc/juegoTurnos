@@ -152,8 +152,8 @@
 <text x="772.0" y="804" font-size="14" fill="#38bdf8" text-anchor="start">deudas vivas del mapa</text>
 <text x="784.0" y="830" font-size="12" fill="#f87171" text-anchor="start">8: CasillaBajoCursor muerto - nadie lo escribe ni lo lee</text>
 <text x="784.0" y="850" font-size="12" fill="#f87171" text-anchor="start">14: sin auto-guardado de victoria ni F9 de derrota (GDD 08)</text>
-<text x="784.0" y="870" font-size="12" fill="#f87171" text-anchor="start">15: EventoSubidaNivel sin lector - textos flotantes son doc 025</text>
-<text x="784.0" y="890" font-size="12" fill="#f87171" text-anchor="start">2: 17 de los 18 sistemas de Update van en tupla suelta, sin orden</text>
+<text x="784.0" y="870" font-size="12" fill="#f87171" text-anchor="start">15: EventoSubidaNivel sin lector - el dorado ya va por vfx</text>
+<text x="784.0" y="890" font-size="12" fill="#f87171" text-anchor="start">2: la mayoria de los sistemas de Update van sin orden fijado</text>
 <text x="784.0" y="918" font-size="11" fill="#94a3b8" text-anchor="start">el clima de EntornoBatalla tampoco lo activa nadie aun (GDD 06)</text>
 <rect x="16.0" y="960" width="1172.0" height="110.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
 <text x="16.0" y="984" font-size="14" fill="#38bdf8" text-anchor="start">ui_system - el HUD tactico del 019 (plan 069)</text>

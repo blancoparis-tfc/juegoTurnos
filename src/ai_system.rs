@@ -234,6 +234,7 @@ mod tests {
     use crate::environment_system::{ClimaActual, MomentoDia};
     use crate::game_systems::{EventoFinRondaGlobal, limpiar_cola_iniciativa};
     use crate::hex_grid::TipoTerreno;
+    use crate::vfx_system::EventoTextoFlotante;
     use bevy::MinimalPlugins;
     use std::time::Duration;
 
@@ -841,6 +842,7 @@ mod tests {
         let mut app = app_ia();
         app.add_message::<EventoUnidadEliminada>()
             .add_message::<EventoFinRondaGlobal>()
+            .add_message::<EventoTextoFlotante>()
             .add_systems(
                 Update,
                 (procesar_combate, limpiar_cola_iniciativa, gestionar_bajas)
