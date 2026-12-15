@@ -1,0 +1,21 @@
+<svg viewBox="0 0 460 286" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="286" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La subida emite su cartel dorado</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">xp 100 → nivel 1: «¡NIVEL 1!» dorado sobre la casilla de la unidad subida</text>
+<polygon transform="translate(120,150)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<circle cx="120" cy="150" r="6" fill="#38bdf8"/>
+<text x="120" y="176" font-size="8" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">unidad (0,0)</text>
+<line x1="120" y1="133" x2="120" y2="120" stroke="#f59e0b" stroke-width="2"/>
+<polygon points="120,116 116.5,123 123.5,123" fill="#f59e0b"/>
+<text x="120" y="108" font-size="14" fill="#f59e0b" text-anchor="middle" font-weight="bold" font-family="ui-monospace, Consolas, monospace">¡NIVEL 1!</text>
+<text x="250" y="95" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">procesar_subida_nivel:</text>
+<text x="250" y="113" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">xp 100 ≥ umbral 100 → nivel 1</text>
+<text x="250" y="137" font-size="10" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">mensaje: "¡NIVEL 1!"</text>
+<text x="250" y="155" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">coord: pos.0 = (0,0)</text>
+<text x="250" y="173" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">color: srgb(1.0, .85, .15)</text>
+<rect x="20" y="204" width="420" height="34" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="216" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="26" y="232" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">captados.len() == 1  ·  mensaje == "¡NIVEL 1!"  ·  dorado</text>
+<text x="16" y="258" font-size="9" fill="#94a3b8">test: la_subida_emite_un_texto_dorado_con_el_nivel</text>
+<text x="16" y="272" font-size="9" fill="#64748b">combat_system.rs · bloque 9 (emisores del doc 025)</text>
+</svg>

@@ -1,12 +1,14 @@
 # Mapa de arquitectura ECS — componentes, recursos y mensajes
 
-> **Fotografía del código tomada el 2026-12-15** (plan 085: 306 tests en verde). Desde la
+> **Fotografía del código tomada el 2026-12-15** (plan 086: 312 tests en verde). Desde la
 > fotografía anterior (plan 080, 276 tests) el cambio es el **canal de números flotantes del
 > doc 025**: el módulo `vfx_system` (`EventoTextoFlotante` + `TextoFlotanteAnimado` +
 > `generar_textos_flotantes`/`animar_textos_flotantes`, 11 tests) ya está **registrado** en
 > `main.rs` (`add_message` + los dos sistemas en `Update`) y tiene **emisor** en combate —
 > `procesar_combate` escribe su «−X» rojo (con «¡FLANQUEO!») y `procesar_subida_nivel` el
-> «¡NIVEL!» dorado. Antes, el plan 080 conmutaba la escena con el flag `ESCENARIO_INICIAL`
+> «¡NIVEL!» dorado—; el lado emisor queda pinchado por el bloque 9 de la batería de
+> `combat_system` (espía `FlotantesDetectadas`, plan 086, +6 tests). Antes, el plan 080
+> conmutaba la escena con el flag `ESCENARIO_INICIAL`
 > (enum `EscenarioInicial`) y el plan 079 metió al `App` la **IA enemiga autónoma** del doc 023
 > (`procesar_turno_ia` + `TemporizadorIA`).
 > La fuente de verdad es `src/`: este documento la
@@ -127,7 +129,7 @@ sección 4.
 | `EventoSubidaNivel` | `combat_system.rs:95` | `procesar_subida_nivel` (`MessageWriter`, un evento por nivel subido — plan 067) | **nadie aún**: el cartel dorado de subida ya no depende de este evento — lo emite `procesar_subida_nivel` como `EventoTextoFlotante` (doc 025 cableado) —, así que `EventoSubidaNivel` queda sin lector | solo espías en tests (`SubidasDetectadas` en el bloque 7 de combate, `NivelesDetectados` en `main`); sin lector en juego — deuda 15 |
 | `EventoGuardarCampana` | `save_system.rs:45` | `detectar_input_guardado` (F5; el guardado automático de la victoria del GDD 08 aún no existe — deuda 14) | `sistema_guardar_campana` | cadena completa en tests ([batería de `save_system`](../tests/bateria-tests-save-system.md) bloques 1-2) |
 | `EventoCargarCampana` | `save_system.rs:48` | `detectar_input_guardado` (F9; el F9 de la derrota del GDD 08 aún no existe — deuda 14) | `sistema_cargar_campana` | cadena completa en tests ([batería de `save_system`](../tests/bateria-tests-save-system.md) bloques 1 y 3) |
-| `EventoTextoFlotante` | `vfx_system.rs:10` | `procesar_combate` (el «−X» rojo —o «−X ¡FLANQUEO!»— sobre la casilla del defensor) y `procesar_subida_nivel` (el «¡NIVEL n!» dorado sobre la unidad subida), doc 025; los tests también encojen el evento a mano con `write_message` | `generar_textos_flotantes` (un `Text2d` por evento) | **registrado**: `add_message` + los dos sistemas en el `Update` de `main.rs` (doc 025 cableado) — [batería de `vfx_system`](../tests/bateria-tests-vfx-system.md) (11, plan 085) |
+| `EventoTextoFlotante` | `vfx_system.rs:10` | `procesar_combate` (el «−X» rojo —o «−X ¡FLANQUEO!»— sobre la casilla del defensor) y `procesar_subida_nivel` (el «¡NIVEL n!» dorado sobre la unidad subida), doc 025; los tests de vfx también encojen el evento a mano con `write_message` | `generar_textos_flotantes` (un `Text2d` por evento) | **registrado**: `add_message` + los dos sistemas en el `Update` de `main.rs` (doc 025 cableado); el lado emisor está pinchado por el bloque 9 de la [batería de `combat_system`](../tests/bateria-tests-combat-system.md) (espía `FlotantesDetectadas`, plan 086) y el receptor por la [batería de `vfx_system`](../tests/bateria-tests-vfx-system.md) (11, plan 085) |
 
 En los tests los mensajes se registran con `add_message::<M>()` y se emiten desde sistemas
 gatillo (ver `gatillo_ataque` en la bateria de combate, `emisor_orden` / `emisor_fin_turno`
@@ -323,13 +325,13 @@ Desde la raiz del repo (los numeros de linea de las tablas deben coincidir con e
 
 ```powershell
 # recuento por categoria: 32 propias (15 Component + 8 Resource + 9 Message)
-# + 20 andamios de test (OrdenPrueba, MuertesDetectadas y SubidasDetectadas en
-#   combat_system; OrdenPendiente, OrdenesPendientes, FinsDeTurnoPendientes,
-#   FinsDeTurnoDetectados, FinsDeRondaDetectados, AtaquesDetectados y MuertesPendientes
-#   en game_systems; OrdenesCapturadas en render_system; GolpePendiente,
-#   FinsDeRondaDetectados, NivelesDetectados y LanzarEscenario en main.rs; GuardadosDetectadas,
-#   CargasDetectadas, OrdenGuardar y OrdenCargar en save_system; EspiaIA en
-#   ai_system) = 52 lineas
+# + 21 andamios de test (OrdenPrueba, MuertesDetectadas, FlotantesDetectadas y
+#   SubidasDetectadas en combat_system; OrdenPendiente, OrdenesPendientes,
+#   FinsDeTurnoPendientes, FinsDeTurnoDetectados, FinsDeRondaDetectados,
+#   AtaquesDetectados y MuertesPendientes en game_systems; OrdenesCapturadas en
+#   render_system; GolpePendiente, FinsDeRondaDetectados, NivelesDetectados y
+#   LanzarEscenario en main.rs; GuardadosDetectadas, CargasDetectadas, OrdenGuardar
+#   y OrdenCargar en save_system; EspiaIA en ai_system) = 53 lineas
 Select-String -Path src\*.rs -Pattern "derive\((Component|Resource|Message)"
 # debe listar las 21 lineas de registro de PRODUCCION de main.rs (7 init_resource
 # + 9 add_message + 5 add_systems: el Startup encadenado con 5 sistemas y cuatro tuplas

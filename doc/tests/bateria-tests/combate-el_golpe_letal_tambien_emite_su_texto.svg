@@ -1,0 +1,29 @@
+<svg viewBox="0 0 460 286" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="286" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El golpe letal tambien emite su texto</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">el emisor corre ANTES del dano: el «-26» sale aunque la victima muera en el golpe</text>
+<polygon transform="translate(120,150)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<polygon transform="translate(146,150)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<circle cx="120" cy="150" r="6" fill="#f87171"/>
+<circle cx="146" cy="150" r="6" fill="#38bdf8"/>
+<line x1="140" y1="147" x2="128" y2="147" stroke="#38bdf8" stroke-width="2"/>
+<polygon points="126,147 132,144 132,150" fill="#38bdf8"/>
+<line x1="112" y1="142" x2="128" y2="158" stroke="#f87171" stroke-width="2.5"/>
+<line x1="128" y1="142" x2="112" y2="158" stroke="#f87171" stroke-width="2.5"/>
+<text x="120" y="176" font-size="8" fill="#f87171" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">def (0,0) muere</text>
+<text x="146" y="190" font-size="8" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">atk (1,0)</text>
+<line x1="120" y1="133" x2="120" y2="120" stroke="#f87171" stroke-width="2"/>
+<polygon points="120,116 116.5,123 123.5,123" fill="#f87171"/>
+<text x="120" y="108" font-size="14" fill="#f87171" text-anchor="middle" font-weight="bold" font-family="ui-monospace, Consolas, monospace">-26</text>
+<text x="250" y="95" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">orden dentro del frame:</text>
+<text x="250" y="113" font-size="10" fill="#f87171" font-family="ui-monospace, Consolas, monospace">1. ev_vfx.write("-26")</text>
+<text x="250" y="131" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">2. aplicar dano → vida ≤ 0</text>
+<text x="250" y="149" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">3. EventoUnidadEliminada</text>
+<text x="250" y="167" font-size="10" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">4. gestionar_bajas → despawn</text>
+<text x="250" y="191" font-size="10" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">last-hit: +50 XP al atacante</text>
+<rect x="20" y="204" width="420" height="34" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="216" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="26" y="232" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">captados.len() == 1  ·  mensaje == "-26"  ·  muertes == 1</text>
+<text x="16" y="258" font-size="9" fill="#94a3b8">test: el_golpe_letal_tambien_emite_su_texto</text>
+<text x="16" y="272" font-size="9" fill="#64748b">combat_system.rs · bloque 9 (emisores del doc 025)</text>
+</svg>

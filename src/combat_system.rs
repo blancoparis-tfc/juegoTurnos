@@ -497,9 +497,27 @@ mod tests {
         contador.cantidad += lector.read().count() as u32;
     }
 
-    /// App mínima de test (sin ventana ni audio): registra los dos mensajes, los dos
+    /// Espía de `EventoTextoFlotante` (doc 025): captura los textos flotantes que emiten
+    /// el combate y la subida —mensaje, hex de destino y color— para afirmar sobre su
+    /// contenido, no solo sobre su cantidad. `EventoTextoFlotante` no deriva `Clone`, así
+    /// que el espía guarda una tupla propia en vez del evento.
+    #[derive(Resource, Default)]
+    struct FlotantesDetectadas {
+        captados: Vec<(String, HexCoord, Color)>,
+    }
+
+    fn contador_flotantes(
+        mut espia: ResMut<FlotantesDetectadas>,
+        mut lector: MessageReader<EventoTextoFlotante>,
+    ) {
+        for evento in lector.read() {
+            espia.captados.push((evento.mensaje.clone(), evento.coord, evento.color));
+        }
+    }
+
+    /// App mínima de test (sin ventana ni audio): registra los tres mensajes, los dos
     /// recursos que lee `procesar_combate` (tablero y entorno) y la cadena real de
-    /// sistemas, con el gatillo delante y el espía de muertes detrás.
+    /// sistemas, con el gatillo delante y los espías (muertes y flotantes) detrás.
     ///
     /// Los recursos arrancan «inocuos»: `TableroTactico::default()` es un tablero
     /// vacío (todo hex cae al fallback Llanura, bono 0) y `EntornoBatalla::default()`
@@ -513,6 +531,7 @@ mod tests {
             .add_message::<EventoUnidadEliminada>()
             .add_message::<EventoTextoFlotante>()
             .init_resource::<MuertesDetectadas>()
+            .init_resource::<FlotantesDetectadas>()
             .init_resource::<TableroTactico>()
             .init_resource::<EntornoBatalla>()
             .add_systems(
@@ -522,6 +541,7 @@ mod tests {
                     procesar_combate,
                     gestionar_bajas,
                     contador_muertes,
+                    contador_flotantes,
                 )
                     .chain(),
             );
@@ -1489,14 +1509,19 @@ mod tests {
     }
 
     /// App mínima de test de subida de nivel: sin combate ni mensajes de ataque — la XP
-    /// se fija a mano y solo corren `procesar_subida_nivel` con su espía detrás.
+    /// se fija a mano y solo corren `procesar_subida_nivel` con sus espías detrás
+    /// (subidas y textos flotantes).
     fn app_nivel() -> App {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .add_message::<EventoSubidaNivel>()
             .add_message::<EventoTextoFlotante>()
             .init_resource::<SubidasDetectadas>()
-            .add_systems(Update, (procesar_subida_nivel, contador_subidas).chain());
+            .init_resource::<FlotantesDetectadas>()
+            .add_systems(
+                Update,
+                (procesar_subida_nivel, contador_subidas, contador_flotantes).chain(),
+            );
         app
     }
 
@@ -1887,5 +1912,173 @@ mod tests {
             vec![RasgoCombate::Distancia, RasgoCombate::Cabelleria]
         );
         assert_eq!(app.world().resource::<SubidasDetectadas>().cantidad, 4);
+    }
+
+    // ---- Bloque 9: textos flotantes emitidos (doc 025, `EventoTextoFlotante`) ----
+
+    #[test]
+    fn el_golpe_emite_un_texto_rojo_con_el_dano() {
+        let mut app = app_combate();
+        // Duelo sin ventaja (mismo rasgo): round(25 × 1.0) − 5 = 20 de daño.
+        let (atk, def) = escena_duelo(&mut app, RasgoCombate::InfanteriaLigera, 5);
+        atacar(&mut app, atk, def);
+        app.update();
+        let espia = app.world().resource::<FlotantesDetectadas>();
+        assert_eq!(espia.captados.len(), 1);
+        let (mensaje, coord, color) = &espia.captados[0];
+        assert_eq!(mensaje, "-20");
+        assert_eq!(*coord, HexCoord::new(0, 0)); // sobre la casilla del defensor
+        assert_eq!(*color, Color::srgb(1.0, 0.25, 0.25)); // el rojo del GDD 03
+    }
+
+    #[test]
+    fn el_flanqueo_marca_su_texto_con_flanqueo() {
+        let mut app = app_combate();
+        let (atk, def) = escena_flanqueo(&mut app);
+        // Aliado en (-1,0) con rasgo distinto al del atacante: la defensa se anula.
+        spawn_unidad(
+            &mut app,
+            -1,
+            0,
+            true,
+            vec![RasgoCombate::Cabelleria],
+            50,
+            0,
+            0,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        let espia = app.world().resource::<FlotantesDetectadas>();
+        assert_eq!(espia.captados.len(), 1);
+        let (mensaje, coord, _) = &espia.captados[0];
+        assert_eq!(mensaje, "-25 ¡FLANQUEO!"); // 25 − 0: la marca viaja con el golpe
+        assert_eq!(*coord, HexCoord::new(0, 0));
+    }
+
+    #[test]
+    fn el_golpe_letal_tambien_emite_su_texto() {
+        let mut app = app_combate();
+        // Escena de `golpe_de_gracia_da_50_xp_y_emite_mensaje`: IL > Distancia (+25 %),
+        // round(25 × 1.25) − 5 = 26 de daño contra 20 PV → la víctima muere.
+        let def = spawn_unidad(
+            &mut app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::Distancia],
+            20,
+            5,
+            0,
+            Elevacion::Llanura,
+        );
+        let atk = spawn_unidad(
+            &mut app,
+            1,
+            0,
+            true,
+            vec![RasgoCombate::InfanteriaLigera],
+            50,
+            10,
+            25,
+            Elevacion::Llanura,
+        );
+        atacar(&mut app, atk, def);
+        app.update();
+        // El emisor corre ANTES de aplicar el daño y del despawn: el «-26» se emite
+        // aunque el defensor muera en el mismo golpe (last-hit, +50 XP).
+        let espia = app.world().resource::<FlotantesDetectadas>();
+        assert_eq!(espia.captados.len(), 1);
+        assert_eq!(espia.captados[0].0, "-26");
+        assert_eq!(espia.captados[0].1, HexCoord::new(0, 0));
+        assert_eq!(espia.captados[0].2, Color::srgb(1.0, 0.25, 0.25));
+        assert_eq!(app.world().resource::<MuertesDetectadas>().cantidad, 1);
+    }
+
+    #[test]
+    fn el_ataque_descartado_no_emite_texto() {
+        let mut app = app_combate();
+        let def = spawn_unidad(
+            &mut app,
+            0,
+            0,
+            false,
+            vec![RasgoCombate::Distancia],
+            50,
+            5,
+            0,
+            Elevacion::Llanura,
+        );
+        let atk = spawn_unidad(
+            &mut app,
+            1,
+            0,
+            true,
+            vec![RasgoCombate::InfanteriaLigera],
+            50,
+            10,
+            25,
+            Elevacion::Llanura,
+        );
+        // Espejo de `atacante_ya_muerto_no_produce_nada`: la guarda
+        // `let Ok(..) else continue` corre ANTES del emisor, así que un ataque
+        // descartado no deja texto flotante alguno.
+        app.world_mut().despawn(atk);
+        atacar(&mut app, atk, def);
+        app.update();
+        assert!(app
+            .world()
+            .resource::<FlotantesDetectadas>()
+            .captados
+            .is_empty());
+        assert_eq!(vida(&app, def), 50);
+    }
+
+    #[test]
+    fn la_subida_emite_un_texto_dorado_con_el_nivel() {
+        let mut app = app_nivel();
+        let _e = veterano_con_xp(
+            &mut app,
+            0,
+            0,
+            50,
+            100,
+            0,
+            false,
+            vec![RasgoCombate::InfanteriaLigera],
+        );
+        app.update();
+        let espia = app.world().resource::<FlotantesDetectadas>();
+        assert_eq!(espia.captados.len(), 1);
+        let (mensaje, coord, color) = &espia.captados[0];
+        assert_eq!(mensaje, "¡NIVEL 1!");
+        assert_eq!(*coord, HexCoord::new(0, 0)); // sobre la casilla de la unidad subida
+        assert_eq!(*color, Color::srgb(1.0, 0.85, 0.15)); // el dorado del doc 025
+    }
+
+    #[test]
+    fn el_salto_multi_nivel_emite_un_texto_por_nivel() {
+        let mut app = app_nivel();
+        let _e = veterano_con_xp(
+            &mut app,
+            0,
+            0,
+            50,
+            300,
+            0,
+            false,
+            vec![RasgoCombate::InfanteriaLigera],
+        );
+        app.update();
+        // El bucle `while` escribe una vez por nivel: «¡NIVEL 1!» y «¡NIVEL 2!»
+        // sobre la misma casilla, ambos dorados.
+        let espia = app.world().resource::<FlotantesDetectadas>();
+        assert_eq!(espia.captados.len(), 2);
+        assert_eq!(espia.captados[0].0, "¡NIVEL 1!");
+        assert_eq!(espia.captados[1].0, "¡NIVEL 2!");
+        for (_, coord, color) in &espia.captados {
+            assert_eq!(*coord, HexCoord::new(0, 0));
+            assert_eq!(*color, Color::srgb(1.0, 0.85, 0.15));
+        }
     }
 }
