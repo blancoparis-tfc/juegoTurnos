@@ -1,6 +1,6 @@
 # Plan 095 - mejora del concepto `ColaIniciativa`: anclajes vivos, ejemplo trabajado y SVGs nuevos
 
-> Fecha: 2026-12-20 · Estado: **en curso** · Origen: petición del humano («Puedes crear el concepto
+> Fecha: 2026-12-20 · Estado: **completo** (push `a4c4544..0477ad4` hecho y firmado) · Origen: petición del humano («Puedes crear el concepto
 > de ColaInactiva si no existe y en caso de existir mejorar la documentación, poner ejemplo y
 > diagramas con svg»). `ColaInactiva` no existe en código, GDD ni docs; al preguntarle, el humano
 > confirmó que se refería a **`ColaIniciativa`**. Alcance acordado: mejorar la documentación del
@@ -58,5 +58,9 @@
       — 2026-12-20 (3 SVGs XML+viewBox OK; medir-svg 3/3 OK tras mover los `font-size` de los `<g>`
       a los `<text>` propios — el medidor no hereda el del grupo; rutas `![]()` y enlaces de
       «Relacionado» resueltos; dos capturas visuales, sin recortes ni tofu).
-- [ ] Commit corto en imperativo (docs + plan en el mismo commit); push solo con confirmación.
-- [ ] Firmar este plan (`— 2026-12-20`).
+- [x] Commit corto en imperativo (docs + plan en el mismo commit); push solo con confirmación.
+      — 2026-12-20 (`0477ad4`; ojo: el primer intento con `git add -A` arrastró la WIP ajena de
+      `src/main.rs` + `src/skill_system.rs`, se deshizo con `git reset --mixed HEAD~1` y se rehizo
+      solo con los 6 ficheros de docs; la WIP queda intacta sin commitear).
+- [x] Firmar este plan (`— 2026-12-20`).
+      - 2026-12-20 (push `a4c4544..0477ad4` confirmado por el humano)
