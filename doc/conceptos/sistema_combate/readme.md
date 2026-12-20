@@ -140,10 +140,12 @@ El estado global de implementación está en [TODO.md](../../../TODO.md); los pa
 | [intencion-contextual-del-clic.md](intencion-contextual-del-clic.md) | La **teoría** del clic contextual: un puntero con tres intenciones según la casilla, las órdenes como mensajes y la validación triple antes de gastar. 2 diagramas. |
 | [stacking-de-modificadores.md](stacking-de-modificadores.md) | La **teoría** del apilado de bonos: aditivo dentro de categoría, producto entre categorías, `round()` único y las pinzas `max`; qué inserta 014 y el riesgo de desync GDD↔código. 2 diagramas. |
 | [curva-de-nivel.md](curva-de-nivel.md) | La **teoría** de la progresión: `xp_actual` como barra del tramo, el disparo `Changed<Experiencia>` en el mismo fotograma, el `while` multi-peldaño y los hitos de rasgos del 018. 1 diagrama. |
+| [habilidades-especiales.md](habilidades-especiales.md) | La **teoría** de las habilidades activas (031): la tecla `H` con sus cuatro puertas, las dos ramas por rasgo (Vendaje de Campo, Flecha Perforante) con ejemplos numéricos, y el estado honesto de la WIP. 3 diagramas. |
 
 ## Relación con el resto de la documentación
 
 - **Contrato de diseño**: [GDD 03 — Combate](../../gdd/03-combate.md) (fórmula, triángulo, altura, contraataque, números canónicos) y [GDD 04 — Progresión](../../gdd/04-progresion.md) (XP y niveles).
 - **Geometría**: [hex_grid](../hex_grid/readme.md) aporta `HexCoord`, los vecinos y las distancias que el módulo consume.
+- **Habilidades activas (031)**: [habilidades-especiales.md](habilidades-especiales.md) — el gasto de 2 PA que no pasa por `EventoAtaque`, sus dos ramas por rasgo y el estado de la WIP.
 - **Tests**: la batería de 20 tests del módulo está documentada en [bateria-tests-combat-system.md](../../tests/bateria-tests-combat-system.md) (fija los números de esta página: 26 de daño, +10/+50 XP, defensa anulada…).
 - **Pasos de origen** (procedimiento para construirlo): [004](../../Parte1-Esqueleto/004-sistema-combate-eventos-bevy.md), [010](../../Parte1-Esqueleto/010-colisiones-bloqueo-unidades-y-combate-contextual.md), [012](../../Parte1-Esqueleto/012-sistema-contrataques.md), [013](../../Parte1-Esqueleto/013-Sistema-combate-distancia.md), [014](../../Parte1-Esqueleto/014-bono-terreno-ciclo-dia-noche-clima.md), [018](../../Parte1-Esqueleto/018-desbloqueo-rasgos-por-nivel.md), [025](<../../Parte2-motor-ia/025-EFECTOS-VISUALES-DE-COMBATE.(NÚMEROS-FLOTANTES).md>).

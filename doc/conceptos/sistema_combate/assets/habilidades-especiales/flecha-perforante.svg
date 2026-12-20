@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 220" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="560" height="220" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Rama A · Flecha Perforante: daño puro sin contraataque</text>
+
+  <defs>
+    <marker id="fp2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#94a3b8"/></marker>
+  </defs>
+
+  <g stroke="#334155" fill="#1e293b">
+    <rect x="24" y="50" width="160" height="56" rx="6" stroke="#38bdf8"/>
+    <rect x="214" y="50" width="160" height="56" rx="6"/>
+    <rect x="404" y="50" width="132" height="56" rx="6"/>
+  </g>
+  <text x="34" y="66" fill="#38bdf8" font-size="8">Arquero (Distancia)</text>
+  <text x="34" y="79" fill="#94a3b8" font-size="7">rango efectivo del</text>
+  <text x="34" y="90" fill="#94a3b8" font-size="7">entorno (Noche/Niebla → 1)</text>
+  <text x="224" y="66" fill="#f8fafc" font-size="8">objetivo: enemigo vivo</text>
+  <text x="224" y="79" fill="#94a3b8" font-size="7">más cercano ≤ rango;</text>
+  <text x="224" y="90" fill="#94a3b8" font-size="7">empate: menos vida</text>
+  <text x="414" y="66" fill="#f8fafc" font-size="8">daño = dano + 12</text>
+  <text x="414" y="79" fill="#94a3b8" font-size="7">puro: ignora def,</text>
+  <text x="414" y="90" fill="#94a3b8" font-size="7">terreno y armadura</text>
+
+  <line x1="184" y1="78" x2="210" y2="78" stroke="#94a3b8" stroke-width="1" marker-end="url(#fp2)"/>
+  <line x1="374" y1="78" x2="400" y2="78" stroke="#94a3b8" stroke-width="1" marker-end="url(#fp2)"/>
+
+  <g stroke="#334155" fill="#1e293b">
+    <rect x="24" y="126" width="512" height="60" rx="6"/>
+  </g>
+  <text x="34" y="142" fill="#f59e0b" font-size="7.5">Ejemplo con el roster actual:</text>
+  <text x="34" y="156" fill="#94a3b8" font-size="7">Arquero (15) → 27 puros. vs Orco (def 6): normal 9, flecha 27. vs Caudillo (def 10): normal 5, flecha 27.</text>
+  <text x="34" y="170" fill="#94a3b8" font-size="7">VFX cian «−27 ¡PERFORANTE!» en el objetivo; sin contraataque: no pasa por EventoAtaque.</text>
+
+  <text x="14" y="204" fill="#64748b" font-size="7.5">Diseño del 031: caudillo en Montana con 20 de def recibe 32 — pero la def de terreno aún es pendiente (014).</text>
+</svg>

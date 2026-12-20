@@ -80,7 +80,9 @@ cian se apagan (GDD 09). El rol sólo cambia cuando algo emite el fin de turno.
 
 **Pendiente de diseño**: la habilidad especial con `H` (doc 031) está especificada para leer este
 rol con un coste de ≥2 PA ([GDD 03:85](../../gdd/03-combate.md)) pero **no está cableada** en el
-código commiteado; cuando entre, será un quinto consumidor de la tabla de §2.
+código commiteado; su teoría —las cuatro puertas, las dos ramas por rasgo y el estado de la WIP—
+está en [habilidades-especiales.md](../sistema_combate/habilidades-especiales.md). Cuando entre,
+será un quinto consumidor de la tabla de §2.
 
 ## 5. Ejemplo trabajado: el nivel 1, turno a turno
 
