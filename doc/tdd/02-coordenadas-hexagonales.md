@@ -50,7 +50,7 @@ implementadas (pendientes en `TODO.md`).
    resultado siempre cumpla el invariante, incluso sobre aristas y vértices
    (bloque 7, con barrido de 1936 puntos).
 
-**Cifra del código actual**: `RADIO_HEXAGONO = 50.0` (`render_system.rs:20`),
+**Cifra del código actual**: `RADIO_HEXAGONO = 50.0` (`render_system.rs:24`),
 frente a los **40 px** del GDD (`doc/gdd/01-tablero-y-mundo.md`, nota «Decisión de
 número»). Como el radio es solo zoom, la ida y vuelta funciona con cualquiera —
 por eso los tests usan 50 y 15 a la vez.

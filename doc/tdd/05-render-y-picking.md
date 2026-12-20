@@ -2,7 +2,7 @@
 
 `src/render_system.rs` es la **capa visual**: no decide nada, solo espeja la
 lógica en píxeles (`PosicionHex` sigue siendo la única fuente de verdad de dónde
-está cada cosa). Cuatro sistemas y un radio maestro. La teoría de cámaras y
+está cada cosa). **Siete sistemas** y un radio maestro. La teoría de cámaras y
 espacios de coordenadas está en
 [`doc/conceptos/ecs/camara-y-espacios-de-coordenadas.md`](../conceptos/ecs/camara-y-espacios-de-coordenadas.md);
 los comandos diferidos y la detección de cambios, en sus páginas hermanas de
@@ -12,41 +12,53 @@ los comandos diferidos y la detección de cambios, en sus páginas hermanas de
 
 ## Piezas
 
-- **`RADIO_HEXAGONO = 50.0`** (`:21`): circunradio en píxeles; de él dependen el
-  tamaño del dibujo y la separación entre casillas. Cambiar la cifra reescala el
-  tablero entero. **Cifra del código actual**: el GDD fija 40 px
-  (`doc/gdd/01-tablero-y-mundo.md`); el radio solo hace zoom, nada más se rompe.
-- **`CasillaVisual`** (`:27`) y **`IndicadorRango`** (`:30`): marcadores sin
-  datos para encontrar y borrar el suelo y los anillos.
-- **`CasillaBajoCursor`** (`:40`): recurso **muerto** — desde el paso 007 el
+- **`RADIO_HEXAGONO = 50.0`** (`:24`): circunradio en píxeles; de él dependen el
+  tamaño del dibujo, la separación entre casillas y el ancho de las barras de vida.
+  Cambiar la cifra reescala el tablero entero. **Cifra del código actual**: el GDD
+  fija 40 px (`doc/gdd/01-tablero-y-mundo.md`); el radio solo hace zoom, nada más
+  se rompe.
+- **`CasillaVisual`** (`:30`), **`IndicadorRango`** (`:33`) e
+  **`IndicadorRuta`** (`:37`): marcadores sin datos para encontrar y borrar el
+  suelo, los anillos y la previsualización de ruta.
+- **`BarraVidaRelleno`** (`:45`): marcador de la hija relleno de la barra de vida
+  (doc 026); su ancho maestro es `ANCHO_BARRA_VIDA = 1.1·R` (`:40`) y su alto
+  `ALTO_BARRA_VIDA = 6.0` (`:41`).
+- **`CasillaBajoCursor`** (`:55`): recurso **muerto** — desde el paso 007 el
   picking emite `EventoOrdenMovimiento` y nadie escribe este recurso (deuda 8
   del mapa de arquitectura).
+- **`HexagonHoverActual`** (`:60`): recurso con la casilla bajo el cursor este
+  fotograma; lo escribe `actualizar_previsualizacion_ruta` (doc 021).
 
-## Los cuatro sistemas
+## Los siete sistemas
 
-### `dibujar_tablero_inicial` (`:55`, Startup)
+### `dibujar_tablero_inicial` (`:76`, Startup)
 
-Pinta el suelo una sola vez: 9 casillas en un rombo 3×3 (el rango de `q` depende
-de `r`: `(0−r)..(3−r)`), una malla `RegularPolygon` pointy-top **compartida** y
-dos materiales (llanura verde; la casilla `(0,1)` es colina/marrón). Además
-**rellena `TableroTactico`** con el `TipoTerreno` de cada casilla (`:94`) — por
-eso el movimiento valida contra un mapa que ya nace poblado. Capa **Z = 0**.
+Pinta el suelo una sola vez: el **disco procedural de radio 4** — 61 casillas,
+biomas repartidos 19 llanura / 22 bosque / 14 montaña / 6 agua y **5 zonas de
+despliegue seguras** que nunca son Agua (`generar_mapa_procedural` con semilla
+ligada al `nivel_mapa_actual`, planes 075/078) — con una malla
+`RegularPolygon` pointy-top **compartida** y materiales por bioma. Además
+**rellena `TableroTactico`** con el `TipoTerreno` de cada casilla — por eso el
+movimiento y el A* validan contra un mapa que ya nace poblado. Capa **Z = 0**.
+El rombo 3×3 de la fotografía anterior quedó reemplazado por el disco procedural.
 
-### `detectar_clic_tablero` (`:161`, Update)
+### `detectar_clic_tablero` (`:171`, Update)
 
 Tres salidas anticipadas (sin pulsación, sin ventana/cámara únicas, cursor
 fuera) y luego: `viewport_to_world_2d` pasa el clic de píxeles de ventana a
 coordenadas de mundo, `desde_pixel` lo convierte en casilla y emite
-`EventoOrdenMovimiento`. Debe correr tras la propagación de transformaciones
-(hoy va en `Update` sin orden explícito — deuda 2 del mapa).
+`EventoOrdenMovimiento`. Va en `Update` con la puerta `run_if(EnCombate)` pero
+**sin orden explícito**: su propio docstring pide correr tras la propagación de
+transformaciones (`.after(TransformSystems::Propagate)` en `PostUpdate`) — hoy no
+lo hace y es la parte viva de la deuda 2 del mapa.
 
-### `sincronizar_visuales_unidades` (`:127`, Update)
+### `sincronizar_visuales_unidades` (`:137`, Update)
 
 Reescribe el `Transform` **solo** de las entidades con
 `Changed<PosicionHex>` (filtro `With<Unidad>` + changed): si nadie movió una
 unidad, su ficha no se toca. Capa **Z = 10**, por delante del suelo.
 
-### `actualizar_indicadores_rango` (`:189`, Update)
+### `actualizar_indicadores_rango` (`:199`, Update)
 
 Borra los anillos viejos y redibuja en **dos bucles** sobre casillas existentes
 en el mapa de la unidad activa: anillo **cian** en cada vecino **vacío** (radio
@@ -63,14 +75,40 @@ trabajo si nada cambió (`q_cambios.is_empty() && !cola.is_changed() &&
 se haya movido. Las tres trazas de diagnóstico están a `trace` a propósito y
 **se emiten cada frame** cuando se activan.
 
+### `actualizar_previsualizacion_ruta` (`:318`, Update)
+
+Rastrea el cursor **cada frame** (no solo al clic): pasa el píxel a casilla,
+escribe `HexagonHoverActual` y pinta la **previsualización de la ruta A*** bajo
+el cursor (docs 020/021, plan 074): borra los `IndicadorRuta` viejos y traza la
+ruta de la unidad activa al hover con coste por terreno/clima/casillas ocupadas,
+en **verde** si los PA alcanzan y en **naranja** si no.
+
+### `agregar_barras_vida_unidades` (`:430`, Update)
+
+Doc 026 §1 (plan 087): por cada `Added<Unidad>` engancha a su ficha **dos hijas**
+— un fondo oscuro y el relleno proporcional (`BarraVidaRelleno`) — con anchura
+`1.1·R`, alto 6 y el semáforo de `obtener_color_salud` (`:475`): verde >50 %,
+amarillo 25–50 %, rojo <25 %.
+
+### `actualizar_barras_vida` (`:487`, Update)
+
+Doc 026 §2 (plan 088): al dispararse `Changed<Estadisticas>` reescala el relleno
+de derecha a izquierda según la vida actual/máxima y repinta el semáforo — el
+daño y la curación se ven en el mismo fotograma.
+
 ## Verificación
 
-33 tests en [la batería de render](../tests/bateria-tests-render-system.md):
-bloque 1 (dibujo del tablero y relleno lógico, 6), bloque 2 (sincronización con
-filtros changed, 4), bloque 3 (picking headless sobre `EventoOrdenMovimiento`
-con espía, los 4 early-returns y espejo de `y`, 8), bloque 4 (anillos:
-limpieza, recorte por mapa, condiciones de salto y **color por bando** del plan
-045, 10), bloque 4.c (disco rojo por `rango_ataque` del doc 013 §4: enemiga a
-distancia 2, fuera de rango y aliada dentro del disco, 3) y **bloque 4.d del
-entorno** (planes 062/063: la guarda reacciona a `EntornoBatalla` y el disco rojo
-se recorta al alcance efectivo de noche, 2).
+62 tests en [la batería de render](../tests/bateria-tests-render-system.md), en 7
+bloques: bloque 1 (nacimiento del mapa procedural y relleno lógico de las 61
+casillas, 6 — readaptados el 078 al contrato sin puente 3×3), bloque 2
+(sincronización con filtros changed, 4), bloque 3 (picking headless sobre
+`EventoOrdenMovimiento` con espía, los 4 early-returns y espejo de `y`, 8),
+bloque 4 (anillos: limpieza, recorte por mapa, condiciones de salto y color por
+bando, 10) con sus subbloques **4.c** (disco rojo por `rango_ataque` del doc 013
+§4, 3) y **4.d** (el indicador reacciona al `EntornoBatalla` y el disco se recorta
+al alcance efectivo de noche, planes 062/063, 2), **bloque 5** (previsualización
+de ruta A* bajo el cursor: hover → `HexagonHoverActual`, coste por
+terreno/clima/ocupadas y color verde/naranja según los PA, 12 — plan 074),
+**bloque 6** (nacimiento de las barras de vida: semáforo y las dos hijas, 9 —
+plan 087) y **bloque 7** (actualización reactiva de las barras al
+`Changed<Estadisticas>`, 8 — plan 088).

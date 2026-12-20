@@ -5,16 +5,16 @@
     </marker>
   </defs>
   <rect x="0" y="0" width="900" height="740" rx="12" fill="#0f172a"/>
-  <text x="450" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#e2e8f0">Resolución de un ataque — procesar_combate (combat_system.rs:93)</text>
+  <text x="450" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="#e2e8f0">Resolución de un ataque — procesar_combate (combat_system.rs:111)</text>
 
   <!-- entrada -->
   <ellipse cx="330" cy="72" rx="150" ry="24" fill="#1e293b" stroke="#60a5fa"/>
   <text x="330" y="69" text-anchor="middle" font-size="10.5" fill="#60a5fa">EventoAtaque</text>
-  <text x="330" y="83" text-anchor="middle" font-size="8.5" fill="#94a3b8">{ atacante, defensor, es_contraataque } · emisor real: clic en enemigo dentro del alcance efectivo (044/056/061)</text>
+  <text x="330" y="83" text-anchor="middle" font-size="8.5" fill="#94a3b8">{ atacante, defensor, es_contraataque } · emisores: clic en enemigo dentro del alcance efectivo (044/056/061) y la IA (079)</text>
   <line x1="330" y1="96" x2="330" y2="112" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
 
   <!-- triángulo de rasgos (lateral) -->
-  <rect x="620" y="106" width="260" height="180" rx="10" fill="none" stroke="#334155"/>
+  <rect x="620" y="106" width="260" height="200" rx="10" fill="none" stroke="#334155"/>
   <text x="750" y="128" text-anchor="middle" font-size="11" font-weight="bold" fill="#f59e0b">Triángulo de rasgos (+25 %)</text>
   <circle cx="750" cy="164" r="26" fill="#1e293b" stroke="#38bdf8"/>
   <text x="750" y="161" text-anchor="middle" font-size="8" fill="#e2e8f0">Infantería</text>
@@ -27,6 +27,7 @@
   <line x1="804" y1="240" x2="698" y2="240" stroke="#f59e0b" stroke-width="1.4" marker-end="url(#flecha)"/>
   <line x1="684" y1="222" x2="730" y2="184" stroke="#f59e0b" stroke-width="1.4" marker-end="url(#flecha)"/>
   <text x="750" y="278" text-anchor="middle" font-size="8.5" fill="#94a3b8">cada uno vence a su vecino del ciclo</text>
+  <text x="750" y="292" text-anchor="middle" font-size="8.5" fill="#f59e0b">arista ampliada: Anticaballería → Caballería (018, 068)</text>
 
   <!-- pasos -->
   <rect x="140" y="114" width="380" height="38" rx="8" fill="#1e293b" stroke="#334155"/>
@@ -94,5 +95,6 @@
   <text x="632" y="422" font-size="8.5" fill="#94a3b8">Bosque +5 · Montaña +8 · Agua −3</text>
   <line x1="618" y1="397" x2="524" y2="403" stroke="#f59e0b" stroke-width="1.4" marker-end="url(#flecha)"/>
 
-  <text x="450" y="716" text-anchor="middle" font-size="10" fill="#94a3b8">óvalo = mensaje de Bevy · el contraataque se encola dentro del mismo sistema y lo lee el cursor en el fotograma siguiente</text>
+  <text x="450" y="712" text-anchor="middle" font-size="10" fill="#94a3b8">óvalo = mensaje de Bevy · el contraataque se encola dentro del mismo sistema y lo lee el cursor en el fotograma siguiente</text>
+  <text x="450" y="728" text-anchor="middle" font-size="10" fill="#94a3b8">la XP ganada sube nivel en el mismo fotograma (procesar_subida_nivel.after(procesar_combate), doc 017/GDD 04, plan 067) y desbloquea rasgos en los hitos (068)</text>
 </svg>

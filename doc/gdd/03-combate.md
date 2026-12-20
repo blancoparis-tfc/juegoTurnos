@@ -3,7 +3,7 @@
 > Pasos de origen: 004 (reglas base), 010 (clic contextual), 012 (contraataques), 013 (distancia), 014 (modificadores de entorno), 031 (habilidades), 025/026 (feedback visual)
 
 Los pasos 004–014 están implementados: `procesar_combate` / `gestionar_bajas` (`src/combat_system.rs`,
-49 tests en la batería de combate), clic contextual (`src/game_systems.rs`), anillos (`src/render_system.rs`)
+55 tests en la batería de combate), clic contextual (`src/game_systems.rs`), anillos (`src/render_system.rs`)
 y modificadores de entorno (`src/environment_system.rs`). Los números flotantes del feedback visual
 (025) ya están (`src/vfx_system.rs`); las barras de vida (026) también
 (`src/render_system.rs`, §1 nacimiento + §2 reactiva); quedan 📝 las habilidades (031).
@@ -16,10 +16,10 @@ Sobre una casilla objetivo, por orden:
 |---|---|
 | Fuera del tablero | rechazado, no gasta nada |
 | **Aliado** adyacente | **bloqueo físico** — no gasta PA, no mueve (muro amigo) |
-| **Casilla libre** a distancia 1 | mover (coste según terreno, ver 07) |
+| **Casilla libre** | mover — ruta A* de un clic (coste según terreno, ver 07) |
 | **Enemigo** dentro de `rango_ataque` (y del `rango_efectivo` del entorno) | **atacar: 1 PA** → `EventoAtaque` |
 
-UX: anillos **cian** (movimiento) en vecinas libres, anillos **rojos** `srgba(0.95,0.2,0.2,0.70)` sobre enemigos atacables, ningún anillo sobre aliados. Movimiento siempre a distancia 1 (paso a paso); ataque hasta `rango_ataque`.
+UX: anillos **cian** (movimiento) en vecinas libres, anillos **rojos** `srgba(0.95,0.2,0.2,0.70)` sobre enemigos atacables, ningún anillo sobre aliados. Movimiento por **ruta A* de un clic** (el coste lo manda el terreno, ver 07); ataque hasta `rango_ataque`.
 
 ![qué pinta cada clic según la casilla](assets/03-combate/anillos-clic.svg)
 
@@ -69,7 +69,7 @@ Multi-rasgo: basta que cualquier par ( atacante×defensor ) cumpla la ventaja.
 
 Si el defensor **sobrevive**, el golpe fue **cuerpo a cuerpo (distancia 1)** y **no era ya un contraataque**:
 
-- Devuelve el golpe a **×0.75** de potencia, **sin gastar sus PA**, sin aplicar flanqueo, resuelto en el fotograma siguiente (`commands.queue` en `procesar_combate`, `src/combat_system.rs:239-251`). Cadena de longitud exactamente 1 — nunca hay contra-contraataque. Vive **dentro de `procesar_combate`**, no como sistema propio.
+- Devuelve el golpe a **×0.75** de potencia, **sin gastar sus PA**, sin aplicar flanqueo, resuelto en el fotograma siguiente (`commands.queue` en `procesar_combate`, `src/combat_system.rs:259-264`). Cadena de longitud exactamente 1 — nunca hay contra-contraataque. Vive **dentro de `procesar_combate`**, no como sistema propio.
 - Los ataques a distancia >1 **no** sufren contraataque (inmunidad del arquero; variante con penalización en vez de inmunidad quedó descartada 💡).
 
 ![cuerpo a cuerpo contra ataque a distancia 2](assets/03-combate/contraataque.svg)
@@ -77,8 +77,8 @@ Si el defensor **sobrevive**, el golpe fue **cuerpo a cuerpo (distancia 1)** y *
 ## 🏹 Combate a distancia (013) ✅
 
 - `PerfilCombate.rango_ataque`: **1 = cuerpo a cuerpo**, **2+ = distancia** (arqueros); se persiste en el guardado de campaña (`save_system.rs`).
-- Coste del disparo: 1 PA. Alcance real limitado por el entorno (Noche/Niebla → 1, ver 06): la puerta CASO A de `sistema_movimiento_tactico` usa `calcular_rango_efectivo` (`src/game_systems.rs:215`).
-- Geometría de radio hexagonal exacta: `obtener_casillas_en_rango(N)` (`src/hex_grid.rs:185`) con bucle cúbico (`dr ∈ [max(−N, −dq−N), min(N, −dq+N)]`), sin raíces; el disco rojo lo pinta `actualizar_indicadores_rango` (`src/render_system.rs:284`).
+- Coste del disparo: 1 PA. Alcance real limitado por el entorno (Noche/Niebla → 1, ver 06): la puerta CASO A de `sistema_movimiento_tactico` usa `calcular_rango_efectivo` (`src/game_systems.rs:218`).
+- Geometría de radio hexagonal exacta: `obtener_casillas_en_rango(N)` (`src/hex_grid.rs:185`) con bucle cúbico (`dr ∈ [max(−N, −dq−N), min(N, −dq+N)]`), sin raíces; el disco rojo lo pinta `actualizar_indicadores_rango` (`src/render_system.rs:294`).
 
 ## 🌟 Habilidades especiales (031) 📝
 
