@@ -1,6 +1,6 @@
 # Plan 098 — cerrar la WIP de `skill_system.rs`, testear y documentar (docs estándar del repo)
 
-> Fecha: 2026-12-21 · Estado: **completado** · Origen: petición del humano («Puedes crear los test
+> Fecha: 2026-12-21 · Estado: **completo** (push `4412c82..ae4eb1a` hecho y firmado) · Origen: petición del humano («Puedes crear los test
 > y documentarlos sobre el fichero skill_systems.rs» + «puedes crear el fichero del plan y
 > ejecutarlo»), tras las tres decisiones del cuestionario: **arreglar la WIP y testear**,
 > **muerte vía `EventoUnidadEliminada`** y **toda la documentación estándar del repo**.
