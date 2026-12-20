@@ -1,0 +1,33 @@
+<svg viewBox="0 0 520 300" width="100%" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="520" height="300" rx="12" fill="#0f172a"/>
+  <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El reset despawnea casillas, unidades e indicadores</text>
+  <text x="16" y="43" font-size="10" fill="#94a3b8">limpiar_y_preparar_siguiente_mapa §2: nada del combate anterior sobrevive al mapa nuevo</text>
+
+  <rect x="20" y="58" width="230" height="118" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="74" font-size="8" fill="#64748b" font-weight="bold">ANTES DEL RESET (conteo de entidades)</text>
+  <text x="30" y="94" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">CasillaVisual    × 3</text>
+  <text x="30" y="110" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">Unidad           × 2   (aliado + enemigo)</text>
+  <text x="30" y="126" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">IndicadorRango   × 2</text>
+  <text x="30" y="142" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">IndicadorRuta    × 2</text>
+  <text x="30" y="162" font-size="8" fill="#94a3b8">las barras de vida van como hijas de cada unidad</text>
+
+  <line x1="254" y1="117" x2="282" y2="117" stroke="#f87171" stroke-width="2"/>
+  <polygon points="286,117 279,113.5 279,120.5" fill="#f87171"/>
+  <text x="270" y="109" font-size="7.5" fill="#f87171" text-anchor="middle">despawn</text>
+
+  <rect x="290" y="58" width="210" height="118" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="300" y="74" font-size="8" fill="#64748b" font-weight="bold">DESPUÉS DEL RESET</text>
+  <text x="300" y="94" font-size="9" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">CasillaVisual    × 0  ✓</text>
+  <text x="300" y="110" font-size="9" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">Unidad           × 0  ✓</text>
+  <text x="300" y="126" font-size="9" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">IndicadorRango   × 0  ✓</text>
+  <text x="300" y="142" font-size="9" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">IndicadorRuta    × 0  ✓</text>
+  <text x="300" y="162" font-size="8" fill="#94a3b8">contar::&lt;M&gt;(app) — misma query que el sistema</text>
+
+  <rect x="20" y="190" width="480" height="74" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="206" font-size="8" fill="#64748b" font-weight="bold">limpiar_y_preparar_siguiente_mapa — las cuatro patas del despawn</text>
+  <text x="30" y="224" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">for ent in q_casillas.iter()       { commands.entity(ent).despawn(); }</text>
+  <text x="30" y="240" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">for ent in q_unidades.iter()      { commands.entity(ent).despawn(); }  // hijos recursivos</text>
+  <text x="30" y="256" font-size="9" fill="#94a3b8">…más IndicadorRango e IndicadorRuta; en Bevy 0.20 el despawn borra las hijas (barras de vida)</text>
+
+  <text x="16" y="288" font-size="8" fill="#64748b">test: el_reset_despawnea_casillas_unidades_e_indicadores · battle_end_system.rs (reset, doc 028)</text>
+</svg>

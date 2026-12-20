@@ -2,7 +2,7 @@
 
 > Pasos de origen: 027 (condiciones y estados), 028 (reinicio de mapa), 022 (semilla por nivel), 029 (tienda en victoria)
 
-✅ La máquina de estados y el fin de batalla (027) están implementados (`src/battle_end_system.rs`, plan 089): detección reactiva, victoria con +100 Oro y auto-guardado, derrota sin premio, cartel en OnEnter/OnExit y ENTER/F9. 📝 El ciclo de mapas (028) y la pantalla de Victoria con tienda (029) siguen diseñados sin implementar.
+✅ La máquina de estados y el fin de batalla (027) están implementados (`src/battle_end_system.rs`, plan 089): detección reactiva, victoria con +100 Oro y auto-guardado, derrota sin premio, cartel en OnEnter/OnExit y ENTER/F9. 🟡 El ciclo de mapas (028) está implementado **salvo la oleada enemiga escalada** (plan 092): reset del tablero, reserva descansada (+30 PV, fatiga 0) y redepliegue solo en memoria; la oleada es 030. 📝 La pantalla de Victoria con tienda (029) sigue diseñada sin implementar.
 
 ## 🏁 Máquina de estados de partida
 
@@ -22,12 +22,12 @@ Estado `EstadoPartida` (Bevy `States`), por defecto `EnCombate`:
 Al pulsar `ENTER`, en `OnExit(Victoria)` con orden estricto `.chain()`:
 
 1. Limpiar cartel.
-2. `limpiar_y_preparar_siguiente_mapa`: despawn de casillas (marcador `CasillaMapaVisual`) y de unidades con `despawn()` (en Bevy 0.20 arrastra recursivamente a los hijos: se llevan sus barras de vida hijas); los supervivientes se **vuelcan a `ejercito_reserva`** con curación de descanso **`+30 PV`** `(vida+30).min(vida_max)` y se renombran `Veterano #N`.
+2. `limpiar_y_preparar_siguiente_mapa`: despawn de casillas (marcador `CasillaVisual`), de unidades con `despawn()` (en Bevy 0.20 arrastra recursivamente a los hijos: se llevan sus barras de vida hijas) y de los indicadores de rango/ruta; los supervivientes se **vuelcan a `reserva_veteranos`** (`DatosCampana`) con el helper compartido `reserva_de_supervivientes`: curación de descanso **`+30 PV`** `(vida+30).min(vida_max)`, **fatiga 0** y naming de la casa («Comandante (Héroe)» / «Veterano #N»); la reserva solo se pisa si hay supervivientes. Al terminar levanta la flag `PreparandoSiguienteMapa` (anti-revictoria: el despawn de la limpieza no debe re-evaluarse como nueva victoria — `verificar_fin_batalla` la consume y se salta la evaluación del fotograma).
 3. `dibujar_tablero_inicial` con la semilla del nuevo nivel: `semilla = (nivel + 1) × 1042` (Nivel 1 → 1042, Nivel 2 → 3126).
-4. `desplegar_desde_reserva` (veteranos + nueva oleada enemiga escalada, ver 05).
+4. `desplegar_reserva_en_tablero` (núcleo **solo-memoria**, plan 092): redepliega los veteranos descansados sin que el `.ron` de la victoria —escrito sin curación— los pise. 📝 La **nueva oleada enemiga escalada** (ver 05, doc 030) sigue sin implementar: el tablero nuevo nace sin enemigos.
 5. `calcular_linea_de_tiempo` reinicia la iniciativa.
 
-Resets globales garantizados: `EntornoBatalla` (`ronda_actual = 1`, Día, Despejado) y `ColaIniciativa` (orden vacío, índice 0).
+Resets globales garantizados: `TableroTactico` (se vacía en el reset y lo vuelve a rellenar el paso 3), `EntornoBatalla` (`ronda_actual = 1`, Día, Despejado) y `ColaIniciativa` (orden vacío, índice 0).
 
 ## 💰 Qué pasa en la pantalla de Victoria
 
@@ -39,6 +39,7 @@ Antes de `ENTER` puede usarse la tienda de campaña con teclas `1/2/3` (ver 05-e
 |---|---|
 | Recompensa de victoria | **+100 Oro** |
 | Curación entre batallas | **+30 PV** (tope vida máxima) |
+| Fatiga tras el descanso | **0** (los veteranos redepliegan frescos; el snapshot del guardado sí lleva fatiga 1) |
 | Semilla de mapa | `(nivel_mapa_actual + 1) × 1042` |
 | Radio del tablero estándar | 4 → **61 hexágonos** |
 | Progresión enemiga | ver tabla de oleadas en 05-economia |

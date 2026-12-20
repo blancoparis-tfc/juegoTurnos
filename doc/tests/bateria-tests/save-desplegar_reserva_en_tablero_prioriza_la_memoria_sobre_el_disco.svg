@@ -1,0 +1,31 @@
+<svg viewBox="0 0 520 300" width="100%" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="520" height="300" rx="12" fill="#0f172a"/>
+  <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">desplegar_reserva_en_tablero prioriza la memoria sobre el disco</text>
+  <text x="16" y="43" font-size="10" fill="#94a3b8">regresión doc 028 (plan 092): el núcleo solo-memoria de la cadena OnExit(Victoria) no lee el .ron</text>
+
+  <rect x="20" y="58" width="230" height="106" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="30" y="74" font-size="8" fill="#64748b" font-weight="bold">MEMORIA (la manda) — DatosCampana del test</text>
+  <text x="30" y="94" font-size="9" fill="#4ade80">reserva: «Comandante (Héroe)»</text>
+  <text x="30" y="106" font-size="8" fill="#94a3b8">el héroe descansado de limpiar_y_preparar…</text>
+  <text x="30" y="126" font-size="9" fill="#94a3b8">nivel_mapa_actual = 0 · tesorería = 0</text>
+  <text x="30" y="146" font-size="8" fill="#64748b">→ 1 unidad desplegada en (0,1), reserva intacta</text>
+
+  <rect x="270" y="58" width="230" height="106" rx="8" fill="#1e293b" stroke="#f87171" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="280" y="74" font-size="8" fill="#64748b" font-weight="bold">DISCO (ignorada) — campana_guardad.ron viejo</text>
+  <text x="280" y="94" font-size="9" fill="#f87171">reserva: 3 «Fantasma» (fatiga 1)</text>
+  <text x="280" y="106" font-size="8" fill="#94a3b8">snapshot de otra sesión</text>
+  <text x="280" y="126" font-size="9" fill="#f87171">nivel 9 · oro 999</text>
+  <text x="280" y="146" font-size="8" fill="#64748b">ningún campo se copia al mundo</text>
+
+  <line x1="254" y1="111" x2="266" y2="111" stroke="#f87171" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="260" y="103" font-size="7.5" fill="#f87171" text-anchor="middle">✗</text>
+
+  <rect x="20" y="178" width="480" height="86" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="194" font-size="8" fill="#64748b" font-weight="bold">por qué existe el núcleo solo-memoria</text>
+  <text x="30" y="212" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">desplegar_desde_reserva = leer .ron + desplegar_reserva_en_tablero   (Startup y F9)</text>
+  <text x="30" y="228" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">OnExit(Victoria) → limpiar (reserva descansada) → dibujar → desplegar_reserva_en_tablero</text>
+  <text x="30" y="244" font-size="9" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">si el núcleo leyera disco, el snapshot de la victoria (sin curación, fatiga 1) pisaría la reserva curada</text>
+  <text x="30" y="258" font-size="8" fill="#94a3b8">el guardián de disco compartido (andamiaje_disco) serializa este test con el resto de los que tocan el .ron</text>
+
+  <text x="16" y="288" font-size="8" fill="#64748b">test: desplegar_reserva_en_tablero_prioriza_la_memoria_sobre_el_disco · save_system.rs (bloque 4)</text>
+</svg>

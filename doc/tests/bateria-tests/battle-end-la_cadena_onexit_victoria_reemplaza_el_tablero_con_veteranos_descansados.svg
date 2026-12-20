@@ -1,0 +1,38 @@
+<svg viewBox="0 0 560 340" width="100%" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="560" height="340" rx="12" fill="#0f172a"/>
+  <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La cadena OnExit(Victoria) reemplaza el tablero con veteranos descansados</text>
+  <text x="16" y="43" font-size="10" fill="#94a3b8">end-to-end del doc 028 en app_cadena(): victoria → ENTER → mapa nuevo con el héroe curado</text>
+
+  <rect x="20" y="58" width="120" height="52" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+  <text x="80" y="80" font-size="10" fill="#f59e0b" text-anchor="middle" font-weight="bold">Victoria</text>
+  <text x="80" y="96" font-size="8" fill="#94a3b8" text-anchor="middle">+100 oro · mapa 1→2</text>
+  <line x1="144" y1="84" x2="172" y2="84" stroke="#38bdf8" stroke-width="2"/>
+  <polygon points="176,84 169,80.5 169,87.5" fill="#38bdf8"/>
+  <text x="160" y="76" font-size="7.5" fill="#38bdf8" text-anchor="middle">ENTER</text>
+
+  <rect x="180" y="58" width="360" height="96" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="190" y="74" font-size="8" fill="#64748b" font-weight="bold">OnExit(Victoria) — cadena estricta (.chain(), igual que main.rs)</text>
+  <text x="190" y="92" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">1. limpiar_y_preparar_siguiente_mapa → reserva descansada + reset</text>
+  <text x="190" y="108" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">2. dibujar_tablero_inicial            → mapa nuevo (semilla del nivel 2)</text>
+  <text x="190" y="124" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">3. desplegar_reserva_en_tablero       → héroe 70/100 PV redeplegado</text>
+  <text x="190" y="140" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">4. calcular_linea_de_tiempo           → iniciativa de los nuevos combatientes</text>
+
+  <rect x="20" y="168" width="250" height="84" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="184" font-size="8" fill="#64748b" font-weight="bold">RESULTADO (estado EnCombate)</text>
+  <circle cx="46" cy="206" r="10" fill="#38bdf8"/>
+  <text x="62" y="203" font-size="9" fill="#38bdf8">héroe redeplegado · 70/100 PV</text>
+  <text x="62" y="214" font-size="8" fill="#94a3b8">40 + 30 curación · fatiga 0</text>
+  <text x="30" y="234" font-size="9" fill="#94a3b8">tablero nuevo sin oleada enemiga (doc 030)</text>
+
+  <rect x="290" y="168" width="250" height="84" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="300" y="184" font-size="8" fill="#64748b" font-weight="bold">DOS FOTOGRAFAS EXTRA — EL FIX DEL DOBLE PAGO</text>
+  <text x="300" y="204" font-size="9" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">oro == 100  ✓   (sin la flag: 300 ✗)</text>
+  <text x="300" y="220" font-size="9" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">nivel_mapa_actual == 2  ✓</text>
+  <text x="300" y="240" font-size="8" fill="#94a3b8">el despawn de la limpieza no se re-evalúa como victoria</text>
+
+  <rect x="20" y="266" width="520" height="48" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="282" font-size="8" fill="#64748b" font-weight="bold">PreparandoSiguienteMapa — flag anti-revictoria (plan 092)</text>
+  <text x="30" y="298" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">limpiar la levanta → verificar_fin_batalla la consume y salta la evaluación del fotograma siguiente</text>
+
+  <text x="16" y="330" font-size="8" fill="#64748b">test: la_cadena_onexit_victoria_reemplaza_el_tablero_con_veteranos_descansados · battle_end_system.rs (reset, doc 028)</text>
+</svg>

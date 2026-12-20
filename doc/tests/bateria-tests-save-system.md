@@ -1,10 +1,12 @@
 # Batería de tests de `save_system.rs` (persistencia de campaña)
 
-> **Estado: ✅ implementada - 15 tests** en `save_system::tests` (de 185 totales del crate).
+> **Estado: ✅ implementada - 16 tests** en `save_system::tests` (de 350 totales del crate).
 > Cubren el input F5/F9, el volcado de las tropas del bando jugador al archivo RON (nombres,
 > tesorería, fatiga), la escritura legible en disco, la carga (ida y vuelta completa, los dos
-> modos de fallo y el contrato negativo) **y el despliegue de la reserva al empezar la batalla**
-> (escuadra base, carga del `.ron`, fatiga, desbaje de zonas y archivo corrupto). Contrato de
+> modos de fallo y el contrato negativo), el despliegue de la reserva al empezar la batalla
+> (escuadra base, carga del `.ron`, fatiga, desbaje de zonas y archivo corrupto) **y la regresión
+> del núcleo solo-memoria de la cadena de victoria** (doc 028, plan 092: `desplegar_reserva_en_tablero`
+> prioriza la reserva en memoria sobre el `.ron`). Contrato de
 > diseño: [GDD 04 - Progresión](../gdd/04-progresion.md) (archivo único `campana_guardada.ron`,
 > F5/F9) y [GDD 08 - Victoria](../gdd/08-victoria.md) (guardado automático al ganar, F9 al perder).
 >
@@ -15,7 +17,9 @@ Esta es la batería de la **persistencia de campaña** del doc 015
 ([`015-persistencia-camapaña-serde-ron.md`](../Parte1-Esqueleto/015-persistencia-camapaña-serde-ron.md))
 y del despliegue de veteranos del doc 016: fotografía lo que hacen `detectar_input_guardado`,
 `sistema_guardar_campana`, `sistema_cargar_campana` (montados en el `Update` de `main.rs`) y
-`desplegar_desde_reserva` (montado en el `Startup`). La campaña es la consecuencia permanente de la
+`desplegar_desde_reserva` (montado en el `Startup`), más su núcleo solo-memoria
+`desplegar_reserva_en_tablero` (la cadena `OnExit(Victoria)` del doc 028 lo usa para no pisar la
+reserva descansada con el `.ron` viejo). La campaña es la consecuencia permanente de la
 partida: la XP, el oro y las heridas de los veteranos viajan entre batallas (GDD, readme §2), y la
 reserva se materializa en el tablero al empezar cada una.
 
@@ -50,7 +54,7 @@ Los tests montan un `App` aislado con `MinimalPlugins` (regla del repo: **nunca
 | `entidad_unidad_en(app, coord)` / `hay_unidad_en(app, coord)` | Localizan la entidad `Unidad` que pisa `coord` (la primera exige una sola; la segunda responde si hay alguna) | Afirmar sobre el héroe/arquero/veterano por su casilla de despliegue y comprobar zonas vacías; mismo patrón que el homónimo de la batería de `main`. |
 | `GuardiánDisco` / `disco_aislado()` | Mutex global (`OnceLock<Mutex<()>>`) que los tests con disco adquieren al empezar; borra `RUTA_GUARDADO` antes y en su `Drop` | `cargo test` corre los tests **en paralelo** y la ruta de guardado es una `const` fija: sin serialización, dos tests se pisarían el archivo. El `Drop` limpia incluso cuando un assert falla. Vive en `save_system::andamiaje_disco` (`pub(crate)`) porque **`main::tests` lo comparte**: sus tests montan la cadena real de `Startup`, que incluye `desplegar_desde_reserva` (lee disco). |
 
-## Los 15 tests, por bloque
+## Los 16 tests, por bloque
 
 ### Bloque 1 — Input F5/F9 (`detectar_input_guardado`)
 
@@ -77,7 +81,7 @@ Los tests montan un `App` aislado con `MinimalPlugins` (regla del repo: **nunca
 | `archivo_corrupto_o_ausente_no_rompe_nada` | Sin archivo (primera partida) y con contenido basura («esto no es ron {[[[»): el sistema registra el error y deja `DatosCampana` y la tesorería intactos, sin panic | Los dos modos de fallo reales de un jugador: partida nueva (aún no hay `.ron`) y archivo corrupto (edición a mano o disco dañado). La partida debe seguir jugable en ambos casos — el error va por `tracing::error!`, no por pánico. | [save-archivo_corrupto_o_ausente_no_rompe_nada.svg](bateria-tests/save-archivo_corrupto_o_ausente_no_rompe_nada.svg) |
 | `sin_eventos_no_toca_disco_ni_recursos` | `update()` con los dos sistemas registrados y el correo vacío: no se crea el archivo, la reserva y la tesorería siguen a cero | Contrato de responsabilidad (pareja del `la_escena_no_toca_tesoreria_ni_tablero` de `main`): los sistemas de persistencia solo actúan sobre mensaje. Sin esto, cada frame podría reescribir el disco o pisar la reserva. | [save-sin_eventos_no_toca_disco_ni_recursos.svg](bateria-tests/save-sin_eventos_no_toca_disco_ni_recursos.svg) |
 
-### Bloque 4 — Despliegue (`desplegar_desde_reserva`, doc 016)
+### Bloque 4 — Despliegue (`desplegar_desde_reserva` / `desplegar_reserva_en_tablero`, docs 016/028)
 
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
@@ -86,20 +90,23 @@ Los tests montan un `App` aislado con `MinimalPlugins` (regla del repo: **nunca
 | `fatiga_resta_velocidad_al_desplegar` | Un veterano con velocidad 3 y `fatiga = 1` despliega con velocidad 1 (−2 con suelo de 1) | La fatiga del doc 015 («penaliza desplegar sin descansar») tiene efecto real en el despliegue; el suelo de 1 evita velocidades no positivas. | [save-fatiga_resta_velocidad_al_desplegar.svg](bateria-tests/save-fatiga_resta_velocidad_al_desplegar.svg) |
 | `reserva_mas_larga_que_las_zonas_despliega_solo_tres` | Con 4 veteranos solo se despliegan 3 (hay 3 zonas); el cuarto se queda en la reserva | El bucle de despliegue hace `break` al agotarse las casillas: ninguna unidad se pierde ni se spawnea fuera del tablero. | [save-reserva_mas_larga_que_las_zonas_despliega_solo_tres.svg](bateria-tests/save-reserva_mas_larga_que_las_zonas_despliega_solo_tres.svg) |
 | `archivo_corrupto_despliega_escuadra_base` | Basura en disco → el RON no parsea, la reserva en memoria sigue vacía y cae en la escuadra base (oro 50, 2 unidades) sin panic | El arranque debe seguir jugable con un archivo corrupto (mismo espíritu que `archivo_corrupto_o_ausente_no_rompe_nada`, pero sobre el despliegue). | [save-archivo_corrupto_despliega_escuadra_base.svg](bateria-tests/save-archivo_corrupto_despliega_escuadra_base.svg) |
+| `desplegar_reserva_en_tablero_prioriza_la_memoria_sobre_el_disco` | Con reserva en memoria (el héroe descansado que preparó la cadena) **y** un `.ron` viejo con otros tres veteranos y oro 999: se despliega el héroe de la memoria (1 unidad en `(0,1)`), la reserva no se pisa, nivel y tesorería quedan intactos | Regresión del doc 028 (plan 092): `desplegar_reserva_en_tablero` es el núcleo **solo-memoria** de la cadena `OnExit(Victoria)` —si leyera disco, el snapshot de la victoria (sin curación, fatiga 1) pisaría la reserva descansada y los veteranos se reemplazarían malheridos. La cadena completa la verifica la [batería de `battle_end_system`](bateria-tests-battle-end-system.md); aquí se fija la propiedad memoria-vs-disco con el guardián de disco compartido. | [save-desplegar_reserva_en_tablero_prioriza_la_memoria_sobre_el_disco.svg](bateria-tests/save-desplegar_reserva_en_tablero_prioriza_la_memoria_sobre_el_disco.svg) |
 
 ## Qué NO cubre todavía
 
-- **El guardado automático de la victoria y el F9 de la derrota** (GDD 08): nadie emite
-  `EventoGuardarCampana` desde `gestionar_bajas`/condiciones de victoria todavía — el único
-  disparador actual es la tecla F5. Tampoco existe el cartel «DERROTA TÁCTICA» que ofrece F9.
+- **El guardado automático de la victoria y el F9 de la derrota** (GDD 08): **ya existen** (plan
+  089) — `verificar_fin_batalla` emite `EventoGuardarCampana` al ganar y el cartel «DERROTA
+  TÁCTICA» ofrece F9 (`sistema_cargar_campana` devuelve a `EnCombate`) —, pero esta batería no los
+  cablea: se fijan en la [batería de `battle_end_system`](bateria-tests-battle-end-system.md). Aquí
+  se cubre el mecanismo de guardado/carga que esos disparadores activan.
 - **La selección de despliegue del jugador** (doc 016 / GDD 04): `desplegar_desde_reserva` ya
   consume la reserva (bloque 4), pero las **zonas están fijadas** a `(0,1)`, `(0,2)` y `(-1,2)` y
   el orden es el de la reserva: no hay sitio donde el jugador elija dónde poner a cada veterano ni
   una mecánica para que un veterano que espera (4º en adelante) entre en la batalla. La reserva es
   hoy «se despliega sola, en orden, hasta llenar las zonas».
-- **`nivel_mapa_actual`**: el recurso lo trae `Default` (0) y el guardado lo preserva tal cual,
-  pero no hay sistemas que lo incrementen (la victoria del GDD 08 lo haría `+= 1`) ni que
-  escalen enemigos con él (GDD 05).
+- **`nivel_mapa_actual`**: el recurso lo trae `Default` (0), `verificar_fin_batalla` lo incrementa
+  al ganar (plan 089) y el guardado lo preserva tal cual, pero **no hay sistemas que escalen
+  enemigos con él** (GDD 05 / doc 030, pendiente): la oleada enemiga del mapa nuevo aún no existe.
 - **La ruta del archivo**: el código usa la `const` `campana_guardad.ron` (raíz del repo),
   mientras el doc 015 y el GDD 04 escriben `campana_guardada.ron`. La discrepancia se deja
   apuntada (plan 065): renombrarla toca código de producción y la decisión está del lado del

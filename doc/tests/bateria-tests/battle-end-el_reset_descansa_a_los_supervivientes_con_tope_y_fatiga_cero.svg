@@ -1,0 +1,38 @@
+<svg viewBox="0 0 520 300" width="100%" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="520" height="300" rx="12" fill="#0f172a"/>
+  <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El reset descansa a los supervivientes con tope y fatiga cero</text>
+  <text x="16" y="43" font-size="10" fill="#94a3b8">limpiar_y_preparar_siguiente_mapa → reserva_de_supervivientes(query, curacion=30, fatiga=0)</text>
+
+  <rect x="20" y="58" width="180" height="104" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="74" font-size="8" fill="#64748b" font-weight="bold">MUNDO DEL TEST</text>
+  <circle cx="44" cy="94" r="10" fill="#38bdf8"/>
+  <text x="60" y="91" font-size="9" fill="#38bdf8">héroe · 40/100 PV</text>
+  <text x="60" y="102" font-size="8" fill="#94a3b8">es_heroe = true</text>
+  <circle cx="44" cy="122" r="10" fill="#4ade80"/>
+  <text x="60" y="119" font-size="9" fill="#4ade80">veterano · 95/100 PV</text>
+  <text x="60" y="130" font-size="8" fill="#94a3b8">bando jugador</text>
+  <circle cx="44" cy="148" r="10" fill="#f87171"/>
+  <text x="60" y="145" font-size="9" fill="#f87171">enemigo · 50/100 PV</text>
+  <text x="60" y="156" font-size="8" fill="#f87171">no se guarda ✗</text>
+
+  <line x1="204" y1="110" x2="232" y2="110" stroke="#4ade80" stroke-width="2"/>
+  <polygon points="236,110 229,106.5 229,113.5" fill="#4ade80"/>
+  <text x="220" y="102" font-size="7.5" fill="#4ade80" text-anchor="middle">+30</text>
+
+  <rect x="240" y="58" width="260" height="104" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="250" y="74" font-size="8" fill="#64748b" font-weight="bold">RESERVA DE CAMPAÑA (reserva_veteranos)</text>
+  <text x="250" y="94" font-size="9" fill="#38bdf8">«Comandante (Héroe)» · 70/100 PV</text>
+  <text x="250" y="106" font-size="8" fill="#94a3b8">40 + 30 curación · fatiga 0</text>
+  <text x="250" y="126" font-size="9" fill="#4ade80">«Veterano #n» · 100/100 PV</text>
+  <text x="250" y="138" font-size="8" fill="#94a3b8">95 + 30 topa en vida máxima · fatiga 0</text>
+  <text x="250" y="154" font-size="8" fill="#64748b">solo 2 entradas: el enemigo queda fuera</text>
+
+  <rect x="20" y="176" width="480" height="88" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="192" font-size="8" fill="#64748b" font-weight="bold">reserva_de_supervivientes (save_system) — helper compartido con el guardado</text>
+  <text x="30" y="210" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vida_actual = (stats.vida_actual + curacion).min(stats.vida_maxima)   // 40→70 · 95→100</text>
+  <text x="30" y="226" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">fatiga = 0   // el descanso entre batallas borra la fatiga del snapshot</text>
+  <text x="30" y="242" font-size="9" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">nivel_mapa_actual == 2 intacto   // el nivel lo avanza verificar_fin_batalla, no el reset</text>
+  <text x="30" y="256" font-size="8" fill="#94a3b8">sistema_guardar_campana usa el mismo helper con (0, 1): snapshot sin curación y fatigado</text>
+
+  <text x="16" y="288" font-size="8" fill="#64748b">test: el_reset_descansa_a_los_supervivientes_con_tope_y_fatiga_cero · battle_end_system.rs (reset, doc 028)</text>
+</svg>

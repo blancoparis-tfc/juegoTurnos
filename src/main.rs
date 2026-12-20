@@ -11,12 +11,11 @@ mod render_system;
 mod save_system; // persistencia de campaña (F5/F9) y despliegue de la reserva (doc 015, planes 065/066)
 mod ui_system; // el HUD táctico del doc 019 (plan 069)
 mod vfx_system; // los números flotantes del doc 025 (planes 085/086, cableados en el App)
-use bevy::log::{Level, LogPlugin};
-use bevy::prelude::*;
 use crate::ai_system::{TemporizadorIA, procesar_turno_ia};
 use crate::battle_end_system::{
-    EstadoPartida, limpiar_cartel_resultado, mostrar_cartel_resultado,
-    procesar_siguiente_batalla, verificar_fin_batalla,
+    EstadoPartida, PreparandoSiguienteMapa, limpiar_cartel_resultado,
+    limpiar_y_preparar_siguiente_mapa, mostrar_cartel_resultado, procesar_siguiente_batalla,
+    verificar_fin_batalla,
 };
 use crate::camera_system::{mover_camara_teclado, zoom_camara_raton};
 use crate::combat_system::{
@@ -30,17 +29,21 @@ use crate::game_systems::{
     calcular_linea_de_tiempo, detectar_input_fin_turno, gestionar_avance_turno,
     limpiar_cola_iniciativa, sistema_economia_ronda, sistema_movimiento_tactico,
 };
+use crate::render_system::dibujar_tablero_inicial;
 use crate::render_system::{
     HexagonHoverActual, RADIO_HEXAGONO, actualizar_barras_vida, actualizar_indicadores_rango,
     actualizar_previsualizacion_ruta, agregar_barras_vida_unidades, detectar_clic_tablero,
-    dibujar_tablero_inicial, sincronizar_visuales_unidades,
+    sincronizar_visuales_unidades,
 };
 use crate::save_system::{
     DatosCampana, EventoCargarCampana, EventoGuardarCampana, desplegar_desde_reserva,
-    detectar_input_guardado, sistema_cargar_campana, sistema_guardar_campana,
+    desplegar_reserva_en_tablero, detectar_input_guardado, sistema_cargar_campana,
+    sistema_guardar_campana,
 };
 use crate::ui_system::{actualizar_hud_tactico, configurar_hud_tactico};
 use crate::vfx_system::{EventoTextoFlotante, animar_textos_flotantes, generar_textos_flotantes};
+use bevy::log::{Level, LogPlugin};
+use bevy::prelude::*;
 
 fn main() {
     App::new()
@@ -72,6 +75,7 @@ fn main() {
         .init_resource::<HexagonHoverActual>()
         .init_resource::<TemporizadorIA>() // <-- Reloj de reflexión de la IA (doc 023, plan 079)
         .init_state::<EstadoPartida>() // <-- Máquina de estados de la partida (doc 027, plan 089)
+        .init_resource::<PreparandoSiguienteMapa>() // <-- Flag anti-revictoria del reset (doc 028, plan 092)
         .add_message::<EventoGuardarCampana>()
         .add_message::<EventoCargarCampana>()
         .add_message::<EventoAtaque>()
@@ -159,7 +163,20 @@ fn main() {
         // devuelve el estado a `EnCombate` desde `sistema_cargar_campana`.
         .add_systems(OnEnter(EstadoPartida::Victoria), mostrar_cartel_resultado)
         .add_systems(OnEnter(EstadoPartida::Derrota), mostrar_cartel_resultado)
-        .add_systems(OnExit(EstadoPartida::Victoria), limpiar_cartel_resultado)
+        .add_systems(
+            OnExit(EstadoPartida::Victoria),
+            (
+                limpiar_cartel_resultado,
+                limpiar_y_preparar_siguiente_mapa, // Reserva descansada + limpieza del tablero (doc 028)
+                dibujar_tablero_inicial,           // Genera el nuevo mapa con semilla del Nivel + 1
+                desplegar_reserva_en_tablero,      // Veteranos descansados, solo memoria (oleada enemiga: doc 030)
+                calcular_linea_de_tiempo,          // Ordena la iniciativa de los nuevos combatientes
+            )
+                // Cadena estricta: los cinco se tocan los recursos del uno al otro
+                // (`TableroTactico`, assets, `DatosCampana`…) y el orden es semántico
+                // (limpiar → dibujar → desplegar → iniciativa), igual que la cadena de `Startup`.
+                .chain(),
+        )
         .add_systems(OnExit(EstadoPartida::Derrota), limpiar_cartel_resultado)
         .run();
 }
@@ -839,6 +856,7 @@ mod tests {
         // (en producción lo pone el archivo guardado o el despliegue base).
         app.add_plugins(StatesPlugin)
             .init_state::<EstadoPartida>()
+            .init_resource::<PreparandoSiguienteMapa>()
             .insert_resource(DatosCampana {
                 nivel_mapa_actual: 1,
                 ..default()
@@ -891,13 +909,14 @@ mod tests {
             "la campaña avanza del mapa 1 al 2"
         );
         assert_eq!(
-            app.world().resource::<GuardadosCampanaDetectados>().cantidad,
+            app.world()
+                .resource::<GuardadosCampanaDetectados>()
+                .cantidad,
             1,
             "la victoria dispara exactamente un guardado automático"
         );
         assert_eq!(
-            app
-                .world_mut()
+            app.world_mut()
                 .query::<&CartelFinBatalla>()
                 .iter(app.world())
                 .count(),

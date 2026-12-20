@@ -11,7 +11,9 @@ use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::fs;
 
-const RUTA_GUARDADO: &str = "campana_guardad.ron";
+// `pub(crate)`: el andamiaje de disco y las baterías de otros módulos (p. ej. la cadena de
+// victoria de `battle_end_system`) necesitan la ruta fija para aislar el fichero en tests.
+pub(crate) const RUTA_GUARDADO: &str = "campana_guardad.ron";
 
 //
 // 1. Estructuras serializables (Disco Duro)
@@ -68,6 +70,53 @@ pub fn detectar_input_guardado(
     }
 }
 
+/// Constructor compartido de la reserva de veteranos a partir de las unidades supervivientes del
+/// jugador (doc 028, plan 092): una única fuente de verdad para el snapshot del guardado y para la
+/// reserva descansada que prepara la cadena de victoria.
+///
+/// `curacion` es el descanso entre batallas (los +30 PV del reemplazo automático del doc 028, con
+/// tope en la vida máxima; 0 en el snapshot del guardado) y `fatiga` el valor con el que cada
+/// veterano entra en la reserva (1 en el snapshot —terminar una batalla cansa—, 0 en la cadena de
+/// descanso). El naming sigue el patrón de la casa: el héroe como «Comandante (Héroe)», el resto
+/// como «Veterano #n».
+pub fn reserva_de_supervivientes(
+    unidades: Query<(&Estadisticas, &PerfilCombate, &Experiencia, &EconomiaUnidad), With<Unidad>>,
+    curacion: i32,
+    fatiga: u32,
+) -> Vec<VeteranoGuardado> {
+    let mut reserva = Vec::new();
+    let mut contador = 1;
+    for (stats, perfil, xp, econ) in unidades.iter() {
+        // Solo guardamos las tropas pertenecientes al bando del jugador
+        if !perfil.bando_jugador {
+            continue;
+        }
+
+        let nombre_tropa = if econ.es_heroe {
+            "Comandante (Héroe)".to_string()
+        } else {
+            format!("Veterano #{}", contador)
+        };
+        contador += 1;
+
+        reserva.push(VeteranoGuardado {
+            nombre: nombre_tropa,
+            es_heroe: econ.es_heroe,
+            vida_actual: (stats.vida_actual + curacion).min(stats.vida_maxima),
+            vida_maxima: stats.vida_maxima,
+            velocidad: stats.velocidad,
+            dano_base: perfil.dano_base,
+            defensa_base: perfil.defensa_base,
+            rango_ataque: perfil.rango_ataque,
+            rasgos: perfil.rasgos.clone(),
+            xp_actual: xp.xp_actual,
+            nivel: xp.nivel,
+            fatiga,
+        });
+    }
+    reserva
+}
+
 /// Extrae las unidades supervivientes del jugador y las guarda en campana_guardada.ron
 pub fn sistema_guardar_campana(
     mut eventos: MessageReader<EventoGuardarCampana>,
@@ -85,37 +134,8 @@ pub fn sistema_guardar_campana(
 ) {
     for _ in eventos.read() {
         campana.oro_tesoreria = tesoreria.dinero;
-        campana.reserva_veteranos.clear();
-
-        let mut contador = 1;
-        for (stats, perfil, xp, econ) in query_unidades.iter() {
-            // Solo guardamos las tropas pertenecientes al bando del jugador
-            if !perfil.bando_jugador {
-                continue;
-            }
-
-            let nombre_tropa = if econ.es_heroe {
-                "Comandante (Héroe)".to_string()
-            } else {
-                format!("Veterano #{}", contador)
-            };
-            contador += 1;
-
-            campana.reserva_veteranos.push(VeteranoGuardado {
-                nombre: nombre_tropa,
-                es_heroe: econ.es_heroe,
-                vida_actual: stats.vida_actual,
-                vida_maxima: stats.vida_maxima,
-                velocidad: stats.velocidad,
-                dano_base: perfil.dano_base,
-                defensa_base: perfil.defensa_base,
-                rango_ataque: perfil.rango_ataque,
-                rasgos: perfil.rasgos.clone(),
-                xp_actual: xp.xp_actual,
-                nivel: xp.nivel,
-                fatiga: 1, // Al terminar una batalla, ganan 1 punto de fatiga
-            });
-        }
+        // Snapshot del final de batalla: sin curación y con 1 punto de fatiga por veterano
+        campana.reserva_veteranos = reserva_de_supervivientes(query_unidades, 0, 1);
 
         // Convertimos la estructura a texto formato RON con identación legible
         let config_ron = ron::ser::PrettyConfig::default();
@@ -175,7 +195,7 @@ pub fn sistema_cargar_campana(
                 }
                 Err(e) => tracing::error!("❌ El archivo de guardado está corrupto: {}", e),
             },
-            Err(e) => tracing::error!(
+            Err(_e) => tracing::error!(
                 "⚠️ No se encontró ninguna partida guardada en '{}'.",
                 RUTA_GUARDADO
             ),
@@ -183,16 +203,16 @@ pub fn sistema_cargar_campana(
     }
 }
 
-/// Sistema startup: Carga la partida guardad (Si existe) u despliega los veteranos en el tablero
+/// Sistema Startup/F9: carga la partida guardada (si existe) y despliega la reserva en el tablero
 pub fn desplegar_desde_reserva(
-    mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<ColorMaterial>>,
+    commands: Commands,
+    meshes: ResMut<Assets<Mesh>>,
+    materials: ResMut<Assets<ColorMaterial>>,
     mut campana: ResMut<DatosCampana>,
     mut tesoreria: ResMut<TesoreriaJugador>,
     tablero: Res<TableroTactico>,
 ) {
-    // 1. Inengamos leer el archivo guardado en disco
+    // 1. Leemos el archivo guardado en disco
     if let Ok(contenido_texto) = fs::read_to_string(RUTA_GUARDADO) {
         if let Ok(datos_leidos) = ron::from_str::<DatosCampana>(&contenido_texto) {
             *campana = datos_leidos;
@@ -204,6 +224,21 @@ pub fn desplegar_desde_reserva(
         }
     }
 
+    desplegar_reserva_en_tablero(commands, meshes, materials, campana, tesoreria, tablero);
+}
+
+/// Núcleo solo-memoria del despliegue (doc 028, plan 092): despiega la reserva en el tablero sin
+/// tocar disco. La cadena `OnExit(Victoria)` lo usa para que el snapshot `.ron` (escrito en el
+/// fotograma de la victoria, sin curación) no pise la reserva descansada que
+/// `limpiar_y_preparar_siguiente_mapa` acaba de construir en memoria.
+pub fn desplegar_reserva_en_tablero(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<ColorMaterial>>,
+    mut campana: ResMut<DatosCampana>,
+    mut tesoreria: ResMut<TesoreriaJugador>,
+    tablero: Res<TableroTactico>,
+) {
     // 2. Si no hay veteranos guardados (primera partida), creamos la escuadra inicial
     if campana.reserva_veteranos.is_empty() {
         tracing::info!("🆕 Iniciando nueva campaña con tropas base.");
@@ -1121,5 +1156,62 @@ mod tests {
         );
         let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
         assert_eq!(total, 2, "la escuadra base despliega héroe + arquero");
+    }
+
+    /// Regresión (doc 028, plan 092): `desplegar_reserva_en_tablero` es el núcleo
+    /// solo-memoria de la cadena de victoria — **no** lee el `.ron`. El snapshot que
+    /// `sistema_guardar_campana` escribe en el fotograma de la victoria (sin curación,
+    /// fatiga 1) no debe pisar la reserva descansada que
+    /// `limpiar_y_preparar_siguiente_mapa` construyó en memoria. Aquí hay un `.ron`
+    /// viejo con otros veteranos: lo que se despliega es la reserva en memoria.
+    #[test]
+    fn desplegar_reserva_en_tablero_prioriza_la_memoria_sobre_el_disco() {
+        let _disco = disco_aislado();
+        let mut app = app_despliegue();
+
+        // Reserva en memoria: el héroe descansado que preparó la cadena.
+        app.world_mut().resource_mut::<DatosCampana>().reserva_veteranos =
+            vec![veterano("Comandante (Héroe)", true, 15, 0)];
+        // `.ron` viejo de otra sesión: tres fantasmas con números distintos.
+        let campana_vieja = DatosCampana {
+            nivel_mapa_actual: 9,
+            oro_tesoreria: 999,
+            reserva_veteranos: vec![
+                veterano("Fantasma #1", false, 5, 1),
+                veterano("Fantasma #2", false, 5, 1),
+                veterano("Fantasma #3", false, 5, 1),
+            ],
+        };
+        escribir_ron_despliegue(&campana_vieja);
+
+        app.add_systems(Update, desplegar_reserva_en_tablero);
+        app.update();
+
+        let campana = app.world().resource::<DatosCampana>();
+        assert_eq!(
+            campana.reserva_veteranos.len(),
+            1,
+            "la reserva en memoria no la pisa el archivo"
+        );
+        assert_eq!(
+            campana.reserva_veteranos[0].nombre,
+            "Comandante (Héroe)",
+            "el veterano desplegado es el de la memoria"
+        );
+        assert_eq!(
+            campana.nivel_mapa_actual, 0,
+            "el nivel de mapa no cambia (sin lectura de disco)"
+        );
+        assert_eq!(
+            app.world().resource::<TesoreriaJugador>().dinero,
+            0,
+            "la tesorería no cambia (sin lectura de disco)"
+        );
+        let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
+        assert_eq!(total, 1, "solo se despliega el héroe de la memoria");
+        assert!(
+            hay_unidad_en(&mut app, HexCoord::new(0, 1)),
+            "el héroe cae en la zona centro"
+        );
     }
 }

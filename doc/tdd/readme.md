@@ -6,18 +6,20 @@ figuras explicativas. No es el contrato de diseño (eso es el [GDD](../gdd/readm
 ni el inventario máquina-a-máquina del ECS (eso es [`doc/arquitectura/`](../arquitectura/readme.md)):
 es la capa intermedia que explica **cómo está construido hoy** el juego.
 
-> **Fotografía**: 2026-12-20, tras los planes 064–090 (refotografía de la del 2026-12-11,
+> **Fotografía**: 2026-12-20, tras los planes 064–092 (refotografía de la del 2026-12-11,
 > planes 049–063). Desde entonces: **guardado de campaña** F5/F9 y reserva de veteranos
 > (065/066), arista `Anticaballeria` (068), HUD táctico (069), subida de nivel y
 > desbloqueo de rasgos (067/068 → GDD 04), mapa procedural de disco radio 4 (075/078),
 > movimiento **A* de un clic** y previsualización de ruta (073/074), IA enemiga con
 > temporizador (079), escenario `ESCENARIO_INICIAL` (080), cámara WASD + zoom (082/083),
 > textos flotantes (085/086) y barras de vida (087/088), **fin de batalla** con estados
-> `EstadoPartida` y cartel de resultado (089) y limpieza final (090). El código cubre los
-> pasos 003–027 de la guía (el 022 **a medio**: 5 zonas seguras frente a las 9 del diseño);
-> sin empezar los 028–032 (reinicio automático, tienda, escalado de oleadas, habilidades y
-> HUD dinámico); todos los sistemas están registrados en `main.rs` y la batería completa
-> vive en verde: **344 tests, 0 fallos** (`cargo test`).
+> `EstadoPartida` y cartel de resultado (089) y limpieza final (090), **reset y siguiente
+> mapa** con reserva descansada redeplegada (092 → doc 028, parcial: sin oleada enemiga).
+> El código cubre los pasos 003–028 de la guía (el 022 **a medio**: 5 zonas seguras frente a
+> las 9 del diseño; el 028 **parcial**: falta la oleada enemiga escalada del doc 030);
+> sin empezar los 029–032 (tienda, escalado de oleadas, habilidades y HUD dinámico); todos
+> los sistemas están registrados en `main.rs` y la batería completa vive en verde:
+> **350 tests, 0 fallos** (`cargo test`).
 
 ![Mapa de la carpeta TDD](assets/readme/mapa-tdd.svg)
 

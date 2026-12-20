@@ -22,10 +22,10 @@ oficial con escritores/lectores y deudas vive en
 | `src/ai_system.rs` | IA enemiga por prioridades con reloj de reflexión | `TemporizadorIA` (`:21`), `procesar_turno_ia` (`:52`) | 23 — [batería ia-system](../tests/bateria-tests-ai-system.md) |
 | `src/camera_system.rs` | Cámara: paneo WASD/flechas y zoom con rueda | `VELOCIDAD_CAMARA` (`:5`), `ZOOM_MINIMO`/`ZOOM_MAXIMO` (`:8`/`:9`), `mover_camara_teclado` (`:16`), `zoom_camara_raton` (`:74`) | 19 — [batería camera-system](../tests/bateria-tests-camera-system.md) |
 | `src/ui_system.rs` | HUD táctico: entorno, unidad activa y ayuda | `TextoInfoEntorno` (`:11`), `TextoInfoUnidad` (`:14`), `configurar_hud_tactico` (`:21`), `actualizar_hud_tactico` (`:88`) | 8 — [batería ui-system](../tests/bateria-tests-ui-system.md) |
-| `src/save_system.rs` | Persistencia RON (F5/F9), reserva de veteranos y despliegue | `RUTA_GUARDADO` (`:14`), `VeteranoGuardado` (`:20`), `DatosCampana` (`:36`), mensajes (`:47`, `:50`), `detectar_input_guardado` (`:58`), `sistema_guardar_campana` (`:72`), `sistema_cargar_campana` (`:142`), `desplegar_desde_reserva` (`:187`) | 15 — [batería save-system](../tests/bateria-tests-save-system.md) |
+| `src/save_system.rs` | Persistencia RON (F5/F9), reserva de veteranos, despliegue y su núcleo solo-memoria para la cadena de victoria | `RUTA_GUARDADO` (`:16`), `VeteranoGuardado` (`:22`), `DatosCampana` (`:38`), mensajes (`:49`, `:52`), `detectar_input_guardado` (`:60`), `reserva_de_supervivientes` (`:82`), `sistema_guardar_campana` (`:121`), `sistema_cargar_campana` (`:162`), `desplegar_desde_reserva` (`:207`), `desplegar_reserva_en_tablero` (`:234`) | 16 — [batería save-system](../tests/bateria-tests-save-system.md) |
 | `src/vfx_system.rs` | Números flotantes: canal desacoplado `EventoTextoFlotante` | `EventoTextoFlotante` (`:11`), `TextoFlotanteAnimado` (`:20`), `generar_textos_flotantes` (`:30`), `animar_textos_flotantes` (`:59`) | 11 — [batería vfx-system](../tests/bateria-tests-vfx-system.md) |
-| `src/battle_end_system.rs` | Fin de batalla: estados de partida, cartel de resultado y siguiente batalla | `EstadoPartida` (`:11`), `CartelFinBatalla` (`:19`), `verificar_fin_batalla` (`:26`), `mostrar_cartel_resultado` (`:82`), `limpiar_cartel_resultado` (`:151`), `procesar_siguiente_batalla` (`:162`) | 14 — [batería battle-end](../tests/bateria-tests-battle-end-system.md) |
-| `src/main.rs` | Ensamblado del `App`: plugins, recursos, estado, mensajes, schedules y escena | `main` (`:45`), `EscenarioInicial` (`:177`), `ESCENARIO_INICIAL` (`:188`), `configurar_escena` (`:190`), `spawn_enemigo_actual` (`:219`), `spawn_enemigo_con_ventaja` (`:266`) | 14 — [batería main](../tests/bateria-tests-main.md) |
+| `src/battle_end_system.rs` | Fin de batalla: estados de partida, cartel de resultado, siguiente batalla y reset del mapa (doc 028) | `EstadoPartida` (`:14`), `CartelFinBatalla` (`:22`), `PreparandoSiguienteMapa` (`:30`), `verificar_fin_batalla` (`:37`), `mostrar_cartel_resultado` (`:103`), `limpiar_cartel_resultado` (`:169`), `procesar_siguiente_batalla` (`:181`), `limpiar_y_preparar_siguiente_mapa` (`:198`) | 19 — [batería battle-end](../tests/bateria-tests-battle-end-system.md) |
+| `src/main.rs` | Ensamblado del `App`: plugins, recursos, estado, mensajes, schedules y escena | `main` (`:48`), `EscenarioInicial` (`:194`), `ESCENARIO_INICIAL` (`:205`), `configurar_escena` (`:207`), `spawn_enemigo_actual` (`:236`), `spawn_enemigo_con_ventaja` (`:283`) | 14 — [batería main](../tests/bateria-tests-main.md) |
 
 Dependencias entre módulos (sentido «depende de»): todos los módulos de juego
 (`game_systems`, `combat_system`, `render_system`, `environment_system`,
@@ -42,19 +42,20 @@ Dependencias entre módulos (sentido «depende de»): todos los módulos de jueg
 
 - **Plugins**: `DefaultPlugins` con ventana 1280×720 («Proyecto Hex-tactics») y
   `LogPlugin` explícito (`Level::INFO`, filtro `warn,wgpu=error,bevy_render=warn,hex_tactics=info`;
-  `main.rs:48-66`). `RUST_LOG` anula ese filtro si se define.
+  `main.rs:54-69`). `RUST_LOG` anula ese filtro si se define.
 - **7 recursos**: `TesoreriaJugador`, `ColaIniciativa`, `TableroTactico`,
   `EntornoBatalla`, `DatosCampana`, `HexagonHoverActual` y `TemporizadorIA`
-  (`main.rs:67-73`), más la **máquina de estados** `init_state::<EstadoPartida>()`
-  (`:74`, doc 027). `CasillaBajoCursor` **no** se registra: quedó muerto cuando el
+  (`main.rs:70-76`), la **máquina de estados** `init_state::<EstadoPartida>()`
+  (`:77`, doc 027) y la **flag anti-revictoria** `PreparandoSiguienteMapa`
+  (`:78`, doc 028/plan 092). `CasillaBajoCursor` **no** se registra: quedó muerto cuando el
   007 cambió el picking a mensajes (deuda 8 del mapa).
 - **9 mensajes**: `EventoGuardarCampana`, `EventoCargarCampana`, `EventoAtaque`,
   `EventoUnidadEliminada`, `EventoOrdenMovimiento`, `EventoFinTurno`,
   `EventoFinRondaGlobal`, `EventoSubidaNivel` y `EventoTextoFlotante`
-  (`main.rs:75-83`).
+  (`main.rs:79-87`).
 - **Startup** (cadena, en este orden): `configurar_escena → dibujar_tablero_inicial
   → desplegar_desde_reserva → calcular_linea_de_tiempo → configurar_hud_tactico`
-  (`main.rs:84-93`).
+  (`main.rs:88-98`).
 - **Update** (26 sistemas en tres tuplas + una suelta): el **núcleo** de 16
   (`detectar_clic_tablero`, `detectar_input_fin_turno`, `gestionar_avance_turno`,
   `sistema_movimiento_tactico`, `sistema_economia_ronda`, `procesar_combate`,
@@ -62,28 +63,35 @@ Dependencias entre módulos (sentido «depende de»): todos los módulos de jueg
   `sincronizar_visuales_unidades.after(gestionar_bajas)`, `actualizar_indicadores_rango`,
   `actualizar_previsualizacion_ruta`, `actualizar_entorno_ronda`,
   `agregar_barras_vida_unidades`, `actualizar_barras_vida`, `verificar_fin_batalla`,
-  `procesar_siguiente_batalla`) en `main.rs:103-126`; el grupo de **persistencia, HUD,
+  `procesar_siguiente_batalla`) en `main.rs:107-130`; el grupo de **persistencia, HUD,
   IA y cámara** de 7 (`detectar_input_guardado`, `sistema_guardar_campana`,
   `sistema_cargar_campana`, `actualizar_hud_tactico`, `procesar_turno_ia`,
-  `mover_camara_teclado`, `zoom_camara_raton`) en `:133-145`; el par de **vfx** de 2
-  (`generar_textos_flotantes`, `animar_textos_flotantes.after(...)`) en `:147-152`; y
-  `procesar_subida_nivel.after(procesar_combate)` suelto en `:156`. Siete puertas
+  `mover_camara_teclado`, `zoom_camara_raton`) en `:137-148`; el par de **vfx** de 2
+  (`generar_textos_flotantes`, `animar_textos_flotantes.after(...)`) en `:151-157`; y
+  `procesar_subida_nivel.after(procesar_combate)` suelto en `:160`. Siete puertas
   `run_if(in_state(...))` congelan el tablero fuera de `EnCombate` (y
   `procesar_siguiente_batalla` solo corre bajo `Victoria`); el F5/F9 responde
   también en Victoria/Derrota a propósito.
-- **OnEnter/OnExit**: `mostrar_cartel_resultado` al entrar en `Victoria`/`Derrota` y
-  `limpiar_cartel_resultado` al salir de ambos (`main.rs:160-163`).
+- **OnEnter/OnExit**: `mostrar_cartel_resultado` al entrar en `Victoria`/`Derrota`
+  (`main.rs:164-165`); al salir de `Victoria`, cadena estricta de cinco
+  (`limpiar_cartel_resultado → limpiar_y_preparar_siguiente_mapa →
+  dibujar_tablero_inicial → desplegar_reserva_en_tablero → calcular_linea_de_tiempo`,
+  `:166-179`, doc 028/plan 092 — reserva descansada + mapa nuevo redeplegado **solo
+  en memoria**; la oleada enemiga escalada es doc 030) y `limpiar_cartel_resultado`
+  al salir de `Derrota` (`:180`).
 
-La escena nace con cámara y **enemigo según `ESCENARIO_INICIAL`** (`:188`,
-enum `:177`): `Actual` spawna al enemigo del doc 010 en `(1,0)` (50 HP, velocidad
+La escena nace con cámara y **enemigo según `ESCENARIO_INICIAL`** (`:205`,
+enum `:194`): `Actual` spawna al enemigo del doc 010 en `(1,0)` (50 HP, velocidad
 12, distancia, llanura) y `IaConVentaja` al «capitán emboscado» (65 HP, velocidad
-16, 20/7 `[Cabelleria]`, montaña) — `configurar_escena` (`:190`) con sus dos
-spawners (`:219`, `:266`). Las **tropas del jugador** no las spawnea ese sistema
-(plan 066): las trae la **reserva** de `desplegar_desde_reserva`
-(`save_system.rs:187`), que lee el RON guardado, crea la escuadra base si no hay
-veteranos (Comandante héroe 100/15/25/10 + Arquero Recluta 60/10/15/5, 50 de oro)
-y las despliega en `(0,1)`, `(0,2)` y `(-1,2)` con la fatiga aplicada (−2 de
-velocidad si `fatiga > 0`) y la elevación mandada por el terreno.
+16, 20/7 `[Cabelleria]`, montaña) — `configurar_escena` (`:207`) con sus dos
+spawners (`:236`, `:283`). Las **tropas del jugador** no las spawnea ese sistema
+(plan 066): las trae la **reserva** — `desplegar_desde_reserva`
+(`save_system.rs:207`) lee el RON guardado y delega en el núcleo solo-memoria
+`desplegar_reserva_en_tablero` (`:234`, split del plan 092), que crea la escuadra
+base si no hay veteranos (Comandante héroe 100/15/25/10 + Arquero Recluta
+60/10/15/5, 50 de oro) y las despliega en `(0,1)`, `(0,2)` y `(-1,2)` con la
+fatiga aplicada (−2 de velocidad si `fatiga > 0`) y la elevación mandada por el
+terreno.
 
 ## El bucle de un fotograma
 

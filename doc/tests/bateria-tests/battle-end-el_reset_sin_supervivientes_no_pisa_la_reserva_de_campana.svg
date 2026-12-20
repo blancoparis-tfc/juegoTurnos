@@ -1,0 +1,31 @@
+<svg viewBox="0 0 520 280" width="100%" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="520" height="280" rx="12" fill="#0f172a"/>
+  <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El reset sin supervivientes no pisa la reserva de campaña</text>
+  <text x="16" y="43" font-size="10" fill="#94a3b8">la guarda «if !nueva_reserva.is_empty()» conserva la reserva previa intacta</text>
+
+  <rect x="20" y="58" width="230" height="100" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="74" font-size="8" fill="#64748b" font-weight="bold">MUNDO DEL TEST</text>
+  <circle cx="44" cy="96" r="10" fill="#f87171"/>
+  <text x="60" y="93" font-size="9" fill="#f87171">enemigo · 100/100 PV</text>
+  <text x="60" y="104" font-size="8" fill="#94a3b8">único habitante del tablero</text>
+  <text x="30" y="128" font-size="9" fill="#94a3b8">supervivientes del bando jugador: 0</text>
+  <text x="30" y="144" font-size="8" fill="#64748b">reserva_de_supervivientes(...) → vector vacío</text>
+
+  <line x1="254" y1="108" x2="282" y2="108" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="268" y="100" font-size="7.5" fill="#64748b" text-anchor="middle">nada</text>
+
+  <rect x="290" y="58" width="210" height="100" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="300" y="74" font-size="8" fill="#64748b" font-weight="bold">RESERVA DE CAMPAÑA (intacta)</text>
+  <text x="300" y="94" font-size="9" fill="#4ade80">«Escuadra previa» · 80/100 PV</text>
+  <text x="300" y="106" font-size="8" fill="#94a3b8">fatiga 1 · la reserva de antes del reset</text>
+  <text x="300" y="126" font-size="9" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">reserva.len() == 1  ✓</text>
+  <text x="300" y="144" font-size="8" fill="#64748b">ni se borra ni se sustituye</text>
+
+  <rect x="20" y="172" width="480" height="72" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="188" font-size="8" fill="#64748b" font-weight="bold">limpiar_y_preparar_siguiente_mapa — paso 1</text>
+  <text x="30" y="206" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">let nueva_reserva = reserva_de_supervivientes(q_supervivientes, 30, 0);</text>
+  <text x="30" y="222" font-size="9" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">if !nueva_reserva.is_empty() { campana.reserva_veteranos = nueva_reserva; }</text>
+  <text x="30" y="238" font-size="8" fill="#94a3b8">sin la guarda, un reset sin supervivientes borraría la reserva y la cadena desplegaría la escuadra base</text>
+
+  <text x="16" y="266" font-size="8" fill="#64748b">test: el_reset_sin_supervivientes_no_pisa_la_reserva_de_campana · battle_end_system.rs (reset, doc 028)</text>
+</svg>

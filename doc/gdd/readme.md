@@ -101,7 +101,7 @@ Cada uno de los 48 pasos alimenta una o varias secciones del GDD (verificación 
 | 025 | Números flotantes | 03 | ✅ (`src/vfx_system.rs`: canal `EventoTextoFlotante` con emisor en combate, planes 085/086) |
 | 026 | Barras de vida | 03 | ✅ (`src/render_system.rs`: §1 nacimiento + §2 reactiva, planes 087/088) |
 | 027 | Victoria/derrota, +100 Oro | 08 · 05 | ✅ (`src/battle_end_system.rs`: estados `EstadoPartida`, resolución reactiva con +100 Oro y auto-guardado, cartel OnEnter/OnExit, ENTER/F9, plan 089) |
-| 028 | Reinicio de mapa, curación +30 | 08 | 📝 |
+| 028 | Reinicio de mapa, curación +30 | 08 | 🟡 (parcial: reset del tablero + reserva descansada + redepliegue en memoria —plan 092—; la oleada enemiga escalada es 030) |
 | 029 | Tienda de campaña (1/2/3) | 05 | 📝 |
 | 030 | Oleadas enemigas escaladas | 05 | 📝 |
 | 031 | Habilidades con H | 03 | 📝 |
@@ -124,7 +124,7 @@ Cada uno de los 48 pasos alimenta una o varias secciones del GDD (verificación 
 | 048 | Terreno prehecho Kenney (CC0, losetas pointy-top) | 10 · 01 | 📝 |
 
 Resumen: **✅ 26 de 48 pasos completos** (la Parte 1 entera, 001–019, más 020/021/023–027 de la
-Parte 2; 344 tests en verde) — el proyecto avanza por la Parte 2 y el GDD documenta el diseño
+Parte 2; 350 tests en verde) — el proyecto avanza por la Parte 2 y el GDD documenta el diseño
 completo objetivo.
 
 ## 📜 Documento predecesor
@@ -145,9 +145,10 @@ Los documentos de paso citan literalmente «Sección 2/4/6 del GDD» — ese GDD
 4. Al final de cada sesión que toque diseño, actualizar la fecha de la línea siguiente.
 5. **Los diagramas del GDD viven solo en `doc/gdd/assets/<seccion>/`** y siguen la hoja de estilo de `doc/conceptos/hex_grid/` (ver «📐 Diagramas»); si un número de diseño cambia, actualizar también el SVG que lo muestra.
 
-Última revisión: 2026-12-20 (plan 089: el paso 027 —victoria/derrota— pasa de 📝 a ✅; la matriz
-refleja el código de `src/` y las baterías de `doc/tests/`; revisión anterior: plan 070, sync de
-los pasos 001–019).
+Última revisión: 2026-12-20 (plan 092: el paso 028 —reinicio de mapa— pasa de 📝 a 🟡 parcial:
+reset del tablero, curación +30 con fatiga 0 y redepliegue solo en memoria; la oleada enemiga
+escalada sigue 📝 en 030; revisión anterior: plan 089, el paso 027 —victoria/derrota— pasa de 📝
+a ✅).
 Generación inicial: 2026-11-29 a partir de `doc/Parte1`–`Parte5`; ese mismo día se aplicaron
 los 5 huecos de la auditoría de `doc/informes/` según el plan 009, y se añadieron los 19
 diagramas SVG del plan 010.
