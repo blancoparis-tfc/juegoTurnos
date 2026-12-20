@@ -1,0 +1,39 @@
+<svg viewBox="0 0 520 300" width="100%" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="520" height="300" rx="12" fill="#0f172a"/>
+  <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La muerte del último enemigo declara la victoria</text>
+  <text x="16" y="43" font-size="10" fill="#94a3b8">RemovedComponents&lt;Unidad&gt; no vacío → conteo de vivos → enemigos_vivos == 0 → NextState(Victoria)</text>
+
+  <rect x="20" y="60" width="200" height="76" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="76" font-size="8" fill="#64748b" font-weight="bold">MUNDO DEL TEST</text>
+  <circle cx="52" cy="102" r="11" fill="#38bdf8"/>
+  <text x="52" y="106" font-size="9" fill="#0f172a" text-anchor="middle" font-weight="bold">A</text>
+  <text x="72" y="99" font-size="9" fill="#38bdf8">aliado</text>
+  <text x="72" y="111" font-size="8" fill="#94a3b8">vivo (1)</text>
+  <circle cx="150" cy="102" r="11" fill="#f87171"/>
+  <text x="150" y="106" font-size="10" fill="#0f172a" text-anchor="middle" font-weight="bold">✗</text>
+  <text x="170" y="99" font-size="9" fill="#f87171">enemigo</text>
+  <text x="170" y="111" font-size="8" fill="#94a3b8">último · despawn</text>
+
+  <line x1="224" y1="98" x2="252" y2="98" stroke="#4ade80" stroke-width="2"/>
+  <polygon points="256,98 249,94.5 249,101.5" fill="#4ade80"/>
+
+  <rect x="260" y="78" width="104" height="40" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <text x="312" y="95" font-size="9" fill="#38bdf8" text-anchor="middle" font-weight="bold">EnCombate</text>
+  <text x="312" y="108" font-size="8" fill="#94a3b8" text-anchor="middle">estado inicial</text>
+  <line x1="368" y1="98" x2="396" y2="98" stroke="#f59e0b" stroke-width="2"/>
+  <polygon points="400,98 393,94.5 393,101.5" fill="#f59e0b"/>
+  <text x="382" y="90" font-size="7.5" fill="#f59e0b" text-anchor="middle">NextState</text>
+  <rect x="404" y="78" width="96" height="40" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+  <text x="452" y="95" font-size="9" fill="#f59e0b" text-anchor="middle" font-weight="bold">Victoria</text>
+  <text x="452" y="108" font-size="8" fill="#94a3b8" text-anchor="middle">+ OnEnter cartel</text>
+
+  <rect x="20" y="152" width="480" height="112" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="168" font-size="8" fill="#64748b" font-weight="bold">verificar_fin_batalla (Update) — resolución reactiva</text>
+  <text x="30" y="186" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">if bajas.is_empty() { return; }   // solo se evalúa con baja acabada de despawnear</text>
+  <text x="30" y="202" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">for perfil in q_unidades.iter()  // &amp;PerfilCombate → aliados_vivos / enemigos_vivos</text>
+  <text x="30" y="218" font-size="9" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">enemigos_vivos == 0 → tesoreria +100 · campana +1 · EventoGuardarCampana · NextState(Victoria)</text>
+  <text x="30" y="234" font-size="9" fill="#f87171" font-family="ui-monospace, Consolas, monospace">aliados_vivos == 0 → NextState(Derrota) (rama simétrica, test siguiente)</text>
+  <text x="30" y="252" font-size="8" fill="#94a3b8">la transición se materializa al fotograma siguiente (Bevy 0.20: StateTransition tras PreUpdate) → matar_y_transicionar da dos updates</text>
+
+  <text x="16" y="288" font-size="8" fill="#64748b">test: la_muerte_del_ultimo_enemigo_declara_la_victoria · battle_end_system.rs (resolución) · estado == Victoria</text>
+</svg>

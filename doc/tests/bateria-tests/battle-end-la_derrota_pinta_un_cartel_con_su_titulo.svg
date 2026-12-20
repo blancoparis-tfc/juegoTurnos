@@ -1,0 +1,30 @@
+<svg viewBox="0 0 520 300" width="100%" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="520" height="300" rx="12" fill="#0f172a"/>
+  <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La derrota pinta un cartel con su título</text>
+  <text x="16" y="43" font-size="10" fill="#94a3b8">OnEnter(Derrota) → mismo sistema, otra rama: título rojo y tecla de salida [F9] (cargar campaña)</text>
+
+  <rect x="20" y="58" width="330" height="180" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="74" font-size="8" fill="#64748b" font-weight="bold">PANTALLA (mock del cartel real)</text>
+  <rect x="60" y="86" width="250" height="128" rx="12" fill="#2e0f0f" stroke="#f87171" stroke-width="1.5"/>
+  <text x="185" y="122" font-size="17" fill="#f24040" text-anchor="middle" font-weight="bold">DERROTA TÁCTICA</text>
+  <text x="185" y="146" font-size="9" fill="#f8fafc" text-anchor="middle">Tus fuerzas han sido superadas.</text>
+  <text x="185" y="162" font-size="9" fill="#f8fafc" text-anchor="middle">Pulsa [F9] para cargar tu última partida guardada</text>
+  <text x="185" y="192" font-size="8" fill="#94a3b8" text-anchor="middle">título 38 px rojo · subtítulo 18 px blanco · fondo rojo oscuro 92 %</text>
+
+  <rect x="366" y="58" width="134" height="180" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="376" y="74" font-size="8" fill="#64748b" font-weight="bold">QUÉ AFIRMA EL TEST</text>
+  <text x="376" y="94" font-size="8.5" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">any contains</text>
+  <text x="376" y="108" font-size="8.5" fill="#f24040" font-family="ui-monospace, Consolas, monospace">  "DERROTA TÁCTICA"</text>
+  <text x="376" y="128" font-size="8.5" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">any contains</text>
+  <text x="376" y="142" font-size="8.5" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">  "[F9]"</text>
+  <text x="376" y="162" font-size="8" fill="#94a3b8">el cartel no es exclusivo de la</text>
+  <text x="376" y="174" font-size="8" fill="#94a3b8">victoria: la derrota también pinta,</text>
+  <text x="376" y="186" font-size="8" fill="#94a3b8">con su propia tecla de salida.</text>
+  <text x="376" y="206" font-size="8" fill="#94a3b8">la ruta de salida de la derrota</text>
+  <text x="376" y="218" font-size="8" fill="#94a3b8">es F9, no ENTER (test siguiente)</text>
+
+  <rect x="20" y="250" width="480" height="26" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="266" font-size="8.5" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">match estado.get(): Victoria → (título…) | Derrota → (otro juego) | EnCombate → return</text>
+
+  <text x="16" y="292" font-size="8" fill="#64748b">test: la_derrota_pinta_un_cartel_con_su_titulo · battle_end_system.rs (cartel) · matar_y_transicionar(aliado) → titulos contienen título y [F9]</text>
+</svg>

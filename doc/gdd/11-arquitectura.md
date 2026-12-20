@@ -10,7 +10,7 @@ Una mecánica del GDD = un módulo en `src/`. El objetivo final (17 archivos):
 
 | Módulo | Mecánica del GDD |
 |---|---|
-| `main.rs` | registro de estados, eventos, recursos y sistemas — hoy registra 21 sistemas, 5 recursos y 8 mensajes (desde el plan 041); los estados `EnCombate`/`Victoria` y el mapa procedural llegan con la Parte 2/5 |
+| `main.rs` | registro de estados, eventos, recursos y sistemas — hoy registra 33 sistemas, 7 recursos, 9 mensajes y `init_state::<EstadoPartida>()` (planes 041–089); el mapa procedural (022) y la máquina de estados `EnCombate`/`Victoria`/`Derrota` (027) ya llegan |
 | `hex_grid.rs` | 01 (geometría, distancias, a_pixel) ✅ |
 | `game_systems.rs` | 02 (unidad, cola de iniciativa, turnos, oleadas) ✅ parcial (oleadas 030 📝) |
 | `pathfinding_system.rs` | 07 (A* con costes terreno/clima) |
@@ -23,13 +23,15 @@ Una mecánica del GDD = un módulo en `src/`. El objetivo final (17 archivos):
 | `vfx_system.rs` | 03 (textos flotantes) |
 | `ui_system.rs` | 09 (HUD superior ✅ 019; inferior 032 📝) |
 | `audio_system.rs` | 10 (banco SFX, música, fades) |
-| `battle_end_system.rs` | 08 (estados EnCombate/Victoria/Derrota) |
+| `battle_end_system.rs` | 08 (estados EnCombate/Victoria/Derrota) ✅ (027, plan 089; el ciclo de mapas 028 y la tienda 029 siguen 📝) |
 | `shop_system.rs` | 05 (tienda 1/2/3) |
 | `save_system.rs` | 04 (campaña RON, F5/F9) ✅ |
 | `map_generator.rs` | 01 (mapas procedurales por semilla) |
 
-Módulos reales hoy (8): `main.rs`, `hex_grid.rs`, `game_systems.rs`, `combat_system.rs`,
-`environment_system.rs`, `render_system.rs`, `save_system.rs`, `ui_system.rs` — el resto, 📝.
+Módulos reales hoy (14): `main.rs`, `hex_grid.rs`, `game_systems.rs`, `pathfinding_system.rs`,
+`combat_system.rs`, `environment_system.rs`, `ai_system.rs`, `render_system.rs`,
+`camera_system.rs`, `vfx_system.rs`, `ui_system.rs`, `battle_end_system.rs`, `save_system.rs` y
+`map_generator.rs` — el resto, 📝.
 
 ## 🔄 Flujo de ejecución (3 fases, de 037)
 

@@ -1,0 +1,30 @@
+<svg viewBox="0 0 520 300" width="100%" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="520" height="300" rx="12" fill="#0f172a"/>
+  <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La victoria pinta un cartel con su título</text>
+  <text x="16" y="43" font-size="10" fill="#94a3b8">OnEnter(Victoria) → mostrar_cartel_resultado spawnea CartelFinBatalla + Node centrado + los dos Text</text>
+
+  <rect x="20" y="58" width="330" height="180" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="74" font-size="8" fill="#64748b" font-weight="bold">PANTALLA (mock del cartel real)</text>
+  <rect x="60" y="86" width="250" height="128" rx="12" fill="#0f2919" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="185" y="122" font-size="17" fill="#ffd940" text-anchor="middle" font-weight="bold">¡VICTORIA EN BATALLA!</text>
+  <text x="185" y="146" font-size="8.5" fill="#f8fafc" text-anchor="middle">Recompensa: +100 Oro  |  Progreso guardado automáticamente</text>
+  <text x="185" y="162" font-size="8.5" fill="#f8fafc" text-anchor="middle">Pulsa [ENTER] para desplegar en el siguiente mapa</text>
+  <text x="185" y="192" font-size="8" fill="#94a3b8" text-anchor="middle">título 38 px ámbar · subtítulo 18 px blanco · fondo verde oscuro 92 %</text>
+
+  <rect x="366" y="58" width="134" height="180" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="376" y="74" font-size="8" fill="#64748b" font-weight="bold">QUÉ AFIRMA EL TEST</text>
+  <text x="376" y="94" font-size="8.5" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">titulos_cartel(app)</text>
+  <text x="376" y="110" font-size="8.5" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">  query&lt;&amp;Text&gt;: en estos</text>
+  <text x="376" y="124" font-size="8.5" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">  tests los únicos Text</text>
+  <text x="376" y="138" font-size="8.5" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">  son los del cartel</text>
+  <text x="376" y="158" font-size="8.5" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">  any contains</text>
+  <text x="376" y="172" font-size="8.5" fill="#ffd940" font-family="ui-monospace, Consolas, monospace">  "¡VICTORIA EN BATALLA!"</text>
+  <text x="376" y="186" font-size="8.5" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">  any contains "[ENTER]"</text>
+  <text x="376" y="206" font-size="8" fill="#94a3b8">título y tecla de salida</text>
+  <text x="376" y="218" font-size="8" fill="#94a3b8">son texto de diseño (GDD 08)</text>
+
+  <rect x="20" y="250" width="480" height="26" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="266" font-size="8.5" fill="#94a3b8" font-family="ui-monospace, Consolas, monospace">jerarquía: CartelFinBatalla + Node centrado → caja → Text título + Text subtítulo</text>
+
+  <text x="16" y="292" font-size="8" fill="#64748b">test: la_victoria_pinta_un_cartel_con_su_titulo · battle_end_system.rs (cartel) · matar_y_transicionar → titulos contienen título y [ENTER]</text>
+</svg>

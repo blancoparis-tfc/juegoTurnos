@@ -1,0 +1,31 @@
+<svg viewBox="0 0 520 260" width="100%" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="520" height="260" rx="12" fill="#0f172a"/>
+  <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">EnCombate no hay cartel</text>
+  <text x="16" y="43" font-size="10" fill="#94a3b8">el cartel de resultado no debe colarse en el tablero vivo: 0 entidades CartelFinBatalla</text>
+
+  <rect x="20" y="60" width="280" height="120" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="30" y="76" font-size="8" fill="#64748b" font-weight="bold">TABLERO TÁCTICO · EnCombate</text>
+  <circle cx="60" cy="110" r="11" fill="#38bdf8"/>
+  <text x="60" y="114" font-size="9" fill="#0f172a" text-anchor="middle" font-weight="bold">A</text>
+  <circle cx="100" cy="140" r="11" fill="#38bdf8"/>
+  <text x="100" y="144" font-size="9" fill="#0f172a" text-anchor="middle" font-weight="bold">A</text>
+  <circle cx="220" cy="110" r="11" fill="#f87171"/>
+  <text x="220" y="114" font-size="9" fill="#0f172a" text-anchor="middle" font-weight="bold">E</text>
+  <circle cx="255" cy="145" r="11" fill="#f87171"/>
+  <text x="255" y="149" font-size="9" fill="#0f172a" text-anchor="middle" font-weight="bold">E</text>
+  <text x="30" y="170" font-size="8" fill="#94a3b8">la partida transcurre con normalidad — ningún overlay de resultado</text>
+
+  <line x1="304" y1="120" x2="332" y2="120" stroke="#4ade80" stroke-width="2"/>
+  <polygon points="336,120 329,116.5 329,123.5" fill="#4ade80"/>
+
+  <rect x="340" y="84" width="160" height="72" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+  <text x="420" y="106" font-size="9" fill="#4ade80" text-anchor="middle" font-weight="bold">query&lt;&amp;CartelFinBatalla&gt;</text>
+  <text x="420" y="128" font-size="15" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-weight="bold">count == 0  ✓</text>
+  <text x="420" y="146" font-size="8" fill="#94a3b8" text-anchor="middle">tras un app.update() en EnCombate</text>
+
+  <rect x="20" y="196" width="480" height="40" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="212" font-size="8" fill="#64748b" font-weight="bold">DOBLE SALVAGUARDA</text>
+  <text x="30" y="228" font-size="9" fill="#f8fafc">En producción solo corre en OnEnter(Victoria|Derrota); «EnCombate → return» es la doble guarda.</text>
+
+  <text x="16" y="252" font-size="8" fill="#64748b">test: en_combate_no_hay_cartel · battle_end_system.rs (cartel) · update sin bajas → 0 CartelFinBatalla</text>
+</svg>

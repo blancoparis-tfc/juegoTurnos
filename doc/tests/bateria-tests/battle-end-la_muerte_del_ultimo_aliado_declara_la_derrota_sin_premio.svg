@@ -1,0 +1,37 @@
+<svg viewBox="0 0 520 280" width="100%" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="520" height="280" rx="12" fill="#0f172a"/>
+  <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La muerte del último aliado declara la derrota sin premio</text>
+  <text x="16" y="43" font-size="10" fill="#94a3b8">rama simétrica de la victoria: aliados_vivos == 0 → Derrota — y el oro y la campaña se quedan intactos</text>
+
+  <rect x="20" y="60" width="200" height="76" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="76" font-size="8" fill="#64748b" font-weight="bold">MUNDO DEL TEST</text>
+  <circle cx="52" cy="102" r="11" fill="#38bdf8"/>
+  <text x="52" y="106" font-size="10" fill="#0f172a" text-anchor="middle" font-weight="bold">✗</text>
+  <text x="72" y="99" font-size="9" fill="#38bdf8">aliado</text>
+  <text x="72" y="111" font-size="8" fill="#94a3b8">último · despawn</text>
+  <circle cx="150" cy="102" r="11" fill="#f87171"/>
+  <text x="150" y="106" font-size="9" fill="#0f172a" text-anchor="middle" font-weight="bold">E</text>
+  <text x="170" y="99" font-size="9" fill="#f87171">enemigo</text>
+  <text x="170" y="111" font-size="8" fill="#94a3b8">vivo (1)</text>
+
+  <line x1="224" y1="98" x2="252" y2="98" stroke="#f87171" stroke-width="2"/>
+  <polygon points="256,98 249,94.5 249,101.5" fill="#f87171"/>
+
+  <rect x="260" y="78" width="104" height="40" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <text x="312" y="95" font-size="9" fill="#38bdf8" text-anchor="middle" font-weight="bold">EnCombate</text>
+  <text x="312" y="108" font-size="8" fill="#94a3b8" text-anchor="middle">estado inicial</text>
+  <line x1="368" y1="98" x2="396" y2="98" stroke="#f87171" stroke-width="2"/>
+  <polygon points="400,98 393,94.5 393,101.5" fill="#f87171"/>
+  <text x="382" y="90" font-size="7.5" fill="#f87171" text-anchor="middle">NextState</text>
+  <rect x="404" y="78" width="96" height="40" rx="8" fill="#0f172a" stroke="#f87171" stroke-width="2"/>
+  <text x="452" y="95" font-size="9" fill="#f87171" text-anchor="middle" font-weight="bold">Derrota</text>
+  <text x="452" y="108" font-size="8" fill="#94a3b8" text-anchor="middle">+ OnEnter cartel</text>
+
+  <rect x="20" y="152" width="480" height="80" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="168" font-size="8" fill="#64748b" font-weight="bold">LO QUE NO PASA (y se afirma)</text>
+  <text x="30" y="186" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">oro == 0      // la derrota NO paga recompensa (tesoreria.dinero intacto)</text>
+  <text x="30" y="202" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">mapa == 1     // la derrota NO avanza la campaña (nivel_mapa_actual intacto)</text>
+  <text x="30" y="218" font-size="8" fill="#94a3b8">traza del sistema: «¡DERROTA! Todas tus tropas han caído en combate.» — el pago y el avance viven solo en la rama de victoria</text>
+
+  <text x="16" y="256" font-size="8" fill="#64748b">test: la_muerte_del_ultimo_aliado_declara_la_derrota_sin_premio · battle_end_system.rs (resolución) · Derrota · oro 0 · mapa 1</text>
+</svg>

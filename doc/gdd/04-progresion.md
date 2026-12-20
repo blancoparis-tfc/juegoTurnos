@@ -31,7 +31,7 @@ Sin duplicados (`contains` antes de `push`). ✅ `evaluar_desbloqueo_rasgos` (`s
 ## 💾 Campaña persistente (015) ✅
 
 - Archivo único **`campana_guardad.ron`** en el directorio del juego (`save_system.rs:13`), texto pretty (`ron::ser::to_string_pretty`). *Desvío anotado (plan 065): el doc 015 y esta sección escribían `campana_guardada.ron`; el código fijó la forma corta.*
-- **F5 = guardar, F9 = cargar** (eventos `EventoGuardarCampana`/`EventoCargarCampana` en `detectar_input_guardado`); el guardado automático de la victoria (08) aún no existe — 📝, deuda 14 del mapa.
+- **F5 = guardar, F9 = cargar** (eventos `EventoGuardarCampana`/`EventoCargarCampana` en `detectar_input_guardado`); el guardado automático de la victoria (08) **ya existe** ✅ — lo emite `verificar_fin_batalla` (`src/battle_end_system.rs`, plan 089) — y el F9 del cartel de derrota devuelve a `EnCombate`.
 - Recurso `DatosCampana { nivel_mapa_actual, oro_tesoreria, reserva_veteranos }`; solo se serializan unidades con `bando_jugador == true`.
 - `VeteranoGuardado`: nombre, es_heroe, vida actual/máxima, velocidad, daño, defensa, rango_ataque, **rasgos**, xp, nivel, **fatiga**.
 - Nomenclatura automática: `«Comandante (Héroe)»` para el héroe, `«Veterano #N»` para el resto.
@@ -50,6 +50,6 @@ Sin duplicados (`contains` antes de `push`). ✅ `evaluar_desbloqueo_rasgos` (`s
 
 ## 🔗 Con la economía y el ciclo de mapas
 
-- Los niveles, rasgos y heridas viajan entre batallas ✅; 📝 la tienda (05) amplía la reserva; 📝 la victoria sube `nivel_mapa_actual` que **semilla el siguiente mapa** (01/08).
+- Los niveles, rasgos y heridas viajan entre batallas ✅; 📝 la tienda (05) amplía la reserva; la victoria sube `nivel_mapa_actual` ✅ (`verificar_fin_batalla`, plan 089); 📝 que ese nivel **semille el siguiente mapa** es territorio del 028 (01/08).
 - Curación entre batallas **+30 PV** (028, 📝) + curación por nivel (017, ✅): los veteranos nunca vuelven a tope — es a propósito.
 - El máximo de escuadrón es **5 unidades** (05/029, 📝).

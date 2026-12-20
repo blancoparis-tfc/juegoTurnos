@@ -1,0 +1,33 @@
+<svg viewBox="0 0 520 280" width="100%" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="520" height="280" rx="12" fill="#0f172a"/>
+  <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La victoria paga cien oro y sube un nivel de campaña</text>
+  <text x="16" y="43" font-size="10" fill="#94a3b8">rama de victoria de verificar_fin_batalla: los dos números de diseño del GDD 08</text>
+
+  <rect x="20" y="60" width="230" height="86" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="30" y="76" font-size="8" fill="#64748b" font-weight="bold">ORO · TesoreriaJugador.dinero</text>
+  <text x="30" y="100" font-size="14" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">0</text>
+  <line x1="48" y1="95" x2="86" y2="95" stroke="#f59e0b" stroke-width="2"/>
+  <polygon points="90,95 83,91.5 83,98.5" fill="#f59e0b"/>
+  <text x="112" y="100" font-size="12" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace" font-weight="bold">+100</text>
+  <line x1="150" y1="95" x2="176" y2="95" stroke="#4ade80" stroke-width="2"/>
+  <polygon points="180,95 173,91.5 173,98.5" fill="#4ade80"/>
+  <text x="196" y="100" font-size="14" fill="#4ade80" font-family="ui-monospace, Consolas, monospace" font-weight="bold">100</text>
+  <text x="30" y="122" font-size="8" fill="#94a3b8">recompensa_oro = 100 · tesoreria.dinero += 100</text>
+  <text x="30" y="136" font-size="8" fill="#94a3b8">assert: oro(&amp;app) == 100</text>
+
+  <rect x="270" y="60" width="230" height="86" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="280" y="76" font-size="8" fill="#64748b" font-weight="bold">CAMPAÑA · DatosCampana.nivel_mapa_actual</text>
+  <text x="280" y="100" font-size="14" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">mapa 1</text>
+  <line x1="336" y1="95" x2="374" y2="95" stroke="#38bdf8" stroke-width="2"/>
+  <polygon points="378,95 371,91.5 371,98.5" fill="#38bdf8"/>
+  <text x="394" y="100" font-size="14" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace" font-weight="bold">mapa 2</text>
+  <text x="280" y="122" font-size="8" fill="#94a3b8">campana.nivel_mapa_actual += 1 (desbloquea mapa 2)</text>
+  <text x="280" y="136" font-size="8" fill="#94a3b8">assert: nivel_mapa_actual == 2 (el andamiaje arranca en 1)</text>
+
+  <rect x="20" y="162" width="480" height="66" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="178" font-size="8" fill="#64748b" font-weight="bold">TRAZA DEL SISTEMA (doc 027 §2)</text>
+  <text x="30" y="196" font-size="9" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">traza: ¡VICTORIA! Has ganado +100 de Oro (Total: 100) y desbloqueado el Mapa Nivel 2.</text>
+  <text x="30" y="214" font-size="8" fill="#94a3b8">y además: ev_guardar.write(EventoGuardarCampana) + estado_siguiente.set(Victoria) — el guardado lo fija su propio test</text>
+
+  <text x="16" y="256" font-size="8" fill="#64748b">test: la_victoria_paga_cien_oro_y_sube_un_nivel_de_campana · battle_end_system.rs (resolución) · oro == 100 · mapa == 2</text>
+</svg>

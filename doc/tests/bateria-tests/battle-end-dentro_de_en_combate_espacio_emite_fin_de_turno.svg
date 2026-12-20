@@ -1,0 +1,33 @@
+<svg viewBox="0 0 520 260" width="100%" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="520" height="260" rx="12" fill="#0f172a"/>
+  <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Dentro de EnCombate, Espacio emite fin de turno</text>
+  <text x="16" y="43" font-size="10" fill="#94a3b8">mitad positiva de la congelación: la puerta run_if(EnCombate) no rompe el flujo normal de turnos</text>
+
+  <rect x="20" y="60" width="110" height="64" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <text x="75" y="80" font-size="9" fill="#38bdf8" text-anchor="middle" font-weight="bold">EnCombate</text>
+  <text x="75" y="94" font-size="8" fill="#94a3b8" text-anchor="middle">estado inicial</text>
+  <text x="75" y="110" font-size="8" fill="#94a3b8" text-anchor="middle">tablero activo</text>
+  <line x1="134" y1="92" x2="162" y2="92" stroke="#38bdf8" stroke-width="2"/>
+  <polygon points="166,92 159,88.5 159,95.5" fill="#38bdf8"/>
+  <text x="150" y="84" font-size="8" fill="#38bdf8" text-anchor="middle">Espacio</text>
+
+  <rect x="170" y="60" width="160" height="64" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="250" y="78" font-size="8.5" fill="#4ade80" text-anchor="middle" font-weight="bold">detectar_input_fin_turno</text>
+  <text x="250" y="94" font-size="8" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">run_if(EnCombate) ✓</text>
+  <text x="250" y="110" font-size="8" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">write(EventoFinTurno)</text>
+  <line x1="334" y1="92" x2="362" y2="92" stroke="#4ade80" stroke-width="2"/>
+  <polygon points="366,92 359,88.5 359,95.5" fill="#4ade80"/>
+
+  <rect x="370" y="60" width="130" height="64" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="435" y="78" font-size="8.5" fill="#f59e0b" text-anchor="middle" font-weight="bold">espía</text>
+  <text x="435" y="94" font-size="8" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">FinsDeTurnoDetectados</text>
+  <text x="435" y="112" font-size="12" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-weight="bold">cantidad == 1</text>
+
+  <rect x="20" y="140" width="480" height="72" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="156" font-size="8" fill="#64748b" font-weight="bold">ANDamiaje DE LA PRUEBA (app_congelacion)</text>
+  <text x="30" y="174" font-size="9" fill="#f8fafc">app_battle_end() + add_message&lt;EventoFinTurno&gt; + espía FinsDeTurnoDetectados detrás</text>
+  <text x="30" y="190" font-size="9" fill="#94a3b8">pulsar(app, KeyCode::Space) siembra ButtonInput::default().press(Space) — sin ventana no hay teclado</text>
+  <text x="30" y="204" font-size="8" fill="#94a3b8">el espía ve el mensaje en el mismo fotograma (cursor por sistema de MessageReader) — patrón de game_systems y save_system</text>
+
+  <text x="16" y="236" font-size="8" fill="#64748b">test: dentro_de_en_combate_espacio_emite_fin_de_turno · battle_end_system.rs (congelación) · Espacio en EnCombate → espía == 1</text>
+</svg>

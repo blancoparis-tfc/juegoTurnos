@@ -1,0 +1,37 @@
+<svg viewBox="0 0 520 280" width="100%" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="520" height="280" rx="12" fill="#0f172a"/>
+  <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Si quedan vivos de ambos bandos no hay fin de batalla</text>
+  <text x="16" y="43" font-size="10" fill="#94a3b8">la batalla termina solo con un bando aniquilado — las bajas parciales la dejan continuar</text>
+
+  <rect x="20" y="60" width="290" height="86" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="76" font-size="8" fill="#64748b" font-weight="bold">MUNDO DEL TEST</text>
+  <circle cx="52" cy="102" r="11" fill="#38bdf8"/>
+  <text x="52" y="106" font-size="9" fill="#0f172a" text-anchor="middle" font-weight="bold">A</text>
+  <circle cx="84" cy="102" r="11" fill="#38bdf8"/>
+  <text x="84" y="106" font-size="9" fill="#0f172a" text-anchor="middle" font-weight="bold">A</text>
+  <text x="104" y="99" font-size="9" fill="#38bdf8">aliados</text>
+  <text x="104" y="111" font-size="8" fill="#94a3b8">vivos (2)</text>
+  <circle cx="180" cy="102" r="11" fill="#f87171"/>
+  <text x="180" y="106" font-size="10" fill="#0f172a" text-anchor="middle" font-weight="bold">✗</text>
+  <circle cx="212" cy="102" r="11" fill="#f87171"/>
+  <text x="212" y="106" font-size="9" fill="#0f172a" text-anchor="middle" font-weight="bold">E</text>
+  <text x="232" y="99" font-size="9" fill="#f87171">enemigos</text>
+  <text x="232" y="111" font-size="8" fill="#94a3b8">1 cae · queda 1 vivo</text>
+  <text x="30" y="134" font-size="8" fill="#94a3b8">muere enemigo_1 → matar_y_transicionar (dos updates)</text>
+
+  <line x1="314" y1="102" x2="342" y2="102" stroke="#4ade80" stroke-width="2"/>
+  <polygon points="346,102 339,98.5 339,105.5" fill="#4ade80"/>
+
+  <rect x="350" y="60" width="150" height="86" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <text x="425" y="80" font-size="9" fill="#38bdf8" text-anchor="middle" font-weight="bold">sin transición</text>
+  <text x="425" y="98" font-size="9" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">enemigos_vivos == 1</text>
+  <text x="425" y="112" font-size="9" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">estado == EnCombate</text>
+  <text x="425" y="128" font-size="8" fill="#94a3b8" text-anchor="middle">oro == 0 · la batalla continúa</text>
+
+  <rect x="20" y="162" width="480" height="66" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="178" font-size="8" fill="#64748b" font-weight="bold">LAS DOS PUERTAS DE ANIQUILAMIENTO (doc 027 §2)</text>
+  <text x="30" y="196" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">if aliados_vivos == 0  { NextState(Derrota);  return; }   // caso A</text>
+  <text x="30" y="212" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">if enemigos_vivos == 0 { ...pago... NextState(Victoria); } // caso B</text>
+
+  <text x="16" y="252" font-size="8" fill="#64748b">test: si_quedan_vivos_de_ambos_bandos_no_hay_fin_de_batalla · battle_end_system.rs (resolución) · sigue EnCombate</text>
+</svg>

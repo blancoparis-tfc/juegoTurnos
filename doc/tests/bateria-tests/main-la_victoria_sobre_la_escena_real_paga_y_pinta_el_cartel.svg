@@ -1,0 +1,42 @@
+<svg viewBox="0 0 560 320" width="100%" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="560" height="320" rx="12" fill="#0f172a"/>
+  <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">La victoria sobre la escena real paga y pinta el cartel</text>
+  <text x="16" y="43" font-size="10" fill="#94a3b8">end-to-end del doc 027 sobre las unidades reales de la escena (misma cuenta de daño que el test de los tres golpes)</text>
+
+  <rect x="20" y="58" width="250" height="70" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="74" font-size="8" fill="#64748b" font-weight="bold">ESCENA REAL (cadena_startup)</text>
+  <circle cx="52" cy="100" r="10" fill="#38bdf8"/>
+  <text x="52" y="104" font-size="8" fill="#0f172a" text-anchor="middle" font-weight="bold">H</text>
+  <text x="70" y="97" font-size="8.5" fill="#38bdf8">héroe (0,1) Llanura</text>
+  <text x="70" y="109" font-size="8" fill="#94a3b8">50/50 HP · dano 25</text>
+  <circle cx="160" cy="100" r="10" fill="#f87171"/>
+  <text x="160" y="104" font-size="8" fill="#0f172a" text-anchor="middle" font-weight="bold">E</text>
+  <text x="178" y="97" font-size="8.5" fill="#f87171">enemigo (1,0) Bosque</text>
+  <text x="178" y="109" font-size="8" fill="#94a3b8">50/50 HP · defensa 5</text>
+
+  <line x1="274" y1="93" x2="302" y2="93" stroke="#f59e0b" stroke-width="2"/>
+  <polygon points="306,93 299,89.5 299,96.5" fill="#f59e0b"/>
+  <text x="290" y="85" font-size="7.5" fill="#f59e0b" text-anchor="middle">3 golpes</text>
+
+  <rect x="310" y="58" width="230" height="70" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+  <text x="425" y="76" font-size="8.5" fill="#f59e0b" text-anchor="middle" font-weight="bold">cadena de combate real</text>
+  <text x="425" y="92" font-size="8" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">21 + 21 + mortal → 50 → 29 → 8 → 0 HP</text>
+  <text x="425" y="106" font-size="8" fill="#94a3b8" text-anchor="middle">gestionar_bajas despawnea al enemigo</text>
+  <text x="425" y="120" font-size="7.5" fill="#94a3b8" text-anchor="middle">(+25 % rasgo vs Distancia, enemigo en Bosque +5)</text>
+
+  <line x1="425" y1="132" x2="425" y2="152" stroke="#4ade80" stroke-width="2"/>
+  <polygon points="425,156 421.5,149 428.5,149" fill="#4ade80"/>
+  <text x="418" y="148" font-size="7.5" fill="#4ade80" text-anchor="end">RemovedComponents&lt;Unidad&gt;</text>
+
+  <rect x="20" y="160" width="520" height="76" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="30" y="176" font-size="8" fill="#64748b" font-weight="bold">verificar_fin_batalla → Victoria (dos updates: el despawn viaja por Commands, la transición se aplica después de PreUpdate)</text>
+  <text x="30" y="196" font-size="9" fill="#ffd940" font-family="ui-monospace, Consolas, monospace">estado == Victoria          CartelFinBatalla == 1  (OnEnter pinta «¡VICTORIA EN BATALLA!»)</text>
+  <text x="30" y="212" font-size="9" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">oro == 150 (50 del despliegue base + 100)   nivel_mapa_actual == 2   EventoGuardarCampana == 1</text>
+  <text x="30" y="228" font-size="8" fill="#94a3b8">la campaña arranca en el mapa 1 (DatosCampana { nivel_mapa_actual: 1, .. }) — en producción lo pone el archivo guardado o el despliegue</text>
+
+  <rect x="20" y="248" width="520" height="40" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="264" font-size="8" fill="#64748b" font-weight="bold">CABLEADO ESPEJADO DEL TEST</text>
+  <text x="30" y="280" font-size="8.5" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">StatesPlugin + init_state + verificar_fin_batalla + espía + OnEnter(Victoria) — como main.rs</text>
+
+  <text x="16" y="306" font-size="8" fill="#64748b">test: la_victoria_sobre_la_escena_real_paga_y_pinta_el_cartel · main.rs (end-to-end doc 027) · oro 150 · mapa 2 · guardado 1 · cartel 1</text>
+</svg>

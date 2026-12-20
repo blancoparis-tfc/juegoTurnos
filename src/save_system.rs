@@ -1,3 +1,4 @@
+use crate::battle_end_system::EstadoPartida;
 use crate::combat_system::Elevacion;
 use crate::combat_system::{Experiencia, PerfilCombate, RasgoCombate};
 use crate::game_systems::{
@@ -142,6 +143,7 @@ pub fn sistema_cargar_campana(
     mut eventos: MessageReader<EventoCargarCampana>,
     mut campana: ResMut<DatosCampana>,
     mut tesoreria: ResMut<TesoreriaJugador>,
+    mut estado_siguiente: ResMut<NextState<EstadoPartida>>,
 ) {
     for _ in eventos.read() {
         match fs::read_to_string(RUTA_GUARDADO) {
@@ -149,6 +151,10 @@ pub fn sistema_cargar_campana(
                 Ok(datos_leidos) => {
                     *campana = datos_leidos;
                     tesoreria.dinero = campana.oro_tesoreria;
+                    // Doc 027 (plan 089): el F9 del cartel de derrota devuelve la partida
+                    // al tablero — sin esto, cargar tras una derrota dejaría el estado en
+                    // `Derrota` (tablero congelado y cartel puesto en pantalla).
+                    estado_siguiente.set(EstadoPartida::EnCombate);
                     tracing::info!(
                         "📂 ¡Campaña cargada! Mapa: {}, Oro: {}, Veteranos listos: {}",
                         campana.nivel_mapa_actual,
@@ -394,14 +400,18 @@ mod tests {
     use super::*;
     use crate::save_system::andamiaje_disco::disco_aislado;
     use bevy::MinimalPlugins;
+    use bevy::state::app::StatesPlugin;
 
     // ---- Andamiaje ----
 
     /// App mínima de persistencia: recursos de campaña y tesorería + los dos
-    /// mensajes del correo. Sin ventana, audio ni render.
+    /// mensajes del correo. Sin ventana, audio ni render. La máquina de estados
+    /// viaja con `StatesPlugin` porque `sistema_cargar_campana` devuelve la
+    /// partida a `EnCombate` al restaurar (doc 027, plan 089).
     fn app_persistencia() -> App {
         let mut app = App::new();
-        app.add_plugins(MinimalPlugins)
+        app.add_plugins((MinimalPlugins, StatesPlugin))
+            .init_state::<EstadoPartida>()
             .init_resource::<DatosCampana>()
             .init_resource::<TesoreriaJugador>()
             .add_message::<EventoGuardarCampana>()

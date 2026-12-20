@@ -25,7 +25,7 @@ los 2 paneles llevan fondo opaco (el bloque 1 lo fija).
 # desde la raíz del repo
 cargo test ui_system::tests              # toda la batería
 cargo test ui_system::tests::nombre      # un test concreto
-cargo test                             # el crate entero (208 tests)
+cargo test                             # el crate entero (344 tests)
 ```
 
 ## El andamiaje: qué es y por qué existe

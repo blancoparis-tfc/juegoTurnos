@@ -1,0 +1,31 @@
+<svg viewBox="0 0 520 280" width="100%" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="520" height="280" rx="12" fill="#0f172a"/>
+  <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">limpiar_cartel_resultado despawnea el cartel al salir</text>
+  <text x="16" y="43" font-size="10" fill="#94a3b8">el par OnEnter/OnExit del doc 027 §3: el cartel se pinta al entrar y se limpia al salir de la transición</text>
+
+  <rect x="20" y="60" width="210" height="110" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="30" y="76" font-size="8" fill="#64748b" font-weight="bold">DENTRO DE VICTORIA</text>
+  <rect x="45" y="86" width="160" height="52" rx="8" fill="#0f2919" stroke="#f59e0b" stroke-width="1"/>
+  <text x="125" y="106" font-size="10" fill="#ffd940" text-anchor="middle" font-weight="bold">¡VICTORIA EN BATALLA!</text>
+  <text x="125" y="122" font-size="8" fill="#f8fafc" text-anchor="middle">Pulsa [ENTER] para continuar</text>
+  <text x="125" y="156" font-size="9" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">CartelFinBatalla: 1</text>
+
+  <line x1="234" y1="115" x2="262" y2="115" stroke="#4ade80" stroke-width="2"/>
+  <polygon points="266,115 259,111.5 259,118.5" fill="#4ade80"/>
+  <text x="250" y="106" font-size="7.5" fill="#4ade80" text-anchor="middle">NextState</text>
+  <text x="250" y="132" font-size="7.5" fill="#94a3b8" text-anchor="middle">EnCombate</text>
+
+  <rect x="270" y="60" width="230" height="110" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="280" y="76" font-size="8" fill="#64748b" font-weight="bold">DESPUÉS DE LA TRANSICIÓN</text>
+  <rect x="295" y="86" width="180" height="52" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="385" y="108" font-size="9" fill="#64748b" text-anchor="middle">(el cartel ya no está)</text>
+  <text x="385" y="122" font-size="8" fill="#64748b" text-anchor="middle">OnExit(Victoria) → despawn</text>
+  <text x="385" y="156" font-size="9" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">CartelFinBatalla: 0  ✓</text>
+
+  <rect x="20" y="186" width="480" height="60" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="202" font-size="8" fill="#64748b" font-weight="bold">LIMPIAR_CARTEL_RESULTADO (OnExit(Victoria) y OnExit(Derrota))</text>
+  <text x="30" y="220" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">for entidad in q_cartel.iter() { commands.entity(entidad).despawn(); }</text>
+  <text x="30" y="236" font-size="8" fill="#94a3b8">sin esto el cartel quedaría flotando sobre el tablero renovado tras el salto con ENTER</text>
+
+  <text x="16" y="264" font-size="8" fill="#64748b">test: limpiar_cartel_resultado_despawnea_el_cartel_al_salir · battle_end_system.rs (cartel) · 1 → 0 al salir</text>
+</svg>

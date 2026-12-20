@@ -2,7 +2,7 @@
 
 > Pasos de origen: 027 (condiciones y estados), 028 (reinicio de mapa), 022 (semilla por nivel), 029 (tienda en victoria)
 
-📝 Todo el bloque está diseñado sin implementar.
+✅ La máquina de estados y el fin de batalla (027) están implementados (`src/battle_end_system.rs`, plan 089): detección reactiva, victoria con +100 Oro y auto-guardado, derrota sin premio, cartel en OnEnter/OnExit y ENTER/F9. 📝 El ciclo de mapas (028) y la pantalla de Victoria con tienda (029) siguen diseñados sin implementar.
 
 ## 🏁 Máquina de estados de partida
 

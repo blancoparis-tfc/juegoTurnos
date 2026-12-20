@@ -28,7 +28,7 @@ PA de todas las unidades → máximo
 |---|---|---|
 | Victoria en batalla | **+100 Oro** | 027 |
 | Explorar el 100 % del mapa (bono único por mapa) | **+50 Oro** | 045 |
-| Guardado de campaña (F5/F9) ✅ · guardado automático de la victoria (027) 📝 | al ganar y con F5/F9 (`.ron`) | 015/027 |
+| Guardado de campaña (F5/F9) ✅ · guardado automático de la victoria (027) ✅ (`verificar_fin_batalla` emite `EventoGuardarCampana`, plan 089) | al ganar y con F5/F9 (`.ron`) | 015/027 |
 
 ![ingresos y gastos de la campaña](assets/05-economia/flujo-oro.svg)
 

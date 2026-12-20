@@ -34,6 +34,7 @@ BATERIAS = {
     "doc/tests/bateria-tests-ai-system.md": "ai_system",
     "doc/tests/bateria-tests-camera-system.md": "camera_system",
     "doc/tests/bateria-tests-vfx-system.md": "vfx_system",
+    "doc/tests/bateria-tests-battle-end-system.md": "battle_end_system",
 }
 CARPETA_FIGURAS = "doc/tests/bateria-tests"
 

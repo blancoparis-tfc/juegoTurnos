@@ -1,4 +1,5 @@
 mod ai_system;
+mod battle_end_system;
 mod camera_system;
 mod combat_system;
 mod environment_system;
@@ -12,6 +13,11 @@ mod ui_system; // el HUD táctico del doc 019 (plan 069)
 mod vfx_system; // los números flotantes del doc 025 (todavía sin registrar en el App)
 use crate::ai_system::TemporizadorIA;
 use crate::ai_system::procesar_turno_ia;
+use crate::battle_end_system::EstadoPartida;
+use crate::battle_end_system::limpiar_cartel_resultado;
+use crate::battle_end_system::mostrar_cartel_resultado;
+use crate::battle_end_system::procesar_siguiente_batalla;
+use crate::battle_end_system::verificar_fin_batalla;
 use crate::camera_system::mover_camara_teclado;
 use crate::camera_system::zoom_camara_raton;
 use crate::combat_system::EventoAtaque;
@@ -82,6 +88,7 @@ fn main() {
         .init_resource::<DatosCampana>()
         .init_resource::<HexagonHoverActual>()
         .init_resource::<TemporizadorIA>() // <-- Reloj de reflexión de la IA (doc 023, plan 079)
+        .init_state::<EstadoPartida>() // <-- Máquina de estados de la partida (doc 027, plan 089)
         .add_message::<EventoGuardarCampana>()
         .add_message::<EventoCargarCampana>()
         .add_message::<EventoAtaque>()
@@ -106,15 +113,19 @@ fn main() {
         // antes de que los sistemas reaccionen; el movimiento resuelve las órdenes
         // antes de que se resuelvan los combates; las bajas y la limpieza de la cola
         // van después del combate; los visuales se sincronizan al final del frame.
+        // Doc 027 (plan 089): el tablero solo vive en `EnCombate` — al terminar la
+        // batalla los seis sistemas de juego se congelan y el cartel de resultado
+        // toma la pantalla; `verificar_fin_batalla` observa las bajas y
+        // `procesar_siguiente_batalla` escucha ENTER solo bajo `Victoria`.
         .add_systems(
             Update,
             (
-                detectar_clic_tablero,
-                detectar_input_fin_turno,
-                gestionar_avance_turno,
-                sistema_movimiento_tactico,
+                detectar_clic_tablero.run_if(in_state(EstadoPartida::EnCombate)),
+                detectar_input_fin_turno.run_if(in_state(EstadoPartida::EnCombate)),
+                gestionar_avance_turno.run_if(in_state(EstadoPartida::EnCombate)),
+                sistema_movimiento_tactico.run_if(in_state(EstadoPartida::EnCombate)),
                 sistema_economia_ronda,
-                procesar_combate,
+                procesar_combate.run_if(in_state(EstadoPartida::EnCombate)),
                 limpiar_cola_iniciativa.after(procesar_combate),
                 gestionar_bajas.after(procesar_combate),
                 sincronizar_visuales_unidades.after(gestionar_bajas),
@@ -126,10 +137,16 @@ fn main() {
                 // (§2, Changed<Estadisticas>) la reescala y repinta cuando cambia la vida.
                 agregar_barras_vida_unidades,
                 actualizar_barras_vida,
+                verificar_fin_batalla,
+                procesar_siguiente_batalla.run_if(in_state(EstadoPartida::Victoria)),
             ),
         )
         // Persistencia, HUD, IA y cámara: sin dependencias entre ellos ni con el
         // núcleo; se agrupan separados para no superar el límite de 20 de la tupla.
+        // `detectar_input_guardado` y `sistema_cargar_campana` siguen vivos fuera de
+        // `EnCombate` a propósito: el F5/F9 (y el F9 del cartel de derrota, doc 027)
+        // tienen que responder también en Victoria/Derrota. La IA, en cambio, se
+        // congela con el resto del tablero.
         .add_systems(
             Update,
             (
@@ -137,7 +154,7 @@ fn main() {
                 sistema_guardar_campana,
                 sistema_cargar_campana,
                 actualizar_hud_tactico,
-                procesar_turno_ia,
+                procesar_turno_ia.run_if(in_state(EstadoPartida::EnCombate)),
                 mover_camara_teclado,
                 zoom_camara_raton,
             ),
@@ -154,6 +171,13 @@ fn main() {
         // La subida de nivel se resuelve en el mismo fotograma del golpe que dio la XP
         // (GDD 04); `.after` fija ese orden sin encadenar el `Update` entero (deuda 2).
         .add_systems(Update, procesar_subida_nivel.after(procesar_combate))
+        // Fin de batalla (doc 027, plan 089): al entrar en Victoria o Derrota se pinta
+        // el cartel de resultado; al salir se despawnea. El F9 del cartel de derrota
+        // devuelve el estado a `EnCombate` desde `sistema_cargar_campana`.
+        .add_systems(OnEnter(EstadoPartida::Victoria), mostrar_cartel_resultado)
+        .add_systems(OnEnter(EstadoPartida::Derrota), mostrar_cartel_resultado)
+        .add_systems(OnExit(EstadoPartida::Victoria), limpiar_cartel_resultado)
+        .add_systems(OnExit(EstadoPartida::Derrota), limpiar_cartel_resultado)
         .run();
 }
 
@@ -302,8 +326,10 @@ fn spawn_enemigo_con_ventaja(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::battle_end_system::CartelFinBatalla;
     use crate::save_system::andamiaje_disco::disco_aislado;
     use bevy::MinimalPlugins;
+    use bevy::state::app::StatesPlugin;
 
     /// App mínima de test: sin ventana, audio ni pipeline de render. `configurar_escena`
     /// solo necesita los dos recursos de assets; los de juego (`TesoreriaJugador`,
@@ -413,6 +439,21 @@ mod tests {
             contador.cantidad += 1;
             contador.ultimo_nivel = evento.nuevo_nivel;
         }
+    }
+
+    /// Espía de guardados de campaña: cuenta los `EventoGuardarCampana` que emite
+    /// `verificar_fin_batalla` al ganar (doc 027) — mismo patrón que los contadores
+    /// de arriba y de la batería de `save_system`.
+    #[derive(Resource, Default)]
+    struct GuardadosCampanaDetectados {
+        cantidad: usize,
+    }
+
+    fn contador_guardados_campana(
+        mut eventos: MessageReader<EventoGuardarCampana>,
+        mut contador: ResMut<GuardadosCampanaDetectados>,
+    ) {
+        contador.cantidad += eventos.read().count();
     }
 
     /// App de la **escena real** + la cadena de combate registrada en `main.rs`:
@@ -788,6 +829,92 @@ mod tests {
         assert_eq!(
             xp.xp_actual, 70,
             "+50 XP del last-hit sobre los +10 de los dos golpes previos"
+        );
+    }
+
+    /// End-to-end de victoria (doc 027, plan 089): sobre la escena real los tres
+    /// golpes rematan al enemigo del doc 010 (misma cuenta de daño que
+    /// `el_enemigo_de_la_escena_muere_en_tres_golpes`) y la cadena de fin de
+    /// batalla hace el resto: `verificar_fin_batalla` ve la baja por
+    /// `RemovedComponents<Unidad>`, paga +100 de oro sobre los 50 iniciales de la
+    /// campaña nueva, avanza el mapa de nivel 1 a 2, emite un único
+    /// `EventoGuardarCampana` y la transición a `Victoria` pinta el cartel de
+    /// resultado (`OnEnter`).
+    #[test]
+    fn la_victoria_sobre_la_escena_real_paga_y_pinta_el_cartel() {
+        let mut app = app_escena_con_combate();
+        let _disco = disco_aislado();
+        cadena_startup(&mut app);
+
+        // Cableado de fin de batalla (doc 027 §2-§3): máquina de estados +
+        // resolución + cartel + espía de guardados. La campaña arranca en el mapa 1
+        // (en producción lo pone el archivo guardado o el despliegue base).
+        app.add_plugins(StatesPlugin)
+            .init_state::<EstadoPartida>()
+            .insert_resource(DatosCampana {
+                nivel_mapa_actual: 1,
+                ..default()
+            })
+            .add_message::<EventoGuardarCampana>()
+            .init_resource::<GuardadosCampanaDetectados>()
+            .add_systems(
+                Update,
+                (
+                    verificar_fin_batalla,
+                    contador_guardados_campana.after(verificar_fin_batalla),
+                ),
+            )
+            .add_systems(OnEnter(EstadoPartida::Victoria), mostrar_cartel_resultado)
+            .add_systems(OnExit(EstadoPartida::Victoria), limpiar_cartel_resultado);
+        app.update();
+
+        let heroe = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 1));
+        let enemigo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
+
+        // Tres golpes (21 + 21 + mortal): el enemigo muere y `gestionar_bajas`
+        // lo despawnea vía Commands.
+        for _ in 0..3 {
+            app.insert_resource(GolpePendiente {
+                atacante: heroe,
+                defensor: enemigo,
+            });
+            app.update();
+        }
+
+        // La baja la ve `verificar_fin_batalla` en el fotograma siguiente (el despawn
+        // viaja por Commands) y la transición a `Victoria` se aplica al posterior
+        // (Bevy 0.20: el `StateTransition` corre después de PreUpdate).
+        app.update();
+        app.update();
+
+        assert_eq!(
+            *app.world().resource::<State<EstadoPartida>>().get(),
+            EstadoPartida::Victoria,
+            "aniquilar al enemigo declara la victoria"
+        );
+        assert_eq!(
+            app.world().resource::<TesoreriaJugador>().dinero,
+            150,
+            "los 50 de oro inicial de la campaña nueva + la recompensa de +100"
+        );
+        assert_eq!(
+            app.world().resource::<DatosCampana>().nivel_mapa_actual,
+            2,
+            "la campaña avanza del mapa 1 al 2"
+        );
+        assert_eq!(
+            app.world().resource::<GuardadosCampanaDetectados>().cantidad,
+            1,
+            "la victoria dispara exactamente un guardado automático"
+        );
+        assert_eq!(
+            app
+                .world_mut()
+                .query::<&CartelFinBatalla>()
+                .iter(app.world())
+                .count(),
+            1,
+            "el cartel de resultado se pinta al entrar en Victoria"
         );
     }
 

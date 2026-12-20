@@ -1,0 +1,35 @@
+<svg viewBox="0 0 520 300" width="100%" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="520" height="300" rx="12" fill="#0f172a"/>
+  <text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">ENTER en Victoria vuelve a EnCombate</text>
+  <text x="16" y="43" font-size="10" fill="#94a3b8">procesar_siguiente_batalla (Update, run_if(Victoria)): la puerta §4 del doc 027</text>
+
+  <rect x="20" y="60" width="130" height="64" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+  <text x="85" y="80" font-size="9" fill="#f59e0b" text-anchor="middle" font-weight="bold">Victoria</text>
+  <text x="85" y="94" font-size="8" fill="#94a3b8" text-anchor="middle">cartel pintado</text>
+  <text x="85" y="110" font-size="8" fill="#94a3b8" text-anchor="middle">+100 oro ya pagado</text>
+  <line x1="154" y1="92" x2="182" y2="92" stroke="#38bdf8" stroke-width="2"/>
+  <polygon points="186,92 179,88.5 179,95.5" fill="#38bdf8"/>
+  <text x="170" y="84" font-size="8" fill="#38bdf8" text-anchor="middle">ENTER</text>
+
+  <rect x="190" y="60" width="150" height="64" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="265" y="78" font-size="8.5" fill="#38bdf8" text-anchor="middle" font-weight="bold">procesar_siguiente_batalla</text>
+  <text x="265" y="94" font-size="8" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">run_if(Victoria) ✓</text>
+  <text x="265" y="110" font-size="8" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">tecla.just_pressed(Enter)</text>
+  <line x1="344" y1="92" x2="372" y2="92" stroke="#4ade80" stroke-width="2"/>
+  <polygon points="376,92 369,88.5 369,95.5" fill="#4ade80"/>
+  <text x="360" y="84" font-size="7.5" fill="#4ade80" text-anchor="middle">NextState</text>
+
+  <rect x="380" y="60" width="120" height="64" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+  <text x="440" y="80" font-size="9" fill="#38bdf8" text-anchor="middle" font-weight="bold">EnCombate</text>
+  <text x="440" y="94" font-size="8" fill="#94a3b8" text-anchor="middle">tablero de nuevo</text>
+  <text x="440" y="110" font-size="8" fill="#94a3b8" text-anchor="middle">cartel limpiado</text>
+
+  <rect x="20" y="140" width="480" height="86" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="30" y="156" font-size="8" fill="#64748b" font-weight="bold">CRONOLOGÍA DEL TEST (dos updates)</text>
+  <text x="30" y="174" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">update 1: procesar_siguiente_batalla escribe NextState(EnCombate) (aún no se aplica)</text>
+  <text x="30" y="190" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">update 2: StateTransition corre → OnExit(Victoria) → limpiar_cartel_resultado</text>
+  <text x="30" y="206" font-size="9" fill="#94a3b8">afirmaciones: estado_actual == EnCombate · el cartel ha desaparecido con la transición</text>
+  <text x="30" y="220" font-size="8" fill="#f59e0b">nota: el respawn PROCEDURAL del tablero al desplegar es territorio del doc 028 (fuera de alcance del 027)</text>
+
+  <text x="16" y="252" font-size="8" fill="#64748b">test: enter_en_victoria_vuelve_a_en_combate · battle_end_system.rs (transición) · ENTER → EnCombate</text>
+</svg>

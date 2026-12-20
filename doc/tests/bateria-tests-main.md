@@ -1,6 +1,6 @@
 # Batería de tests de `main.rs` (arranque)
 
-> **Estado: ✅ implementada — 13 tests** en `main::tests` (de 276 totales del crate). Cubren la
+> **Estado: ✅ implementada — 14 tests** en `main::tests` (de 344 totales del crate). Cubren la
 > cadena real de `Startup` (`configurar_escena → dibujar_tablero_inicial →
 > desplegar_desde_reserva → calcular_linea_de_tiempo`): la cámara y el enemigo de prueba del doc
 > 010 que spawna `configurar_escena`, **la escuadra de la reserva** (héroe + arquero) que despliega
@@ -12,7 +12,9 @@
 > (`procesar_combate` + `gestionar_bajas`, plan 047; índice, orden superviviente y sin cierre de
 > ronda, plan 050), **la muerte de la unidad activa** pasa el turno al enemigo (plan 050) y el
 > **last-hit sube de nivel en el mismo fotograma** (`procesar_subida_nivel.after(procesar_combate)`,
-> plan 067 / GDD 04).
+> plan 067 / GDD 04) y el **end-to-end de victoria** del doc 027 (plan 089): los tres golpes matan
+> al enemigo de la escena y la cadena de fin de batalla paga +100 de oro, avanza la campaña y pinta
+> el cartel.
 
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con
 > [`verificar-1a1.py`](verificar-1a1.py)).
@@ -29,7 +31,7 @@ enemigo), sino **la reserva de campaña** que materializa `desplegar_desde_reser
 ```bash
 # desde la raíz del repo
 cargo test --bin hex_tactics            # solo la batería de main.rs
-cargo test                             # el crate entero (276 tests)
+cargo test                             # el crate entero (344 tests)
 ```
 
 ## El andamiaje: qué es y por qué existe
@@ -48,6 +50,7 @@ Los tests montan un `App` aislado con `MinimalPlugins` (regla del repo: **nunca
 | `app_escena_con_combate()` | `app_escena()` + `add_message` de `EventoAtaque`, `EventoUnidadEliminada`, `EventoFinRondaGlobal` y `EventoSubidaNivel` + `init_resource` de los dos espías + cadena `Update` `gatillo_golpe → procesar_combate → procesar_subida_nivel → limpiar_cola_iniciativa → gestionar_bajas → contador_fins_de_ronda → contador_subidas` | Permite golpear **las unidades reales de la escena**: es la primera vez que la cadena de combate se ejercita sobre lo que produce la cadena de `Startup`, no sobre un andamiaje propio. Desde el plan 067 espeja también el `.after(procesar_combate)` de la subida de nivel en producción: la XP del golpe se procesa **en el mismo fotograma** (GDD 04). |
 | `FinsDeRondaDetectados` + `contador_fins_de_ronda` | Recurso contador (`cantidad`) + sistema espía al final de la cadena: acumula los `EventoFinRondaGlobal` de la corrida | Mismo patrón que el `FinsDeRondaDetectados` del Bloque 7 de `game_systems`: permite afirmar que la purga de la cola **no** cierra ronda cuando la víctima no era la última (doc 011 §3). Los ve en el mismo fotograma (cursor por sistema de `MessageReader`). |
 | `NivelesDetectados` + `contador_subidas` | Recurso contador (`cantidad` + `ultimo_nivel`) + sistema espía tras la purga: acumula los `EventoSubidaNivel` de la corrida | Mismo patrón que `SubidasDetectadas` en la [batería de combate](bateria-tests-combat-system.md) (bloque 7): afirma «un evento por nivel» sin acoplarse a quien emite. |
+| `GuardadosCampanaDetectados` + `contador_guardados_campana` (plan 089) | Recurso contador (`cantidad`) + sistema espía detrás de `verificar_fin_batalla`: acumula los `EventoGuardarCampana` de la corrida | Afirma «la victoria dispara **exactamente un** guardado automático» (doc 027 §2) sobre la escena real; mismo patrón de espía que los dos de arriba y el `GuardadosDetectados` de la batería de `save_system`. |
 | `LanzarEscenario` + `sistema_lanzar_escenario` (plan 080) | Recurso con el escenario elegido + sistema **one-shot** que llama a `spawn_unidades_del_escenario` y se elimina a sí mismo | Permite probar las dos ramas del flag sin tocar el `const` de producción: el escenario se instancia una sola vez por corrida. El mismo plan añade `spawn_unitaria(app, velocidad)`, que crea las unidades sintéticas (héroe/soldado) del test de iniciativa. |
 
 El orden de los sistemas se fija con `.chain()` en `cadena_startup`: los `Commands` se aplican
@@ -56,7 +59,7 @@ entre sistemas con dependencia directa), así que `desplegar_desde_reserva` ve e
 `calcular_linea_de_tiempo` ya ve a las unidades spawnadas. En el juego real ese orden lo garantiza
 la cadena de `Startup` en `main.rs`.
 
-## Los 13 tests
+## Los 14 tests
 
 | Test | Qué comprueba | Por qué importa | Figura |
 |---|---|---|---|
@@ -69,6 +72,7 @@ la cadena de `Startup` en `main.rs`.
 | `el_enemigo_de_la_escena_muere_en_tres_golpes` | **Integración end-to-end**: la cadena real `gatillo_golpe → procesar_combate → limpiar_cola_iniciativa → gestionar_bajas` sobre las unidades de la escena — golpe 1 deja al enemigo en 29 HP (+10 XP al héroe), golpe 2 en 8 HP, golpe 3 lo mata: sale de la cola de iniciativa (purga del doc 011), despawn y 70 XP | Regresión de **raíz** del bug del doc 010: la guarda comprueba que el componente *existe*, este test comprueba que el daño **fluza**. Fija los números sobre el mapa procedural de campaña (plan 078): el héroe nace en Llanura `(0,1)` y el enemigo defiende desde Bosque `(1,0)` (+5), así cada golpe vale round(25 × 1.25) − 10 = **21** (+25 % de rasgo Infantería Ligera vs Distancia, sin bono de altura) — muerte en **3** clics y cola sin la víctima (doc 011). Fija el contrato completo de la purga (plan 050): `indice_actual == 0`, orden `[héroe, soldado]` y 0 cierres de ronda. | [main-el_enemigo_de_la_escena_muere_en_tres_golpes.svg](bateria-tests/main-el_enemigo_de_la_escena_muere_en_tres_golpes.svg) |
 | `el_heroe_activo_muere_y_el_turno_pasa_al_enemigo` | **Integración**: el enemigo abate al héroe **activo** (vida puesta a 1; daño real `18 − 10 = 8` — sin ventaja de rasgo, Distancia no vence a Infantería, y sin bono de terreno: el héroe nace en **Llanura** en el mapa procedural) → despawn de la ficha azul, cola `[enemigo, soldado]`, `indice_actual == 0` apuntando al enemigo, 0 cierres de ronda y +50 XP de last-hit al enemigo | Fija la rama de `limpiar_cola_iniciativa` que ningún test tocaba: víctima == activa y **no** última → **ninguna** rama de reajuste dispara y el turno pasa implícitamente al siguiente de la cola (doc 011 §3). Con el mapa procedural (plan 078) el héroe nace en la llanura `(0,1)`, sin +8 de defensa por terreno: el golpe vale 8 y la herida previa se pone a 1 HP para que siga siendo letal. A nivel unitario esa rama sigue sin test en el Bloque 7 de `game_systems`, así que esta batería es quien la fija. | [main-el_heroe_activo_muere_y_el_turno_pasa_al_enemigo.svg](bateria-tests/main-el_heroe_activo_muere_y_el_turno_pasa_al_enemigo.svg) |
 | `el_last_hit_subde_nivel_en_el_mismo_frame` | **Integración de la subida de nivel** (plan 067 / GDD 04): héroe con XP pre-fijada a 90 → golpe 1 (+10 = 100) **sube a nivel 1 en el mismo fotograma** (bonos de héroe +15/+4/+2, curación topada en 115/115, un `EventoSubidaNivel`); golpe 2 con las stats post-subida (26 de daño) deja al enemigo en 3 HP y el golpe 3 lo mata (+50 XP → 60, sin segundo nivel) con su purga de cola y despawn | Fija el contrato «mismo fotograma del golpe mortal» que exige el GDD 04: en producción el orden lo garantiza `procesar_subida_nivel.after(procesar_combate)` y la cadena espejada del test. Sin el orden explícito la subida podría llegar un frame tarde (deuda 2 del mapa). Los números unitarios de la subida (ramas héroe/regular, bucle multi-nivel, tope, puertas del query) viven en el [bloque 7 de la batería de combate](bateria-tests-combat-system.md); este test aporta la cadena real sobre las unidades de la escena. | [main-el_last_hit_subde_nivel_en_el_mismo_frame.svg](bateria-tests/main-el_last_hit_subde_nivel_en_el_mismo_frame.svg) |
+| `la_victoria_sobre_la_escena_real_paga_y_pinta_el_cartel` | **End-to-end de victoria** (doc 027, plan 089): sobre la escena real, los tres golpes rematan al enemigo (misma cuenta: 21 + 21 + mortal) y la cadena de fin de batalla hace el resto — `verificar_fin_batalla` ve la baja por `RemovedComponents<Unidad>`, paga **+100** de oro sobre los 50 iniciales de la campaña nueva (**150**), avanza el mapa de 1 a 2, emite **un** `EventoGuardarCampana` y la transición a `Victoria` pinta el cartel (`OnEnter`) | Única batería que ejercita el fin de batalla **sobre las unidades y la escena reales** (el módulo `battle_end_system` lo prueba con fichas sintéticas): fija el cableado de producción —máquina de estados + resolución + cartel— contra el mapa procedural de campaña. La congelación del tablero y el F9 de la derrota viven en sus baterías ([battle_end_system](bateria-tests-battle-end-system.md) y [save_system](bateria-tests-save-system.md)). | [main-la_victoria_sobre_la_escena_real_paga_y_pinta_el_cartel.svg](bateria-tests/main-la_victoria_sobre_la_escena_real_paga_y_pinta_el_cartel.svg) |
 | `el_enemigo_tiene_sus_estadisticas` | El enemigo de `(1,0)`: vida 50/50, velocidad 12, PA 2/2, `PerfilCombate { 18, 5, [Distancia], bando: false }`, `Elevacion::Llanura` y `Transform` sobre el píxel de `(1,0)` con Z=10 | Fija los números de diseño del único enemigo de la escena (el resto de la batería cubre héroe y soldado). Sin este test, cambiar su vida o su bando altersaría la promesa del doc 010 («dos clics») sin que ningún test lo note. | [main-el_enemigo_tiene_sus_estadisticas.svg](bateria-tests/main-el_enemigo_tiene_sus_estadisticas.svg) |
 | `el_capitan_con_ventaja_lleva_su_perfil` | El despachador con `IaConVentaja` spawnea al «capitán emboscado» en `(1,0)`: 65/65 HP, velocidad 16, PA 2/2, `PerfilCombate { 20, 7, 1, [Cabelleria], bando: false }`, `Elevacion::Montana` y `Transform` Z=10 con `Experiencia` | Fija el perfil de ventaja del plan 080 en sus cuatro ejes táctiles (iniciativa, triángulo de rasgos, altura y estadísticas): sin este test, cambiar cualquiera de ellos no lo nota nadie. | [main-el_capitan_con_ventaja_lleva_su_perfil.svg](bateria-tests/main-el_capitan_con_ventaja_lleva_su_perfil.svg) |
 | `el_escenario_actual_sigue_generando_al_enemigo_de_always` | `ESCENARIO_INICIAL == Actual` y el despachador con `Actual` conserva al enemigo del doc 010: 50/50, velocidad 12, 18/5 `[Distancia]`, `Llanura` | Guarda la otra cara del flag: conmutar el escenario no puede cambiar en silencio la escena de siempre ni la promesa del doc 010; es el ancla de la rama vieja del despachador. | [main-el_escenario_actual_sigue_generando_al_enemigo_de_always.svg](bateria-tests/main-el_escenario_actual_sigue_generando_al_enemigo_de_always.svg) |
@@ -110,6 +114,10 @@ la cadena de `Startup` en `main.rs`.
 
 *`el_last_hit_subde_nivel_en_el_mismo_frame`: con 90 XP pre-fijadas, el golpe 1 (+10) cierra el umbral 100 y el héroe sube **en el mismo fotograma** — nivel 1, xp 0, vida 115/115, dano 29, defensa 12 y un `EventoSubidaNivel`; el golpe 2 con stats post-subida (26) deja al enemigo en 3 HP y el golpe 3 lo mata (+50 XP → 60, sin segundo nivel) con su purga de cola y despawn.*
 
+![la_victoria_sobre_la_escena_real_paga_y_pinta_el_cartel](bateria-tests/main-la_victoria_sobre_la_escena_real_paga_y_pinta_el_cartel.svg)
+
+*`la_victoria_sobre_la_escena_real_paga_y_pinta_el_cartel`: los tres golpes matan al enemigo de la escena → `verificar_fin_batalla` paga +100 de oro (150 sobre los 50 del despliegue base), avanza la campaña al mapa 2, emite un único `EventoGuardarCampana` y el `OnEnter(Victoria)` pinta el cartel de resultado.*
+
 ![el_enemigo_tiene_sus_estadisticas](bateria-tests/main-el_enemigo_tiene_sus_estadisticas.svg)
 
 *`el_enemigo_tiene_sus_estadisticas`: la ficha roja de `(1,0)` nace con 50/50 HP, velocidad 12, PA 2/2, perfil de Distancia 18/5 sin bando jugador, llanura y `Transform` con Z=10.*
@@ -150,6 +158,12 @@ la cadena de `Startup` en `main.rs`.
   `app_escena_con_combate()`.
 - **Aserciones por estado, no por logs**: `configurar_escena` no traza; los tests comprueban
   componentes y recursos directamente.
+- **La máquina de estados se monta a mano en el end-to-end de victoria** (plan 089):
+  `la_victoria_sobre_la_escena_real_paga_y_pinta_el_cartel` añade `StatesPlugin` +
+  `init_state::<EstadoPartida>()` + `verificar_fin_batalla` + los `OnEnter/OnExit(Victoria)` del
+  cartel —el cableado de producción— porque `app_escena()` no registra sistemas de fin de batalla.
+  El resto de tests de la batería no necesitan `init_state`: no registran sistemas congelados por
+  `run_if(EnCombate)`.
 
 ## Qué NO cubre todavía
 
@@ -159,6 +173,9 @@ la cadena de `Startup` en `main.rs`.
   [`save_system`](bateria-tests-save-system.md) (bloque 4 del despliegue: escuadra base, carga del
   `.ron`, fatiga, desbaje y archivo corrupto). Lo que aporta esta batería es que la cadena completa
   arranque junta y sobre ella se apoyan la iniciativa y el combate end-to-end.
+- **El respawn procedural tras la victoria**: `procesar_siguiente_batalla` devuelve a `EnCombate`
+  pero **no regenera el tablero** —el respawn procedural del mapa al desplegar es territorio del
+  [doc 028](../Parte2-motor-ia/) (fuera de alcance del 027; nota apuntada en el plan 089).
 - **La ventana real y el `LogPlugin`**: los tests son headless (`MinimalPlugins`); la
   configuración de trazas de `main.rs` (nivel INFO, filtro del crate) se verifica a mano con
   `cargo run`.
@@ -185,5 +202,6 @@ la cadena de `Startup` en `main.rs`.
 - Paso implementado: [001 — Configuración y ventana](../Parte1-Esqueleto/001-guia-configuracion.md) (arranque de la app) y el esqueleto ECS del [003](../Parte1-Esqueleto/003-Arquitectura-ecs.md).
 - Sistemas hermanos de la cadena de `Startup`: [batería de `render_system`](bateria-tests-render-system.md) (`dibujar_tablero_inicial`) y [batería de `game_systems`](bateria-tests-game-systems.md) (`calcular_linea_de_tiempo`, Bloque 1).
 - Purga de cola (`limpiar_cola_iniciativa`, doc 011): sus 5 casos unitarios están en el [Bloque 7 de `game_systems`](bateria-tests-game-systems.md); esta batería aporta los end-to-end sobre la escena real (planes 049 y 050).
+- Fin de batalla (doc 027, plan 089): la resolución, el cartel y la congelación viven en la [batería de `battle_end_system`](bateria-tests-battle-end-system.md) con fichas sintéticas; esta batería aporta el **end-to-end sobre la escena real** (`la_victoria_sobre_la_escena_real_paga_y_pinta_el_cartel`). El F9 de la derrota se verifica en la [batería de `save_system`](bateria-tests-save-system.md).
 - Ciclo día/noche (`actualizar_entorno_ronda`, doc 014): **registrado en la cadena `Update` de `main.rs` desde el plan 062** (deuda del 059 pagada; no requiere test aquí — el sistema tiene batería propia). Sus tests unitarios viven en la [batería de `environment_system`](bateria-tests-environment-system.md) (bloque 5) y su cara visual en el bloque 4.d de la batería de `render_system`.
 - Mapa de quién registra qué: [`doc/arquitectura/readme.md`](../arquitectura/readme.md).
