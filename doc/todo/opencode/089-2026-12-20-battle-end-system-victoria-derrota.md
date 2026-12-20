@@ -1,6 +1,6 @@
 # Plan 089 - Tests de `battle_end_system` (doc 027 victoria/derrota) + sync de documentación
 
-> Fecha: 2026-12-20 · Estado: **cerrado** (pendiente solo el push, que exige confirmación del humano) · Spec: [doc 027 — Condiciones de victoria y derrota](../../Parte2-motor-ia/027-CONDICIONES-DE-VICTORIA-Y-DERROTA.md)
+> Fecha: 2026-12-20 · Estado: **cerrado y pusheado** · Spec: [doc 027 — Condiciones de victoria y derrota](../../Parte2-motor-ia/027-CONDICIONES-DE-VICTORIA-Y-DERROTA.md)
 > Origen: WIP del humano en `src/battle_end_system.rs` (untracked) + una línea en `src/main.rs`
 > (`mod battle_end_system;`) que implementa la §1 del doc 027 (máquina de estados
 > `EstadoPartida`, resolución reactiva con `RemovedComponents<Unidad>`, cartel UI y salto con
@@ -149,4 +149,4 @@
       `battle-end-enter_en_victoria_vuelve_a_en_combate` OK tras el cambio «territorio»). — 2026-12-20
 - [x] Commit corto en imperativo (código + docs + plan en el mismo commit, regla de AGENTS.md). — 2026-12-20
 - [x] Firmar este plan con fecha al cerrar la sesión (`— 2026-12-20`). — 2026-12-20
-- [ ] Push a `origin/main` (confirmar con el humano antes).
+- [x] Push a `origin/main` (confirmado por el humano el 2026-12-20). — 2026-12-20
