@@ -1,6 +1,6 @@
 # Plan 097 - concepto `habilidades-especiales` (doc 031): diseño, ejemplo y SVGs, con estado honesto de la WIP
 
-> Fecha: 2026-12-21 · Estado: **en curso** · Origen: petición del humano («Puedes crear la
+> Fecha: 2026-12-21 · Estado: **completo** (push `07c2f7d..4ca35a5` hecho y firmado) · Origen: petición del humano («Puedes crear la
 > documentación respecto a la habilidad especial, con ejemplos y los diagramas SVG necesarios»).
 
 ## Contexto verificado (2026-12-21, sobre HEAD `07c2f7d`)
@@ -52,5 +52,7 @@
 - [x] Verificación: XML + `viewBox`, `medir-svg.py` en verde, revisión visual en navegador, rutas
       `![]()` resueltas. — 2026-12-21 (3 SVGs XML+viewBox OK y medir-svg 3/3; 3 imágenes y 20
       enlaces del md resueltos; dos capturas visuales, sin recortes ni tofu tras el fix del emoji).
-- [ ] Commit corto en imperativo (docs + plan en el mismo commit); push solo con confirmación.
-- [ ] Firmar este plan (`— 2026-12-21`).
+- [x] Commit corto en imperativo (docs + plan en el mismo commit); push solo con confirmación.
+      — 2026-12-21 (`4ca35a5`; paths explícitos, la WIP de `src/` quedó intacta).
+- [x] Firmar este plan (`— 2026-12-21`).
+      - 2026-12-21 (push `07c2f7d..4ca35a5` confirmado por el humano)
