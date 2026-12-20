@@ -44,6 +44,7 @@ Y una convención de schedule que el repo hace cumplir (ver `AGENTS.md` y la lis
 | Página | Trata | Cuándo leerla |
 |---|---|---|
 | [cola-de-iniciativa.md](cola-de-iniciativa.md) | la cola como recurso que guarda *referencias* a entidades: por qué el `despawn` no borra entradas, qué es un «turno fantasma», de dónde sale el *index out of bounds* y por qué `limpiar_cola_iniciativa` (011) es obligatorio | cuando implementes muertes a mitad de ronda o leas el 011 |
+| [unidad-activa.md](unidad-activa.md) | el rol de «activa» como **posición que la cola señala**, no componente: quiénes lo leen (movimiento, IA, anillos, panel), cómo rota (Espacio/IA → avance → cierre de ronda) y su presupuesto de 2 PA | cuando necesites saber quién actúa o toques un consumidor de `indice_actual` |
 | [economia-de-ronda.md](economia-de-ronda.md) | el cobro de cada ronda como **evento** (`EventoFinRondaGlobal`): los cinco pasos del sistema, por qué no corre por frame, y por qué la bancarrota de hoy es un recorte sin hambruna | cuando toques `sistema_economia_ronda`, la tesorería o leas el GDD 05 |
 
 ## Relacionado
@@ -52,3 +53,4 @@ Y una convención de schedule que el repo hace cumplir (ver `AGENTS.md` y la lis
 - Pasos de origen: [003](../../Parte1-Esqueleto/003-Arquitectura-ecs.md) (componentes, `ColaIniciativa`, línea de tiempo), [009](../../Parte1-Esqueleto/009-Fin-de-turnos-y-ciclo-de-rondas.md) (eventos y ciclo), [011](../../Parte1-Esqueleto/011-limpieza-cola-iniciativa.md) (purga por muertes); la IA consume el mismo ciclo en `023-INTELIGENCIA-ARTIFICIAL-BÁSICA(IA)-enemigo` (Parte 2).
 - Pruebas que sujetan la teoría: `linea_de_tiempo_ordena_por_velocidad_descendente` y las de avance/economía en `src/game_systems.rs` (módulo `tests`).
 - Cómo se propaga una orden de ataque durante un turno: [cadena-de-mensajes.md](../sistema_combate/cadena-de-mensajes.md).
+- Quién actúa ahora (el rol activo, sus consumidores y su presupuesto): [unidad-activa.md](unidad-activa.md).

@@ -62,6 +62,7 @@ Y un segundo ejemplo, la purga sobre la misma cola: si muere el Orco (posición 
 
 - Reglas y cifras canónicas: [GDD 02 — Sistema de turnos](../../gdd/02-turnos.md), con los diagramas `assets/02-turnos/cola-iniciativa.svg` y `limpieza-cola.svg` (esta página no los duplica: explica el «por qué» detrás).
 - El ciclo del que la cola es el reloj: [readme de esta carpeta](readme.md).
+- El rol activo en sí (quién lo lee, cómo rota, presupuesto de PA): [unidad-activa.md](unidad-activa.md).
 - Quién emite `EventoUnidadEliminada` y cómo viaja: [cadena-de-mensajes.md](../sistema_combate/cadena-de-mensajes.md).
 - Por qué los efectos estructurales (spawns/despawns) no son inmediatos y la purga debe leerlos *después*: [comandos-diferidos.md](../ecs/comandos-diferidos.md).
 - Pasos: [003](../../Parte1-Esqueleto/003-Arquitectura-ecs.md) (la cola nace), [009](../../Parte1-Esqueleto/009-Fin-de-turnos-y-ciclo-de-rondas.md) (avance de índice), [011](../../Parte1-Esqueleto/011-limpieza-cola-iniciativa.md) (purga), 023 (la IA consume el mismo reloj).

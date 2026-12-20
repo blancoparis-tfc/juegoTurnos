@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 220" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="560" height="220" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">El presupuesto del rol: 2 PA (GDD 02) y sus tres usos</text>
+
+  <defs>
+    <marker id="frr3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#94a3b8"/></marker>
+  </defs>
+
+  <!-- PA central -->
+  <g stroke="#38bdf8" stroke-width="1.5" fill="#1e293b">
+    <rect x="24" y="60" width="110" height="60" rx="8"/>
+  </g>
+  <text x="79" y="88" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="bold">PA 2/2</text>
+  <text x="79" y="104" text-anchor="middle" fill="#94a3b8" font-size="7.5">por ronda</text>
+
+  <line x1="134" y1="74" x2="176" y2="74" stroke="#94a3b8" stroke-width="1" marker-end="url(#frr3)"/>
+  <line x1="134" y1="90" x2="176" y2="126" stroke="#94a3b8" stroke-width="1" marker-end="url(#frr3)"/>
+  <line x1="134" y1="106" x2="176" y2="178" stroke="#94a3b8" stroke-width="1" marker-end="url(#frr3)"/>
+
+  <!-- usos -->
+  <g stroke="#334155" fill="#1e293b">
+    <rect x="180" y="52" width="170" height="44" rx="6"/>
+    <rect x="180" y="104" width="170" height="44" rx="6"/>
+    <rect x="180" y="156" width="170" height="44" rx="6"/>
+  </g>
+  <text x="190" y="68" fill="#f8fafc" font-size="8">Mover (casilla vacía)</text>
+  <text x="190" y="80" fill="#94a3b8" font-size="7">paga el coste A* — 1 PA/llanura</text>
+  <text x="190" y="91" fill="#64748b" font-size="7">test :1032: salto de 2 = 2 PA</text>
+  <text x="190" y="120" fill="#f8fafc" font-size="8">Atacar (enemigo en destino)</text>
+  <text x="190" y="132" fill="#94a3b8" font-size="7">1 PA (:234-238) dentro del</text>
+  <text x="190" y="143" fill="#64748b" font-size="7">rango efectivo (:223-231)</text>
+  <text x="190" y="172" fill="#f8fafc" font-size="8">Guardar PA: Espacio</text>
+  <text x="190" y="184" fill="#94a3b8" font-size="7">termina el turno sin</text>
+  <text x="190" y="195" fill="#64748b" font-size="7">gastar los que quedan</text>
+
+  <!-- nota de no-castes -->
+  <g stroke="#334155" fill="#1e293b">
+    <rect x="370" y="52" width="166" height="148" rx="6"/>
+  </g>
+  <text x="380" y="68" fill="#4ade80" font-size="7.5">No-castes y apagones:</text>
+  <g fill="#94a3b8">
+    <text x="380" y="84" font-size="7">aliada en destino (caso C):</text>
+    <text x="380" y="96" font-size="7">no se mueve ni gasta.</text>
+    <text x="380" y="112" font-size="7">fuera de rango/visión:</text>
+    <text x="380" y="124" font-size="7">corta con continue.</text>
+  </g>
+  <g fill="#64748b">
+    <text x="380" y="144" font-size="7">con 0 PA los anillos cian</text>
+    <text x="380" y="156" font-size="7">se apagan (GDD 09).</text>
+  </g>
+  <g fill="#f59e0b">
+    <text x="380" y="172" font-size="7">H (031) aún no cableada:</text>
+    <text x="380" y="184" font-size="7">diseño ≥2 PA (GDD 03:85).</text>
+  </g>
+
+  <text x="14" y="208" fill="#64748b" font-size="7.5">El rol no se pierde al gastar PA: la unidad sigue activa hasta su fin de turno.</text>
+</svg>
