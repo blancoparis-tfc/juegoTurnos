@@ -1,6 +1,6 @@
 # Plan 091 - Refotografía del TDD (2026-12-20, planes 064–090) + auditoría de discrepancias con el GDD
 
-> Fecha: 2026-12-20 · Estado: **cerrado** (push a `origin/main` pendiente de confirmación del humano) · Origen: petición del humano tras cerrar el plan 090
+> Fecha: 2026-12-20 · Estado: **cerrado** (push a `origin/main` hecho) · Origen: petición del humano tras cerrar el plan 090
 > («actualizar la documentación tdd y comprueba si hay discrepancias con gdd»). Alcance decidido
 > con el humano: **sync de lo existente** — readme + páginas 01–05 + redibujo de
 > `mapa-modulos.svg` y `bucle-sesion.svg`; **sin** páginas TDD nuevas (los 8 módulos sin página
@@ -120,5 +120,6 @@ quedan apuntadas aquí para una sesión futura.
 ## Fase 6 — Cierre
 
 - [x] Commit corto en imperativo (docs + plan en el mismo commit). — 2026-12-20
-- [ ] Push a `origin/main` (confirmar con el humano antes).
+- [x] Push a `origin/main` (confirmar con el humano antes). — 2026-12-20 (confirmado por el humano;
+      `ad97ff7..2915479`)
 - [x] Firmar este plan con fecha al cerrar la sesión (`— 2026-12-20`).
