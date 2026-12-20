@@ -6,7 +6,7 @@
 use crate::combat_system::PerfilCombate;
 use crate::environment_system::EntornoBatalla;
 use crate::game_systems::{
-    ColaIniciativa, EventoOrdenMovimiento, Estadisticas, PosicionHex, PuntosAccion, TableroTactico,
+    ColaIniciativa, Estadisticas, EventoOrdenMovimiento, PosicionHex, PuntosAccion, TableroTactico,
     Unidad,
 }; // la posición real vive ahí, no en este archivo
 use crate::hex_grid::{HexCoord, TipoTerreno}; // coordenadas cúbicas (q, r, s) y su conversión a píxel
@@ -442,7 +442,8 @@ pub fn agregar_barras_vida_unidades(
 
     for (entidad_unidad, stats) in q_nuevas_unidades.iter() {
         // `.max(1)` evita dividir por cero y el `clamp` recorta porcentajes fuera de [0, 1]
-        let porcentaje = (stats.vida_actual as f32 / stats.vida_maxima.max(1) as f32).clamp(0.0, 1.0);
+        let porcentaje =
+            (stats.vida_actual as f32 / stats.vida_maxima.max(1) as f32).clamp(0.0, 1.0);
         let mat_inicial = materiales.add(obtener_color_salud(porcentaje));
         // Vaciado de derecha a izquierda: el relleno se escala en X y se desplaza la mitad
         // del hueco restante para que quede anclado a la izquierda (doc 026 §1).
@@ -478,6 +479,40 @@ fn obtener_color_salud(porcentaje: f32) -> Color {
         Color::srgb(0.95, 0.8, 0.15) // Amarillo advertencia
     } else {
         Color::srgb(0.95, 0.2, 0.2) // Rojo crítico
+    }
+}
+
+/// Sistema Update (doc 026 §2): ajusta el tamaño y el color de la barra cuando cambia la vida
+/// de la unidad (`Changed<Estadisticas>`).
+pub fn actualizar_barras_vida(
+    q_unidades_modificadas: Query<
+        (&Estadisticas, &Children),
+        (With<Unidad>, Changed<Estadisticas>),
+    >,
+    mut q_barras: Query<(&mut Transform, &MeshMaterial2d<ColorMaterial>), With<BarraVidaRelleno>>,
+    mut materiales: ResMut<Assets<ColorMaterial>>,
+) {
+    for (stats, hijos) in q_unidades_modificadas.iter() {
+        // `.max(1)` evita dividir por cero y el `clamp` recorta porcentajes fuera de [0, 1]
+        let porcentaje =
+            (stats.vida_actual as f32 / stats.vida_maxima.max(1) as f32).clamp(0.0, 1.0);
+        let nuevo_color = obtener_color_salud(porcentaje);
+        // Vaciado de derecha a izquierda: el relleno se escala en X y se desplaza la mitad
+        // del hueco restante para que quede anclado a la izquierda (doc 026 §1).
+        let offset_x = -(ANCHO_BARRA_VIDA * (1.0 - porcentaje)) * 0.5;
+
+        // Buscamos entre los hijos de la unidad aquel que tenga el marcador
+        // `BarraVidaRelleno` (solo el relleno; el fondo no se toca).
+        for hijo in hijos.iter() {
+            if let Ok((mut transform, mat_handle)) = q_barras.get_mut(hijo) {
+                transform.scale.x = porcentaje;
+                transform.translation.x = offset_x;
+
+                if let Some(mut material) = materiales.get_mut(&mat_handle.0) {
+                    material.color = nuevo_color;
+                }
+            }
+        }
     }
 }
 
@@ -2192,9 +2227,9 @@ mod tests {
     // sistema propio para eso).
     //
     // La mitad §2 del doc 026 (`actualizar_barras_vida`, reactiva a
-    // `Changed<Estadisticas>`) **todavía no existe**: la barra nace con el
-    // porcentaje correcto pero no se encoge al recibir daño. Estos tests fijan
-    // la mitad del nacimiento; la deuda vive en el mapa de arquitectura (17).
+    // `Changed<Estadisticas>`) tiene su bloque propio más abajo (bloque 7,
+    // plan 088): esta mitad fija el nacimiento de la barra y la del daño y
+    // la cura, su actualización.
 
     /// Geometría de una barra leída del `World`: su `Transform` y el color del
     /// `ColorMaterial` registrado (comparación exacta, el mismo patrón que los
@@ -2210,6 +2245,15 @@ mod tests {
     fn app_barras() -> App {
         let mut app = app_render();
         app.add_systems(Update, agregar_barras_vida_unidades);
+        app
+    }
+
+    /// Igual que `app_barras()` pero con **los dos** sistemas del doc 026: el de
+    /// nacimiento (§1) y el de actualización (§2). El helper del bloque 6 registra
+    /// solo el nacimiento a propósito; el bloque 7 necesita la pareja.
+    fn app_barras_actualizables() -> App {
+        let mut app = app_barras();
+        app.add_systems(Update, actualizar_barras_vida);
         app
     }
 
@@ -2429,10 +2473,7 @@ mod tests {
     #[test]
     fn unidad_sin_estadisticas_se_ignora() {
         let mut app = app_barras();
-        let ficha_incompleta = app
-            .world_mut()
-            .spawn((Unidad, Transform::default()))
-            .id();
+        let ficha_incompleta = app.world_mut().spawn((Unidad, Transform::default())).id();
 
         app.update();
 
@@ -2457,12 +2498,9 @@ mod tests {
 
         app.update();
 
-        let mut query = app.world_mut().query::<(
-            Entity,
-            &ChildOf,
-            &Mesh2d,
-            &MeshMaterial2d<ColorMaterial>,
-        )>();
+        let mut query = app
+            .world_mut()
+            .query::<(Entity, &ChildOf, &Mesh2d, &MeshMaterial2d<ColorMaterial>)>();
         let materiales = app.world().resource::<Assets<ColorMaterial>>();
         let mut mallas = vec![];
         let mut fondos = vec![];
@@ -2535,5 +2573,313 @@ mod tests {
         );
         assert!(casi_iguales(relleno_rebosada.transform.scale.x, 1.0));
         assert!(casi_iguales(relleno_rebosada.transform.translation.x, 0.0));
+    }
+
+    // ---- Bloque 7: actualización de las barras de vida (doc 026 §2, plan 088) --
+    //
+    // `actualizar_barras_vida` escucha `Changed<Estadisticas>` sobre las unidades
+    // y reescribe **solo el relleno** (el fondo queda intacto): `scale.x` al
+    // nuevo porcentaje, desplazamiento anclado a la izquierda y color del semáforo
+    // de `obtener_color_salud`. La mutación en tests usa el patrón del repo
+    // (`world_mut().get_mut::<Estadisticas>(e)`), que marca el tick de cambio.
+
+    /// El camino feliz del daño: una ficha de 10/10 (verde, ancho completo) baja
+    /// a 5/10 — el relleno se encoge a la mitad (`scale.x = 0.5`), se desplaza
+    /// anclado a la izquierda (−13.75 px) y el semáforo pasa de verde a amarillo.
+    #[test]
+    fn el_dano_encoge_el_relleno_y_amarillea() {
+        let mut app = app_barras_actualizables();
+        let unidad = ficha_con_vida(&mut app, 10, 10);
+
+        app.update(); // fotograma 1: la barra nace 10/10 (verde, ancho completo)
+        app.world_mut()
+            .get_mut::<Estadisticas>(unidad)
+            .unwrap()
+            .vida_actual = 5;
+        app.update(); // fotograma 2: Changed<Estadisticas> dispara, la barra se actualiza
+
+        let (_, relleno) = barras_de(&mut app, unidad);
+        assert!(
+            casi_iguales(relleno.transform.scale.x, 0.5),
+            "50 % de vida ocupa la mitad del ancho"
+        );
+        assert!(
+            casi_iguales(relleno.transform.translation.x, -13.75),
+            "el relleno al 50 % se desplaza −(55·0.5)·0.5 = −13.75 px"
+        );
+        assert_eq!(
+            relleno.color,
+            Color::srgb(0.95, 0.8, 0.15),
+            "50 % es amarillo (la frontera cae en el amarillo)"
+        );
+    }
+
+    /// El camino inverso (curación): de 2/10 (rojo, quinta parte) a 8/10 el
+    /// relleno **crece** (0.8, −5.5 px) y el semáforo vuelve de rojo a verde.
+    #[test]
+    fn la_curacion_hace_crecer_el_relleno_y_reverdece() {
+        let mut app = app_barras_actualizables();
+        let unidad = ficha_con_vida(&mut app, 2, 10);
+
+        app.update();
+        app.world_mut()
+            .get_mut::<Estadisticas>(unidad)
+            .unwrap()
+            .vida_actual = 8;
+        app.update();
+
+        let (_, relleno) = barras_de(&mut app, unidad);
+        assert!(
+            casi_iguales(relleno.transform.scale.x, 0.8),
+            "80 % de vida ocupa ocho décimos del ancho"
+        );
+        assert!(
+            casi_iguales(relleno.transform.translation.x, -5.5),
+            "el relleno al 80 % se desplaza −(55·0.2)·0.5 = −5.5 px"
+        );
+        assert_eq!(
+            relleno.color,
+            Color::srgb(0.2, 0.9, 0.3),
+            "80 % es verde (la curación recobra el color)"
+        );
+    }
+
+    /// La puerta `Changed<Estadisticas>`: sin mutación, los fotogramas siguientes
+    /// **no tocan** el relleno — se queda con el valor con el que nació (4/10:
+    /// 0.4, −16.5 px, amarillo). El sistema es reactivo, no un repintado por frame.
+    #[test]
+    fn sin_cambio_de_estadisticas_el_relleno_queda_intacto() {
+        let mut app = app_barras_actualizables();
+        let unidad = ficha_con_vida(&mut app, 4, 10);
+
+        app.update();
+        app.update();
+        app.update();
+
+        let (_, relleno) = barras_de(&mut app, unidad);
+        assert!(
+            casi_iguales(relleno.transform.scale.x, 0.4),
+            "sin cambio el ancho sigue siendo el del nacimiento"
+        );
+        assert!(
+            casi_iguales(relleno.transform.translation.x, -16.5),
+            "sin cambio el desplazamiento sigue siendo −(55·0.6)·0.5 = −16.5 px"
+        );
+        assert_eq!(
+            relleno.color,
+            Color::srgb(0.95, 0.8, 0.15),
+            "40 % es amarillo y no se repinta"
+        );
+    }
+
+    /// La actualización solo toca el **relleno**: el fondo conserva su ancho
+    /// completo (`scale.x = 1.0`), su offset centrado y su gris oscuro, aunque la
+    /// ficha caiga a 3/10 (cuyo relleno sería 0.3 / −19.25 px / rojo).
+    #[test]
+    fn el_fondo_no_se_toca_al_actualizar() {
+        let mut app = app_barras_actualizables();
+        let unidad = ficha_con_vida(&mut app, 10, 10);
+
+        app.update();
+        app.world_mut()
+            .get_mut::<Estadisticas>(unidad)
+            .unwrap()
+            .vida_actual = 3;
+        app.update();
+
+        let (fondo, relleno) = barras_de(&mut app, unidad);
+        assert!(
+            casi_iguales(fondo.transform.scale.x, 1.0),
+            "el fondo siempre mide todo el ancho"
+        );
+        assert!(
+            casi_iguales(fondo.transform.translation.x, 0.0),
+            "el fondo sigue centrado bajo la ficha"
+        );
+        assert_eq!(
+            fondo.color,
+            Color::srgba(0.1, 0.1, 0.1, 0.85),
+            "el fondo conserva su gris oscuro translúcido"
+        );
+        assert!(
+            casi_iguales(relleno.transform.scale.x, 0.3),
+            "30 % de vida ocupa tres décimos del ancho"
+        );
+        assert!(
+            casi_iguales(relleno.transform.translation.x, -19.25),
+            "el relleno al 30 % se desplaza −(55·0.7)·0.5 = −19.25 px"
+        );
+        assert_eq!(
+            relleno.color,
+            Color::srgb(0.95, 0.8, 0.15),
+            "30 % es amarillo (30 % > 25 %)"
+        );
+    }
+
+    /// Una unidad **sin barra** (cero hijas) con `Changed<Estadisticas>` no pefa:
+    /// el bucle de hijas no encuentra nada que actualizar. La app registra solo el
+    /// sistema de actualización (sin el de nacimiento), así que la ficha nace sin
+    /// barras y el cambio de vida recorre la nada sin pánico.
+    #[test]
+    fn una_ficha_sin_hijas_no_pane_a_un_cambio() {
+        let mut app = app_render();
+        app.add_systems(Update, actualizar_barras_vida);
+        let unidad = ficha_con_vida(&mut app, 10, 10);
+
+        app.update();
+        app.world_mut()
+            .get_mut::<Estadisticas>(unidad)
+            .unwrap()
+            .vida_actual = 1;
+        app.update(); // sin pánico: no hay hijas que iterar
+
+        assert_eq!(
+            hijas_de(&mut app, unidad),
+            0,
+            "la ficha sigue sin barra: el sistema no inventa hijas"
+        );
+    }
+
+    /// Cada unidad actualiza **solo su** relleno: de dos fichas nacidas 10/10, la
+    /// que baja a 4/10 se encoge y amarillea, mientras la otra sigue ancha y verde
+    /// — los materiales del relleno son por unidad, no compartidos (lo compartido
+    /// es solo la malla `Rectangle`).
+    #[test]
+    fn cada_unidad_actualiza_solo_su_relleno() {
+        let mut app = app_barras_actualizables();
+        let herida = ficha_con_vida(&mut app, 10, 10);
+        let intacta = ficha_con_vida(&mut app, 10, 10);
+
+        app.update();
+        app.world_mut()
+            .get_mut::<Estadisticas>(herida)
+            .unwrap()
+            .vida_actual = 4;
+        app.update();
+
+        let (_, relleno_herida) = barras_de(&mut app, herida);
+        assert!(
+            casi_iguales(relleno_herida.transform.scale.x, 0.4),
+            "la herida se encoge a 0.4"
+        );
+        assert!(
+            casi_iguales(relleno_herida.transform.translation.x, -16.5),
+            "la herida se desplaza −16.5 px"
+        );
+        assert_eq!(
+            relleno_herida.color,
+            Color::srgb(0.95, 0.8, 0.15),
+            "40 % es amarillo"
+        );
+
+        let (_, relleno_intacta) = barras_de(&mut app, intacta);
+        assert!(
+            casi_iguales(relleno_intacta.transform.scale.x, 1.0),
+            "la intacta sigue ancha"
+        );
+        assert!(
+            casi_iguales(relleno_intacta.transform.translation.x, 0.0),
+            "la intacta sigue centrada"
+        );
+        assert_eq!(
+            relleno_intacta.color,
+            Color::srgb(0.2, 0.9, 0.3),
+            "la intacta sigue verde"
+        );
+    }
+
+    /// Las guardas del doc 026, ahora **en vivo** (el bloque 6 las fijó en el
+    /// spawn): la misma ficha cae a 0/0 (guarda `.max(1)`: rojo, vacía, −27.5 px)
+    /// y rebota a 15/10 (clamp superior: verde, ancha, 0 px). Sin pánico en ningún
+    /// salto.
+    #[test]
+    fn los_extremos_en_vivo_se_recortan() {
+        let mut app = app_barras_actualizables();
+        let unidad = ficha_con_vida(&mut app, 10, 10);
+
+        app.update();
+        {
+            let mut stats = app.world_mut().get_mut::<Estadisticas>(unidad).unwrap();
+            stats.vida_actual = 0;
+            stats.vida_maxima = 0;
+        }
+        app.update();
+
+        let (_, relleno_cero) = barras_de(&mut app, unidad);
+        assert_eq!(
+            relleno_cero.color,
+            Color::srgb(0.95, 0.2, 0.2),
+            "0/0 se guarda como 0/1 → rojo"
+        );
+        assert!(
+            casi_iguales(relleno_cero.transform.scale.x, 0.0),
+            "la barra muere vacía"
+        );
+        assert!(
+            casi_iguales(relleno_cero.transform.translation.x, -27.5),
+            "la barra vacía se desplaza −(55·1)·0.5 = −27.5 px"
+        );
+
+        {
+            let mut stats = app.world_mut().get_mut::<Estadisticas>(unidad).unwrap();
+            stats.vida_actual = 15;
+            stats.vida_maxima = 10;
+        }
+        app.update();
+
+        let (_, relleno_rebosada) = barras_de(&mut app, unidad);
+        assert_eq!(
+            relleno_rebosada.color,
+            Color::srgb(0.2, 0.9, 0.3),
+            "15/10 se recorta a 1 → verde"
+        );
+        assert!(
+            casi_iguales(relleno_rebosada.transform.scale.x, 1.0),
+            "el clamp superior llena la barra"
+        );
+        assert!(
+            casi_iguales(relleno_rebosada.transform.translation.x, 0.0),
+            "la barra llena vuelve al centro"
+        );
+    }
+
+    /// Una cadena de daño que cruza los umbrales del semáforo en una misma vida:
+    /// 6/10 verde, 5/10 **amarillo en la frontera 0.5**, 3/10 amarillo, 2/10 rojo
+    /// y 0/10 rojo vacío. Cada `update()` reevalúa `obtener_color_salud` con el
+    /// nuevo porcentaje — la barra no se queda clavada en el color del nacimiento.
+    #[test]
+    fn el_cruce_de_umbrales_repinta_el_semaforo_en_cadena() {
+        let mut app = app_barras_actualizables();
+        let unidad = ficha_con_vida(&mut app, 10, 10);
+        let verde = Color::srgb(0.2, 0.9, 0.3);
+        let amarillo = Color::srgb(0.95, 0.8, 0.15);
+        let rojo = Color::srgb(0.95, 0.2, 0.2);
+
+        app.update();
+
+        for (vida, color, escala, offset) in [
+            (6, verde, 0.6, -11.0),
+            (5, amarillo, 0.5, -13.75),
+            (3, amarillo, 0.3, -19.25),
+            (2, rojo, 0.2, -22.0),
+            (0, rojo, 0.0, -27.5),
+        ] {
+            app.world_mut()
+                .get_mut::<Estadisticas>(unidad)
+                .unwrap()
+                .vida_actual = vida;
+            app.update();
+
+            let (_, relleno) = barras_de(&mut app, unidad);
+            assert_eq!(relleno.color, color, "{vida}/10 pinta {color:?}");
+            assert!(
+                casi_iguales(relleno.transform.scale.x, escala),
+                "la escala a {vida}/10 es {escala}"
+            );
+            assert!(
+                casi_iguales(relleno.transform.translation.x, offset),
+                "el offset a {vida}/10 es {offset}"
+            );
+        }
     }
 }

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 372" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="372" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Cada unidad actualiza solo su relleno</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">los materiales del relleno son por unidad: lo compartido es solo la malla</text>
+
+  <text x="30" y="82" fill="#f8fafc" font-size="11">herida</text>
+  <rect x="90" y="70" width="220" height="14" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="90" y="70" width="88" height="14" fill="#f2cc26"/>
+  <text x="326" y="82" fill="#f59e0b" font-size="9">10/10 → 4/10 · amarillo · scale.x = 0.4</text>
+  <text x="90" y="100" fill="#94a3b8" font-size="8">offset_x = -16.50 (su propio Handle&lt;ColorMaterial&gt;)</text>
+
+  <text x="30" y="126" fill="#f8fafc" font-size="11">intacta</text>
+  <rect x="90" y="114" width="220" height="14" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="90" y="114" width="220" height="14" fill="#4ade80"/>
+  <text x="326" y="126" fill="#4ade80" font-size="9">10/10 · verde · scale.x = 1.0</text>
+  <text x="90" y="144" fill="#94a3b8" font-size="8">offset_x = 0.00 (otro Handle, no se pisa)</text>
+
+  <rect x="20" y="160" width="486" height="56" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="180">spawn: cada relleno nace con su material propio (§1)</text>
+    <text x="32" y="196">update: materiales.get_mut(&amp;mat_handle.0).color = nuevo_color</text>
+    <text x="32" y="212">el handle viaja en MeshMaterial2d de la hija de cada unidad</text>
+  </g>
+
+  <rect x="20" y="232" width="486" height="72" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="252">herida 4/10: scale.x = 0.4, offset -16.50, amarillo     ok</text>
+    <text x="32" y="268">intacta 10/10: scale.x = 1.0, offset 0.00, verde        ok</text>
+    <text x="32" y="284">con un material compartido, herir a una pintaria todas</text>
+    <text x="32" y="300">las barras: el contrato lo fija este test</text>
+  </g>
+
+  <text x="14" y="328" fill="#64748b" font-size="8">test: cada_unidad_actualiza_solo_su_relleno · bloque 7 (doc 026 §2, plan 088)</text>
+  <text x="14" y="340" fill="#64748b" font-size="8">complementa a las_barras_comparten_una_sola_malla (bloque 6): malla si, material no</text>
+</svg>

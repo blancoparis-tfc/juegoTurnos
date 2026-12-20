@@ -1,14 +1,13 @@
 # Mapa de arquitectura ECS — componentes, recursos y mensajes
 
-> **Fotografía del código tomada el 2026-12-20** (plan 087: 321 tests en verde). Desde la
-> fotografía anterior (plan 086, 312 tests) el cambio son las **barras de vida del doc 026 §1**:
-> el componente `BarraVidaRelleno` y el sistema `agregar_barras_vida_unidades`
-> (`render_system.rs`) ya están **registrados** en `main.rs` (tupla visual de `Update`) —
-> enganchan a cada ficha recién spawnada su barra (fondo oscuro + relleno proporcional a la
-> vida, **hijas** de la ficha, con el semáforo de `obtener_color_salud`) —; §2
-> (`actualizar_barras_vida`, que encoge el relleno al cambiar `Estadisticas`) **todavía no
-> existe** (deuda 17). Antes, el plan 086 cerró el canal de números flotantes del doc 025 con
-> su emisor en combate, y el plan 080 conmutaba la escena con el flag `ESCENARIO_INICIAL`.
+> **Fotografía del código tomada el 2026-12-20** (plan 088: 329 tests en verde). Desde la
+> fotografía anterior (plan 087, 321 tests) el cambio es la **mitad reactiva de las barras de
+> vida del doc 026 §2**: el sistema `actualizar_barras_vida` (`render_system.rs`) ya está
+> **registrado** en `main.rs` (tupla visual de `Update`, junto a su hermano §1) — escucha
+> `Changed<Estadisticas>` y reescala el relleno de la barra (anclada a la izquierda) y repinta
+> el semáforo al recibir daño o curarse. Con esto el paso 026 queda **completo** y la deuda 17
+> **cerrada**. Antes, el plan 087 cableó el nacimiento de la barra (§1) y el plan 086 cerró el
+> canal de números flotantes del doc 025.
 > La fuente de verdad es `src/`: este documento la
 > describe con `archivo:línea`, y [AGENTS.md → «Mapa de arquitectura ECS»](../../AGENTS.md) obliga
 > a actualizarlo **en el mismo commit** de cualquier cambio que lo afecte. Al final tienes el
@@ -24,13 +23,13 @@ sistemas que los leen/escriben y las relaciones entre ellos. No es teoría (eso 
 El mapa general se lee por forma (rectángulo = componente, píldora = recurso, óvalo azul =
 mensaje, rombo = tipo puro) y por color de arista (verde sólido = la usa hoy; discontinua = la
 traerá el paso indicado). El WIP del paso 007 ya conectó buena parte del grafo y el plan 041 cerró
-el arranque: **`main.rs` registra los 28 sistemas (5 encadenados en `Startup` + 23 en `Update`),
+el arranque: **`main.rs` registra los 29 sistemas (5 encadenados en `Startup` + 24 en `Update`),
 7 de los 8 recursos propios y los 9 mensajes** (el recurso muerto, `CasillaBajoCursor`, es deuda
 8). El noveno mensaje (`EventoTextoFlotante`, doc 025) y sus dos sistemas **ya están
-registrados** —cableado con su emisor en combate—; las barras de vida del doc 026 §1
-(`agregar_barras_vida_unidades` + `BarraVidaRelleno`) también, pero sin su hermano §2
-(deuda 17); lo que sigue abierto es que `EventoSubidaNivel` nace sin lector (deuda 15). Lo que
-falta, y algún fallo que eso arrastra, está listado en la sección 7.
+registrados** —cableado con su emisor en combate—; las barras de vida del doc 026 quedan
+**completas** (§1 nacimiento + §2 actualización reactiva, plan 088); lo que sigue abierto es que
+`EventoSubidaNivel` nace sin lector (deuda 15). Lo que falta, y algún fallo que eso arrastra,
+está listado en la sección 7.
 
 ---
 
@@ -45,7 +44,8 @@ falta, y algún fallo que eso arrastra, está listado en la sección 7.
 | `detectar_clic_tablero` | `render_system.rs:171` | `Update`, **tras `TransformSystems::Propagate`** | `Res<ButtonInput<MouseButton>>`, `Query<&Window, With<PrimaryWindow>>`, `Query<(&Camera, &GlobalTransform)>`, `MessageWriter<EventoOrdenMovimiento>` (desde el 007; antes `ResMut<CasillaBajoCursor>`) | ✓ Update (sin orden explícito: ver deuda 2) | batería de render bloque 3 (8, espía `OrdenesCapturadas`) |
 | `actualizar_indicadores_rango` | `render_system.rs:199` | `Update` | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>`, `Query<Entity, With<IndicadorRango>>`, `Query<(Entity, &PosicionHex, &PuntosAccion, &PerfilCombate), With<Unidad>>`, `Query<Entity, (With<Unidad>, Or<(Changed<PosicionHex>, Changed<PuntosAccion>)>)>`, `Res<ColaIniciativa>`, `Res<TableroTactico>`, `Res<EntornoBatalla>` (puertas: cola con activa → PA ≥ 1 → hubo cambios **o cambió el entorno** (plan 062); dos bucles sobre casillas existentes: cian en vecinos vacíos (radio 1), rojo en enemigos del disco `calcular_rango_efectivo(rango_ataque)` — alcance efectivo, plan 063; doc 013 §4; aliado sin anillo) | ✓ Update (plan 037) | batería de render bloque 4 (6), 4.b (4, plan 045), 4.c (3, plan 057) y 4.d (planes 062/063) |
 | `actualizar_previsualizacion_ruta` | `render_system.rs:318` | `Update` | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>`, `Query<&Window>`, `Query<(&Camera, &GlobalTransform)>`, `ResMut<HexagonHoverActual>`, `Query<Entity, With<IndicadorRuta>>`, `Query<(Entity, &PosicionHex, &PuntosAccion, &PerfilCombate)>`, `Res<ColaIniciativa>`, `Res<TableroTactico>`, `Res<EntornoBatalla>` (puertas: ventana → cursor → cámara → hover dentro del tablero → despawn de los `IndicadorRuta` viejos → cola con activa → activa con componentes → bando jugador → destino ≠ propia casilla; traza `calcular_ruta_hexagonal` esquivando ocupadas y pinta un círculo por paso en Z=6 — verde `srgba(0.2, 0.95, 0.45, 0.80)` si `pa ≥ coste`, naranja `srgba(0.95, 0.55, 0.15, 0.70)` si no; early-return si el hover no cambió y la cola no — WIP del plan 074, docs 020/021) | ✓ Update (plan 074) | batería de render bloque 5 (12, plan 074) |
-| `agregar_barras_vida_unidades` | `render_system.rs:430` | `Update` (doc 026 §1) | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>`, `Query<(Entity, &Estadisticas), Added<Unidad>>` (a cada ficha **recién spawnada** le engancha su barra de vida como **hijas**: fondo oscuro `srgba(0.1, 0.1, 0.1, 0.85)` en Z=1 y relleno en Z=2, ambas de ancho `1.1 × RADIO_HEXAGONO` = 55 y alto 6 en Y = −0.58·RADIO; el relleno escala en X el porcentaje `vida_actual / vida_maxima` —guardas `.max(1)` y `clamp(0.0, 1.0)`— y se desplaza para quedar anclado a la izquierda; el color lo fija el semáforo de `obtener_color_salud` (>50 % verde, >25 % amarillo, resto rojo); **una sola malla compartida** para todas las barras; salida temprana si no hay fichas nuevas) | ✓ Update (plan 087; falta su hermano §2 —deuda 17) | batería de render bloque 6 (9, plan 087) |
+| `agregar_barras_vida_unidades` | `render_system.rs:430` | `Update` (doc 026 §1) | `Commands`, `ResMut<Assets<Mesh>>`, `ResMut<Assets<ColorMaterial>>`, `Query<(Entity, &Estadisticas), Added<Unidad>>` (a cada ficha **recién spawnada** le engancha su barra de vida como **hijas**: fondo oscuro `srgba(0.1, 0.1, 0.1, 0.85)` en Z=1 y relleno en Z=2, ambas de ancho `1.1 × RADIO_HEXAGONO` = 55 y alto 6 en Y = −0.58·RADIO; el relleno escala en X el porcentaje `vida_actual / vida_maxima` —guardas `.max(1)` y `clamp(0.0, 1.0)`— y se desplaza para quedar anclado a la izquierda; el color lo fija el semáforo de `obtener_color_salud` (>50 % verde, >25 % amarillo, resto rojo); **una sola malla compartida** para todas las barras; salida temprana si no hay fichas nuevas) | ✓ Update (plan 087) | [batería de render](../tests/bateria-tests-render-system.md) bloque 6 (9, plan 087) |
+| `actualizar_barras_vida` | `render_system.rs:487` | `Update` (doc 026 §2) | `Query<(&Estadisticas, &Children), (With<Unidad>, Changed<Estadisticas>)>`, `Query<(&mut Transform, &MeshMaterial2d<ColorMaterial>), With<BarraVidaRelleno>>`, `ResMut<Assets<ColorMaterial>>` (la mitad **reactiva** de la barra: al cambiar `Estadisticas` recalcula el porcentaje —mismas guardas `.max(1)` y `clamp(0.0, 1.0)`— y reescribe **solo el relleno** de la ficha: `scale.x` al porcentaje, `translation.x` al anclaje de la izquierda `−(ANCHO·(1−p))·0.5` y el color del material del semáforo de `obtener_color_salud`; el fondo queda intacto; los materiales del relleno son por unidad, la malla sigue siendo compartida) | ✓ Update (plan 088) | [batería de render](../tests/bateria-tests-render-system.md) bloque 7 (8, plan 088) |
 | `calcular_linea_de_tiempo` | `game_systems.rs:89` | `Startup`, tras el despliegue de la reserva | `Query<(Entity, &Estadisticas), With<Unidad>>`, `ResMut<ColaIniciativa>` | ✓ Startup (plan 041, encadenado) | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) bloque 1 (1) + [batería de `main`](../tests/bateria-tests-main.md) (integración) |
 | `configurar_hud_tactico` | `ui_system.rs:21` | `Startup`, **último de la cadena** (tras `calcular_linea_de_tiempo`) | `Commands` (spawnea la raíz `Node` 100 %×100 % en columna con `SpaceBetween` y dos paneles con fondo: el superior lleva `TextoInfoEntorno` con «Cargando entorno...» (fuente 18, dorada `srgb(0.95,0.85,0.45)` sobre `srgba(0.08,0.10,0.14,0.85)`) y el inferior `TextoInfoUnidad` con «Esperando turno...» (fuente 16, ancho máx. 420); en Bevy 0.20 `Text` arrastra `Node` y `Node` arrastra `BackgroundColor` por require) | ✓ Startup (plan 069, encadenado) | [batería de `ui_system`](../tests/bateria-tests-ui-system.md) bloque 1 (1) |
 | `sistema_movimiento_tactico` | `game_systems.rs:142` | `Update` | `MessageReader<EventoOrdenMovimiento>`, `MessageWriter<EventoAtaque>`, `Query<(Entity, &mut PosicionHex, &mut PuntosAccion, &PerfilCombate), With<Unidad>>`, `Res<ColaIniciativa>`, `Res<TableroTactico>`, `Res<EntornoBatalla>` (puertas: casilla existe → la activa tiene posición → desenlace por ocupante — CASO A enemigo: `distancia ≤ calcular_rango_efectivo(rango_ataque)` + PA ≥ 1 gasta 1 PA y emite `EventoAtaque` (plan 061); CASO B vacía: **ruta A* de un clic** `calcular_ruta_hexagonal` esquivando ocupadas (doc 020, plan 073): si `pa ≥ coste` salta al destino gastando el coste por terreno/clima (🧭), si no 🚫/⛔ sin mover; CASO C aliado: bloquea) | ✓ Update | batería de `game_systems` bloques 2-3 (8), 6 (5), 8 (3), 9 (plan 061) y 10 (8, plan 073) |
@@ -73,7 +73,7 @@ falta, y algún fallo que eso arrastra, está listado en la sección 7.
 |---|---|---|---|---|
 | `Unidad` (marcador) | `game_systems.rs:13` | spawns: `spawn_enemigo_actual`/`spawn_enemigo_con_ventaja` (enemigo, `main.rs:204`/`main.rs:251`, despachadas por `configurar_escena` según `ESCENARIO_INICIAL`, plan 080), `desplegar_desde_reserva` (escuadra de la reserva, `save_system.rs:284`) y tests | filtro `With<Unidad>` en los 10 sistemas de lógica, render, guardado, HUD e IA (calcular, movimiento, economia, combate, sincronizar, indicadores, barras de vida —`Added<Unidad>`—, guardar, ficha del HUD y `procesar_turno_ia`) | [batería de `game_systems`](../tests/bateria-tests-game-systems.md) + [batería de `main`](../tests/bateria-tests-main.md) + [batería de `ai_system`](../tests/bateria-tests-ai-system.md) + [batería de render](../tests/bateria-tests-render-system.md) bloque 6 |
 | `PosicionHex` | `game_systems.rs:16` | `sistema_movimiento_tactico` (al caminar), `procesar_turno_ia` (al avanzar con A*, plan 079), `configurar_escena` y `desplegar_desde_reserva` (valores iniciales: enemigo en `(1,0)`, reserva en sus zonas) | `sistema_movimiento_tactico` (deduce la ocupación del destino), `procesar_combate` (distancias/flanco), `procesar_turno_ia` (distancia al objetivo y casillas libres del paso A*, plan 079), `sincronizar_visuales_unidades` (espejo) | baterías de `game_systems`, combate, `main` y `ai_system` |
-| `Estadisticas` | `game_systems.rs:20` | `procesar_combate` (daño), `procesar_subida_nivel` (bono permanente de vida y curación «adrenalina», plan 067), `configurar_escena` y `desplegar_desde_reserva` (valores iniciales; la reserva lleva `velocidad_efectiva`) | `calcular_linea_de_tiempo` (velocidad), `sistema_guardar_campana` (vida de la reserva), `actualizar_hud_tactico` (la vida de la ficha del panel, plan 069), `procesar_turno_ia` (elige el objetivo de **menos vida** a tiro, plan 079), `agregar_barras_vida_unidades` (la `vida_actual`/`vida_maxima` con que pinta la barra al nacer la ficha, doc 026 §1) | baterías de combate, `game_systems`, `main`, `save_system`, `ui_system` y `ai_system` + [batería de render](../tests/bateria-tests-render-system.md) bloque 6 |
+| `Estadisticas` | `game_systems.rs:20` | `procesar_combate` (daño), `procesar_subida_nivel` (bono permanente de vida y curación «adrenalina», plan 067), `configurar_escena` y `desplegar_desde_reserva` (valores iniciales; la reserva lleva `velocidad_efectiva`) | `calcular_linea_de_tiempo` (velocidad), `sistema_guardar_campana` (vida de la reserva), `actualizar_hud_tactico` (la vida de la ficha del panel, plan 069), `procesar_turno_ia` (elige el objetivo de **menos vida** a tiro, plan 079), `agregar_barras_vida_unidades` (la `vida_actual`/`vida_maxima` con que pinta la barra al nacer la ficha, doc 026 §1), `actualizar_barras_vida` (la vida que reescala la barra y repinta el semáforo al cambiarla, doc 026 §2) | baterías de combate, `game_systems`, `main`, `save_system`, `ui_system` y `ai_system` + [batería de render](../tests/bateria-tests-render-system.md) bloques 6 y 7 |
 | `PuntosAccion` | `game_systems.rs:28` | `sistema_movimiento_tactico` (gasta el coste de la ruta A* al mover **o 1** al atacar al enemigo en alcance), `procesar_turno_ia` (gasta 1 PA al atacar y el coste por terreno del paso A* al avanzar, plan 079), `sistema_economia_ronda` (recarga), `configurar_escena` y `desplegar_desde_reserva` (2/2 al nacer) | `sistema_movimiento_tactico` (puerta `pa ≥ coste` en CASO B, ruta A* — plan 073), `actualizar_indicadores_rango` (puerta PA ≥ 1 de la activa), `actualizar_previsualizacion_ruta` (los PA de la activa deciden el color de la ruta: verde si alcanzo, naranja si no — plan 074), `actualizar_hud_tactico` (los PA de la ficha, plan 069), `procesar_turno_ia` (puerta `pa ≥ 1` del ataque y `pa ≥ coste` de cada paso A*, plan 079) | baterías de `game_systems`, `main`, `ui_system` y `ai_system` |
 | `EconomiaUnidad` | `game_systems.rs:35` | `configurar_escena` y `desplegar_desde_reserva` (lo fija el spawn) | `sistema_economia_ronda` (mantenimiento), `sistema_guardar_campana` (es_heroe de la reserva), `procesar_subida_nivel` (es_heroe elige la rama de bonos, plan 067) | baterías de `game_systems`, `main` y `save_system` |
 | `EstadoGuardia` | `game_systems.rs:41` | nadie | **nadie aun** (lo pedira la guardia activa, doc 013) | — (deuda 7) |
@@ -83,7 +83,7 @@ falta, y algún fallo que eso arrastra, está listado en la sección 7.
 | `CasillaVisual` (marcador) | `render_system.rs:30` | `dibujar_tablero_inicial` (spawn: una por loseta del mapa procedural) | tests del bloque 1 | [bateria de render](../tests/bateria-tests-render-system.md) |
 | `IndicadorRango` (marcador) | `render_system.rs:33` | `actualizar_indicadores_rango` (spawn de anillos: cian `srgba(0.1, 0.85, 0.95, 0.55)` para mover, rojo `srgba(0.95, 0.2, 0.2, 0.70)` para atacar; una malla compartida, dos materiales) | `actualizar_indicadores_rango` (limpia los viejos antes de redibujar) | batería de render bloque 4 (6), 4.b (4) y 4.c (3) |
 | `IndicadorRuta` (marcador) | `render_system.rs:37` | `actualizar_previsualizacion_ruta` (spawn de puntos de ruta: un círculo por paso entrado, el destino más grande; verde `srgba(0.2, 0.95, 0.45, 0.80)` si los PA alcanzo el coste de la ruta, naranja `srgba(0.95, 0.55, 0.15, 0.70)` si no; Z=6, encima de los anillos cian) | `actualizar_previsualizacion_ruta` (limpia los viejos antes de redibujar — `q_ruta_vieja`) | batería de render bloque 5 (12, plan 074) |
-| `BarraVidaRelleno` (marcador) | `render_system.rs:45` | `agregar_barras_vida_unidades` (lo spawnea como **hija** de la ficha junto al fondo; lleva el material del semáforo y la escala X del porcentaje de vida) | **nadie aún**: la barra no se reescala cuando cambia la vida —falta `actualizar_barras_vida` (doc 026 §2, `Changed<Estadisticas>`)—; los tests del bloque 6 lo leen por `ChildOf` para clasificar fondo/relleno | batería de render bloque 6 (9, plan 087) |
+| `BarraVidaRelleno` (marcador) | `render_system.rs:45` | `agregar_barras_vida_unidades` (lo spawnea como **hija** de la ficha junto al fondo; lleva el material del semáforo y la escala X del porcentaje de vida) | `actualizar_barras_vida` (lo encuentra entre las hijas de la ficha y le reescribe escala, offset y color al cambiar `Estadisticas`, doc 026 §2); los tests de los bloques 6 y 7 lo leen por `ChildOf` para clasificar fondo/relleno | [batería de render](../tests/bateria-tests-render-system.md) bloques 6 y 7 (17, planes 087/088) |
 | `TextoInfoEntorno` (marcador) | `ui_system.rs:10` | `configurar_hud_tactico` (lo spawnea con el `Text` dorado de la barra superior) | `actualizar_hud_tactico` (filtro `With<TextoInfoEntorno>` de su query) | [batería de `ui_system`](../tests/bateria-tests-ui-system.md) bloque 1 |
 | `TextoInfoUnidad` (marcador) | `ui_system.rs:13` | `configurar_hud_tactico` (lo spawnea con el `Text` de la ficha de la unidad) | `actualizar_hud_tactico` (filtro `With<TextoInfoUnidad>` de su query) | [batería de `ui_system`](../tests/bateria-tests-ui-system.md) bloque 1 |
 | `TextoFlotanteAnimado` | `vfx_system.rs:19` | `generar_textos_flotantes` (lo spawnea con el temporizador de 1.1 s `Once` y `velocidad_subida: 45.0`), y los tests con `texto_manual` (velocidades y duraciones a mano) | `animar_textos_flotantes` (tictaca `temporizador`, sube la `Transform` y funde el `TextColor`; despawnea al cumplir el ciclo) | [batería de `vfx_system`](../tests/bateria-tests-vfx-system.md) bloques 1-3 |
@@ -215,13 +215,13 @@ en `game_systems::tests`).
   reescribe cada frame mientras la cola tenga activa; cola vacía o entidad fantasma → salida
   temprana y el texto queda intacto (sin pánico). El HUD no tiene orden cruzado con el resto de
   `Update` (lee recursos y componentes, no los escribe).
-- **Cadena de las barras de vida** (doc 026 §1, plan 087): el spawn de la ficha
+- **Cadena de las barras de vida** (doc 026, planes 087/088): el spawn de la ficha
   (`configurar_escena`, `desplegar_desde_reserva` o tests) → `agregar_barras_vida_unidades`
   (puerta `Added<Unidad>`) engancha fondo + relleno como **hijas** (`ChildOf`), así viajan pegadas
   cuando `sincronizar_visuales_unidades` mueve la ficha; el relleno nace con el color del semáforo
-  (`obtener_color_salud`) y la escala X de `vida_actual / vida_maxima`. **No se encoge con el
-  daño**: falta `actualizar_barras_vida` (§2, `Changed<Estadisticas>`) — deuda 17; el paso 026
-  queda a medias por esto.
+  (`obtener_color_salud`) y la escala X de `vida_actual / vida_maxima`. La mitad reactiva llegó con
+  el plan 088: `actualizar_barras_vida` (puerta `Changed<Estadisticas>`) reescala el relleno
+  (anclado a la izquierda) y repinta el semáforo al herir o curar — el paso 026 queda completo.
 - **Cadena de la IA enemiga** (doc 023 / GDD 07, plan 079): el pulso de `TemporizadorIA` (0.6 s)
   → `procesar_turno_ia` mira la activa de `ColaIniciativa`: si el turno es del jugador solo
   reinicia el reloj; si es enemiga evalúa tres prioridades — **P1** atacar al objetivo de menos
@@ -247,7 +247,7 @@ en `game_systems::tests`).
    verifica las 61 claves del disco procedural, el reparto de biomas 19/22/14/6 y que las 5 zonas
    de despliegue seguras nunca son Agua ([batería de render](../tests/bateria-tests-render-system.md),
    bloque 1).
-2. **Orden de sistemas mayormente no fijado en `Update`**: de los veintitrés registrados en `Update`,
+2. **Orden de sistemas mayormente no fijado en `Update`**: de los veinticuatro registrados en `Update`,
     el cableado del doc 025 fijó con `.after()` la cadena de limpieza posterior al combate —
     `limpiar_cola_iniciativa` y `gestionar_bajas` tras `procesar_combate`, y
     `sincronizar_visuales_unidades` tras `gestionar_bajas` — y el par de vfx
@@ -326,12 +326,11 @@ en `game_systems::tests`).
     un panel emite también la orden de movimiento de la casilla que hay debajo. El GDD 09 pide que
     «el minimapa y el HUD no coman clics del tablero»; el bloqueo (o `Interaction` sobre los
     paneles) llega con el doc 046/minimapa.
-17. **La barra de vida no se encoge con el daño** (doc 026 §2): `agregar_barras_vida_unidades`
-    (plan 087) pinta la barra al nacer la ficha (relleno proporcional a `vida_actual/vida_maxima`),
-    pero nadie reescala el relleno ni repinta el semáforo cuando cambia `Estadisticas` — una
-    unidad herida sigue mostrando su barra llena y del color con la que nació. Falta
-    `actualizar_barras_vida` (`Changed<Estadisticas>` → `scale.x` + material); por eso el paso 026
-    queda a medias y sigue 📝 en el GDD 03.
+17. ~~**La barra de vida no se encoge con el daño**~~ — **cerrada el 2026-12-20** (plan 088):
+    `actualizar_barras_vida` (`render_system.rs:487`) escucha `Changed<Estadisticas>` y reescala
+    el relleno (anclado a la izquierda) y repinta el semáforo al cambiar la vida; está registrada
+    en `Update` de `main.rs` junto a su hermano §1 y tiene 8 tests propios (bloque 7 de la batería
+    de render). El paso 026 queda completo y el GDD 03 pasa a ✅.
 
 ## Como comprobar que este mapa sigue fresco
 

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 372" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="372" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Los extremos en vivo se recortan</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">las guardas .max(1) y clamp(0.0, 1.0) del doc 026, ahora en pleno Update</text>
+
+  <text x="30" y="82" fill="#f8fafc" font-size="11">0/0</text>
+  <rect x="90" y="70" width="220" height="14" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <text x="326" y="82" fill="#f87171" font-size="9">rojo · scale.x = 0.0 (barra vacia)</text>
+  <text x="90" y="100" fill="#94a3b8" font-size="8">offset_x = -27.50 · .max(1) convierte 0/0 en 0/1</text>
+
+  <text x="30" y="126" fill="#f8fafc" font-size="11">15/10</text>
+  <rect x="90" y="114" width="220" height="14" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="90" y="114" width="220" height="14" fill="#4ade80"/>
+  <text x="326" y="126" fill="#4ade80" font-size="9">verde · scale.x = 1.0 (llena)</text>
+  <text x="90" y="144" fill="#94a3b8" font-size="8">offset_x = 0.00 · el clamp recorta 1.5 a 1.0</text>
+
+  <rect x="20" y="160" width="486" height="56" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="180">la MISMA ficha salta 10/10 → 0/0 → 15/10 en dos updates</text>
+    <text x="32" y="196">sin panic en ningun salto: las guardas cubren ambos bordes</text>
+  </g>
+
+  <rect x="20" y="232" width="486" height="72" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="252">salto 1: 0/0 → rojo, scale.x = 0.0, offset -27.50    ok</text>
+    <text x="32" y="268">salto 2: 15/10 → verde, scale.x = 1.0, offset 0.00   ok</text>
+    <text x="32" y="284">el bloque 6 fijo las guardas en el spawn;</text>
+    <text x="32" y="300">este test las fija en la actualizacion en vivo</text>
+  </g>
+
+  <text x="14" y="328" fill="#64748b" font-size="8">test: los_extremos_en_vivo_se_recortan · bloque 7 (doc 026 §2, plan 088)</text>
+  <text x="14" y="340" fill="#64748b" font-size="8">la muerte (0 de vida) y la curacion salvadora (por encima del maximo) no rompen la barra</text>
+</svg>

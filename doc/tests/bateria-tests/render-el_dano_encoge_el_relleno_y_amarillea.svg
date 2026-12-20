@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 372" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="372" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">El dano encoge el relleno y amarillea</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">Changed&lt;Estadisticas&gt; dispara la reescala del relleno (doc 026 §2)</text>
+
+  <text x="30" y="82" fill="#f8fafc" font-size="11">10/10</text>
+  <rect x="90" y="70" width="220" height="14" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="90" y="70" width="220" height="14" fill="#4ade80"/>
+  <text x="326" y="82" fill="#4ade80" font-size="9">verde · scale.x = 1.0 (nace asi)</text>
+  <text x="90" y="100" fill="#94a3b8" font-size="8">offset_x = 0.00</text>
+
+  <text x="90" y="118" fill="#f87171" font-size="9.5">golpe: vida_actual 10 → 5 (Changed marca el tick)</text>
+
+  <text x="30" y="146" fill="#f8fafc" font-size="11">5/10</text>
+  <rect x="90" y="134" width="220" height="14" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="90" y="134" width="110" height="14" fill="#f2cc26"/>
+  <text x="326" y="146" fill="#f59e0b" font-size="9">amarillo · scale.x = 0.5</text>
+  <text x="90" y="164" fill="#94a3b8" font-size="8">offset_x = -13.75</text>
+
+  <rect x="20" y="180" width="486" height="56" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="200">Query: (With&lt;Unidad&gt;, Changed&lt;Estadisticas&gt;)</text>
+    <text x="32" y="216">hija con BarraVidaRelleno: scale.x = p, translation.x = offset</text>
+  </g>
+
+  <rect x="20" y="252" width="486" height="72" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="272">fotograma 1: la barra nace 10/10 (verde, ancha)        ok</text>
+    <text x="32" y="288">mutacion: get_mut::&lt;Estadisticas&gt;.vida_actual = 5</text>
+    <text x="32" y="304">fotograma 2: scale.x = 0.5, offset -13.75, amarillo   ok</text>
+    <text x="32" y="320">sin esta reescala la barra mentiria tras cada golpe</text>
+  </g>
+
+  <text x="14" y="344" fill="#64748b" font-size="8">test: el_dano_encoge_el_relleno_y_amarillea · bloque 7 (doc 026 §2, plan 088)</text>
+  <text x="14" y="356" fill="#64748b" font-size="8">offset_x = -(ANCHO · (1 - p)) · 0.5; el 0.5 exacto cae en el amarillo (frontera estricta del verde)</text>
+</svg>

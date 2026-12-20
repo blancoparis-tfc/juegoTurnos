@@ -40,6 +40,7 @@ use crate::game_systems::sistema_movimiento_tactico;
 use crate::game_systems::{EconomiaUnidad, Estadisticas, PuntosAccion, Unidad};
 use crate::render_system::HexagonHoverActual;
 use crate::render_system::RADIO_HEXAGONO;
+use crate::render_system::actualizar_barras_vida;
 use crate::render_system::actualizar_indicadores_rango;
 use crate::render_system::actualizar_previsualizacion_ruta;
 use crate::render_system::agregar_barras_vida_unidades;
@@ -120,9 +121,11 @@ fn main() {
                 actualizar_indicadores_rango,
                 actualizar_previsualizacion_ruta,
                 actualizar_entorno_ronda,
-                // Barras de vida (doc 026 §1): las engancha a las fichas recién spawnadas.
-                // Falta su hermano `actualizar_barras_vida` (§2, Changed<Estadisticas>).
+                // Barras de vida (doc 026): `agregar_barras_vida_unidades` (§1, Added<Unidad>)
+                // engancha la barra a las fichas recién spawnadas y `actualizar_barras_vida`
+                // (§2, Changed<Estadisticas>) la reescala y repinta cuando cambia la vida.
                 agregar_barras_vida_unidades,
+                actualizar_barras_vida,
             ),
         )
         // Persistencia, HUD, IA y cámara: sin dependencias entre ellos ni con el

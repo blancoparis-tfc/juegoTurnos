@@ -1,6 +1,6 @@
 # Batería de tests de `render_system.rs`
 
-> **Estado: ✅ implementada — 54 tests** en `render_system::tests` (de 321 totales del crate), en 6 bloques: el nacimiento del mapa procedural (`dibujar_tablero_inicial`, Startup, 6 tests readaptados el 2026-12-12 en el plan 078 al contrato de las 61 losetas sin puente 3×3), la sincronización de fichas (`sincronizar_visuales_unidades`, Update, 4 tests), el *mouse picking* (`detectar_clic_tablero`, 8 tests reescritos el 2026-12-05 sobre el contrato del 007), los indicadores de rango (`actualizar_indicadores_rango`, Update: 6 tests del plan 037 + 4 tests por bando del plan 045 + **3 tests del disco rojo del 013**, 2026-12-10: el anillo rojo ya no es solo vecindad — alcanza a todo enemigo con `distancia ≤ rango_ataque` + **2 tests del 062**, 2026-12-11: la guarda reacciona al cambio de `EntornoBatalla` y el anillo rojo fotografía que aún no lee el alcance efectivo), la **previsualización de ruta A* bajo el cursor** (`actualizar_previsualizacion_ruta`, docs 020/021, 12 tests del plan 074: hover → `HexagonHoverActual`, ruta con coste por terreno/clima/ocupadas y color verde/naranja según los PA) y las **barras de vida de las unidades** (`agregar_barras_vida_unidades`, doc 026 §1, plan 087, 9 tests: el semáforo `obtener_color_salud` y las dos hijas —fondo oscuro + relleno proporcional— que nacen con cada ficha spawnada). Qué es exactamente el «sprite» que se sincroniza está en [`el-sprite.md`](../conceptos/ecs/el-sprite.md).
+> **Estado: ✅ implementada — 62 tests** en `render_system::tests` (de 329 totales del crate), en 7 bloques: el nacimiento del mapa procedural (`dibujar_tablero_inicial`, Startup, 6 tests readaptados el 2026-12-12 en el plan 078 al contrato de las 61 losetas sin puente 3×3), la sincronización de fichas (`sincronizar_visuales_unidades`, Update, 4 tests), el *mouse picking* (`detectar_clic_tablero`, 8 tests reescritos el 2026-12-05 sobre el contrato del 007), los indicadores de rango (`actualizar_indicadores_rango`, Update: 6 tests del plan 037 + 4 tests por bando del plan 045 + **3 tests del disco rojo del 013**, 2026-12-10: el anillo rojo ya no es solo vecindad — alcanza a todo enemigo con `distancia ≤ rango_ataque` + **2 tests del 062**, 2026-12-11: la guarda reacciona al cambio de `EntornoBatalla` y el anillo rojo fotografía que aún no lee el alcance efectivo), la **previsualización de ruta A* bajo el cursor** (`actualizar_previsualizacion_ruta`, docs 020/021, 12 tests del plan 074: hover → `HexagonHoverActual`, ruta con coste por terreno/clima/ocupadas y color verde/naranja según los PA) las **barras de vida de las unidades** (`agregar_barras_vida_unidades`, doc 026 §1, plan 087, 9 tests: el semáforo `obtener_color_salud` y las dos hijas —fondo oscuro + relleno proporcional— que nacen con cada ficha spawnada) y la **actualización de esas barras** (`actualizar_barras_vida`, doc 026 §2, plan 088, 8 tests: el daño y la curación reescalan el relleno y repintan el semáforo al dispararse `Changed<Estadisticas>`). Qué es exactamente el «sprite» que se sincroniza está en [`el-sprite.md`](../conceptos/ecs/el-sprite.md).
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)).
 >
@@ -373,7 +373,7 @@ Montana, `(0,1)` Llanura), o tableros propios con `con_casilla_logica`; activa c
 ## Bloque 6 — Barras de vida de las unidades (`agregar_barras_vida_unidades`, doc 026 §1, plan 087)
 
 El doc 026 pide dos sistemas: el de **nacimiento** (este bloque) y el de **actualización
-reactiva** (`actualizar_barras_vida`, §2 — todavía no existe, ver «Qué NO cubre»). El primero
+reactiva** (`actualizar_barras_vida`, §2 — tiene su bloque 7 desde el plan 088). El primero
 detecta unidades recién spawnadas (`Added<Unidad>`) y les engancha **dos hijas**: el fondo
 oscuro `srgba(0.1, 0.1, 0.1, 0.85)` en `(0, −0.58·RADIO, 1)` y el relleno proporcional a
 `vida_actual / vida_maxima` en la capa Z = 2, con el **semáforo** del doc 026 (verde > 50 %,
@@ -436,6 +436,65 @@ las dos guardas del sistema: `.max(1)` en `vida_maxima` (sin división por cero)
 
 *`los_extremos_de_vida_se_recortan_sin_romper`: `(0,0)` → la `.max(1)` evita la división por cero (rojo, `scale.x = 0`); `(-5,10)` → clamp inferior (rojo, desplazado −27.5); `(15,10)` → clamp superior (verde, lleno).*
 
+## Bloque 7 — Actualización de las barras de vida (`actualizar_barras_vida`, doc 026 §2, plan 088)
+
+La mitad reactiva del doc 026: el sistema escucha `Changed<Estadisticas>` sobre las unidades
+(`With<Unidad>`) y, por cada una, recorre sus hijas buscando la que lleva el marcador
+`BarraVidaRelleno` —solo el relleno; el fondo queda intacto— y le reescribe `scale.x` al nuevo
+porcentaje, `translation.x` al desplazamiento anclado a la izquierda
+(`offset_x = −(ANCHO·(1−p))·0.5`) y el color del material del semáforo de `obtener_color_salud`.
+Cierra la **deuda 17** del [mapa de arquitectura](../arquitectura/readme.md): la barra ya no se
+queda congelada en el valor del spawn.
+
+El andamiaje (`app_barras_actualizables`) es el del bloque 6 + este sistema en `Update` (el
+helper `app_barras` se queda con el nacimiento a propósito). La mutación sigue el patrón del
+repo (`app.world_mut().get_mut::<Estadisticas>(e).unwrap().vida_actual = X`, como en
+`combat_system` y `ui_system`): el `DerefMut` de Bevy marca el tick de cambio y el
+`Changed<Estadisticas>` lo ve en el siguiente `update()`.
+
+| Test | Qué comprueba | Por qué importa | Figura |
+|---|---|---|---|
+| `el_dano_encoge_el_relleno_y_amarillea` | Una ficha 10/10 (verde, ancha) que baja a 5/10: `scale.x = 0.5`, `offset_x = −13.75`, amarillo exacto | El camino feliz del daño: sin esta reescala la barra mentiría (seguiría llena después de un golpe) | [render-el_dano_encoge_el_relleno_y_amarillea.svg](bateria-tests/render-el_dano_encoge_el_relleno_y_amarillea.svg) |
+| `la_curacion_hace_crecer_el_relleno_y_reverdece` | De 2/10 (rojo, quinta parte) a 8/10: `scale.x = 0.8`, `offset_x = −5.5`, verde exacto | La curación también dispara `Changed<Estadisticas>`: la barra crece y recobra color (la pocina del GDD no existe aún, pero el canal sí) | [render-la_curacion_hace_crecer_el_relleno_y_reverdece.svg](bateria-tests/render-la_curacion_hace_crecer_el_relleno_y_reverdece.svg) |
+| `sin_cambio_de_estadisticas_el_relleno_queda_intacto` | Tres `update()` seguidos sin mutar nada: el relleno sigue 0.4 / −16.5 / amarillo (el del nacimiento) | La puerta `Changed<Estadisticas>` es reactiva, no un repintado por frame: sin ella, 60 reescalados por segundo por unidad | [render-sin_cambio_de_estadisticas_el_relleno_queda_intacto.svg](bateria-tests/render-sin_cambio_de_estadisticas_el_relleno_queda_intacto.svg) |
+| `el_fondo_no_se_toca_al_actualizar` | Ficha que baja a 3/10: el **fondo** conserva `scale.x = 1.0`, offset 0 y su `srgba(0.1, 0.1, 0.1, 0.85)`; solo el relleno pasa a 0.3 / −19.25 / amarillo | El contrato de las dos hijas: el fondo es el «hueco» fijo de la barra; si el sistema lo encogiera, la barra parecería flotar sobre el panel | [render-el_fondo_no_se_toca_al_actualizar.svg](bateria-tests/render-el_fondo_no_se_toca_al_actualizar.svg) |
+| `una_ficha_sin_hijas_no_pane_a_un_cambio` | App con **solo** el sistema de actualización: una ficha con `Unidad + Estadisticas` cambia de vida → sin pánico y 0 hijas | El bucle de hijas recorre la nada: las unidades spawnadas por caminos que no pasen por `agregar_barras_vida_unidades` (p. ej. guardado futuro) no tumban el frame | [render-una_ficha_sin_hijas_no_pane_a_un_cambio.svg](bateria-tests/render-una_ficha_sin_hijas_no_pane_a_un_cambio.svg) |
+| `cada_unidad_actualiza_solo_su_relleno` | Dos fichas 10/10; una baja a 4/10: solo esa se encoge y amarillea, la otra sigue 1.0 / 0 / verde | Los materiales del relleno son **por unidad** (lo compartido es solo la malla): si se compartiera el material, herir a una pintaría la barra de todas | [render-cada_unidad_actualiza_solo_su_relleno.svg](bateria-tests/render-cada_unidad_actualiza_solo_su_relleno.svg) |
+| `los_extremos_en_vivo_se_recortan` | La misma ficha cae a 0/0 (rojo, `scale.x = 0`, −27.5) y rebota a 15/10 (verde, `scale.x = 1.0`, 0): sin pánico | Las guardas `.max(1)` y `clamp(0.0, 1.0)` del doc 026 **en vivo**, no solo en el spawn: la muerte y la curación salvadora no rompen la barra | [render-los_extremos_en_vivo_se_recortan.svg](bateria-tests/render-los_extremos_en_vivo_se_recortan.svg) |
+| `el_cruce_de_umbrales_repinta_el_semaforo_en_cadena` | Cadena de daños 10→6→5→3→2→0 sobre /10: verde, verde, **amarillo en la frontera 0.5**, amarillo, rojo, rojo vacío (0.0 / −27.5) | El semáforo se reevalúa en cada cambio: la barra no se queda clavada en el color del nacimiento; fija también la frontera estricta del verde (el 0.5 exacto es amarillo) | [render-el_cruce_de_umbrales_repinta_el_semaforo_en_cadena.svg](bateria-tests/render-el_cruce_de_umbrales_repinta_el_semaforo_en_cadena.svg) |
+
+![El daño encoge el relleno y amarillea: 10/10 verde lleno → 5/10 amarillo a la mitad](bateria-tests/render-el_dano_encoge_el_relleno_y_amarillea.svg)
+
+*`el_dano_encoge_el_relleno_y_amarillea`: `Changed<Estadisticas>` dispara la reescala — `scale.x = 0.5`, `translation.x = −13.75` y amarillo `srgb(0.95, 0.8, 0.15)`.*
+
+![La curación hace crecer el relleno y reverdece: 2/10 rojo → 8/10 verde a ocho décimos](bateria-tests/render-la_curacion_hace_crecer_el_relleno_y_reverdece.svg)
+
+*`la_curacion_hace_crecer_el_relleno_y_reverdece`: subir de 2/10 a 8/10 devuelve `scale.x = 0.8`, `translation.x = −5.5` y verde `srgb(0.2, 0.9, 0.3)`.*
+
+![Sin cambio de Estadisticas el relleno queda intacto: tres fotogramas sin mutación](bateria-tests/render-sin_cambio_de_estadisticas_el_relleno_queda_intacto.svg)
+
+*`sin_cambio_de_estadisticas_el_relleno_queda_intacto`: la query `(With<Unidad>, Changed<Estadisticas>)` sale vacía si nadie toca la vida — el relleno conserva el 0.4 / −16.5 / amarillo del nacimiento.*
+
+![El fondo no se toca al actualizar: hueco fijo, solo el relleno reescala](bateria-tests/render-el_fondo_no_se_toca_al_actualizar.svg)
+
+*`el_fondo_no_se_toca_al_actualizar`: con la ficha a 3/10 el fondo sigue en `(0, −29, 1)` con `scale.x = 1.0` y su gris oscuro; el relleno pasa a 0.3 / −19.25 (amarillo, 30 % > 25 %).*
+
+![Una ficha sin hijas no pefa a un cambio: el bucle de hijos recorre la nada](bateria-tests/render-una_ficha_sin_hijas_no_pane_a_un_cambio.svg)
+
+*`una_ficha_sin_hijas_no_pane_a_un_cambio`: la app registra solo `actualizar_barras_vida`; la ficha cambia de vida y el sistema itera sobre `Children` vacío sin pánico (0 hijas).*
+
+![Cada unidad actualiza solo su relleno: materiales por unidad, no compartidos](bateria-tests/render-cada_unidad_actualiza_solo_su_relleno.svg)
+
+*`cada_unidad_actualiza_solo_su_relleno`: la herida pasa a 0.4 / −16.5 / amarillo; la intacta sigue 1.0 / 0 / verde — cada relleno lleva su propio `Handle<ColorMaterial>`.*
+
+![Los extremos en vivo se recortan: 0/0 rojo vacío y 15/10 verde lleno en la misma ficha](bateria-tests/render-los_extremos_en_vivo_se_recortan.svg)
+
+*`los_extremos_en_vivo_se_recortan`: la guarda `.max(1)` convierte 0/0 en 0/1 (rojo, −27.5 px) y el `clamp(0.0, 1.0)` recorta 15/10 a 1.0 (verde, centrado) — sin pánico en ningún salto.*
+
+![El cruce de umbrales repinta el semáforo en cadena: verde → amarillo (frontera 0.5) → rojo](bateria-tests/render-el_cruce_de_umbrales_repinta_el_semaforo_en_cadena.svg)
+
+*`el_cruce_de_umbrales_repinta_el_semaforo_en_cadena`: 6/10 verde, 5/10 amarillo (la frontera estricta), 3/10 amarillo, 2/10 rojo y 0/10 rojo vacío (`scale.x = 0`, −27.5 px).*
+
 ## Qué NO cubre todavía
 
 - **El factor `0.94` de `RegularPolygon`** (el hueco entre hexágonos de 005): es detalle visual de la malla; se valida en ventana, no por handle equality. El doc 048 lo eliminará al pasar a losetas Kenney texturizadas.
@@ -447,7 +506,6 @@ las dos guardas del sistema: `.max(1)` en `vida_maxima` (sin división por cero)
 - **Lo que hace el consumidor de la orden**: los 8 tests del bloque 3 afirman la *emisión* del mensaje; que `sistema_movimiento_tactico` lo valide (existe, es vecino, hay PA) se testea en la [batería de `game_systems`](bateria-tests-game-systems.md).
 - **El redibujado al cambiar PA**: la optimización del bloque 5 solo vigila el hover y la cola (`hover igual && !cola.is_changed()`); si la activa gasta PA sin mover el cursor, el color verde/naranja de la ruta queda obsoleto hasta el siguiente movimiento del ratón. Es diseño del WIP (plan 074): los tests nunca cambian PA entre dos `update()` con el mismo cursor, y arreglarlo (p. ej. firmando `Changed<PuntosAccion>` en la guarda) exige otro plan.
 - **La ejecución de la ruta previsualizada**: el bloque 5 fija lo que se **dibuja** antes de clicar; que el clic ejecute ese mismo coste (PA, ocupadas, guards) vive en el bloque 10 de la [batería de `game_systems`](bateria-tests-game-systems.md) y en la de [`pathfinding_system`](bateria-tests-pathfinding-system.md).
-- **La barra no se actualiza al cambiar la vida** (`actualizar_barras_vida`, doc 026 §2 — **deuda 17** del [mapa de arquitectura](../arquitectura/readme.md)): el bloque 6 fija el **nacimiento** (la barra nace con el porcentaje correcto) pero no existe el sistema `Changed<Estadisticas>` que la encoge al recibir daño ni la cura al subir de nivel — hoy la barra se queda congelada en el valor del spawn hasta que ese sistema exista (el GDD 03 «Barras de vida» sigue 📝 por eso).
 - **El arrastre de la barra al mover la ficha**: las dos hijas viajan pegadas al padre por jerarquía `ChildOf` (lo mueve `sincronizar_visuales_unidades` en el bloque 2), no hay sistema propio ni test de «la barra sigue a la ficha» — cuando el doc 042 anime el desplazamiento, la barra deberá viajar con el sprite animado.
 
 ## Relación con el resto del proyecto
@@ -463,6 +521,6 @@ las dos guardas del sistema: `.max(1)` en `vida_maxima` (sin división por cero)
 - **Docs 044-047 (minimapa)**: consumen `RADIO_HEXAGONO` y `a_pixel` exportados desde este módulo; los asserts de posiciones garantizan que la escala del minimapa no puede divergir del tablero. La segunda cámara ya tiene test: `dos_camaras_no_emite_orden` documenta hoy el `.single()` que habrá que resolver cuando el minimapa exista.
 - **Doc 048 (Kenney hex pack)**: cambiará los `ColorMaterial` por texturas; los tests de handles compartidos y componentes seguirán valiendo, los de color exacto se actualizarán a propósito (como se documentó con `obtener_vecino_envuelve_la_direccion` en la batería de `hex_grid`).
 - **Docs 020/021 (pathfinding y previsualización, planes 072-074)**: el bloque 5 es la mitad **visual** del 020 — `actualizar_previsualizacion_ruta` consume `calcular_ruta_hexagonal` (motor testado en la [batería de `pathfinding_system`](bateria-tests-pathfinding-system.md)) y pinta su ruta con el coste del GDD 01; la mitad de **ejecución** vive en el bloque 10 de la [batería de `game_systems`](bateria-tests-game-systems.md). Lo que falta del 021 es el consumidor definitivo de la ruta (animación paso a paso del doc 042), no el motor ni la previsualización.
-- **Doc 026 (barras de vida, plan 087)**: el bloque 6 es la mitad de **nacimiento** del 026 §1 — lee `Estadisticas` (escrito por `game_systems` al spawnear y por `procesar_combate` al herir) y pinta el semáforo del GDD 03 «Barras de vida». La mitad **reactiva** (§2, `actualizar_barras_vida` sobre `Changed<Estadisticas>`) no existe: es la deuda 17 del [mapa de arquitectura](../arquitectura/readme.md) y la razón de que el GDD 03/026 siga 📝.
+- **Doc 026 (barras de vida, planes 087/088)**: el bloque 6 es la mitad de **nacimiento** del 026 §1 — lee `Estadisticas` (escrito por `game_systems` al spawnear y por `procesar_combate` al herir) y pinta el semáforo del GDD 03 «Barras de vida»; el bloque 7 es la mitad **reactiva** (§2, `actualizar_barras_vida` sobre `Changed<Estadisticas>`): el daño y la curación reescalan el relleno y repintan el semáforo. Los dos sistemas están registrados en `Update` de `main.rs` (plan 088) y el paso 026 queda completo: el GDD 03 pasa a ✅.
 
 > Nota de números: los tests usan `RADIO_HEXAGONO = 50.0`, igual que toda la batería — el estándar de diseño del GDD son 40.0 px por casilla en HD. La divergencia está declarada también en la batería de `hex_grid` (bloque 7); cambiar la constante arrastra a los dos bloques sin reescribirlos.

@@ -98,8 +98,8 @@ Cada uno de los 48 pasos alimenta una o varias secciones del GDD (verificación 
 | 022 | Generación procedural por semilla | 01 | 🟡 (parcial: 5 zonas seguras vs 9 del diseño) |
 | 023 | IA enemiga por prioridades | 07 | ✅ |
 | 024 | Cámara WASD + zoom | 09 | ✅ (`src/camera_system.rs`: paneo WASD/flechas + rueda + `C` recentra, planes 082/083; 19 tests en [`bateria-tests-camera-system.md`](../tests/bateria-tests-camera-system.md)) |
-| 025 | Números flotantes | 03 | 📝 |
-| 026 | Barras de vida | 03 | 📝 |
+| 025 | Números flotantes | 03 | ✅ (`src/vfx_system.rs`: canal `EventoTextoFlotante` con emisor en combate, planes 085/086) |
+| 026 | Barras de vida | 03 | ✅ (`src/render_system.rs`: §1 nacimiento + §2 reactiva, planes 087/088) |
 | 027 | Victoria/derrota, +100 Oro | 08 · 05 | 📝 |
 | 028 | Reinicio de mapa, curación +30 | 08 | 📝 |
 | 029 | Tienda de campaña (1/2/3) | 05 | 📝 |

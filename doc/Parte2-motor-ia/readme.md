@@ -69,13 +69,13 @@ escaladas y habilidades activas.
 
 ---
 
-## 📊 Estado de implementación (recuento 2026-12-15)
+## 📊 Estado de implementación (recuento 2026-12-20)
 
 Cruce de los 13 pasos de esta guía contra el código real: módulos de `src/` (incluidos
 `pathfinding_system.rs` y `map_generator.rs`, que **no existían** al final de la Parte 1), planes
-de sesión en [`doc/todo/opencode/`](../todo/opencode/) (071–083, 085), baterías de
-[`doc/tests/`](../tests/) (306 tests en verde) y [`TODO.md`](../../TODO.md).
-**Hechos: 5 (020–021, 023, 024, 025) · Parcial: 1 (022) · Sin empezar: 7 (026–032).**
+de sesión en [`doc/todo/opencode/`](../todo/opencode/) (071–083, 085, 087, 088), baterías de
+[`doc/tests/`](../tests/) (329 tests en verde) y [`TODO.md`](../../TODO.md).
+**Hechos: 6 (020–021, 023, 024, 025, 026) · Parcial: 1 (022) · Sin empezar: 6 (027–032).**
 
 | Paso | Tema | Estado | Dónde está / dónde hay que hacerlo |
 |:----:|------|:------:|------------------------------------|
@@ -85,7 +85,7 @@ de sesión en [`doc/todo/opencode/`](../todo/opencode/) (071–083, 085), bater�
 | 023 | IA enemiga | ✅ | `src/ai_system.rs` — `procesar_turno_ia` (plan 079): el bando enemigo (`bando_jugador == false`) actúa solo bajo el reloj `TemporizadorIA` (0.6 s por pulso) con prioridades P1 atacar en rango (1 PA), P2 avanzar con A* (tantos pasos como PA y coste de terreno permitan) y P3 fin de turno; reutiliza los mensajes `EventoAtaque`/`EventoFinTurno` del motor de Parte 1. 23 tests en [`bateria-tests-ai-system.md`](../tests/bateria-tests-ai-system.md) |
 | 024 | Cámara WASD + zoom | ✅ | `src/camera_system.rs` — `mover_camara_teclado` (paneo WASD/flechas a 550 px/s × escala con `normalize()` en diagonal y `C` recentra a (0,0)) y `zoom_camara_raton` (rueda Line ×0.12 / Pixel ×0.002, clamp 0.45–2.50), cableadas en el `Update` de `main.rs` (planes 082/083). 19 tests en [`bateria-tests-camera-system.md`](../tests/bateria-tests-camera-system.md). El picking ya respetaba el desplazamiento (`camara_desplazada_cambia_la_orden_emitida`), así que el cableado fue aditivo |
 | 025 | Números flotantes | ✅ | `src/vfx_system.rs` — `EventoTextoFlotante` (`:10`), `TextoFlotanteAnimado` (`:19`), `generar_textos_flotantes` (`:30`, un `Text2d` por evento con temporizador de 1.1 s `Once` y 45 px/s del GDD 03) y `animar_textos_flotantes` (`:59`, sube en Y, funde con `1 − fraction` y despawnea en `just_finished()`); 11 tests en [`bateria-tests-vfx-system.md`](../tests/bateria-tests-vfx-system.md) (plan 085). **Cableado y con emisor**: `add_message` + los dos sistemas en el `Update` de `main.rs`; `procesar_combate` escribe el «−X» rojo (con «¡FLANQUEO!») y `procesar_subida_nivel` el «¡NIVEL!» dorado. Queda fuera del paso: `EventoSubidaNivel` sigue sin lector (deuda 15 del mapa) |
-| 026 | Barras de vida | ❌ | Sin jerarquía `ChildOf` para barras; la vida solo se ve como texto en el panel de la unidad del HUD (plan 069) |
+| 026 | Barras de vida | ✅ | `src/render_system.rs` — §1 `agregar_barras_vida_unidades` (`:430`, plan 087): a cada ficha nueva (`Added<Unidad>`) le engancha como **hijas** (`ChildOf`) el fondo oscuro y el relleno proporcional a la vida con el semáforo de `obtener_color_salud` (una sola malla compartida); §2 `actualizar_barras_vida` (`:487`, plan 088): sobre `Changed<Estadisticas>` reescala el relleno anclado a la izquierda y repinta el semáforo. Ambos cableados en la tupla visual de `Update`. 17 tests (bloques 6 y 7 de [`bateria-tests-render-system.md`](../tests/bateria-tests-render-system.md)) |
 | 027 | Victoria/derrota | ❌ | Sin máquina de estados ni cartel: aniquilar un bando no termina la batalla (la partida sigue con cola y economía vivas). Depende del detector de bajas del 011, ya probado |
 | 028 | Reinicio de mapa (`Enter`) | ❌ | Sin manejo de `Enter`; `nivel_mapa_actual` hoy solo alimenta la semilla del generador (`(nivel+1)×1042`). El 028 depende del 027 (estado `Victoria`) y reutiliza el 022 |
 | 029 | Tienda y reclutamiento | ❌ | La economía existe (`TesoreriaJugador`, mantenimiento por ronda — Parte 1) pero no hay forma de gastarla entre batallas ni de curar veteranos; depende del 027 |
@@ -95,13 +95,14 @@ de sesión en [`doc/todo/opencode/`](../todo/opencode/) (071–083, 085), bater�
 
 Notas del recuento:
 
-* **La matriz de trazabilidad del [GDD](../gdd/readme.md) está sincronizada**: 020, 021 y 023 como ✅
-  y 022 como 🟡 (las zonas seguras pendientes); el 025 pasa también a **✅** (2026-12-15, cableado +
-  emisor hechos — la regla de mantenimiento se firma al completar el paso, no al testearlo).
+* **La matriz de trazabilidad del [GDD](../gdd/readme.md) está sincronizada**: 020, 021, 023, 025
+  y 026 como ✅ y 022 como 🟡 (las zonas seguras pendientes); el 026 pasó a **✅** el 2026-12-20
+  (planes 087/088 — la regla de mantenimiento se firma al completar el paso, no al testearlo).
 * El test `turno_de_la_ia_no_pinta_ruta` (bloque 5 de render) ya es literal desde el 023: la
   IA existe y ese test fija la guarda `bando_jugador = false` de la previsualización.
 * Orden estricto de la guía: el 025 quedó **cerrado** el 2026-12-15 (módulo + 11 tests del plan 085
-  + cableado en `main.rs` y emisor en combate); el siguiente paso es el **026** (barras de vida).
+  + cableado en `main.rs` y emisor en combate) y el **026** el 2026-12-20 (planes 087/088, §1+§2);
+  el siguiente paso es el **027** (victoria/derrota).
   `TODO.md` deja como única prioridad alta la alineación de zonas seguras (cierre del 022); la
   cámara (024) quedó cableada el 2026-12-14 (planes 082/083).
 * Los módulos `pathfinding_system.rs` y `map_generator.rs` no aparecen en el árbol de

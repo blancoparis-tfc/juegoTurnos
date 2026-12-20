@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 372" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="372" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">La curacion hace crecer el relleno y reverdece</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">subir la vida tambien dispara Changed&lt;Estadisticas&gt; (doc 026 §2)</text>
+
+  <text x="30" y="82" fill="#f8fafc" font-size="11">2/10</text>
+  <rect x="90" y="70" width="220" height="14" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="90" y="70" width="44" height="14" fill="#f23333"/>
+  <text x="326" y="82" fill="#f87171" font-size="9">rojo · scale.x = 0.2 (nace asi)</text>
+  <text x="90" y="100" fill="#94a3b8" font-size="8">offset_x = -22.00</text>
+
+  <text x="90" y="118" fill="#4ade80" font-size="9.5">curacion: vida_actual 2 → 8 (Changed marca el tick)</text>
+
+  <text x="30" y="146" fill="#f8fafc" font-size="11">8/10</text>
+  <rect x="90" y="134" width="220" height="14" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="90" y="134" width="176" height="14" fill="#4ade80"/>
+  <text x="326" y="146" fill="#4ade80" font-size="9">verde · scale.x = 0.8</text>
+  <text x="90" y="164" fill="#94a3b8" font-size="8">offset_x = -5.50</text>
+
+  <rect x="20" y="180" width="486" height="56" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="200">el sistema no distingue dano de curacion: recalcula p y pinta</text>
+    <text x="32" y="216">p sube → scale.x crece y el offset vuelve hacia el centro</text>
+  </g>
+
+  <rect x="20" y="252" width="486" height="72" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="272">fotograma 1: la barra nace 2/10 (rojo, quinta parte)       ok</text>
+    <text x="32" y="288">mutacion: get_mut::&lt;Estadisticas&gt;.vida_actual = 8</text>
+    <text x="32" y="304">fotograma 2: scale.x = 0.8, offset -5.50, verde          ok</text>
+    <text x="32" y="320">la pocina del GDD no existe aun, pero el canal ya funciona</text>
+  </g>
+
+  <text x="14" y="344" fill="#64748b" font-size="8">test: la_curacion_hace_crecer_el_relleno_y_reverdece · bloque 7 (doc 026 §2, plan 088)</text>
+  <text x="14" y="356" fill="#64748b" font-size="8">80 % es verde: la condicion del verde es estricta (&gt; 0.5) y 0.8 la cumple con margen</text>
+</svg>

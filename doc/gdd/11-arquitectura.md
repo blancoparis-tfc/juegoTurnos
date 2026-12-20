@@ -18,7 +18,7 @@ Una mecánica del GDD = un módulo en `src/`. El objetivo final (17 archivos):
 | `environment_system.rs` | 06 (día/noche, clima, rango efectivo) ✅ |
 | `ai_system.rs` | 07 (IA por prioridades) |
 | `skills_system.rs` | 03 (habilidades por rasgo) |
-| `render_system.rs` | 01/09 (mapa, mallas, indicadores ✅; barras de vida 026 📝) |
+| `render_system.rs` | 01/09 (mapa, mallas, indicadores ✅; barras de vida 026 ✅) |
 | `camera_system.rs` | 09 (WASD + zoom) |
 | `vfx_system.rs` | 03 (textos flotantes) |
 | `ui_system.rs` | 09 (HUD superior ✅ 019; inferior 032 📝) |

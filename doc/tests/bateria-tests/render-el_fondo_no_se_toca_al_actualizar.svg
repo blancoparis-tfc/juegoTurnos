@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 372" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="372" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">El fondo no se toca al actualizar</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">solo el relleno lleva BarraVidaRelleno: el hueco de la barra es fijo (doc 026 §2)</text>
+
+  <text x="30" y="82" fill="#f8fafc" font-size="11">fondo</text>
+  <rect x="90" y="70" width="220" height="14" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <text x="326" y="82" fill="#94a3b8" font-size="9">fijo: scale.x = 1.0 · gris oscuro</text>
+  <text x="90" y="100" fill="#94a3b8" font-size="8">offset_x = 0.00 · capa Z = 1 (no se reescribe)</text>
+
+  <text x="30" y="126" fill="#f8fafc" font-size="11">antes</text>
+  <rect x="90" y="114" width="220" height="14" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="90" y="114" width="220" height="14" fill="#4ade80"/>
+  <text x="326" y="126" fill="#4ade80" font-size="9">10/10 · verde · scale.x = 1.0</text>
+
+  <text x="90" y="146" fill="#f87171" font-size="9.5">golpe: vida_actual 10 → 3</text>
+
+  <text x="30" y="170" fill="#f8fafc" font-size="11">despues</text>
+  <rect x="90" y="158" width="220" height="14" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="90" y="158" width="66" height="14" fill="#f2cc26"/>
+  <text x="326" y="170" fill="#f59e0b" font-size="9">3/10 · amarillo · scale.x = 0.3</text>
+  <text x="90" y="188" fill="#94a3b8" font-size="8">offset_x = -19.25 · capa Z = 2</text>
+
+  <rect x="20" y="204" width="486" height="56" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="224">for hijo in hijos.iter(): q_barras.get_mut(hijo)</text>
+    <text x="32" y="240">la query exige With&lt;BarraVidaRelleno&gt;: el fondo no casa</text>
+  </g>
+
+  <rect x="20" y="276" width="486" height="56" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="296">fondo: scale.x = 1.0, offset 0, gris oscuro intactos      ok</text>
+    <text x="32" y="312">relleno: 0.3 / -19.25 / amarillo (30 % &gt; 25 %)              ok</text>
+    <text x="32" y="328">si el fondo encogiera, la barra flotarria sobre el panel</text>
+  </g>
+
+  <text x="14" y="348" fill="#64748b" font-size="8">test: el_fondo_no_se_toca_al_actualizar · bloque 7 (doc 026 §2, plan 088)</text>
+</svg>
