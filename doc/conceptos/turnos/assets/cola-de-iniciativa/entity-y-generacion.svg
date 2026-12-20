@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="560" height="200" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Entity = (index, generation): la ID vieja nunca iguala a la reciclada</text>
+
+  <!-- panel izquierdo: la entrada podrida que la cola conserva -->
+  <text x="24" y="46" fill="#f87171" font-size="9">La cola conserva la entrada del muerto…</text>
+  <g stroke="#f87171" fill="#1e293b">
+    <rect x="24" y="56" width="232" height="52" rx="6"/>
+  </g>
+  <g fill="#f8fafc" font-size="9">
+    <text x="36" y="78">Entity { index: 3, generation: 0 }</text>
+  </g>
+  <text x="36" y="96" fill="#94a3b8" font-size="8">Orco muerto: el despawn no toca el Vec de la cola</text>
+
+  <!-- flecha: reciclaje del índice -->
+  <line x1="260" y1="82" x2="298" y2="82" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#fge)"/>
+  <defs>
+    <marker id="fge" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <text x="280" y="70" fill="#94a3b8" font-size="7" text-anchor="middle">gen += 1</text>
+
+  <!-- panel derecho: la entidad viva que nace del mismo índice -->
+  <text x="304" y="46" fill="#4ade80" font-size="9">…el World recicla el índice con otra generación</text>
+  <g stroke="#4ade80" fill="#1e293b">
+    <rect x="304" y="56" width="232" height="52" rx="6"/>
+  </g>
+  <g fill="#f8fafc" font-size="9">
+    <text x="316" y="78">Entity { index: 3, generation: 1 }</text>
+  </g>
+  <text x="316" y="96" fill="#94a3b8" font-size="8">entidad viva nueva (p. ej. una ficha de la oleada)</text>
+
+  <!-- notas -->
+  <text x="14" y="132" fill="#64748b" font-size="8">(3, gen 0) != (3, gen 1): la entrada podrida nunca iguala a una entidad viva, pero tampoco se borra</text>
+  <text x="14" y="146" fill="#64748b" font-size="8">sola — Bevy no inspecciona el recurso al despawnear. Hasta que limpiar_cola_iniciativa (011) purgue,</text>
+  <text x="14" y="160" fill="#64748b" font-size="8">el índice_actual puede seguir señalando al fantasma: turno fantasma silencioso (sección 2A).</text>
+  <text x="14" y="180" fill="#f59e0b" font-size="8">La generation sube en cada despawn: bevy_ecs-0.20.1/src/entity/mod.rs:623-625.</text>
+</svg>

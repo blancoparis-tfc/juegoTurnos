@@ -2,15 +2,17 @@
 
 Aquí va la **teoría** del ciclo de turno que gobierna todos los `src/*.rs` de turno y combate: la cola de iniciativa, quién actúa ahora, y qué se dispara cuando la cola se agota. Las **cifras de diseño** (PA, costes, mantenimientos) viven solo en el [GDD 02 — Sistema de turnos](../../gdd/02-turnos.md); esta carpeta explica la maquinaria, no la reescribe. Los procedimientos para construirlo están en los pasos [003](../../Parte1-Esqueleto/003-Arquitectura-ecs.md), [009](../../Parte1-Esqueleto/009-Fin-de-turnos-y-ciclo-de-rondas.md) y [011](../../Parte1-Esqueleto/011-limpieza-cola-iniciativa.md).
 
-> Estado del código hoy (2026-12-08): todo lo de esta carpeta **corre en la app real** —
+> Estado del código hoy (2026-12-20): todo lo de esta carpeta **corre en la app real** —
 > `calcular_linea_de_tiempo` va en la cadena de `Startup` (`configurar_escena →
-> dibujar_tablero_inicial → calcular_linea_de_tiempo`, `src/main.rs`) y `sistema_movimiento_tactico`,
-> `sistema_economia_ronda` y los sistemas del ciclo de turno van en `Update`; los mensajes
-> `EventoFinTurno` / `EventoFinRondaGlobal` son reales (`add_message` + lectores/escritores, cubiertos
-> por las [baterías de `game_systems`](../../tests/bateria-tests-game-systems.md) y de
-> [`main`](../../tests/bateria-tests-main.md)). Lo único que aún no está cableado es el *recálculo* de
-> la línea de tiempo al cerrar ronda: en la app real la cola se ordena una sola vez, en el arranque
-> (la fila «cierre → nueva línea» de la tabla marca el pendiente).
+> dibujar_tablero_inicial → desplegar_desde_reserva → calcular_linea_de_tiempo`, `src/main.rs:97`)
+> **y** en la cadena `OnExit(Victoria)` del reset de mapa (`src/main.rs:180`, plan 094);
+> `sistema_movimiento_tactico`, `sistema_economia_ronda` y los sistemas del ciclo de turno van en
+> `Update`; los mensajes `EventoFinTurno` / `EventoFinRondaGlobal` son reales (`add_message` +
+> lectores/escritores, cubiertos por las [baterías de `game_systems`](../../tests/bateria-tests-game-systems.md)
+> y de [`main`](../../tests/bateria-tests-main.md)). Lo único que aún no está cableado es el
+> *recálculo* de la línea de tiempo al cerrar ronda dentro de la batalla: la oleada del 030 y la
+> reserva sí entran en la cola (spawnen antes del recálculo en las dos cadenas), pero nada nuevo
+> entra a mitad de partida.
 
 ## La idea en tres frases
 
@@ -33,9 +35,9 @@ Las aristas del diagrama son exactamente los sistemas del 009:
 | turno → fin de turno | `detectar_input_fin_turno` | `Espacio` emite `EventoFinTurno` (durante la IA, la IA misma lo emite al agotar PA: 023) |
 | fin de turno → siguiente índice | `gestionar_avance_turno` | `indice_actual += 1`; si `≥ len`, resetea a 0 y emite `EventoFinRondaGlobal` |
 | cierre → economía + PA | `sistema_economia_ronda` | solo corre al recibir el evento (ya no cada frame): mantenimiento, ingresos, `pa.actuales = pa.maximos` |
-| cierre → nueva línea | `calcular_linea_de_tiempo` | reordena y reinicia el índice para la ronda siguiente — **hoy no cableado en la app real**: la cola solo se ordena en `Startup`, así que la ronda siguiente reutiliza el mismo orden |
+| cierre → nueva línea | `calcular_linea_de_tiempo` | reordena y reinicia el índice para la ronda siguiente — **hoy no cableado en la app real**: la cola solo se ordena en `Startup` y en `OnExit(Victoria)`, así que la ronda siguiente reutiliza el mismo orden |
 
-Y una convención de schedule que el repo hace cumplir (ver `AGENTS.md` y la lista canónica del [GDD 02](../../gdd/02-turnos.md)): **`calcular_linea_de_tiempo` corre antes que los sistemas que consumen la cola** — en particular antes de `sistema_movimiento_tactico`. Hoy la regla se cumple **por etapa**: corre en `Startup`, antes que cualquier `Update` (plan 041). Dos matices: el orden fino de los nueve sistemas de `Update` sigue sin fijar (deuda 2 del [mapa ECS](../../arquitectura/readme.md)) y como la cola solo se calcula en el arranque, las unidades que spawnen después (enemigos del 010, oleadas del 030) no entrarán en la cola salvo que se replantee este sistema.
+Y una convención de schedule que el repo hace cumplir (ver `AGENTS.md` y la lista canónica del [GDD 02](../../gdd/02-turnos.md)): **`calcular_linea_de_tiempo` corre antes que los sistemas que consumen la cola** — en particular antes de `sistema_movimiento_tactico`. Hoy la regla se cumple **por etapa**: corre en `Startup` y en `OnExit(Victoria)`, antes que cualquier `Update` (plan 041). Dos matices: el orden fino de los sistemas de `Update` sigue sin fijar (deuda 2 del [mapa ECS](../../arquitectura/readme.md)) y como la cola solo se recalcula en esas dos cadenas, una unidad que spawnara a mitad de batalla (nada hoy: los reclutas del 029 llegan con el reset) no entraría en la cola salvo que se cablee el recálculo por ronda.
 
 ## Qué hay en esta carpeta
 
