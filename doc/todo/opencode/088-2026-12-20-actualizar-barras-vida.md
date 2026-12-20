@@ -146,4 +146,4 @@
       — 2026-12-20
 - [x] Commit corto en imperativo (código + docs + plan en el mismo commit, regla de AGENTS.md). — 2026-12-20 (commit de esta sesión)
 - [x] Firmar este plan con fecha al cerrar la sesión (`— 2026-12-20`). — 2026-12-20
-- [ ] Push a `origin/main` (confirmar con el humano antes).
+- [x] Push a `origin/main` (confirmado por el humano el 2026-12-20). — 2026-12-20
