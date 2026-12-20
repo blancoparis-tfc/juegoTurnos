@@ -2,7 +2,7 @@
 
 > Pasos de origen: 020 (A*), 023 (IA enemiga), 022 (mapa que explora la IA), 042 (la IA también anima sus rutas)
 
-⚠️ Estado (2026-12-12, plan 079): **020 (A*), 021 (previsualización) y 023 (IA enemiga) implementados ✅**; 022 (generación procedural) parcialmente — el código genera 5 zonas seguras frente a las 9 del diseño (🟡). El crate `pathfinding = 4.17.0` está en `Cargo.toml` ✅.
+⚠️ Estado (2026-12-20, plan 094): **020 (A*), 021 (previsualización) y 023 (IA enemiga) implementados ✅**; 022 (generación procedural) ✅ — las 9 zonas seguras del GDD 01 ya están en `render_system` (plan 094; antes 5). El crate `pathfinding = 4.17.0` está en `Cargo.toml` ✅.
 
 ## 🧭 Pathfinding A* (020)
 

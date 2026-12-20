@@ -1,0 +1,38 @@
+<svg viewBox="0 0 460 396" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="396" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start">Toda tropa de la oleada nace completa</text>
+<text x="16" y="43" font-size="9" fill="#94a3b8" text-anchor="start">regresión de la WIP del 094: sin Mesh2d/MeshMaterial2d los enemigos serían invisibles;</text>
+<text x="16" y="56" font-size="9" fill="#94a3b8" text-anchor="start">sin Elevacion el combate no calcula altura; sin EconomiaUnidad la ronda no los cuenta</text>
+<rect x="20" y="76" width="160" height="52" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="30" y="96" font-size="9" fill="#38bdf8" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Assets&lt;Mesh&gt;</text>
+<text x="30" y="112" font-size="9" fill="#94a3b8" text-anchor="start" font-family="ui-monospace, Consolas, monospace">1 círculo compartido</text>
+<rect x="20" y="140" width="160" height="52" rx="8" fill="#0f172a" stroke="#f87171" stroke-width="1.5"/>
+<text x="30" y="160" font-size="9" fill="#f87171" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Assets&lt;ColorMaterial&gt;</text>
+<text x="30" y="176" font-size="9" fill="#94a3b8" text-anchor="start" font-family="ui-monospace, Consolas, monospace">1 rojo compartido</text>
+<line x1="180" y1="102" x2="222" y2="102" stroke="#38bdf8" stroke-width="1.6"/>
+<polygon points="226,102 219,98.5 219,105.5" fill="#38bdf8"/>
+<line x1="180" y1="166" x2="222" y2="166" stroke="#f87171" stroke-width="1.6"/>
+<polygon points="226,166 219,162.5 219,169.5" fill="#f87171"/>
+<text x="196" y="92" font-size="9" fill="#38bdf8" font-weight="bold" text-anchor="middle">×4</text>
+<text x="196" y="156" font-size="9" fill="#f87171" font-weight="bold" text-anchor="middle">×4</text>
+<rect x="230" y="76" width="214" height="34" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+<text x="240" y="90" font-size="8.5" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">orco (2,-3) · Mesh2d + Mat</text>
+<text x="240" y="103" font-size="8.5" fill="#94a3b8" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Z=10 · Llanura · Economia 0/no-héroe</text>
+<rect x="230" y="116" width="214" height="34" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+<text x="240" y="130" font-size="8.5" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">trasgo (1,-3) · Mesh2d + Mat</text>
+<text x="240" y="143" font-size="8.5" fill="#94a3b8" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Z=10 · Llanura · Economia 0/no-héroe</text>
+<rect x="230" y="156" width="214" height="34" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+<text x="240" y="170" font-size="8.5" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">esqueleto (3,-3) · Mesh2d + Mat</text>
+<text x="240" y="183" font-size="8.5" fill="#94a3b8" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Z=10 · Llanura · Economia 0/no-héroe</text>
+<rect x="230" y="196" width="214" height="34" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+<text x="240" y="210" font-size="8.5" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">caudillo (0,-2) · Mesh2d + Mat</text>
+<text x="240" y="223" font-size="8.5" fill="#94a3b8" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Z=10 · Llanura · Economia 0/no-héroe</text>
+<text x="16" y="258" font-size="9" fill="#94a3b8" text-anchor="start">mismo patrón que la reserva del plan 066: un handle de malla y uno de material</text>
+<rect x="16" y="272" width="428" height="80" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="22" y="284" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start">ASERCIONES</text>
+<text x="30" y="302" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">4 entidades con el paquete completo (Unidad, Mesh2d,</text>
+<text x="30" y="318" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">MeshMaterial2d, EconomiaUnidad) — nivel 3</text>
+<text x="30" y="334" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">todos los handles de malla iguales · todos los de material iguales</text>
+<text x="30" y="350" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Assets&lt;Mesh&gt;.len() == 1  (el círculo se registra una vez)</text>
+<text x="16" y="380" font-size="9" fill="#64748b" text-anchor="start">test: la_oleada_lleva_componentes_visuales_y_economicos · game_systems.rs — bloque 11</text>
+</svg>

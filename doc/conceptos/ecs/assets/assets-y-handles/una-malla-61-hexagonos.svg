@@ -75,7 +75,7 @@
 <polygon transform="translate(262.5,370.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e73c7" stroke="#334155" stroke-width="1.2"/>
 <polygon transform="translate(195.0,526.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e73c7" stroke="#334155" stroke-width="1.2"/>
 <polygon transform="translate(206.2,506.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
-<polygon transform="translate(217.5,487.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(217.5,487.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
 <polygon transform="translate(228.7,467.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
 <polygon transform="translate(240.0,448.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
 <polygon transform="translate(251.3,428.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
@@ -98,7 +98,7 @@
 <polygon transform="translate(296.3,428.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
 <polygon transform="translate(307.5,409.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
 <polygon transform="translate(262.5,526.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#2e6b38" stroke="#334155" stroke-width="1.2"/>
-<polygon transform="translate(273.8,506.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(273.8,506.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#73ad59" stroke="#334155" stroke-width="1.2"/>
 <polygon transform="translate(285.0,487.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
 <polygon transform="translate(296.3,467.5)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
 <polygon transform="translate(307.5,448.0)" points="0,-13 11.258330249197702,-6.5 11.258330249197702,6.5 0,13 -11.258330249197702,6.5 -11.258330249197702,-6.5" fill="#85807a" stroke="#334155" stroke-width="1.2"/>
@@ -113,7 +113,7 @@
 <text x="496.0" y="322.0" font-size="12" fill="#4ade80" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">CasillaVisual ×61</text>
 <text x="496.0" y="348.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Mesh2d → el MISMO hexágono</text>
 <text x="496.0" y="368.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">MeshMaterial2d → color del bioma</text>
-<text x="496.0" y="388.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">19 Llanura · 22 Bosque · 14 Montaña · 6 Agua</text>
+<text x="496.0" y="388.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">21 Llanura · 21 Bosque · 13 Montaña · 6 Agua</text>
 <rect x="816.0" y="296.0" width="316.0" height="122.0" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
 <text x="832.0" y="322.0" font-size="12" fill="#38bdf8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Unidad: héroe (0,1)</text>
 <text x="832.0" y="348.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Mesh2d → círculo de desplegar_desde_reserva</text>
@@ -125,11 +125,11 @@
 <text x="496.0" y="506.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">MeshMaterial2d → verde srgb(0.2, 0.85, 0.4)</text>
 <text x="496.0" y="526.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">distinto color, misma ficha</text>
 <rect x="816.0" y="434.0" width="316.0" height="122.0" rx="10" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
-<text x="832.0" y="460.0" font-size="12" fill="#f87171" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Unidad: enemigo (1,0)</text>
-<text x="832.0" y="486.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Mesh2d → círculo de configurar_escena</text>
+<text x="832.0" y="460.0" font-size="12" fill="#f87171" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Unidad: orco de la oleada (2,−3)</text>
+<text x="832.0" y="486.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Mesh2d → círculo de generar_oleada_enemiga</text>
 <text x="832.0" y="506.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">MeshMaterial2d → rojo srgb(0.9, 0.2, 0.2)</text>
-<text x="832.0" y="526.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">la reserva y el enemigo no comparten malla</text>
-<text x="40.0" y="596.0" font-size="11.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">total de la escena: 3 mallas y 8 materiales para 64 entidades dibujadas (61 losetas + 3 fichas).</text>
+<text x="832.0" y="526.0" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">la reserva y la oleada no comparten malla</text>
+<text x="40.0" y="596.0" font-size="11.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">total de la escena: 3 mallas y 8 materiales para 65 entidades dibujadas (61 losetas + 4 fichas; el trasgo comparte malla y material con el orco).</text>
 <text x="40.0" y="616.0" font-size="11.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">el contrato del hexágono lo fija el test las_sesenta_y_una_casillas_comparten_malla</text>
 <text x="40.0" y="636.0" font-size="11.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">(batería de render, bloque 1): las 61 losetas apuntan al mismo Handle&lt;Mesh&gt;.</text>
 </svg>

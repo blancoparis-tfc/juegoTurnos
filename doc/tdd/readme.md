@@ -6,7 +6,7 @@ figuras explicativas. No es el contrato de diseño (eso es el [GDD](../gdd/readm
 ni el inventario máquina-a-máquina del ECS (eso es [`doc/arquitectura/`](../arquitectura/readme.md)):
 es la capa intermedia que explica **cómo está construido hoy** el juego.
 
-> **Fotografía**: 2026-12-20, tras los planes 064–092 (refotografía de la del 2026-12-11,
+> **Fotografía**: 2026-12-20, tras los planes 064–094 (refotografía de la del 2026-12-11,
 > planes 049–063). Desde entonces: **guardado de campaña** F5/F9 y reserva de veteranos
 > (065/066), arista `Anticaballeria` (068), HUD táctico (069), subida de nivel y
 > desbloqueo de rasgos (067/068 → GDD 04), mapa procedural de disco radio 4 (075/078),
@@ -14,12 +14,12 @@ es la capa intermedia que explica **cómo está construido hoy** el juego.
 > temporizador (079), escenario `ESCENARIO_INICIAL` (080), cámara WASD + zoom (082/083),
 > textos flotantes (085/086) y barras de vida (087/088), **fin de batalla** con estados
 > `EstadoPartida` y cartel de resultado (089) y limpieza final (090), **reset y siguiente
-> mapa** con reserva descansada redeplegada (092 → doc 028, parcial: sin oleada enemiga).
-> El código cubre los pasos 003–028 de la guía (el 022 **a medio**: 5 zonas seguras frente a
-> las 9 del diseño; el 028 **parcial**: falta la oleada enemiga escalada del doc 030);
-> sin empezar los 029–032 (tienda, escalado de oleadas, habilidades y HUD dinámico); todos
-> los sistemas están registrados en `main.rs` y la batería completa vive en verde:
-> **350 tests, 0 fallos** (`cargo test`).
+> mapa** con reserva descansada redeplegada (092 → doc 028), **tienda de campaña** entre
+> batallas (093 → doc 029) y **oleada enemiga escalada** que nace en el `Startup` y en el
+> reset de victoria (094 → doc 030, las 9 zonas seguras del GDD 01 ya en `render_system`).
+> El código cubre los pasos 003–030 de la guía; sin empezar los 031–032 (habilidades y
+> HUD dinámico); todos los sistemas están registrados en `main.rs` y la batería completa
+> vive en verde: **368 tests, 0 fallos** (`cargo test`).
 
 ![Mapa de la carpeta TDD](assets/readme/mapa-tdd.svg)
 
@@ -37,7 +37,7 @@ es la capa intermedia que explica **cómo está construido hoy** el juego.
 
 | Archivo | Cubre | Figuras |
 |---|---|---|
-| [01-panorama-general.md](01-panorama-general.md) | Los 14 módulos del crate, qué registra `main.rs`, el bucle de un fotograma | `mapa-modulos.svg`, `bucle-sesion.svg` |
+| [01-panorama-general.md](01-panorama-general.md) | Los 15 módulos del crate, qué registra `main.rs`, el bucle de un fotograma | `mapa-modulos.svg`, `bucle-sesion.svg` |
 | [02-coordenadas-hexagonales.md](02-coordenadas-hexagonales.md) | `HexCoord`, invariante, distancia, vecinos y las dos vías píxel ↔ casilla | `flujo-coordenadas.svg` |
 | [03-turnos-y-movimiento.md](03-turnos-y-movimiento.md) | Iniciativa, PA, las puertas del movimiento según el ocupante, fin de turno/ronda y economía | `flujo-de-turno.svg` |
 | [04-combate.md](04-combate.md) | Rasgos, altura, flanqueo, contraataque, XP y el pipeline de resolución hasta la baja | `pipeline-resolucion.svg` |

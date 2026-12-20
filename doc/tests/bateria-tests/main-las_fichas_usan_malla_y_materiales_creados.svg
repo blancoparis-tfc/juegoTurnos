@@ -1,23 +1,25 @@
-<svg viewBox="0 0 460 316" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
-<rect x="0" y="0" width="460" height="316" rx="12" fill="#0f172a"/>
-<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Las fichas llevan malla y materiales</text>
-<text x="16" y="43" font-size="10" fill="#94a3b8">los assets de la cadena de Startup: 3 mallas + 8 materiales</text>
-<rect x="30" y="56" width="180" height="24" rx="12" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
-<text x="120" y="72" font-size="10" fill="#60a5fa" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Startup · update() x1</text>
-<line x1="120" y1="80" x2="120" y2="92" stroke="#4ade80" stroke-width="1.6"/>
-<polygon points="120,96 116.5,88 123.5,88" fill="#4ade80"/>
-<rect x="30" y="98" width="400" height="28" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
-<text x="230" y="116" font-size="10" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Assets::add · hex tablero + 2 circulos + 8 srgb</text>
-<rect x="30" y="140" width="194" height="70" rx="8" fill="#0f172a" stroke="#60a5fa" stroke-width="1.5"/>
-<text x="40" y="160" font-size="10" fill="#60a5fa" font-family="ui-monospace, Consolas, monospace">Mesh2d + MeshMaterial2d</text>
-<text x="40" y="178" font-size="9" fill="#94a3b8">en las TRES fichas (reserva x2 + enemigo)</text>
-<rect x="236" y="140" width="194" height="70" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
-<text x="246" y="160" font-size="10" fill="#f59e0b" font-family="ui-monospace, Consolas, monospace">meshes.len()==3 · mats==8</text>
-<text x="246" y="178" font-size="9" fill="#94a3b8">5 bioma · azul · verde · rojo</text>
-<rect x="20" y="224" width="420" height="50" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-<text x="26" y="236" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
-<text x="34" y="254" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">cada ficha tiene Mesh2d y su material</text>
-<text x="34" y="270" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">los assets suman 3 mallas + 8 materiales</text>
-<text x="16" y="290" font-size="9" fill="#94a3b8">test: las_fichas_usan_malla_y_materiales_creados</text>
-<text x="16" y="304" font-size="9" fill="#64748b">main.rs · arranque (Startup)</text>
+<svg viewBox="0 0 560 320" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="560" height="320" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start">Las fichas llevan malla y materiales</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" text-anchor="start">los assets de la cadena de Startup: 3 mallas + 8 materiales</text>
+<rect x="30" y="56" width="200" height="26" rx="13" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
+<text x="130" y="73" font-size="10" fill="#60a5fa" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Startup · update() x1</text>
+<line x1="130" y1="82" x2="130" y2="94" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="130,98 126.5,90 133.5,90" fill="#4ade80"/>
+<rect x="30" y="100" width="500" height="28" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+<text x="280" y="118" font-size="9" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Assets::add → hex tablero + círculo reserva + círculo oleada + 8 srgb</text>
+<rect x="30" y="142" width="240" height="66" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="40" y="162" font-size="10" fill="#38bdf8" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Mesh2d + MeshMaterial2d</text>
+<text x="40" y="180" font-size="9" fill="#94a3b8" text-anchor="start">en las CUATRO fichas</text>
+<text x="40" y="194" font-size="9" fill="#94a3b8" text-anchor="start">(reserva x2 + oleada x2)</text>
+<rect x="290" y="142" width="240" height="66" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="300" y="162" font-size="10" fill="#f59e0b" text-anchor="start" font-family="ui-monospace, Consolas, monospace">meshes.len()==3 · mats==8</text>
+<text x="300" y="180" font-size="9" fill="#94a3b8" text-anchor="start">5 bioma · azul héroe · verde veterano</text>
+<text x="300" y="194" font-size="9" fill="#94a3b8" text-anchor="start">· rojo de la oleada (circle compartido x2)</text>
+<rect x="26" y="222" width="508" height="64" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="32" y="234" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start">ASERCIONES</text>
+<text x="40" y="252" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">cada ficha tiene Mesh2d y su MeshMaterial2d</text>
+<text x="40" y="268" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">los assets suman 3 mallas + 8 materiales</text>
+<text x="40" y="284" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">el círculo de la oleada se registra una sola vez para sus tropas</text>
+<text x="16" y="302" font-size="9" fill="#64748b" text-anchor="start">test: las_fichas_usan_malla_y_materiales_creados · main.rs — plan 094</text>
 </svg>

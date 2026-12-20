@@ -1,10 +1,10 @@
 # Batería de tests de `game_systems.rs`
 
-> **Estado: ✅ implementada — 46 tests** en `game_systems::tests` (de 233 totales del crate). Cubren la línea de tiempo por velocidad, el movimiento táctico con sus puertas (casilla existe → la activa tiene posición → PA suficiente para la ruta A* → hay desenlace) y sus **tres desenlaces** según quién ocupe el destino (enemigo en alcance → atacar; casilla vacía → ruta A* y salto al destino; aliado → bloquear), el **rango de ataque** del CASO A (`rango_ataque`, doc 013, bloque 8), el **alcance efectivo modulado por el entorno** (Noche/Niebla recortan al arquero a 1 casilla, doc 014 §3, bloque 9), el **movimiento A* de un clic con coste por terreno** (`calcular_ruta_hexagonal`, doc 020, bloque 10), el consumo del mensaje `EventoOrdenMovimiento`, la economía de fin de ronda **dirigida por `EventoFinRondaGlobal`**, el avance del turno (Espacio → `EventoFinTurno` → `EventoFinRondaGlobal`) y la **limpieza de la cola tras una baja** (`limpiar_cola_iniciativa`, doc 011, plan 049). Números canónicos: [GDD 02 — Turnos](../gdd/02-turnos.md), [GDD 03 — Combate](../gdd/03-combate.md), [GDD 05 — Economía](../gdd/05-economia.md) y [GDD 06 — Entorno](../gdd/06-entorno.md).
+> **Estado: ✅ implementada — 51 tests** en `game_systems::tests` (de 368 totales del crate). Cubren la línea de tiempo por velocidad, el movimiento táctico con sus puertas (casilla existe → la activa tiene posición → PA suficiente para la ruta A* → hay desenlace) y sus **tres desenlaces** según quién ocupe el destino (enemigo en alcance → atacar; casilla vacía → ruta A* y salto al destino; aliado → bloquear), el **rango de ataque** del CASO A (`rango_ataque`, doc 013, bloque 8), el **alcance efectivo modulado por el entorno** (Noche/Niebla recortan al arquero a 1 casilla, doc 014 §3, bloque 9), el **movimiento A* de un clic con coste por terreno** (`calcular_ruta_hexagonal`, doc 020, bloque 10), la **oleada enemiga escalada por nivel de mapa** (`generar_oleada_enemiga` / `generar_oleada_mapa_nuevo`, doc 030, bloque 11), el consumo del mensaje `EventoOrdenMovimiento`, la economía de fin de ronda **dirigida por `EventoFinRondaGlobal`**, el avance del turno (Espacio → `EventoFinTurno` → `EventoFinRondaGlobal`) y la **limpieza de la cola tras una baja** (`limpiar_cola_iniciativa`, doc 011, plan 049). Números canónicos: [GDD 02 — Turnos](../gdd/02-turnos.md), [GDD 03 — Combate](../gdd/03-combate.md), [GDD 05 — Economía](../gdd/05-economia.md) y [GDD 06 — Entorno](../gdd/06-entorno.md).
 >
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con [`verificar-1a1.py`](verificar-1a1.py)).
 
-Esta es la batería que documenta el **turnado y el movimiento del paso 007** ([`007-movimiento-unidades-con-raton.md`](../Parte1-Esqueleto/007-movimiento-unidades-con-raton.md)): desde que nace una orden como mensaje (`detectar_clic_tablero`, batería de `render_system`) hasta que la unidad activa se gasta un punto de acción moviéndose una casilla. El **Bloque 5** documenta el avance del turno con Espacio (`detectar_input_fin_turno` / `gestionar_avance_turno`, plan 038), el **Bloque 6** la ocupación del destino con `PerfilCombate` y `EventoAtaque` (WIP del movimiento con combate contextual, plan 044), el **Bloque 7** la purga de la cola de iniciativa al morir una unidad (`limpiar_cola_iniciativa`, doc 011, plan 049) el **Bloque 8** el alcance de ataque del CASO A (`rango_ataque`, doc 013, plan 056): el rango abre el disparo a distancia, y el **Bloque 9** el alcance efectivo modulado por el entorno (Noche/Niebla recortan al arquero a 1 casilla, doc 014 §3, plan 061). El **Bloque 10** documenta el rewire del CASO B al **movimiento A* de un clic** (doc 020, plan 073): la ruta la traza `calcular_ruta_hexagonal`, el coste se cobra en PA por terreno y clima, y las ocupadas de otras unidades se esquivan como obstáculos.
+Esta es la batería que documenta el **turnado y el movimiento del paso 007** ([`007-movimiento-unidades-con-raton.md`](../Parte1-Esqueleto/007-movimiento-unidades-con-raton.md)): desde que nace una orden como mensaje (`detectar_clic_tablero`, batería de `render_system`) hasta que la unidad activa se gasta un punto de acción moviéndose una casilla. El **Bloque 5** documenta el avance del turno con Espacio (`detectar_input_fin_turno` / `gestionar_avance_turno`, plan 038), el **Bloque 6** la ocupación del destino con `PerfilCombate` y `EventoAtaque` (WIP del movimiento con combate contextual, plan 044), el **Bloque 7** la purga de la cola de iniciativa al morir una unidad (`limpiar_cola_iniciativa`, doc 011, plan 049) el **Bloque 8** el alcance de ataque del CASO A (`rango_ataque`, doc 013, plan 056): el rango abre el disparo a distancia, y el **Bloque 9** el alcance efectivo modulado por el entorno (Noche/Niebla recortan al arquero a 1 casilla, doc 014 §3, plan 061). El **Bloque 10** documenta el rewire del CASO B al **movimiento A* de un clic** (doc 020, plan 073): la ruta la traza `calcular_ruta_hexagonal`, el coste se cobra en PA por terreno y clima, y las ocupadas de otras unidades se esquivan como obstáculos. El **Bloque 11** documenta la **oleada enemiga escalada** (doc 030, plan 094): `generar_oleada_enemiga` despliega las tropas del GDD 05 en las cuatro casillas enemigas del GDD 01 según el nivel de mapa, y `generar_oleada_mapa_nuevo` es su envoltorio `Startup` (lee `DatosCampana`) que también usa la cadena `OnExit(Victoria)` para el mapa nuevo.
 
 ## Cómo ejecutarlos
 
@@ -14,6 +14,7 @@ cargo test game_systems::tests              # toda la batería
 cargo test game_systems::tests::nombre      # un test concreto
 cargo test game_systems::tests::arquero     # los 3 del bloque 8 (rango de ataque)
 cargo test game_systems::tests::rodeo       # los del bloque 10 (movimiento A*)
+cargo test game_systems::tests::oleada      # los del bloque 11 (oleada enemiga)
 ```
 
 ## El andamiaje: qué es y por qué existe
@@ -41,7 +42,7 @@ Los tests montan un `World` aislado con `MinimalPlugins` (regla del repo: **nunc
 
 El orden de sistemas se fija con `.chain()`: `(emisor_orden, sistema_movimiento_tactico)` — la orden debe existir antes de que el sistema la lea. En el juego real ese orden lo garantiza el schedule (`calcular_linea_de_tiempo` antes que `sistema_movimiento_tactico`, ver `main.rs`).
 
-## Los 46 tests, por bloque
+## Los 51 tests, por bloque
 
 ### Bloque 1 — Línea de tiempo (`calcular_linea_de_tiempo`)
 
@@ -201,6 +202,27 @@ ocupando el corredor**. El coste por terreno y clima que se cobra aquí ya lo fi
 | `aliado_en_corredor_unico_aborta_con_none` | Aliado en `(1,0)` y agua en los dos vecinos del rodeo: ⛔ aunque el destino exista y haya PA | Las ocupadas son la otra mitad del «rodeo» del GDD 07: un aliado en el único corredor debe hacer imposible el camino, no atravesable | [juego-aliado_en_corredor_unico_aborta_con_none.svg](bateria-tests/juego-aliado_en_corredor_unico_aborta_con_none.svg) |
 | `rodeo_por_llanura_consume_mas_pa` | Mismo corredor con aliado pero rodeo transitable: llega por `(1,-1)`/`(2,-1)` y paga 3 PA (no los 2 del directo) | Fija que el coste **cuenta el rodeo**: si el sistema cobrara la distancia euclídea o el directo, el PA sobrante regalaría movimiento | [juego-rodeo_por_llanura_consume_mas_pa.svg](bateria-tests/juego-rodeo_por_llanura_consume_mas_pa.svg) |
 | `orden_a_la_propia_casilla_no_cobra_nada` | Orden al destino = posición de la activa (CASO B con `inicio == destino`): no se mueve y no gasta PA | El `else-if` del ocupante excluye a la activa, así que la ruta trivial de coste 0 debe ejecutarse gratis; un `pa -= coste` mal contado o un CASO C falso romperían el clic en la propia ficha | [juego-orden_a_la_propia_casilla_no_cobra_nada.svg](bateria-tests/juego-orden_a_la_propia_casilla_no_cobra_nada.svg) |
+
+### Bloque 11 — Oleada enemiga escalada (`generar_oleada_enemiga`, doc 030, plan 094)
+
+La oleada del doc 030: `generar_oleada_enemiga` (función pura que recibe `nivel_mapa`) despliega
+las tropas del [GDD 05](../gdd/05-economia.md) en las **cuatro casillas enemigas del GDD 01**: orco
+`(2,−3)` y trasgo `(1,−3)` siempre; arquero esqueleto `(3,−3)` desde nivel 2; caudillo blindado
+`(0,−2)` desde nivel 3. El escalado es **+15 PV / +3 daño / +1 defensa por nivel de escalado**
+(`nivel − 1`, con `saturating_sub`), el tope son **4 tropas** (las casillas del GDD 01 no crecen) y
+todas nacen con **2 PA**. `generar_oleada_mapa_nuevo` es el envoltorio `Startup` que lee
+`DatosCampana.nivel_mapa_actual` — los 5 tests del bloque lo montan como sistema `Startup` (y la
+cadena `OnExit(Victoria)` de `main.rs` lo reutiliza para el mapa nuevo). Escala común: `App` +
+`MinimalPlugins` + los `Assets` que consume + `DatosCampana` al nivel que toque; las aserciones
+cuentan `query::<Unidad>` y leen `Estadisticas`/`PerfilCombate`/`PuntosAccion` de cada ficha.
+
+| Test | Qué comprueba | Por qué importa | Figura |
+|---|---|---|---|
+| `la_oleada_de_nivel_uno_es_orco_y_trasgo` | Nivel 1 sin escalado: exactamente 2 tropas — orco `(2,−3)` 85/85 PV · vel 11 · (18,6) · rango 1 · `[InfanteriaLigera]` y trasgo `(1,−3)` 65/65 · vel 16 · (16,4); ambas con PA 2/2, XP `(0,0)`, bando enemigo, `Elevacion::Llanura` y `Transform` Z=10, sobre **una** malla de círculo y **un** material rojo | Es el roster base del GDD 05: si una cifra se moviera (la velocidad del orco era 9 en la WIP), la dificultad de **toda** la campaña cambiaría en silencio | [juego-la_oleada_de_nivel_uno_es_orco_y_trasgo.svg](bateria-tests/juego-la_oleada_de_nivel_uno_es_orco_y_trasgo.svg) |
+| `el_nivel_dos_anade_al_arquero_esqueleto_y_escala` | Nivel 2: entra el esqueleto `(3,−3)` 75/75 · vel 14 · (20,4) · **rango 2** · `[Distancia]` y todo escala (+15 PV / +3 daño / +1 def): orco 100 PV · (21,7), trasgo 80 · (19,5) | Fija el escalado por nivel de mapa (el doc 030 lo multiplica por la campaña) y que la tropa a distancia **existe**: sin esqueleto el jugador nunca ejercita el rango 2 | [juego-el_nivel_dos_anade_al_arquero_esqueleto_y_escala.svg](bateria-tests/juego-el_nivel_dos_anade_al_arquero_esqueleto_y_escala.svg) |
+| `el_nivel_tres_anade_al_caudillo_blindado` | Nivel 3: entra el caudillo `(0,−2)` 140/140 · vel 9 · (28,12) — las cifras del GDD 05 — y orco/trasgo/esqueleto escalan a 115/95/90 PV | El caudillo blindado cierra la oleada: es el reto del Ataque Combinado del GDD 05 (defensa 12 contra daño base 18); sin él el mapa 3 sería el 2 repetido | [juego-el_nivel_tres_anade_al_caudillo_blindado.svg](bateria-tests/juego-el_nivel_tres_anade_al_caudillo_blindado.svg) |
+| `el_tope_de_cuatro_enemigos_se_mantiene_desde_nivel_cuatro` | Nivel 4: siguen siendo 4 tropas (las cuatro casillas del GDD 01 tienen su tropa y ninguna nace fuera) pero el escalado numérico continúa sin tope (orco 130 PV · (27,9)) | Separa las dos mitades del contrato: el **tope de despliegue** lo ponen las casillas del GDD 01 y el **techo numérico** lo pone el GDD 05 (crece sin tope); mezclarlas regalaría un quinto enemigo o congelaría la dificultad | [juego-el_tope_de_cuatro_enemigos_se_mantiene_desde_nivel_cuatro.svg](bateria-tests/juego-el_tope_de_cuatro_enemigos_se_mantiene_desde_nivel_cuatro.svg) |
+| `la_oleada_lleva_componentes_visuales_y_economicos` | Regresión de la WIP del 094: las 4 tropas del nivel 3 nacen con el paquete completo — `Mesh2d` + `MeshMaterial2d` (handles compartidos: `Assets<Mesh>.len() == 1`), `Transform` Z=10, `Elevacion` y `EconomiaUnidad` (mantenimiento 0, no-héroe) | Sin malla los enemigos serían invisibles; sin `Elevacion` el combate no calcula altura; sin `EconomiaUnidad` la ronda no los cuenta como upkeep — la WIP spawnaba entidades «fantasma» | [juego-la_oleada_lleva_componentes_visuales_y_economicos.svg](bateria-tests/juego-la_oleada_lleva_componentes_visuales_y_economicos.svg) |
 
 ![linea_de_tiempo_ordena_por_velocidad_descendente](bateria-tests/juego-linea_de_tiempo_ordena_por_velocidad_descendente.svg)
 
@@ -388,6 +410,26 @@ ocupando el corredor**. El coste por terreno y clima que se cobra aquí ya lo fi
 
 *`orden_a_la_propia_casilla_no_cobra_nada`: Clic en la propia casilla: ruta trivial de coste 0 — la unidad no se mueve y no gasta PA.*
 
+![la_oleada_de_nivel_uno_es_orco_y_trasgo](bateria-tests/juego-la_oleada_de_nivel_uno_es_orco_y_trasgo.svg)
+
+*`la_oleada_de_nivel_uno_es_orco_y_trasgo`: Nivel 1 sin escalado — orco `(2,−3)` 85/85 · vel 11 · (18,6) y trasgo `(1,−3)` 65/65 · vel 16 · (16,4), ambos `[InfanteriaLigera]` con PA 2/2 y XP `(0,0)`.*
+
+![el_nivel_dos_anade_al_arquero_esqueleto_y_escala](bateria-tests/juego-el_nivel_dos_anade_al_arquero_esqueleto_y_escala.svg)
+
+*`el_nivel_dos_anade_al_arquero_esqueleto_y_escala`: Nivel 2 — entra el esqueleto `(3,−3)` rango 2 `[Distancia]` y el escalado +15 PV / +3 daño / +1 def deja a orco y trasgo en 100 y 80 PV.*
+
+![el_nivel_tres_anade_al_caudillo_blindado](bateria-tests/juego-el_nivel_tres_anade_al_caudillo_blindado.svg)
+
+*`el_nivel_tres_anade_al_caudillo_blindado`: Nivel 3 — entra el caudillo `(0,−2)` 140/140 · vel 9 · (28,12) (cifras del GDD 05) sobre las cuatro casillas enemigas.*
+
+![el_tope_de_cuatro_enemigos_se_mantiene_desde_nivel_cuatro](bateria-tests/juego-el_tope_de_cuatro_enemigos_se_mantiene_desde_nivel_cuatro.svg)
+
+*`el_tope_de_cuatro_enemigos_se_mantiene_desde_nivel_cuatro`: Nivel 4 — siguen cuatro tropas (las casillas del GDD 01) pero el escalado numérico sigue subiendo: orco 130 PV · (27,9).*
+
+![la_oleada_lleva_componentes_visuales_y_economicos](bateria-tests/juego-la_oleada_lleva_componentes_visuales_y_economicos.svg)
+
+*`la_oleada_lleva_componentes_visuales_y_economicos`: Cada tropa nace con malla, material, Z=10, `Elevacion` y `EconomiaUnidad`; un único handle de círculo y uno de rojo para toda la oleada.*
+
 
 ## Decisiones de andamiaje
 
@@ -398,7 +440,7 @@ ocupando el corredor**. El coste por terreno y clima que se cobra aquí ya lo fi
 - **Números redondos**: PA 2/3, mantenimiento 12/20, ingresos 30 — todas las aserciones salen de memoria.
 - **El teclado se simula, no se esquiva**: los tests de `detectar_input_fin_turno` insertan `ButtonInput<KeyCode>` a mano y llaman a `press(KeyCode::Space)` — la pulsación nace **antes** del `update()` y el sistema la consume con `Res<ButtonInput>` (API verificada contra Bevy 0.20.1 con bevy-manual).
 - **Dos espías para dos mensajes**: `FinsDeTurnoDetectados` y `FinsDeRondaDetectados` cuentan por separado lo que viaja por el correo; el contrato «el reader no repite» se comprueba con dos `update()` seguidos y una aserción del estado (`indice_actual`), nunca por logs. El espía de ronda lo reutiliza el Bloque 7 para comprobar el cierre que emite la purga de cola.
-- **El Bloque 7 no spawnea combatientes**: `limpiar_cola_iniciativa` solo compara `Entity` contra la cola, así que `unidad_de_cola` crea fichas mínimas (marcador + `Estadisticas`); la muerte *de verdad* (daño → `EventoUnidadEliminada`) se ejercita end-to-end en la batería de `main` (`el_enemigo_de_la_escena_muere_en_tres_golpes`).
+- **El Bloque 7 no spawnea combatientes**: `limpiar_cola_iniciativa` solo compara `Entity` contra la cola, así que `unidad_de_cola` crea fichas mínimas (marcador + `Estadisticas`); la muerte *de verdad* (daño → `EventoUnidadEliminada`) se ejercita end-to-end en la batería de `main` (`el_orco_de_la_oleada_muere_en_cinco_golpes`).
 
 ## Qué NO cubre todavía
 

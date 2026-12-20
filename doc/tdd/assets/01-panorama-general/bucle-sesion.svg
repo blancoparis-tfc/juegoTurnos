@@ -12,7 +12,7 @@
   <text x="40" y="70" font-size="11.5" fill="#94a3b8">Startup — se ejecuta una sola vez al arrancar (en cadena)</text>
   <rect x="30" y="84" width="180" height="46" rx="8" fill="#1e293b" stroke="#334155"/>
   <text x="120" y="104" text-anchor="middle" font-size="11" fill="#e2e8f0">configurar_escena</text>
-  <text x="120" y="120" text-anchor="middle" font-size="8.5" fill="#94a3b8">cámara + enemigo (ESCENARIO_INICIAL)</text>
+  <text x="120" y="120" text-anchor="middle" font-size="8.5" fill="#94a3b8">cámara · capitán opcional (094)</text>
   <line x1="210" y1="107" x2="221" y2="107" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
   <rect x="225" y="84" width="180" height="46" rx="8" fill="#1e293b" stroke="#334155"/>
   <text x="315" y="104" text-anchor="middle" font-size="11" fill="#e2e8f0">dibujar_tablero_inicial</text>
@@ -20,7 +20,7 @@
   <line x1="405" y1="107" x2="416" y2="107" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
   <rect x="420" y="84" width="180" height="46" rx="8" fill="#1e293b" stroke="#334155"/>
   <text x="510" y="104" text-anchor="middle" font-size="11" fill="#e2e8f0">desplegar_desde_reserva</text>
-  <text x="510" y="120" text-anchor="middle" font-size="8.5" fill="#94a3b8">veteranos en 5 zonas · consume reserva</text>
+  <text x="510" y="120" text-anchor="middle" font-size="8.5" fill="#94a3b8">oleada + reserva en 5 zonas (094)</text>
   <line x1="600" y1="107" x2="611" y2="107" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
   <rect x="615" y="84" width="180" height="46" rx="8" fill="#1e293b" stroke="#334155"/>
   <text x="705" y="104" text-anchor="middle" font-size="11" fill="#e2e8f0">calcular_linea_de_tiempo</text>
@@ -121,7 +121,7 @@
   <rect x="20" y="736" width="1000" height="60" rx="10" fill="none" stroke="#334155" stroke-dasharray="5 4"/>
   <text x="40" y="756" font-size="11" fill="#94a3b8">Canales aparte de los cuatro carriles:</text>
   <text x="40" y="772" font-size="9.5" fill="#94a3b8">guardado F5/F9 (detectar_input_guardado + save, vivos fuera de EnCombate; el F9 se corta en Victoria, 093) · IA (procesar_turno_ia, congelada con el tablero) · cámara (WASD + zoom, sin puerta)</text>
-  <text x="40" y="786" font-size="9.5" fill="#94a3b8">fin de batalla (verificar_fin_batalla → EstadoPartida; cartel en OnEnter/OnExit —en victoria, menú de tienda—) · tienda (procesar_tienda_victoria, solo Victoria: [1]/[2]/[3], 029)</text>
+  <text x="40" y="786" font-size="9.5" fill="#94a3b8">fin de batalla (verificar_fin_batalla → EstadoPartida; cartel en OnEnter/OnExit —en victoria, menú de tienda—) · tienda (procesar_tienda_victoria, solo Victoria: [1]/[2]/[3], 029) · oleada 030 en el reset</text>
 
   <text x="520" y="816" text-anchor="middle" font-size="10" fill="#94a3b8">rectángulo = sistema · óvalo = Message · píldora = Resource · ocho puertas run_if: seis sistemas del tablero + IA congelados fuera de EnCombate; siguiente batalla y tienda solo bajo Victoria (027/029)</text>
 </svg>

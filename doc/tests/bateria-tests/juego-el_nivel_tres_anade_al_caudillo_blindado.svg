@@ -1,0 +1,40 @@
+<svg viewBox="0 0 460 388" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="388" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start">Nivel 3: el caudillo blindado cierra la oleada</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" text-anchor="start">cuatro tropas — las cuatro casillas enemigas del GDD 01 —</text>
+<text x="16" y="56" font-size="10" fill="#94a3b8" text-anchor="start">con las cifras de diseño del GDD 05</text>
+<polygon transform="translate(89.00,129.00)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<circle cx="89.00" cy="129.00" r="6" fill="#f87171"/>
+<polygon transform="translate(102.00,151.50)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<circle cx="102.00" cy="151.50" r="6" fill="#f87171"/>
+<polygon transform="translate(128.00,151.50)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<circle cx="128.00" cy="151.50" r="6" fill="#f87171"/>
+<polygon transform="translate(154.00,151.50)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<circle cx="154.00" cy="151.50" r="6" fill="#f87171"/>
+<text x="89.0" y="155.0" font-size="8" fill="#94a3b8" text-anchor="middle">(0,-2)</text>
+<text x="89.0" y="167.0" font-size="8" fill="#f87171" font-weight="bold" text-anchor="middle">caudillo</text>
+<text x="102.0" y="177.5" font-size="8" fill="#94a3b8" text-anchor="middle">(1,-3)</text>
+<text x="102.0" y="201.5" font-size="8" fill="#f87171" font-weight="bold" text-anchor="middle">trasgo</text>
+<text x="128.0" y="177.5" font-size="8" fill="#94a3b8" text-anchor="middle">(2,-3)</text>
+<text x="128.0" y="189.5" font-size="8" fill="#f87171" font-weight="bold" text-anchor="middle">orco</text>
+<text x="154.0" y="177.5" font-size="8" fill="#94a3b8" text-anchor="middle">(3,-3)</text>
+<text x="154.0" y="201.5" font-size="8" fill="#f87171" font-weight="bold" text-anchor="middle">esqueleto</text>
+<text x="16" y="226" font-size="8" fill="#64748b" text-anchor="start">caudillo: 140 PV · defensa 12 — el reto táctico de Ataque Combinado del GDD 05</text>
+<rect x="210" y="60" width="234" height="150" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="222" y="80" font-size="9" fill="#4ade80" text-anchor="start" font-family="ui-monospace, Consolas, monospace">caudillo (0,-2)  NUEVO</text>
+<text x="222" y="97" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">140/140 PV · velocidad 9</text>
+<text x="222" y="114" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">daño 28 · defensa 12 · rango 1</text>
+<text x="222" y="131" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">[InfanteriaLigera] · PA 2/2</text>
+<text x="222" y="148" font-size="9" fill="#f59e0b" text-anchor="start" font-family="ui-monospace, Consolas, monospace">base + escalado (2 niveles)</text>
+<text x="222" y="165" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">orco 115·24/8 · trasgo 95·22/6</text>
+<text x="222" y="182" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">esqueleto 90·23/5</text>
+<text x="222" y="199" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">caudillo 110+30 · 22+6 · 10+2</text>
+<rect x="16" y="252" width="428" height="96" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="22" y="264" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start">ASERCIONES</text>
+<text x="30" y="282" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">query::&lt;Unidad&gt; == 4  (la oleada completa del GDD 05)</text>
+<text x="30" y="298" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">caudillo: (140,140) · vel 9 · (28,12) · rango 1</text>
+<text x="30" y="314" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">            [IL] · PA 2/2 — las cifras del GDD 05</text>
+<text x="30" y="330" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">orco: 115 PV (85+30) · (24,8)  trasgo: 95·(22,6)</text>
+<text x="30" y="346" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">esqueleto: 90 PV (75+15) · (23,5)</text>
+<text x="16" y="372" font-size="9" fill="#64748b" text-anchor="start">test: el_nivel_tres_anade_al_caudillo_blindado · game_systems.rs — bloque 11</text>
+</svg>

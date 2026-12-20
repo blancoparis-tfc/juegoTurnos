@@ -13,20 +13,20 @@ oficial con escritores/lectores y deudas vive en
 | Archivo | Rol | Piezas principales | Tests |
 |---|---|---|---|
 | `src/hex_grid.rs` | Matemática pura: rejilla cúbica, distancia, vecinos, el disco de rango y las dos vías píxel ↔ casilla. No conoce el ECS | `HexCoord` (`:21`), `new` (`:43`), `distancia_a` (`:51`), `obtener_vecino` (`:60`), `obtener_todos_los_vecinos` (`:68`), `VECINOS_DIRECCIONALES` (`:75`), `a_pixel` (`:97`), `desde_pixel` (`:126`), `redondeo_cubico` (`:156`), `obtener_casillas_en_rango` (`:185`), `impl Add` (`:215`), `TipoTerreno` (`:240`) | 37 — [batería hex-grid](../tests/bateria-tests-hex-grid.md) |
-| `src/game_systems.rs` | Reglas del juego: turnos, movimiento (A*), economía | Componentes `Unidad`…`EstadoGuardia` (`:14`–`:42`), recursos `TesoreriaJugador`/`ColaIniciativa`/`TableroTactico` (`:51`–`:64`), 3 mensajes (`:69`–`:79`) y 6 sistemas (`:89`, `:142`, `:302`, `:341`, `:353`, `:396`) | 46 — [batería game-systems](../tests/bateria-tests-game-systems.md) |
+| `src/game_systems.rs` | Reglas del juego: turnos, movimiento (A*), economía, oleada enemiga y despliegue | Componentes `Unidad`…`EstadoGuardia` (`:19`–`:47`), recursos `TesoreriaJugador`/`ColaIniciativa`/`TableroTactico` (`:56`–`:69`), 3 mensajes (`:74`–`:84`) y 8 sistemas + el helper `generar_oleada_enemiga` (`:94`, `:147`, `:307`, `:346`, `:358`, `:401`, `:602`, `:629`, helper `:444`) | 51 — [batería game-systems](../tests/bateria-tests-game-systems.md) |
 | `src/environment_system.rs` | Estado ambiental y sus modificadores: día/noche, clima, alcance efectivo y bonos de terreno | `MomentoDia` (`:9`), `ClimaActual` (`:16`), `EntornoBatalla` (`:24`), `calcular_rango_efectivo` (`:46`), `multiplicador_dano_distancia` (`:61`), `obtener_bono_defensa_terreno` (`:71`), `actualizar_entorno_ronda` (`:87`) | 17 — [batería environment-system](../tests/bateria-tests-environment-system.md) |
 | `src/combat_system.rs` | Combate: triángulo de rasgos (4, con `Anticaballeria`), altura, flanqueo, contraataques, XP, subida de nivel y bajas | `RasgoCombate` (`:19`), `PerfilCombate` (`:30`), `Experiencia` (`:41`), `Elevacion` (`:50`), mensajes (`:79`, `:89`, `:96`), `procesar_combate` (`:111`), `gestionar_bajas` (`:324`), `procesar_subida_nivel` (`:338`), `evaluar_desbloqueo_rasgos` (`:407`) | 55 — [batería combate](../tests/bateria-tests-combat-system.md) |
-| `src/render_system.rs` | Capa visual: dibuja el tablero, espeja posiciones, detecta el clic, previsualiza la ruta y pinta las barras de vida | `RADIO_HEXAGONO` (`:24`), `CasillaVisual` (`:30`), `IndicadorRango` (`:33`), `IndicadorRuta` (`:37`), `BarraVidaRelleno` (`:45`), `CasillaBajoCursor` (`:55`, muerto), `HexagonHoverActual` (`:60`), 7 sistemas (`:76`, `:137`, `:171`, `:199`, `:318`, `:430`, `:487`) | 62 — [batería render](../tests/bateria-tests-render-system.md) |
+| `src/render_system.rs` | Capa visual: dibuja el tablero, espeja posiciones, detecta el clic, previsualiza la ruta y pinta las barras de vida | `RADIO_HEXAGONO` (`:24`), `CasillaVisual` (`:30`), `IndicadorRango` (`:33`), `IndicadorRuta` (`:37`), `BarraVidaRelleno` (`:45`), `CasillaBajoCursor` (`:55`, muerto), `HexagonHoverActual` (`:60`), 7 sistemas (`:76`, `:143`, `:177`, `:205`, `:324`, `:436`, `:493`) | 62 — [batería render](../tests/bateria-tests-render-system.md) |
 | `src/pathfinding_system.rs` | A* con coste por terreno y clima | `obtener_coste_movimiento` (`:9`), `calcular_ruta_hexagonal` (`:29`) | 18 — [batería pathfinding](../tests/bateria-tests-pathfinding-system.md) |
 | `src/map_generator.rs` | Mapa procedural por semilla: disco radio 4, biomas y zonas de despliegue seguras | `generar_mapa_procedural` (`:8`) | 5 — [batería map-generator](../tests/bateria-tests-map-generator.md) |
 | `src/ai_system.rs` | IA enemiga por prioridades con reloj de reflexión | `TemporizadorIA` (`:21`), `procesar_turno_ia` (`:52`) | 23 — [batería ia-system](../tests/bateria-tests-ai-system.md) |
 | `src/camera_system.rs` | Cámara: paneo WASD/flechas y zoom con rueda | `VELOCIDAD_CAMARA` (`:5`), `ZOOM_MINIMO`/`ZOOM_MAXIMO` (`:8`/`:9`), `mover_camara_teclado` (`:16`), `zoom_camara_raton` (`:74`) | 19 — [batería camera-system](../tests/bateria-tests-camera-system.md) |
 | `src/ui_system.rs` | HUD táctico: entorno, unidad activa y ayuda | `TextoInfoEntorno` (`:11`), `TextoInfoUnidad` (`:14`), `configurar_hud_tactico` (`:21`), `actualizar_hud_tactico` (`:88`) | 8 — [batería ui-system](../tests/bateria-tests-ui-system.md) |
-| `src/save_system.rs` | Persistencia RON (F5/F9), reserva de veteranos con reclutas de la tienda, despliegue y su núcleo solo-memoria para la cadena de victoria | `RUTA_GUARDADO` (`:16`), `VeteranoGuardado` (`:22`, con `recluta`), `DatosCampana` (`:45`), mensajes (`:56`, `:59`), `detectar_input_guardado` (`:71`, el F9 se corta en `Victoria`), `reserva_de_supervivientes` (`:94`), `sistema_guardar_campana` (`:137`, fusiona reclutas), `sistema_cargar_campana` (`:190`), `desplegar_desde_reserva` (`:235`), `desplegar_reserva_en_tablero` (`:262`, 5 zonas y consume la reserva) | 17 — [batería save-system](../tests/bateria-tests-save-system.md) |
+| `src/save_system.rs` | Persistencia RON (F5/F9), reserva de veteranos con reclutas de la tienda, despliegue del tablero y su núcleo solo-memoria para la cadena de victoria | `RUTA_GUARDADO` (`:16`), `VeteranoGuardado` (`:22`, con `recluta`), `DatosCampana` (`:45`), mensajes (`:56`, `:59`), `detectar_input_guardado` (`:71`, el F9 se corta en `Victoria`), `reserva_de_supervivientes` (`:94`), `sistema_guardar_campana` (`:137`, fusiona reclutas), `sistema_cargar_campana` (`:190`), `desplegar_reserva_en_tablero` (`:238`, 5 zonas y consume la reserva) | 17 — [batería save-system](../tests/bateria-tests-save-system.md) |
 | `src/vfx_system.rs` | Números flotantes: canal desacoplado `EventoTextoFlotante` | `EventoTextoFlotante` (`:11`), `TextoFlotanteAnimado` (`:20`), `generar_textos_flotantes` (`:30`), `animar_textos_flotantes` (`:59`) | 11 — [batería vfx-system](../tests/bateria-tests-vfx-system.md) |
-| `src/battle_end_system.rs` | Fin de batalla: estados de partida, cartel de resultado (en victoria, menú de la tienda), siguiente batalla y reset del mapa con fusión de reclutas (doc 028/029) | `EstadoPartida` (`:16`), `CartelFinBatalla` (`:24`), `PreparandoSiguienteMapa` (`:32`), `verificar_fin_batalla` (`:39`), `mostrar_cartel_resultado` (`:105`), `limpiar_cartel_resultado` (`:177`), `procesar_siguiente_batalla` (`:189`), `limpiar_y_preparar_siguiente_mapa` (`:206`) | 19 — [batería battle-end](../tests/bateria-tests-battle-end-system.md) |
+| `src/battle_end_system.rs` | Fin de batalla: estados de partida, cartel de resultado (en victoria, menú de la tienda), siguiente batalla y reset del mapa con fusión de reclutas (doc 028/029/030) | `EstadoPartida` (`:16`), `CartelFinBatalla` (`:24`), `PreparandoSiguienteMapa` (`:32`), `verificar_fin_batalla` (`:40`), `mostrar_cartel_resultado` (`:107`), `limpiar_cartel_resultado` (`:179`), `procesar_siguiente_batalla` (`:191`), `limpiar_y_preparar_siguiente_mapa` (`:208`) | 19 — [batería battle-end](../tests/bateria-tests-battle-end-system.md) |
 | `src/shop_system.rs` | La tienda de campaña entre batallas (doc 029): [1]/[2] reclutan y [3] cura, solo bajo `Victoria` | `MAX_UNIDADES_EJERCITO` (`:9`), `procesar_tienda_victoria` (`:37`) | 12 — [batería shop-system](../tests/bateria-tests-shop-system.md) |
-| `src/main.rs` | Ensamblado del `App`: plugins, recursos, estado, mensajes, schedules y escena | `main` (`:50`), `EscenarioInicial` (`:199`), `ESCENARIO_INICIAL` (`:210`), `configurar_escena` (`:212`), `spawn_enemigo_actual` (`:241`), `spawn_enemigo_con_ventaja` (`:288`) | 14 — [batería main](../tests/bateria-tests-main.md) |
+| `src/main.rs` | Ensamblado del `App`: plugins, recursos, estado, mensajes, schedules y escena | `main` (`:50`), `EscenarioInicial` (`:200`), `ESCENARIO_INICIAL` (`:212`), `configurar_escena` (`:214`), `spawn_unidades_del_escenario` (`:229`), `spawn_enemigo_con_ventaja` (`:248`) | 14 — [batería main](../tests/bateria-tests-main.md) |
 
 Dependencias entre módulos (sentido «depende de»): todos los módulos de juego
 (`game_systems`, `combat_system`, `render_system`, `environment_system`,
@@ -80,28 +80,32 @@ Dependencias entre módulos (sentido «depende de»): todos los módulos de jueg
   en `Victoria` (doc 029).
 - **OnEnter/OnExit**: `mostrar_cartel_resultado` al entrar en `Victoria`/`Derrota`
   (`main.rs:169-170`; en victoria el cartel es el **menú de la tienda**, doc 029);
-  al salir de `Victoria`, cadena estricta de cinco
+  al salir de `Victoria`, cadena estricta de seis
   (`limpiar_cartel_resultado → limpiar_y_preparar_siguiente_mapa →
-  dibujar_tablero_inicial → desplegar_reserva_en_tablero → calcular_linea_de_tiempo`,
-  `:171-184`, doc 028/plan 092 — reserva descansada **con los reclutas fundidos detrás**
-  + mapa nuevo redeplegado **solo en memoria y consumiendo la reserva**, plan 093; la
-  oleada enemiga escalada es doc 030) y `limpiar_cartel_resultado`
-  al salir de `Derrota` (`:185`).
+  dibujar_tablero_inicial → generar_oleada_mapa_nuevo → desplegar_reserva_en_tablero →
+  calcular_linea_de_tiempo`, `:171-185`, doc 028/plan 092 — reserva descansada
+  **con los reclutas fundidos detrás** + mapa nuevo redeplegado **solo en memoria y
+  consumiendo la reserva**, plan 093 — y la **oleada enemiga escalada** del doc 030,
+  plan 094: `generar_oleada_mapa_nuevo` spawnea orco/trasgo/esqueleto/caudillo según
+  el nivel para que la campaña no se estaque desde el mapa 2) y `limpiar_cartel_resultado`
+  al salir de `Derrota` (`:186`).
 
-La escena nace con cámara y **enemigo según `ESCENARIO_INICIAL`** (`:210`,
-enum `:199`): `Actual` spawna al enemigo del doc 010 en `(1,0)` (50 HP, velocidad
-12, distancia, llanura) y `IaConVentaja` al «capitán emboscado» (65 HP, velocidad
-16, 20/7 `[Cabelleria]`, montaña) — `configurar_escena` (`:212`) con sus dos
-spawners (`:241`, `:288`). Las **tropas del jugador** no las spawnea ese sistema
-(plan 066): las trae la **reserva** — `desplegar_desde_reserva`
-(`save_system.rs:235`) lee el RON guardado y delega en el núcleo solo-memoria
-`desplegar_reserva_en_tablero` (`:262`, split del plan 092), que crea la escuadra
-base si no hay veteranos (Comandante héroe 100/15/25/10 + Arquero Recluta
-60/10/15/5, 50 de oro) y las despliega en las **5 zonas** `(0,1)`, `(0,2)`,
-`(-1,2)`, `(1,1)` y `(-2,2)` — tope `MAX_UNIDADES_EJERCITO` del doc 029, plan
-093— con la fatiga aplicada (−2 de velocidad si `fatiga > 0`), la elevación
-mandada por el terreno y **consumiendo** la reserva (el sobrante espera con
-traza ⚠️).
+La escena nace con cámara y —según `ESCENARIO_INICIAL` (`:212`, enum `:200`)—
+**sin enemigos propios**: `Actual` (la campaña) deja el enemigo a la oleada
+escalada del doc 030 y `IaConVentaja` spawna al «capitán emboscado» (65 HP,
+velocidad 16, 20/7 `[Cabelleria]`, montaña) — `configurar_escena` (`:214`)
+despacha con `spawn_unidades_del_escenario` (`:229`). Las **tropas del jugador**
+no las spawnea ese sistema (plan 066): las trae la **reserva** —
+`desplegar_desde_reserva` (`game_systems.rs:602`, muda desde `save_system.rs` en
+el plan 094) lee el RON guardado, **spawnea la oleada** con el helper
+`generar_oleada_enemiga` (`:444`) y delega en el núcleo solo-memoria
+`desplegar_reserva_en_tablero` (`save_system.rs:238`, split del plan 092), que
+crea la escuadra base si no hay veteranos (Comandante héroe 100/15/25/10 +
+Arquero Recluta 60/10/15/5, 50 de oro) y las despliega en las **5 zonas**
+`(0,1)`, `(0,2)`, `(-1,2)`, `(1,1)` y `(-2,2)` — tope `MAX_UNIDADES_EJERCITO`
+del doc 029, plan 093— con la fatiga aplicada (−2 de velocidad si `fatiga > 0`),
+la elevación mandada por el terreno y **consumiendo** la reserva (el sobrante
+espera con traza ⚠️).
 
 ## El bucle de un fotograma
 
@@ -124,10 +128,10 @@ indican), más los canales aparte:
    `EventoUnidadEliminada` → `limpiar_cola_iniciativa`
    retira a la víctima de la cola de iniciativa (doc 011, plan 049) →
    `gestionar_bajas` despawnea la ficha. La cadena completa ocurre en la app real
-   desde el plan 046 (el enemigo del doc 010 muere en 3 golpes del héroe —21 de
-   daño por golpe sobre el mapa procedural—) y está verificada end-to-end por el
-   test `el_enemigo_de_la_escena_muere_en_tres_golpes` (planes 047/049,
-   readaptado en el 078, incluida la purga de la cola).
+   desde el plan 046 y está verificada end-to-end por el test
+   `el_orco_de_la_oleada_muere_en_cinco_golpes` (planes 047/049, readaptado en
+   el 078 y en el 094: los 85 HP del orco de la oleada caen con 19 de daño por
+   golpe —25 − 6—, incluida la purga de la cola).
 4. **Visuals**: `sincronizar_visuales_unidades`, `actualizar_indicadores_rango`,
    `actualizar_previsualizacion_ruta` y las dos barras de vida reaccionan a
    `Changed<…>` — y los indicadores también al cambio de `EntornoBatalla`: cuando

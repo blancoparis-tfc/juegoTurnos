@@ -1,9 +1,14 @@
-use crate::combat_system::{EventoAtaque, EventoUnidadEliminada, PerfilCombate};
+use crate::combat_system::{
+    EventoAtaque, EventoUnidadEliminada, Elevacion, Experiencia, PerfilCombate, RasgoCombate,
+};
 use crate::environment_system::EntornoBatalla;
 use crate::hex_grid::{HexCoord, TipoTerreno}; // crate:: empieza desde la raíz del proyecto; hex_grid es el módulo donde definimos HexCoord y TipoTerreno
 use crate::pathfinding_system::calcular_ruta_hexagonal;
+use crate::render_system::RADIO_HEXAGONO;
+use crate::save_system::{DatosCampana, RUTA_GUARDADO, desplegar_reserva_en_tablero};
 use bevy::{platform::collections::HashMap, prelude::*};
 use std::collections::HashSet;
+use std::fs;
 
 /*
  * 1. COMPONENTES (Estructuras de Datos)
@@ -435,6 +440,205 @@ pub fn limpiar_cola_iniciativa(
     }
 }
 
+/// Despliega una oleada enemiga escalada según el nivel de mapa actual de la campaña
+pub fn generar_oleada_enemiga(
+    commands: &mut Commands,
+    nivel_mapa: u32,
+    meshes: &mut ResMut<Assets<Mesh>>,
+    materials: &mut ResMut<Assets<ColorMaterial>>,
+) {
+    // Nivel de escalado (0 en el primer mapa, 1 en el segundo, etc.)
+    let escalado = nivel_mapa.saturating_sub(1) as i32;
+    let bono_vida = escalado * 15;
+    let bono_dano = escalado * 3;
+
+    // Ficha y material del enemigo: un único círculo rojo compartido por toda la
+    // oleada (mismo contrato de recursos que la reserva y el enemigo del doc 010).
+    let ficha_enemiga = meshes.add(Circle::new(RADIO_HEXAGONO * 0.45));
+    let color_enemigo = materials.add(Color::srgb(0.9, 0.2, 0.2)); // Rojo
+
+    // 2. Guerrero Orco Principal (Siempre presente en cualquier nivel)
+    let pixel_orco = HexCoord::new(2, -3).a_pixel(RADIO_HEXAGONO);
+    commands.spawn((
+        Unidad,
+        PosicionHex(HexCoord::new(2, -3)),
+        Estadisticas {
+            vida_actual: 85 + bono_vida,
+            vida_maxima: 85 + bono_vida,
+            velocidad: 11,
+        },
+        PuntosAccion {
+            actuales: 2,
+            maximos: 2,
+        },
+        EconomiaUnidad {
+            costo_mantenimiento: 0,
+            es_heroe: false,
+        },
+        PerfilCombate {
+            bando_jugador: false,
+            dano_base: 18 + bono_dano,
+            defensa_base: 6 + escalado,
+            rango_ataque: 1,
+            rasgos: vec![RasgoCombate::InfanteriaLigera],
+        },
+        Experiencia::default(),
+        Elevacion::Llanura, // zona segura del GDD 01: siempre llanura
+        Mesh2d(ficha_enemiga.clone()),
+        MeshMaterial2d(color_enemigo.clone()),
+        Transform::from_xyz(pixel_orco.x, pixel_orco.y, 10.0),
+    ));
+
+    // 2. Explorador Trasgo (Siempre presente en cualquier nivel)
+    let pixel_trasgo = HexCoord::new(1, -3).a_pixel(RADIO_HEXAGONO);
+    commands.spawn((
+        Unidad,
+        PosicionHex(HexCoord::new(1, -3)),
+        Estadisticas {
+            vida_actual: 65 + bono_vida,
+            vida_maxima: 65 + bono_vida,
+            velocidad: 16,
+        },
+        PuntosAccion {
+            actuales: 2,
+            maximos: 2,
+        },
+        EconomiaUnidad {
+            costo_mantenimiento: 0,
+            es_heroe: false,
+        },
+        PerfilCombate {
+            bando_jugador: false,
+            dano_base: 16 + bono_dano,
+            defensa_base: 4 + escalado,
+            rango_ataque: 1,
+            rasgos: vec![RasgoCombate::InfanteriaLigera],
+        },
+        Experiencia::default(),
+        Elevacion::Llanura,
+        Mesh2d(ficha_enemiga.clone()),
+        MeshMaterial2d(color_enemigo.clone()),
+        Transform::from_xyz(pixel_trasgo.x, pixel_trasgo.y, 10.0),
+    ));
+
+    // 3. Arquero Esqueleto (Se añade a partir del Mapa Nivel 2)
+    if nivel_mapa >= 2 {
+        let pixel_esqueleto = HexCoord::new(3, -3).a_pixel(RADIO_HEXAGONO);
+        commands.spawn((
+            Unidad,
+            PosicionHex(HexCoord::new(3, -3)),
+            Estadisticas {
+                vida_actual: 60 + bono_vida,
+                vida_maxima: 60 + bono_vida,
+                velocidad: 14,
+            },
+            PuntosAccion {
+                actuales: 2,
+                maximos: 2,
+            },
+            EconomiaUnidad {
+                costo_mantenimiento: 0,
+                es_heroe: false,
+            },
+            PerfilCombate {
+                bando_jugador: false,
+                dano_base: 17 + bono_dano,
+                defensa_base: 3 + escalado,
+                rango_ataque: 2, // Dispara a 2 hexágonos de distancia
+                rasgos: vec![RasgoCombate::Distancia],
+            },
+            Experiencia::default(),
+            Elevacion::Llanura,
+            Mesh2d(ficha_enemiga.clone()),
+            MeshMaterial2d(color_enemigo.clone()),
+            Transform::from_xyz(pixel_esqueleto.x, pixel_esqueleto.y, 10.0),
+        ));
+    }
+
+    // 4. Caudillo Blindado (Se añade a partir del Mapa Nivel 3)
+    if nivel_mapa >= 3 {
+        let pixel_caudillo = HexCoord::new(0, -2).a_pixel(RADIO_HEXAGONO);
+        commands.spawn((
+            Unidad,
+            PosicionHex(HexCoord::new(0, -2)),
+            Estadisticas {
+                vida_actual: 110 + bono_vida,
+                vida_maxima: 110 + bono_vida,
+                velocidad: 9,
+            },
+            PuntosAccion {
+                actuales: 2,
+                maximos: 2,
+            },
+            EconomiaUnidad {
+                costo_mantenimiento: 0,
+                es_heroe: false,
+            },
+            PerfilCombate {
+                bando_jugador: false,
+                dano_base: 22 + bono_dano,
+                defensa_base: 10 + escalado,
+                rango_ataque: 1,
+                rasgos: vec![RasgoCombate::InfanteriaLigera],
+            },
+            Experiencia::default(),
+            Elevacion::Llanura,
+            Mesh2d(ficha_enemiga.clone()),
+            MeshMaterial2d(color_enemigo.clone()),
+            Transform::from_xyz(pixel_caudillo.x, pixel_caudillo.y, 10.0),
+        ));
+    }
+
+    tracing::info!(
+        "👹 Oleada enemiga desplegada para Mapa Nivel {} (+{} PV / +{} Daño).",
+        nivel_mapa,
+        bono_vida,
+        bono_dano
+    );
+}
+
+/// Sistema Startup/F9: carga la partida guardada (si existe) y despliega la reserva en el tablero
+/// (movido desde `save_system.rs`: el despliegue pertenece a la lógica de juego, no a la persistencia)
+pub fn desplegar_desde_reserva(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<ColorMaterial>>,
+    mut campana: ResMut<DatosCampana>,
+    mut tesoreria: ResMut<TesoreriaJugador>,
+    tablero: Res<TableroTactico>,
+) {
+    // 1. Leemos el archivo guardado en disco
+    if let Ok(contenido_texto) = fs::read_to_string(RUTA_GUARDADO) {
+        if let Ok(datos_leidos) = ron::from_str::<DatosCampana>(&contenido_texto) {
+            *campana = datos_leidos;
+            tesoreria.dinero = campana.oro_tesoreria;
+            tracing::info!(
+                "📂 Partida cargada para despliegue (Mapa {}).",
+                campana.nivel_mapa_actual
+            );
+        }
+    }
+    generar_oleada_enemiga(&mut commands, campana.nivel_mapa_actual, &mut meshes, &mut materials);
+
+    desplegar_reserva_en_tablero(commands, meshes, materials, campana, tesoreria, tablero);
+}
+
+/// Sistema `OnExit(Victoria)` (doc 030, plan 094): spawnea la oleada escalada del mapa nuevo.
+/// Sin ella la campaña se estanca desde el mapa 2: `verificar_fin_batalla` solo se dispara con
+/// `RemovedComponents<Unidad>` y un tablero sin enemigos no ofrece combate que ganar.
+pub fn generar_oleada_mapa_nuevo(
+    mut commands: Commands,
+    campana: Res<DatosCampana>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<ColorMaterial>>,
+) {
+    generar_oleada_enemiga(
+        &mut commands,
+        campana.nivel_mapa_actual,
+        &mut meshes,
+        &mut materials,
+    );
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2843,6 +3047,280 @@ mod tests {
             app.world().resource::<AtaquesDetectados>().cantidad,
             0,
             "mover no genera ataques"
+        );
+    }
+
+    // ---- Bloque 11: oleada enemiga escalada (doc 030, plan 094) -------------
+
+    /// App con los recursos que exige `generar_oleada_enemiga` /
+    /// `generar_oleada_mapa_nuevo`: los dos `Assets` de la cadena de spawn
+    /// (ficha y material rojo de la oleada) más `DatosCampana` para el sistema
+    /// de la cadena `OnExit(Victoria)`.
+    fn app_oleada(nivel_mapa: u32) -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<ColorMaterial>>()
+            .insert_resource(DatosCampana {
+                nivel_mapa_actual: nivel_mapa,
+                ..default()
+            });
+        app
+    }
+
+    /// Entidad enemiga de la oleada que arranca en `coord` (una sola tropa por
+    /// casilla de despliegue, así que el filtro identifica una sola).
+    fn enemiga_en(app: &mut App, coord: HexCoord) -> Entity {
+        let mut query = app
+            .world_mut()
+            .query_filtered::<(Entity, &PosicionHex), With<Unidad>>();
+        let mut encontrados = query.iter(app.world()).filter(|(_, pos)| pos.0 == coord);
+        let (entidad, _) = encontrados
+            .next()
+            .expect("la oleada debe desplegar una tropa en la casilla");
+        assert!(
+            encontrados.next().is_none(),
+            "debe haber una sola tropa enemiga en {coord:?}"
+        );
+        entidad
+    }
+
+    /// El nivel 1 de la campaña spawnea la oleada base del GDD 05: dos tropas,
+    /// el Guerrero Orco en `(2,-3)` (85/85 PV, velocidad 11, 18/6, rango 1,
+    /// `[InfanteriaLigera]`) y el Explorador Trasgo en `(1,-3)` (65/65 PV,
+    /// velocidad 16, 16/4, rango 1, `[InfanteriaLigera]`). Ambas con PA 2/2,
+    /// bando enemigo, `Experiencia` a cero, `Elevacion::Llanura` (zona segura
+    /// del GDD 01) y ficha + material rojo **compartidos** entre toda la oleada.
+    #[test]
+    fn la_oleada_de_nivel_uno_es_orco_y_trasgo() {
+        let mut app = app_oleada(1);
+        app.add_systems(Startup, generar_oleada_mapa_nuevo);
+        app.update();
+
+        let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
+        assert_eq!(total, 2, "orco + trasgo: la oleada base del nivel 1");
+
+        let orco = enemiga_en(&mut app, HexCoord::new(2, -3));
+        let stats = app.world().get::<Estadisticas>(orco).expect("stats del orco");
+        assert_eq!((stats.vida_actual, stats.vida_maxima), (85, 85));
+        assert_eq!(stats.velocidad, 11);
+        let pa = app.world().get::<PuntosAccion>(orco).expect("PA del orco");
+        assert_eq!((pa.actuales, pa.maximos), (2, 2));
+        let perfil = app.world().get::<PerfilCombate>(orco).expect("perfil del orco");
+        assert_eq!((perfil.dano_base, perfil.defensa_base), (18, 6));
+        assert_eq!(perfil.rango_ataque, 1);
+        assert_eq!(perfil.rasgos, vec![RasgoCombate::InfanteriaLigera]);
+        assert!(!perfil.bando_jugador, "la oleada es enemiga");
+        let econ = app.world().get::<EconomiaUnidad>(orco).expect("economía del orco");
+        assert_eq!(econ.costo_mantenimiento, 0);
+        assert!(!econ.es_heroe);
+        let xp = app.world().get::<Experiencia>(orco).expect("XP del orco");
+        assert_eq!((xp.xp_actual, xp.nivel), (0, 0));
+        let elev = app.world().get::<Elevacion>(orco).expect("Elevacion del orco");
+        assert_eq!(*elev, Elevacion::Llanura);
+        let t = app.world().get::<Transform>(orco).expect("Transform del orco");
+        let esperado = HexCoord::new(2, -3).a_pixel(RADIO_HEXAGONO);
+        assert!(
+            (t.translation.x - esperado.x).abs() < 1e-3
+                && (t.translation.y - esperado.y).abs() < 1e-3
+                && (t.translation.z - 10.0).abs() < 1e-3,
+            "la ficha se dibuja en el centro de (2,-3), capa Z=10"
+        );
+
+        let trasgo = enemiga_en(&mut app, HexCoord::new(1, -3));
+        let stats = app.world().get::<Estadisticas>(trasgo).expect("stats del trasgo");
+        assert_eq!((stats.vida_actual, stats.vida_maxima), (65, 65));
+        assert_eq!(stats.velocidad, 16, "el trasgo abre la línea de iniciativa");
+        let perfil = app.world().get::<PerfilCombate>(trasgo).expect("perfil del trasgo");
+        assert_eq!((perfil.dano_base, perfil.defensa_base), (16, 4));
+        assert_eq!(perfil.rango_ataque, 1);
+        assert_eq!(perfil.rasgos, vec![RasgoCombate::InfanteriaLigera]);
+
+        // Contrato de recursos: toda la oleada comparte un único handle de círculo
+        // y un único material rojo (mismo patrón que la reserva del plan 066).
+        let malla_orco = app.world().get::<Mesh2d>(orco).expect("malla del orco").0.id();
+        let malla_trasgo = app.world().get::<Mesh2d>(trasgo).expect("malla del trasgo").0.id();
+        assert_eq!(malla_orco, malla_trasgo, "una sola malla para la oleada");
+        let mat_orco = app
+            .world()
+            .get::<MeshMaterial2d<ColorMaterial>>(orco)
+            .expect("material del orco")
+            .0
+            .id();
+        let mat_trasgo = app
+            .world()
+            .get::<MeshMaterial2d<ColorMaterial>>(trasgo)
+            .expect("material del trasgo")
+            .0
+            .id();
+        assert_eq!(mat_orco, mat_trasgo, "un solo material rojo para la oleada");
+    }
+
+    /// El nivel 2 añade el Arquero Esqueleto en `(3,-3)` (rango 2,
+    /// `[Distancia]`) y escala a las tropas base: +15 PV, +3 daño y +1 de
+    /// defensa por nivel de escalado (orco 100/21/7, trasgo 80/19/5,
+    /// esqueleto 75/20/4 sobre su base 60/17/3).
+    #[test]
+    fn el_nivel_dos_anade_al_arquero_esqueleto_y_escala() {
+        let mut app = app_oleada(2);
+        app.add_systems(Startup, generar_oleada_mapa_nuevo);
+        app.update();
+
+        let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
+        assert_eq!(total, 3, "orco + trasgo + esqueleto desde el nivel 2");
+
+        let esqueleto = enemiga_en(&mut app, HexCoord::new(3, -3));
+        let stats = app
+            .world()
+            .get::<Estadisticas>(esqueleto)
+            .expect("stats del esqueleto");
+        assert_eq!(
+            (stats.vida_actual, stats.vida_maxima),
+            (75, 75),
+            "60 de base + 15 del escalado"
+        );
+        assert_eq!(stats.velocidad, 14);
+        let perfil = app
+            .world()
+            .get::<PerfilCombate>(esqueleto)
+            .expect("perfil del esqueleto");
+        assert_eq!(
+            (perfil.dano_base, perfil.defensa_base, perfil.rango_ataque),
+            (20, 4, 2),
+            "17+3 de daño, 3+1 de defensa, dispara a 2 hexágonos"
+        );
+        assert_eq!(
+            perfil.rasgos,
+            vec![RasgoCombate::Distancia],
+            "el esqueleto es la tropa de Distancia de la oleada"
+        );
+
+        let orco = enemiga_en(&mut app, HexCoord::new(2, -3));
+        let stats = app.world().get::<Estadisticas>(orco).expect("stats del orco");
+        assert_eq!(stats.vida_actual, 100, "85 + 15 del escalado");
+        let perfil = app.world().get::<PerfilCombate>(orco).expect("perfil del orco");
+        assert_eq!((perfil.dano_base, perfil.defensa_base), (21, 7));
+
+        let trasgo = enemiga_en(&mut app, HexCoord::new(1, -3));
+        let stats = app.world().get::<Estadisticas>(trasgo).expect("stats del trasgo");
+        assert_eq!(stats.vida_actual, 80, "65 + 15 del escalado");
+        let perfil = app.world().get::<PerfilCombate>(trasgo).expect("perfil del trasgo");
+        assert_eq!((perfil.dano_base, perfil.defensa_base), (19, 5));
+    }
+
+    /// El nivel 3 añade el Caudillo Blindado en `(0,-2)` — 140 PV y 12 de
+    /// defensa, las cifras exactas que fija el GDD 05 para el reto táctico de
+    /// Ataque Combinado — y la oleada llega a su tope de cuatro tropas (orco
+    /// 115/24/8, trasgo 95/22/6, esqueleto 90/23/5, caudillo 140/28/12).
+    #[test]
+    fn el_nivel_tres_anade_al_caudillo_blindado() {
+        let mut app = app_oleada(3);
+        app.add_systems(Startup, generar_oleada_mapa_nuevo);
+        app.update();
+
+        let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
+        assert_eq!(total, 4, "la oleada completa del GDD 05");
+
+        let caudillo = enemiga_en(&mut app, HexCoord::new(0, -2));
+        let stats = app
+            .world()
+            .get::<Estadisticas>(caudillo)
+            .expect("stats del caudillo");
+        assert_eq!(
+            (stats.vida_actual, stats.vida_maxima),
+            (140, 140),
+            "110 de base + 30 del escalado: las cifras del GDD 05"
+        );
+        assert_eq!(stats.velocidad, 9);
+        let perfil = app
+            .world()
+            .get::<PerfilCombate>(caudillo)
+            .expect("perfil del caudillo");
+        assert_eq!(
+            (perfil.dano_base, perfil.defensa_base, perfil.rango_ataque),
+            (28, 12, 1),
+            "22+6 de daño y 10+2 de defensa: 12 de defensa a nivel 3"
+        );
+        assert_eq!(perfil.rasgos, vec![RasgoCombate::InfanteriaLigera]);
+
+        // Las base siguen escalando con el mismo paso.
+        let orco = enemiga_en(&mut app, HexCoord::new(2, -3));
+        let stats = app.world().get::<Estadisticas>(orco).expect("stats del orco");
+        assert_eq!(stats.vida_actual, 115, "85 + 30 del escalado");
+        let perfil = app.world().get::<PerfilCombate>(orco).expect("perfil del orco");
+        assert_eq!((perfil.dano_base, perfil.defensa_base), (24, 8));
+    }
+
+    /// El escalado numérico «crece sin tope» (GDD 05) pero el despliegue tiene
+    /// **cuatro casillas**: desde el nivel 4 la oleada se queda en las mismas
+    /// cuatro tropas, solo más fuertes (nivel 4: orco 130/27/9). Ninguna tropa
+    /// extra aparece fuera de sus coordenadas del GDD.
+    #[test]
+    fn el_tope_de_cuatro_enemigos_se_mantiene_desde_nivel_cuatro() {
+        let mut app = app_oleada(4);
+        app.add_systems(Startup, generar_oleada_mapa_nuevo);
+        app.update();
+
+        let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
+        assert_eq!(total, 4, "las cuatro casillas de la oleada, ni una más");
+        for coord in [
+            HexCoord::new(2, -3),
+            HexCoord::new(1, -3),
+            HexCoord::new(3, -3),
+            HexCoord::new(0, -2),
+        ] {
+            enemiga_en(&mut app, coord); // panea si falta alguna tropa
+        }
+
+        let orco = enemiga_en(&mut app, HexCoord::new(2, -3));
+        let stats = app.world().get::<Estadisticas>(orco).expect("stats del orco");
+        assert_eq!(stats.vida_actual, 130, "85 + 45: escalado sin tope");
+        let perfil = app.world().get::<PerfilCombate>(orco).expect("perfil del orco");
+        assert_eq!((perfil.dano_base, perfil.defensa_base), (27, 9));
+    }
+
+    /// Regresión de la WIP del plan 094: la oleada se spawn-ea **con sus
+    /// componentes visuales y económicos**. Sin `Mesh2d`/`MeshMaterial2d` los
+    /// enemigos serían invisibles; sin `Elevacion` el combate no podría
+    /// calcular altura; sin `EconomiaUnidad` la ronda no los contaría. Aquí
+    /// las cuatro tropas de nivel 3 llevan el paquete completo.
+    #[test]
+    fn la_oleada_lleva_componentes_visuales_y_economicos() {
+        let mut app = app_oleada(3);
+        app.add_systems(Startup, generar_oleada_mapa_nuevo);
+        app.update();
+
+        let mut query = app
+            .world_mut()
+            .query::<(&Unidad, &Mesh2d, &MeshMaterial2d<ColorMaterial>, &EconomiaUnidad)>();
+        let completas = query.iter(app.world()).count();
+        assert_eq!(
+            completas, 4,
+            "toda tropa de la oleada lleva ficha, material y economía"
+        );
+
+        // Un único handle de malla y de material para las cuatro (contrato de
+        // recursos compartido, igual que la reserva y las barras de vida).
+        let mut handles_malla = vec![];
+        let mut handles_material = vec![];
+        for (_, malla, material, _) in query.iter(app.world()) {
+            handles_malla.push(malla.0.id());
+            handles_material.push(material.0.id());
+        }
+        assert_eq!(
+            handles_malla.windows(2).filter(|w| w[0] != w[1]).count(),
+            0,
+            "una sola malla de círculo para toda la oleada"
+        );
+        assert_eq!(
+            handles_material.windows(2).filter(|w| w[0] != w[1]).count(),
+            0,
+            "un solo material rojo para toda la oleada"
+        );
+        assert_eq!(
+            app.world().resource::<Assets<Mesh>>().len(),
+            1,
+            "la oleada registra su círculo una sola vez"
         );
     }
 }

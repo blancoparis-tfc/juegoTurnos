@@ -103,8 +103,11 @@ Tecla **`H`**, solo humano, exige **≥2 PA** (se anula si la unidad ya se movi�
 | Soldado Arquero | 60 | 10 | 15 | 5 | 2 | Distancia |
 | Guerrero Orco (enemigo) | 50 | 12 | 18 | 5 | 1 | Distancia† |
 
-† el orco de prueba usa `Distancia` en 010; la oleada objetivo (030) lo redefine como `Infanteria` — manda 030.
+† el orco de prueba del doc 010 usaba `Distancia`; la oleada objetivo (030) lo redefine como
+`InfanteriaLigera` — manda 030. Desde el plan 094 el orco de prueba **ya no vive en la escena**:
+`configurar_escena` deja el enemigo a la oleada del doc 030.
 
-En la app real: el enemigo lo spawnea `configurar_escena` (orco en `(1,0)` con esos números exactos);
-héroe y arquero llegan de la reserva base de `desplegar_desde_reserva` (el «Soldado Arquero» se llama
-«Arquero Recluta» en `save_system.rs`) y se despliegan en `(0,1)`/`(0,2)`.
+En la app real (plan 094): los enemigos los spawnea la oleada de `desplegar_desde_reserva`
+(orco en `(2,−3)` con los números de 05 —85 PV/18 daño/6 def, vel 11, `InfanteriaLigera`—);
+héroe y arquero llegan de la reserva base de `desplegar_desde_reserva` (el «Soldado Arquero» se
+llama «Arquero Recluta» en `save_system.rs`) y se despliegan en `(0,1)`/`(0,2)`.

@@ -27,8 +27,9 @@ use crate::environment_system::{EntornoBatalla, actualizar_entorno_ronda};
 use crate::game_systems::{
     ColaIniciativa, EconomiaUnidad, Estadisticas, EventoFinRondaGlobal, EventoFinTurno,
     EventoOrdenMovimiento, PosicionHex, PuntosAccion, TableroTactico, TesoreriaJugador, Unidad,
-    calcular_linea_de_tiempo, detectar_input_fin_turno, gestionar_avance_turno,
-    limpiar_cola_iniciativa, sistema_economia_ronda, sistema_movimiento_tactico,
+    calcular_linea_de_tiempo, desplegar_desde_reserva, detectar_input_fin_turno,
+    generar_oleada_mapa_nuevo, gestionar_avance_turno, limpiar_cola_iniciativa,
+    sistema_economia_ronda, sistema_movimiento_tactico,
 };
 use crate::render_system::dibujar_tablero_inicial;
 use crate::render_system::{
@@ -37,9 +38,8 @@ use crate::render_system::{
     sincronizar_visuales_unidades,
 };
 use crate::save_system::{
-    DatosCampana, EventoCargarCampana, EventoGuardarCampana, desplegar_desde_reserva,
-    desplegar_reserva_en_tablero, detectar_input_guardado, sistema_cargar_campana,
-    sistema_guardar_campana,
+    DatosCampana, EventoCargarCampana, EventoGuardarCampana, desplegar_reserva_en_tablero,
+    detectar_input_guardado, sistema_cargar_campana, sistema_guardar_campana,
 };
 use crate::shop_system::procesar_tienda_victoria;
 use crate::ui_system::{actualizar_hud_tactico, configurar_hud_tactico};
@@ -174,12 +174,13 @@ fn main() {
                 limpiar_cartel_resultado,
                 limpiar_y_preparar_siguiente_mapa, // Reserva descansada + limpieza del tablero (doc 028)
                 dibujar_tablero_inicial,           // Genera el nuevo mapa con semilla del Nivel + 1
-                desplegar_reserva_en_tablero, // Veteranos descansados, solo memoria (oleada enemiga: doc 030)
+                generar_oleada_mapa_nuevo, // Oleada escalada del mapa nuevo (doc 030, plan 094)
+                desplegar_reserva_en_tablero, // Veteranos descansados, solo memoria
                 calcular_linea_de_tiempo,     // Ordena la iniciativa de los nuevos combatientes
             )
-                // Cadena estricta: los cinco se tocan los recursos del uno al otro
+                // Cadena estricta: los seis se tocan los recursos del uno al otro
                 // (`TableroTactico`, assets, `DatosCampana`…) y el orden es semántico
-                // (limpiar → dibujar → desplegar → iniciativa), igual que la cadena de `Startup`.
+                // (limpiar → dibujar → oleada → desplegar → iniciativa), igual que la cadena de `Startup`.
                 .chain(),
         )
         .add_systems(OnExit(EstadoPartida::Derrota), limpiar_cartel_resultado)
@@ -197,7 +198,8 @@ fn main() {
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[allow(dead_code)] // IaConVentaja solo se construye en los tests: el flag se conmuta a mano
 enum EscenarioInicial {
-    /// La escena de siempre (doc 010): un solo enemigo 50/18/5 en `(1,0)`.
+    /// La escena de campaña (doc 030, plan 094): sin spawn propio — la oleada
+    /// escalada de `desplegar_desde_reserva` aporta los enemigos.
     #[default]
     Actual,
     /// Enemigo con ventaja «el capitán emboscado»: misma `(1,0)`, pero con
@@ -231,53 +233,11 @@ fn spawn_unidades_del_escenario(
     materials: &mut ResMut<Assets<ColorMaterial>>,
 ) {
     match escenario {
-        EscenarioInicial::Actual => spawn_enemigo_actual(commands, meshes, materials),
+        // La oleada escalada del doc 030 (plan 094) spawnea los enemigos de la campaña:
+        // el enemigo de prueba del doc 010 queda retirado de la escena habitual.
+        EscenarioInicial::Actual => {}
         EscenarioInicial::IaConVentaja => spawn_enemigo_con_ventaja(commands, meshes, materials),
     }
-}
-
-/// El enemigo del doc 010 de siempre: 50/50 HP, velocidad 12, 18/5, rango 1,
-/// `[Distancia]` (débil contra el héroe), `Llanura` y la ficha roja en `(1,0)`.
-fn spawn_enemigo_actual(
-    commands: &mut Commands,
-    meshes: &mut ResMut<Assets<Mesh>>,
-    materials: &mut ResMut<Assets<ColorMaterial>>,
-) {
-    // Solo instanciamos los enemigos del escenario (las tropas del jugador vienen de la Reserva)
-    let ficha_unidad = meshes.add(Circle::new(RADIO_HEXAGONO * 0.45));
-    let color_enemigo = materials.add(Color::srgb(0.9, 0.2, 0.2)); // Rojo
-    let coord_enemigo = hex_grid::HexCoord::new(1, 0);
-    let pixel_enemigo = coord_enemigo.a_pixel(RADIO_HEXAGONO);
-
-    commands.spawn((
-        Unidad,
-        PosicionHex(coord_enemigo),
-        Estadisticas {
-            vida_actual: 50,
-            vida_maxima: 50,
-            velocidad: 12,
-        },
-        PuntosAccion {
-            actuales: 2,
-            maximos: 2,
-        },
-        EconomiaUnidad {
-            costo_mantenimiento: 0,
-            es_heroe: false,
-        },
-        PerfilCombate {
-            dano_base: 18,
-            defensa_base: 5,
-            rango_ataque: 1,
-            rasgos: vec![RasgoCombate::Distancia], // Debil contra tu héroe
-            bando_jugador: false,
-        },
-        Experiencia::default(),
-        Elevacion::Llanura,
-        Mesh2d(ficha_unidad),
-        MeshMaterial2d(color_enemigo),
-        Transform::from_xyz(pixel_enemigo.x, pixel_enemigo.y, 10.0),
-    ));
 }
 
 /// «El capitán emboscado» (plan 080): misma `(1,0)` y PA 2/2, pero la
@@ -357,9 +317,10 @@ mod tests {
         app
     }
 
-    /// Cadena real de `Startup` en `main.rs` (plan 066): la escena crea cámara y
-    /// enemigo, el tablero se rellena, **la reserva despliega a las tropas del
-    /// jugador** en `(0,1)`, `(0,2)` y `(-1,2)` y la línea de tiempo las ordena.
+    /// Cadena real de `Startup` en `main.rs` (plan 066): la escena crea la cámara, el
+    /// tablero se rellena, **la reserva despliega a las tropas del jugador** en `(0,1)`
+    /// y `(0,2)` y spawnea además la oleada enemiga del doc 030 (orco y trasgo en el
+    /// nivel 1), y la línea de tiempo las ordena.
     /// `desplegar_desde_reserva` lee `RUTA_GUARDADO`, así que quien registre esta
     /// cadena debe adquirir antes el guardián de disco (`disco_aislado`).
     fn cadena_startup(app: &mut App) {
@@ -375,8 +336,9 @@ mod tests {
         );
     }
 
-    /// Entidad de la unidad que arranca en la casilla dada (las tres fichas de la escena
-    /// están en `(0,1)`, `(0,2)` y `(1,0)`, así que el filtro identifica una sola).
+    /// Entidad de la unidad que arranca en la casilla dada (las cuatro fichas de la
+    /// escena están en `(0,1)`, `(0,2)`, `(2,-3)` y `(1,-3)`, así que el filtro
+    /// identifica una sola).
     fn entidad_unidad_en(app: &mut App, coord: hex_grid::HexCoord) -> Entity {
         let mut query = app
             .world_mut()
@@ -501,10 +463,12 @@ mod tests {
         app
     }
 
-    /// La escena nace con una cámara y exactamente tres unidades: la escuadra de la
-    /// reserva (héroe y arquero del plan 066) más el enemigo de prueba del doc 010.
+    /// La escena nace con una cámara y exactamente cuatro unidades: la escuadra de la
+    /// reserva (héroe y arquero del plan 066) más la oleada enemiga del doc 030
+    /// (orco y trasgo del nivel 1). El enemigo de prueba del doc 010 quedó retirado:
+    /// la oleada es la fuente de enemigos de la campaña.
     #[test]
-    fn la_escena_crea_camara_y_tres_unidades() {
+    fn la_escena_crea_camara_y_cuatro_unidades() {
         let mut app = app_escena();
         let _disco = disco_aislado();
         cadena_startup(&mut app);
@@ -519,8 +483,8 @@ mod tests {
 
         let unidades = app.world_mut().query::<&Unidad>().iter(app.world()).count();
         assert_eq!(
-            unidades, 3,
-            "escuadra de la reserva (héroe + arquero) + enemigo de prueba (doc 010)"
+            unidades, 4,
+            "escuadra de la reserva (héroe + arquero) + oleada del doc 030 (orco + trasgo)"
         );
     }
 
@@ -599,10 +563,11 @@ mod tests {
 
     /// Las fichas se ven: cada una lleva `Mesh2d` + `MeshMaterial2d` apuntando a los
     /// assets creados por los sistemas de la cadena (plan 066): tres mallas (el
-    /// hexágono del tablero, el círculo del enemigo y el círculo de la reserva,
-    /// compartido por héroe y arquero) y ocho materiales: los cinco de bioma del
-    /// tablero procedural (llanura, bosque, montaña, agua y casa) más rojo enemigo,
-    /// azul héroe y verde veterano.
+    /// hexágono del tablero, el círculo de la reserva, compartido por héroe y
+    /// arquero, y el círculo enemigo de la oleada del doc 030, compartido por
+    /// todas sus tropas) y ocho materiales: los cinco de bioma del tablero
+    /// procedural (llanura, bosque, montaña, agua y casa) más azul héroe, verde
+    /// veterano y rojo de la oleada.
     #[test]
     fn las_fichas_usan_malla_y_materiales_creados() {
         let mut app = app_escena();
@@ -615,18 +580,19 @@ mod tests {
         assert_eq!(
             meshes.len(),
             3,
-            "hexágono del tablero + círculo del enemigo + círculo de la reserva"
+            "hexágono del tablero + círculo de la reserva + círculo de la oleada"
         );
         assert_eq!(
             materials.len(),
             8,
-            "5 materiales de bioma (llanura, bosque, montaña, agua, casa) + azul héroe + verde veterano + rojo enemigo"
+            "5 materiales de bioma (llanura, bosque, montaña, agua, casa) + azul héroe + verde veterano + rojo de la oleada"
         );
 
         for coord in [
             hex_grid::HexCoord::new(0, 1),
             hex_grid::HexCoord::new(0, 2),
-            hex_grid::HexCoord::new(1, 0),
+            hex_grid::HexCoord::new(2, -3), // orco de la oleada
+            hex_grid::HexCoord::new(1, -3), // trasgo de la oleada
         ] {
             let unidad = entidad_unidad_en(&mut app, coord);
             assert!(
@@ -644,8 +610,8 @@ mod tests {
 
     /// Integración de la cadena real de Startup: con `desplegar_desde_reserva` en medio
     /// (los `Commands` se aplican entre sistemas encadenados), la cola de iniciativa nace
-    /// ordenada por velocidad: héroe(15) > enemigo(12) > soldado(10), y el héroe abre la
-    /// partida.
+    /// ordenada por velocidad: trasgo(16) > héroe(15) > orco(11) > soldado(10), y el
+    /// trasgo de la oleada abre la partida.
     #[test]
     fn la_cadena_de_startup_ordena_la_iniciativa() {
         let mut app = app_escena();
@@ -656,8 +622,8 @@ mod tests {
         let cola = app.world().resource::<ColaIniciativa>();
         assert_eq!(
             cola.orden_unidades.len(),
-            3,
-            "las tres unidades entran en la cola"
+            4,
+            "las cuatro unidades entran en la cola"
         );
         assert_eq!(
             cola.indice_actual, 0,
@@ -671,8 +637,8 @@ mod tests {
             .expect("PosicionHex del primero");
         assert_eq!(
             pos.0,
-            hex_grid::HexCoord::new(0, 1),
-            "el héroe (velocidad 15) actúa antes que el enemigo (12)"
+            hex_grid::HexCoord::new(1, -3),
+            "el trasgo (velocidad 16) abre la batalla"
         );
 
         let segundo = cola.orden_unidades[1];
@@ -682,8 +648,8 @@ mod tests {
             .expect("PosicionHex del segundo");
         assert_eq!(
             pos2.0,
-            hex_grid::HexCoord::new(1, 0),
-            "el enemigo (velocidad 12) actúa entre el héroe y el soldado (doc 010)"
+            hex_grid::HexCoord::new(0, 1),
+            "el héroe (velocidad 15) actúa segundo"
         );
 
         let tercero = cola.orden_unidades[2];
@@ -693,8 +659,19 @@ mod tests {
             .expect("PosicionHex del tercero");
         assert_eq!(
             pos3.0,
+            hex_grid::HexCoord::new(2, -3),
+            "el orco (velocidad 11) actúa tercero"
+        );
+
+        let cuarto = cola.orden_unidades[3];
+        let pos4 = app
+            .world()
+            .get::<PosicionHex>(cuarto)
+            .expect("PosicionHex del cuarto");
+        assert_eq!(
+            pos4.0,
             hex_grid::HexCoord::new(0, 2),
-            "el soldado (velocidad 10) cierra la línea de tiempo: orden [15, 12, 10] completo"
+            "el soldado (velocidad 10) cierra la línea de tiempo: orden [16, 15, 11, 10] completo"
         );
     }
 
@@ -713,8 +690,8 @@ mod tests {
 
         let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
         assert_eq!(
-            total, 3,
-            "escuadra de la reserva + enemigo de prueba (doc 010)"
+            total, 4,
+            "escuadra de la reserva + oleada del doc 030 (orco y trasgo)"
         );
 
         let mut query = app
@@ -736,18 +713,18 @@ mod tests {
     }
 
     /// Regresión de raíz del enemigo del doc 010 §4, **end-to-end sobre la escena
-    /// real**: el bug era que `configurar_escena` no daba `Experiencia`, así que
+    /// real**: el bug era que las unidades no llevaban `Experiencia`, así que
     /// `procesar_combate` descartaba el daño en silencio y el enemigo sobrevivía.
     /// Aquí las unidades reales de la escena golpean de verdad sobre el mapa
-    /// procedural de campaña: el héroe nace en Llanura y el enemigo defiende desde
-    /// Bosque (+5), así que el golpe vale round(25 × 1.25) − 10 = 21 (+25 % de
-    /// rasgo Infantería Ligera vs Distancia, sin bono de altura): el enemigo (50 HP)
-    /// queda en 29, luego en 8 y el tercer golpe lo mata: `EventoUnidadEliminada` →
-    /// `limpiar_cola_iniciativa` lo retira de la cola (doc 011) →
-    /// `gestionar_bajas` despawnea la ficha roja y quedan 70 XP (+10 por combatir
-    /// dos veces, +50 por el last-hit).
+    /// procedural de campaña: el héroe (25 de daño, `[InfanteriaLigera]`) contra el
+    /// orco de la oleada del doc 030 (6 de defensa, también `[InfanteriaLigera]` y
+    /// en Llanura): sin ventaja de rasgo, sin altura ni cobertura, el golpe vale
+    /// round(25) − 6 = 19. El orco (85 HP) queda en 66, 47, 28 y 9, y el quinto
+    /// golpe lo mata: `EventoUnidadEliminada` → `limpiar_cola_iniciativa` lo retira
+    /// de la cola (doc 011) → `gestionar_bajas` despawnea la ficha roja y quedan
+    /// 90 XP (+10 por combatir cuatro veces, +50 por el last-hit).
     #[test]
-    fn el_enemigo_de_la_escena_muere_en_tres_golpes() {
+    fn el_orco_de_la_oleada_muere_en_cinco_golpes() {
         let mut app = app_escena_con_combate();
         // La cadena real de Startup (plan 066) deja la escena y la línea de tiempo
         // listas igual que en `main.rs`: sin esto la cola quedaría vacía y la purga
@@ -757,74 +734,60 @@ mod tests {
         app.update();
 
         let heroe = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 1));
-        let enemigo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
+        let orco = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(2, -3));
+        let trasgo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, -3));
         let soldado = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 2));
 
-        // Golpe 1: 21 de daño (round(25 × 1.25) − 10); el enemigo sobrevive con 29
-        // y el héroe suma +10 XP por combatir.
-        app.insert_resource(GolpePendiente {
-            atacante: heroe,
-            defensor: enemigo,
-        });
-        app.update();
+        // Golpes 1 a 4: 19 de daño cada uno (round(25) − 6); el orco sobrevive con
+        // 9 HP y el héroe suma +10 XP por cada golpe.
+        for vida_esperada in [66, 47, 28, 9] {
+            app.insert_resource(GolpePendiente {
+                atacante: heroe,
+                defensor: orco,
+            });
+            app.update();
 
-        let stats = app
-            .world()
-            .get::<Estadisticas>(enemigo)
-            .expect("el enemigo sobrevive al primer golpe");
-        assert_eq!(
-            stats.vida_actual, 29,
-            "50 − 21: rasgo y cobertura del Bosque se aplican sobre la escena real"
-        );
+            let stats = app
+                .world()
+                .get::<Estadisticas>(orco)
+                .expect("el orco sobrevive al golpe");
+            assert_eq!(
+                stats.vida_actual, vida_esperada,
+                "85 − 19 por golpe: rasgo y terreno se aplican sobre la escena real"
+            );
+        }
         let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
-        assert_eq!(xp.xp_actual, 10, "+10 XP por combatir");
+        assert_eq!(xp.xp_actual, 40, "+10 XP por cada uno de los cuatro golpes");
 
-        // Golpe 2: otros 21 (el héroe aún no sube: 20 XP < 100) y el enemigo
-        // queda en 8 HP.
+        // Golpe 5: la vida llega a 0 → muerte → despawn y +50 XP de last-hit.
         app.insert_resource(GolpePendiente {
             atacante: heroe,
-            defensor: enemigo,
-        });
-        app.update();
-
-        let stats = app
-            .world()
-            .get::<Estadisticas>(enemigo)
-            .expect("el enemigo sobrevive al segundo golpe");
-        assert_eq!(
-            stats.vida_actual, 8,
-            "29 − 21: el tercer golpe será el mortal"
-        );
-
-        // Golpe 3: la vida llega a 0 → muerte → despawn y +50 XP de last-hit.
-        app.insert_resource(GolpePendiente {
-            atacante: heroe,
-            defensor: enemigo,
+            defensor: orco,
         });
         app.update();
 
         assert!(
-            app.world().get::<Estadisticas>(enemigo).is_none(),
+            app.world().get::<Estadisticas>(orco).is_none(),
             "gestionar_bajas borra la ficha roja del tablero (doc 010 §4)"
         );
         let cola = app.world().resource::<ColaIniciativa>();
         assert_eq!(
             cola.orden_unidades.len(),
-            2,
-            "la purga de la cola (doc 011) retira al enemigo muerto"
+            3,
+            "la purga de la cola (doc 011) retira al orco muerto"
         );
         assert!(
-            !cola.orden_unidades.contains(&enemigo),
+            !cola.orden_unidades.contains(&orco),
             "nadie tendrá el turno fantasma de una entidad muerta"
         );
         // El contrato completo de la purga (doc 011 §3, caso 1): la víctima iba
-        // DETRÁS de la activa (posición 1, índice 0), así que ninguna rama de
-        // reajuste dispara — el índice queda intacto, los supervivientes conservan
-        // su orden y la ronda sigue abierta.
+        // DETRÁS de la activa (el trasgo abre la cola, índice 0), así que ninguna
+        // rama de reajuste dispara — el índice queda intacto, los supervivientes
+        // conservan su orden y la ronda sigue abierta.
         assert_eq!(
             cola.orden_unidades,
-            vec![heroe, soldado],
-            "los supervivientes quedan en su orden: [héroe, soldado]"
+            vec![trasgo, heroe, soldado],
+            "los supervivientes quedan en su orden: [trasgo, héroe, soldado]"
         );
         assert_eq!(
             cola.indice_actual, 0,
@@ -837,15 +800,17 @@ mod tests {
         );
         let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
         assert_eq!(
-            xp.xp_actual, 70,
-            "+50 XP del last-hit sobre los +10 de los dos golpes previos"
+            xp.xp_actual, 90,
+            "+50 XP del last-hit sobre los +10 de los cuatro golpes previos"
         );
     }
 
-    /// End-to-end de victoria (doc 027, plan 089): sobre la escena real los tres
-    /// golpes rematan al enemigo del doc 010 (misma cuenta de daño que
-    /// `el_enemigo_de_la_escena_muere_en_tres_golpes`) y la cadena de fin de
-    /// batalla hace el resto: `verificar_fin_batalla` ve la baja por
+    /// End-to-end de victoria (doc 027, plan 089): sobre la escena real la oleada
+    /// del doc 030 entera cae — primero el trasgo (4 golpes de 21: 65→44→23→2→muerte)
+    /// y después el orco (el primer golpe vale 19 y suma los +10 que llevaban a
+    /// 100 XP — 90 del trasgo — disparando la subida en el mismo fotograma; los
+    /// tres golpes siguientes valen 23 y el orco cae en el cuarto) — y la cadena de
+    /// fin de batalla hace el resto: `verificar_fin_batalla` ve la baja por
     /// `RemovedComponents<Unidad>`, paga +100 de oro sobre los 50 iniciales de la
     /// campaña nueva, avanza el mapa de nivel 1 a 2, emite un único
     /// `EventoGuardarCampana` y la transición a `Victoria` pinta el cartel de
@@ -880,28 +845,43 @@ mod tests {
         app.update();
 
         let heroe = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 1));
-        let enemigo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
+        let trasgo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, -3));
+        let orco = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(2, -3));
 
-        // Tres golpes (21 + 21 + mortal): el enemigo muere y `gestionar_bajas`
-        // lo despawnea vía Commands.
-        for _ in 0..3 {
+        // Fase 1: cuatro golpes de 21 rematan al trasgo (65 − 21×3 = 2; el cuarto
+        // golpe lo mata) y `gestionar_bajas` lo despawnea vía Commands. Con un solo
+        // enemigo caído la batalla sigue: `verificar_fin_batalla` aún cuenta al orco.
+        for _ in 0..4 {
             app.insert_resource(GolpePendiente {
                 atacante: heroe,
-                defensor: enemigo,
+                defensor: trasgo,
             });
             app.update();
         }
 
-        // La baja la ve `verificar_fin_batalla` en el fotograma siguiente (el despawn
-        // viaja por Commands) y la transición a `Victoria` se aplica al posterior
-        // (Bevy 0.20: el `StateTransition` corre después de PreUpdate).
+        // Fase 2: golpes sobre el orco (85 HP). El primero vale 19 (round(25) − 6)
+        // y suma los +10 que llevan a 100 XP — los 90 del trasgo más este —, así
+        // que el héroe sube de nivel en el mismo fotograma (daño 29). Los tres
+        // siguientes valen 23 y el orco cae en el cuarto (85 − 19 − 23×3 = −3); el
+        // quinto golpe ya no tiene blanco y no hace nada.
+        for _ in 0..5 {
+            app.insert_resource(GolpePendiente {
+                atacante: heroe,
+                defensor: orco,
+            });
+            app.update();
+        }
+
+        // La baja final la ve `verificar_fin_batalla` en el fotograma siguiente (el
+        // despawn viaja por Commands) y la transición a `Victoria` se aplica al
+        // posterior (Bevy 0.20: el `StateTransition` corre después de PreUpdate).
         app.update();
         app.update();
 
         assert_eq!(
             *app.world().resource::<State<EstadoPartida>>().get(),
             EstadoPartida::Victoria,
-            "aniquilar al enemigo declara la victoria"
+            "aniquilar la oleada entera declara la victoria"
         );
         assert_eq!(
             app.world().resource::<TesoreriaJugador>().dinero,
@@ -936,10 +916,11 @@ mod tests {
     /// Con 90 XP pre-fijadas, el primer golpe (+10 por combatir) cierra el umbral
     /// 100 × (0 + 1) y el héroe **sube en el mismo fotograma**: nivel 1, XP 0 y
     /// bonos de héroe (vida +15, daño +4, defensa +2) con la curación «adrenalina»
-    /// (+15 + 10) topada en la vida máxima. Sobre el mapa procedural el enemigo
-    /// aguanta tres golpes: el segundo (post-subida, 26 de daño) lo deja en 3 HP y
-    /// el tercero mata (+50 XP de last-hit → 60, sin segundo nivel: 60 < 200) y la
-    /// purga retira al enemigo.
+    /// (+15 + 10) topada en la vida máxima. Sobre el mapa procedural el trasgo de
+    /// la oleada aguanta tres golpes: el primero (pre-subida, 21 de daño) lo deja
+    /// en 44; el segundo (post-subida, 25) lo deja en 19 y el tercero mata
+    /// (+50 XP de last-hit → 60, sin segundo nivel: 60 < 200) y la purga retira
+    /// al trasgo — que era la unidad activa de la cola.
     #[test]
     fn el_last_hit_subde_nivel_en_el_mismo_frame() {
         let mut app = app_escena_con_combate();
@@ -948,7 +929,8 @@ mod tests {
         app.update();
 
         let heroe = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 1));
-        let enemigo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
+        let trasgo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, -3));
+        let orco = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(2, -3));
         let soldado = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 2));
 
         // XP pre-fijada a 90: un solo +10 cierra el umbral del nivel 1.
@@ -957,19 +939,19 @@ mod tests {
             nivel: 0,
         });
 
-        // Golpe 1: 21 de daño (round(25 × 1.25) − 10) con las stats PRE-subida; el
-        // héroe llega a 100 XP y sube en el mismo fotograma.
+        // Golpe 1: 21 de daño (round(25) − 4, el trasgo defiende en Llanura) con
+        // las stats PRE-subida; el héroe llega a 100 XP y sube en el mismo fotograma.
         app.insert_resource(GolpePendiente {
             atacante: heroe,
-            defensor: enemigo,
+            defensor: trasgo,
         });
         app.update();
 
-        let stats_enemigo = app
+        let stats_trasgo = app
             .world()
-            .get::<Estadisticas>(enemigo)
-            .expect("el enemigo sobrevive al primer golpe");
-        assert_eq!(stats_enemigo.vida_actual, 29, "50 − 21");
+            .get::<Estadisticas>(trasgo)
+            .expect("el trasgo sobrevive al primer golpe");
+        assert_eq!(stats_trasgo.vida_actual, 44, "65 − 21");
         let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
         assert_eq!(xp.nivel, 1, "90 + 10 cierra el umbral 100 × (0 + 1)");
         assert_eq!(xp.xp_actual, 0, "el excedente se conserva: 100 − 100");
@@ -992,36 +974,36 @@ mod tests {
         assert_eq!(espia.cantidad, 1, "un evento por nivel");
         assert_eq!(espia.ultimo_nivel, 1);
 
-        // Golpe 2: 26 de daño post-subida (round(29 × 1.25) − 10); el enemigo
-        // queda en 3 HP y el héroe suma +10 XP.
+        // Golpe 2: 25 de daño post-subida (29 − 4); el trasgo queda en 19 HP y el
+        // héroe suma +10 XP.
         app.insert_resource(GolpePendiente {
             atacante: heroe,
-            defensor: enemigo,
+            defensor: trasgo,
         });
         app.update();
 
-        let stats_enemigo = app
+        let stats_trasgo = app
             .world()
-            .get::<Estadisticas>(enemigo)
-            .expect("el enemigo sobrevive al segundo golpe");
-        assert_eq!(stats_enemigo.vida_actual, 3, "29 − 26");
+            .get::<Estadisticas>(trasgo)
+            .expect("el trasgo sobrevive al segundo golpe");
+        assert_eq!(stats_trasgo.vida_actual, 19, "44 − 25");
 
         // Golpe 3: la vida llega a 0 → muerte → despawn, purga de la cola y
         // +50 XP de last-hit (60 < 200: sin segundo nivel).
         app.insert_resource(GolpePendiente {
             atacante: heroe,
-            defensor: enemigo,
+            defensor: trasgo,
         });
         app.update();
 
         assert!(
-            app.world().get::<Estadisticas>(enemigo).is_none(),
+            app.world().get::<Estadisticas>(trasgo).is_none(),
             "gestionar_bajas borra la ficha roja del tablero"
         );
         let cola = app.world().resource::<ColaIniciativa>();
         assert_eq!(
             cola.orden_unidades,
-            vec![heroe, soldado],
+            vec![heroe, orco, soldado],
             "purga de la cola"
         );
         let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
@@ -1041,17 +1023,18 @@ mod tests {
     /// y **no** es la última. En `limpiar_cola_iniciativa` no dispara ninguna de las
     /// dos ramas de reajuste (la víctima no iba delante del índice, ni el índice
     /// queda fuera de rango): el índice queda intacto y el turno pasa
-    /// **implícitamente** a la siguiente unidad de la cola — aquí, al enemigo. Es el
-    /// caso más habitual de una partida real (el héroe cae en su primer turno) y el
-    /// que ningún test fijaba.
+    /// **implícitamente** a la siguiente unidad de la cola — aquí, al héroe, que
+    /// hereda la activación del trasgo abatido. Con la oleada del doc 030 quien
+    /// abre la batalla es el trasgo (16 > héroe 15 > orco 11 > soldado 10), así que
+    /// la víctima activa es suya: el caso más habitual de una partida real.
     ///
-    /// El golpe es real sobre el mapa procedural de campaña (plan 078): el enemigo
-    /// (Distancia, 18) contra el héroe de la llanura no tiene ventaja de rasgo —la
-    /// Distancia no vence a la Infantería, al revés— ni de altura ni de terreno:
-    /// daño round(18) − (10 + 0) = 8. Con la vida del héroe puesta a 1, ese golpe
-    /// único lo abate.
+    /// El golpe es real sobre el mapa procedural de campaña (plan 078): el héroe
+    /// (Infantería Ligera, 25) contra el trasgo de la llanura no tiene ventaja de
+    /// rasgo (la Infantería no vence a la Infantería, al revés) ni de altura ni de
+    /// terreno: daño round(25) − 4 = 21. Con la vida del trasgo puesta a 1, ese
+    /// golpe único lo abate.
     #[test]
-    fn el_heroe_activo_muere_y_el_turno_pasa_al_enemigo() {
+    fn el_trasgo_activo_muere_y_el_turno_pasa_al_heroe() {
         let mut app = app_escena_con_combate();
         // Igual que en `main.rs`: la cadena real de Startup (plan 066) deja la escena
         // y la línea de tiempo listas, para que la purga tenga cola que limpiar.
@@ -1060,40 +1043,41 @@ mod tests {
         app.update();
 
         let heroe = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 1));
-        let enemigo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
+        let trasgo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, -3));
+        let orco = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(2, -3));
         let soldado = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(0, 2));
 
-        // Herida previa: con 1 HP, el golpe de 8 de la llanura sigue siendo letal.
+        // Herida previa: con 1 HP, el golpe de 21 de la llanura sigue siendo letal.
         app.world_mut()
-            .get_mut::<Estadisticas>(heroe)
-            .expect("el héroe existe")
+            .get_mut::<Estadisticas>(trasgo)
+            .expect("el trasgo existe")
             .vida_actual = 1;
 
-        // El enemigo golpea a la unidad activa: el héroe cae.
+        // El héroe golpea a la unidad activa: el trasgo cae.
         app.insert_resource(GolpePendiente {
-            atacante: enemigo,
-            defensor: heroe,
+            atacante: heroe,
+            defensor: trasgo,
         });
         app.update();
 
         assert!(
-            app.world().get::<Estadisticas>(heroe).is_none(),
-            "gestionar_bajas despawnea la ficha azul del héroe activo"
+            app.world().get::<Estadisticas>(trasgo).is_none(),
+            "gestionar_bajas despawnea la ficha roja del trasgo activo"
         );
 
         let cola = app.world().resource::<ColaIniciativa>();
         assert_eq!(
             cola.orden_unidades,
-            vec![enemigo, soldado],
-            "el héroe sale de la cola y los demás conservan su orden"
+            vec![heroe, orco, soldado],
+            "el trasgo sale de la cola y los demás conservan su orden"
         );
         assert_eq!(
             cola.indice_actual, 0,
             "el índice no se toca: la víctima era la activa, no la última (doc 011)"
         );
         assert_eq!(
-            cola.orden_unidades[cola.indice_actual], enemigo,
-            "el turno pasa al enemigo: el siguiente de la cola hereda la activación"
+            cola.orden_unidades[cola.indice_actual], heroe,
+            "el turno pasa al héroe: el siguiente de la cola hereda la activación"
         );
         assert_eq!(
             app.world().resource::<FinsDeRondaDetectados>().cantidad,
@@ -1103,76 +1087,89 @@ mod tests {
 
         let xp = app
             .world()
-            .get::<Experiencia>(enemigo)
-            .expect("XP del enemigo");
-        assert_eq!(xp.xp_actual, 50, "+50 XP del last-hit al enemigo abatidor");
+            .get::<Experiencia>(heroe)
+            .expect("XP del héroe");
+        assert_eq!(xp.xp_actual, 50, "+50 XP del last-hit al abatidor");
     }
 
-    /// El enemigo del doc 010 conserva sus números de diseño: vida 50/50, velocidad
-    /// 12 (actúa entre el héroe y el soldado), PA 2/2, perfil de Distancia 18/5 con
-    /// bando enemigo, llanura y la ficha dibujada sobre el centro en píxel de (1,0)
-    /// con Z=10.
+    /// Los enemigos de la oleada del doc 030 conservan sus números de diseño (GDD 05,
+    /// nivel 1 sin escalado): el orco en `(2,-3)` (85/85 HP, velocidad 11, 18/6,
+    /// rango 1, `[InfanteriaLigera]`) y el trasgo en `(1,-3)` (65/65 HP, velocidad
+    /// 16, 16/4, rango 1, `[InfanteriaLigera]`); ambos con PA 2/2, bando enemigo,
+    /// `Experiencia`, `Elevacion::Llanura` (zona segura del GDD 01) y la ficha roja
+    /// dibujada sobre el centro en píxel de su casilla con Z=10.
     #[test]
-    fn el_enemigo_tiene_sus_estadisticas() {
+    fn los_enemigos_de_la_oleada_tienen_sus_estadisticas() {
         let mut app = app_escena();
-        app.add_systems(Startup, configurar_escena);
+        let _disco = disco_aislado();
+        cadena_startup(&mut app);
         app.update();
 
-        let enemigo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
-
+        let orco = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(2, -3));
         let stats = app
             .world()
-            .get::<Estadisticas>(enemigo)
-            .expect("Estadisticas del enemigo");
+            .get::<Estadisticas>(orco)
+            .expect("Estadisticas del orco");
         assert_eq!(
             (stats.vida_actual, stats.vida_maxima),
-            (50, 50),
-            "el enemigo nace con 50 HP (muere en 2 golpes del héroe)"
+            (85, 85),
+            "el orco nace con 85 HP (base del GDD 05, nivel 1)"
         );
-        assert_eq!(
-            stats.velocidad, 12,
-            "actúa entre el héroe (15) y el soldado (10)"
-        );
-
-        let pa = app
-            .world()
-            .get::<PuntosAccion>(enemigo)
-            .expect("PuntosAccion del enemigo");
+        assert_eq!(stats.velocidad, 11, "el orco actúa tras el héroe (15)");
+        let pa = app.world().get::<PuntosAccion>(orco).expect("PuntosAccion");
         assert_eq!((pa.actuales, pa.maximos), (2, 2), "PA completos al nacer");
-
-        let perfil = app
-            .world()
-            .get::<PerfilCombate>(enemigo)
-            .expect("PerfilCombate del enemigo");
-        assert_eq!(perfil.dano_base, 18);
-        assert_eq!(perfil.defensa_base, 5);
-        assert_eq!(perfil.rasgos, vec![RasgoCombate::Distancia]);
-        assert!(
-            !perfil.bando_jugador,
-            "el enemigo no es del bando del jugador"
-        );
-
-        let elevacion = app
-            .world()
-            .get::<Elevacion>(enemigo)
-            .expect("Elevacion del enemigo");
+        let perfil = app.world().get::<PerfilCombate>(orco).expect("PerfilCombate");
+        assert_eq!((perfil.dano_base, perfil.defensa_base), (18, 6));
+        assert_eq!(perfil.rango_ataque, 1);
+        assert_eq!(perfil.rasgos, vec![RasgoCombate::InfanteriaLigera]);
+        assert!(!perfil.bando_jugador, "el orco no es del bando del jugador");
+        let elevacion = app.world().get::<Elevacion>(orco).expect("Elevacion");
         assert_eq!(*elevacion, Elevacion::Llanura);
-
-        let t = app
-            .world()
-            .get::<Transform>(enemigo)
-            .expect("Transform del enemigo");
-        let esperado = hex_grid::HexCoord::new(1, 0).a_pixel(RADIO_HEXAGONO);
+        let t = app.world().get::<Transform>(orco).expect("Transform");
+        let esperado = hex_grid::HexCoord::new(2, -3).a_pixel(RADIO_HEXAGONO);
         assert!(
             (t.translation.x - esperado.x).abs() < 1e-3
                 && (t.translation.y - esperado.y).abs() < 1e-3
                 && (t.translation.z - 10.0).abs() < 1e-3,
-            "la ficha roja se dibuja en el centro de (1,0), capa Z=10"
+            "la ficha roja se dibuja en el centro de (2,-3), capa Z=10"
+        );
+
+        let trasgo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, -3));
+        let stats = app
+            .world()
+            .get::<Estadisticas>(trasgo)
+            .expect("Estadisticas del trasgo");
+        assert_eq!((stats.vida_actual, stats.vida_maxima), (65, 65));
+        assert_eq!(stats.velocidad, 16, "el trasgo abre la batalla");
+        let pa = app.world().get::<PuntosAccion>(trasgo).expect("PuntosAccion");
+        assert_eq!((pa.actuales, pa.maximos), (2, 2));
+        let perfil =
+            app.world().get::<PerfilCombate>(trasgo).expect("PerfilCombate");
+        assert_eq!((perfil.dano_base, perfil.defensa_base), (16, 4));
+        assert_eq!(perfil.rango_ataque, 1);
+        assert_eq!(perfil.rasgos, vec![RasgoCombate::InfanteriaLigera]);
+        assert!(!perfil.bando_jugador);
+        let elevacion = app.world().get::<Elevacion>(trasgo).expect("Elevacion");
+        assert_eq!(*elevacion, Elevacion::Llanura);
+        let t = app.world().get::<Transform>(trasgo).expect("Transform");
+        let esperado = hex_grid::HexCoord::new(1, -3).a_pixel(RADIO_HEXAGONO);
+        assert!(
+            (t.translation.x - esperado.x).abs() < 1e-3
+                && (t.translation.y - esperado.y).abs() < 1e-3
+                && (t.translation.z - 10.0).abs() < 1e-3,
+            "la ficha roja se dibuja en el centro de (1,-3), capa Z=10"
+        );
+
+        assert!(
+            app.world().get::<Experiencia>(orco).is_some()
+                && app.world().get::<Experiencia>(trasgo).is_some(),
+            "toda unidad de la oleada lleva Experiencia"
         );
     }
 
-    /// Contrato de responsabilidad: la escena crea cámara y la ficha del enemigo, pero
-    /// **no** toca la tesorería ni el tablero (eso es de `dibujar_tablero_inicial` y de
+    /// Contrato de responsabilidad: la escena crea la cámara (y, según el escenario,
+    /// sus fichas propias — con `Actual` ninguna desde el plan 094), pero **no** toca
+    /// la tesorería ni el tablero (eso es de `dibujar_tablero_inicial` y de
     /// `desplegar_desde_reserva`, sistemas hermanos en la cadena de Startup).
     #[test]
     fn la_escena_no_toca_tesoreria_ni_tablero() {
@@ -1288,15 +1285,18 @@ mod tests {
         );
     }
 
-    /// El `const` sigue en `Actual`: `configurar_escena` conserva al enemigo del
-    /// doc 010 (50/18/5, `[Distancia]`, `Llanura`) — conmutar el escenario no
-    /// cambia en silencio la escena de siempre ni la promesa del doc 010.
+    /// El `const` sigue en `Actual`, pero desde el plan 094 `configurar_escena` ya no
+    /// spawnnea enemigos por su cuenta con ese escenario: la oleada del doc 030 la
+    /// aporta `desplegar_desde_reserva` (cadena de Startup), así que el despachador
+    /// de escenarios deja el tablero limpio y quien registre solo `configurar_escena`
+    /// no encuentra ninguna unidad. El escenario conmutable `IaConVentaja` conserva
+    /// su capitán propio (test dedicado más abajo).
     #[test]
-    fn el_escenario_actual_sigue_generando_al_enemigo_de_always() {
+    fn el_escenario_actual_no_spawn_enemigos_por_su_cuenta() {
         assert_eq!(
             ESCENARIO_INICIAL,
             EscenarioInicial::Actual,
-            "el defecto del flag es la escena de siempre"
+            "el defecto del flag sigue siendo la escena de campaña"
         );
 
         let mut app = app_escena();
@@ -1304,21 +1304,11 @@ mod tests {
         app.add_systems(Startup, sistema_lanzar_escenario);
         app.update();
 
-        let enemigo = entidad_unidad_en(&mut app, hex_grid::HexCoord::new(1, 0));
-        let stats = app
-            .world()
-            .get::<Estadisticas>(enemigo)
-            .expect("Estadisticas del enemigo");
-        assert_eq!((stats.vida_actual, stats.vida_maxima), (50, 50));
-        assert_eq!(stats.velocidad, 12);
-        let perfil = app
-            .world()
-            .get::<PerfilCombate>(enemigo)
-            .expect("PerfilCombate");
-        assert_eq!((perfil.dano_base, perfil.defensa_base), (18, 5));
-        assert_eq!(perfil.rasgos, vec![RasgoCombate::Distancia]);
-        let elev = app.world().get::<Elevacion>(enemigo).expect("Elevacion");
-        assert!(matches!(elev, Elevacion::Llanura));
+        let unidades = app.world_mut().query::<&Unidad>().iter(app.world()).count();
+        assert_eq!(
+            unidades, 0,
+            "el escenario Actual no spawnea nada: la oleada vive en desplegar_desde_reserva"
+        );
     }
 
     /// Plan 080: con el capitán en el tablero, la línea de iniciativa abre con

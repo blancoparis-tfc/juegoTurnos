@@ -1,6 +1,6 @@
 # Batería de tests de `battle_end_system.rs` (victoria/derrota)
 
-> **Estado: ✅ implementada — 19 tests** en `battle_end_system::tests` (de 363 totales del crate), en 5 bloques: la **resolución de la batalla** (`verificar_fin_batalla`, Update, 6 tests: victoria con su pago de +100 de oro y avance de campaña, derrota sin premio, las dos puertas «sin bajas» y «quedan vivos los dos bandos»), el **ciclo de vida del cartel** (`mostrar_cartel_resultado` / `limpiar_cartel_resultado`, OnEnter/OnExit, 4 tests: los dos títulos exactos —el de victoria es además el **menú de la tienda de campaña**, doc 029—, la ausencia de cartel en `EnCombate` y el despawn al salir), la **transición con teclas** (`procesar_siguiente_batalla`, Update bajo `run_if(Victoria)`, 2 tests: ENTER devuelve a `EnCombate` solo tras la victoria), la **congelación del tablero** fuera de `EnCombate` (2 tests: el Espacio emite `EventoFinTurno` dentro y no fuera) y el **reset y siguiente mapa** del doc 028 (`limpiar_y_preparar_siguiente_mapa`, OnExit(Victoria), 5 tests: reserva descansada con tope y fatiga 0 —**fusionando los reclutas de la tienda detrás**, doc 029/plan 093—, despawn de casillas/unidades/indicadores, reinicio de recursos globales, reserva vacía intacta y la cadena end-to-end que fija el fix del doble pago). Planes 089, 092 y 093, specs de los [docs 027](../Parte2-motor-ia/027-CONDICIONES-DE-VICTORIA-Y-DERROTA.md) y 028.
+> **Estado: ✅ implementada — 19 tests** en `battle_end_system::tests` (de 368 totales del crate), en 5 bloques: la **resolución de la batalla** (`verificar_fin_batalla`, Update, 6 tests: victoria con su pago de +100 de oro y avance de campaña, derrota sin premio, las dos puertas «sin bajas» y «quedan vivos los dos bandos»), el **ciclo de vida del cartel** (`mostrar_cartel_resultado` / `limpiar_cartel_resultado`, OnEnter/OnExit, 4 tests: los dos títulos exactos —el de victoria es además el **menú de la tienda de campaña**, doc 029—, la ausencia de cartel en `EnCombate` y el despawn al salir), la **transición con teclas** (`procesar_siguiente_batalla`, Update bajo `run_if(Victoria)`, 2 tests: ENTER devuelve a `EnCombate` solo tras la victoria), la **congelación del tablero** fuera de `EnCombate` (2 tests: el Espacio emite `EventoFinTurno` dentro y no fuera) y el **reset y siguiente mapa** del doc 028 (`limpiar_y_preparar_siguiente_mapa`, OnExit(Victoria), 5 tests: reserva descansada con tope y fatiga 0 —**fusionando los reclutas de la tienda detrás**, doc 029/plan 093—, despawn de casillas/unidades/indicadores, reinicio de recursos globales, reserva vacía intacta y la cadena end-to-end que fija el fix del doble pago **y la oleada escalada del mapa nuevo** (doc 030, plan 094)). Planes 089, 092, 093 y 094, specs de los [docs 027](../Parte2-motor-ia/027-CONDICIONES-DE-VICTORIA-Y-DERROTA.md), 028 y 030.
 
 > **Regla 1:1**: cada test tiene su figura en la columna «Figura» (verificable con
 > [`verificar-1a1.py`](verificar-1a1.py)).
@@ -12,8 +12,9 @@ entrar y se limpia al salir de los estados finales (§3) y el salto con ENTER ba
 El quinto bloque documenta el **reset del doc 028**: `limpiar_y_preparar_siguiente_mapa` guarda en la
 reserva de campaña a los supervivientes descansados (+30 PV con tope y fatiga 0), despawnea el
 combate anterior y reinicia los recursos globales para que la cadena `OnExit(Victoria)` de `main.rs`
-(`limpiar → dibujar_tablero_inicial → desplegar_reserva_en_tablero → calcular_linea_de_tiempo`,
-encadenada) redepliegue en el mapa nuevo. El cableado completo (los seis sistemas del tablero
+(`limpiar → limpiar_y_preparar_siguiente_mapa → dibujar_tablero_inicial → generar_oleada_mapa_nuevo →
+desplegar_reserva_en_tablero → calcular_linea_de_tiempo`, encadenada) redepliegue en el mapa nuevo —
+**con su oleada escalada** (doc 030)—. El cableado completo (los seis sistemas del tablero
 congelados con `run_if(EnCombate)` y el F9 que devuelve a `EnCombate` desde `save_system`) vive en
 `main.rs` y se verifica end-to-end en la [batería de `main`](bateria-tests-main.md).
 
@@ -22,7 +23,7 @@ congelados con `run_if(EnCombate)` y el F9 que devuelve a `EnCombate` desde `sav
 ```bash
 # desde la raíz del repo
 cargo test battle_end_system           # solo esta batería
-cargo test                             # el crate entero (363 tests)
+cargo test                             # el crate entero (368 tests)
 ```
 
 ## El andamiaje: qué es y por qué existe
@@ -43,7 +44,7 @@ Los tests montan un `App` aislado con `MinimalPlugins` (regla del repo: **nunca
 | `contar::<M>(app)` | Cuenta las entidades con el marcador `M` (`CasillaVisual`, `Unidad`, `IndicadorRango`, `IndicadorRuta`) | Las aserciones de limpieza del reset son conteos a 0 tras el despawn. |
 | `app_reset()` | `MinimalPlugins` + `TableroTactico`, `ColaIniciativa`, `EntornoBatalla` y `PreparandoSiguienteMapa` inicializados + `DatosCampana { nivel_mapa_actual: 2 }` + `limpiar_y_preparar_siguiente_mapa` en `Update` | El reset **no depende del estado** (en la app real corre en `OnExit(Victoria)`), así que se puede ejercitar en `Update` sin máquina de estados: los cuatro tests del reset lo usan. `nivel_mapa_actual: 2` porque la campaña «viene de una victoria previa» y el reset no lo toca. |
 | `veterano(nombre, es_heroe, velocidad, fatiga)` | `VeteranoGuardado` de reserva con números fijos (vida 50/50, xp 10, nivel 1) | Semilla de reserva para el test de «sin supervivientes no pisa la campaña» (mismo helper que la batería de save). |
-| `app_cadena()` | `app_battle_end()` + `Assets<Mesh>`/`Assets<ColorMaterial>`/`TableroTactico`/`ColaIniciativa`/`EntornoBatalla` inicializados + los cuatro sistemas del reset redeplegable en `OnExit(Victoria)` **encadenados** (`.chain()`) | Espeja la cadena real de `main.rs` (`limpiar → dibujar → desplegar → iniciativa`) para el test end-to-end. **No registra `sistema_guardar_campana`**: el evento de guardado de la victoria no toca disco aquí (la prioridad memoria-vs-disco la fija la regresión de la batería de save). |
+| `app_cadena()` | `app_battle_end()` + `Assets<Mesh>`/`Assets<ColorMaterial>`/`TableroTactico`/`ColaIniciativa`/`EntornoBatalla` inicializados + los **cinco** sistemas redeplegables en `OnExit(Victoria)` **encadenados** (`.chain()`: `limpiar_y_preparar_siguiente_mapa → dibujar_tablero_inicial → generar_oleada_mapa_nuevo → desplegar_reserva_en_tablero → calcular_linea_de_tiempo`; el cartel lo cubren otros tests) | Espeja la cadena real de `main.rs` (`limpiar → dibujar → oleada → desplegar → iniciativa`) para el test end-to-end. **No registra `sistema_guardar_campana`**: el evento de guardado de la victoria no toca disco aquí (la prioridad memoria-vs-disco la fija la regresión de la batería de save). |
 
 ## Los 19 tests
 
@@ -67,7 +68,7 @@ Los tests montan un `App` aislado con `MinimalPlugins` (regla del repo: **nunca
 | `el_reset_despawnea_casillas_unidades_e_indicadores` | Tras el reset hay **0** entidades `CasillaVisual`, **0** `Unidad`, **0** `IndicadorRango` y **0** `IndicadorRuta` | La limpieza del doc 028 §2: nada del combate anterior sobrevive al mapa nuevo (las barras de vida hijas caen con el despawn recursivo de las unidades). | [battle-end-el_reset_despawnea_casillas_unidades_e_indicadores.svg](bateria-tests/battle-end-el_reset_despawnea_casillas_unidades_e_indicadores.svg) |
 | `el_reset_reinicia_tablero_cola_y_entorno` | `TableroTactico.casillas` vacía, `ColaIniciativa` vacía con `indice_actual == 0` y `EntornoBatalla` de vuelta a ronda **1** / `Dia` / `Despejado` | El reset §3 del doc 028: los recursos globales arrancan limpios para la nueva batalla (si no, la ronda 7 y la lluvia del mapa anterior se heredarían). | [battle-end-el_reset_reinicia_tablero_cola_y_entorno.svg](bateria-tests/battle-end-el_reset_reinicia_tablero_cola_y_entorno.svg) |
 | `el_reset_sin_supervivientes_no_pisa_la_reserva_de_campana` | Sin unidades del bando jugador, la reserva previa («Escuadra previa») se conserva **intacta** | Guarda el `if !nueva_reserva.is_empty()`: un reset sin supervivientes no debe borrar la reserva de campaña (si no, la cadena siguiente desplegaría la escuadra base en vez de los veteranos guardados). | [battle-end-el_reset_sin_supervivientes_no_pisa_la_reserva_de_campana.svg](bateria-tests/battle-end-el_reset_sin_supervivientes_no_pisa_la_reserva_de_campana.svg) |
-| `la_cadena_onexit_victoria_reemplaza_el_tablero_con_veteranos_descansados` | End-to-end de la cadena `OnExit(Victoria)`: victoria → ENTER → estado `EnCombate`, tablero nuevo no vacío, héroe descansado (70 PV, fatiga 0) redeplegado… y **oro 100 y nivel 2 tras dos fotogramas extra**; la reserva queda **consumida** al redeplegar (doc 029/plan 093) | Fija el cableado completo del doc 028 **y el fix del doble pago**: el despawn de la limpieza no debe re-evaluarse como nueva victoria (la flag `PreparandoSiguienteMapa` la consume `verificar_fin_batalla`); sin la flag, este test medía **300** de oro. El consumo de la reserva es la invariante del plan 093: en batalla la reserva solo guarda no-desplegados. | [battle-end-la_cadena_onexit_victoria_reemplaza_el_tablero_con_veteranos_descansados.svg](bateria-tests/battle-end-la_cadena_onexit_victoria_reemplaza_el_tablero_con_veteranos_descansados.svg) |
+| `la_cadena_onexit_victoria_reemplaza_el_tablero_con_veteranos_descansados` | End-to-end de la cadena `OnExit(Victoria)`: victoria → ENTER → estado `EnCombate`, tablero nuevo no vacío, **la oleada escalada del mapa nuevo** (nivel 2 → orco + trasgo + esqueleto en sus coordenadas enemigas del GDD 01) y el héroe descansado (70 PV, fatiga 0) redeplegado en `(0,1)`… y **oro 100 y nivel 2 tras dos fotogramas extra**; la reserva queda **consumida** al redeplegar (doc 029/plan 093) | Fija el cableado completo del doc 028 **y el fix del doble pago**: el despawn de la limpieza no debe re-evaluarse como nueva victoria (la flag `PreparandoSiguienteMapa` la consume `verificar_fin_batalla`); sin la flag, este test medía **300** de oro. El consumo de la reserva es la invariante del plan 093: en batalla la reserva solo guarda no-desplegados. Desde el plan 094 la cadena spawnea además la oleada del doc 030 con el nivel ya avanzado. | [battle-end-la_cadena_onexit_victoria_reemplaza_el_tablero_con_veteranos_descansados.svg](bateria-tests/battle-end-la_cadena_onexit_victoria_reemplaza_el_tablero_con_veteranos_descansados.svg) |
 
 ![la_muerte_del_ultimo_enemigo_declara_la_victoria](bateria-tests/battle-end-la_muerte_del_ultimo_enemigo_declara_la_victoria.svg)
 
@@ -143,7 +144,7 @@ Los tests montan un `App` aislado con `MinimalPlugins` (regla del repo: **nunca
 
 ![la_cadena_onexit_victoria_reemplaza_el_tablero_con_veteranos_descansados](bateria-tests/battle-end-la_cadena_onexit_victoria_reemplaza_el_tablero_con_veteranos_descansados.svg)
 
-*`la_cadena_onexit_victoria_reemplaza_el_tablero_con_veteranos_descansados`: victoria → ENTER → la cadena `OnExit(Victoria)` (limpiar → dibujar → desplegar → iniciativa, encadenada) redepliega al héroe descansado (70 PV) en el mapa nuevo y **consume la reserva** (invariante del plan 093); los fotogramas siguientes no re-evalúan las bajas de la limpieza como victoria (flag `PreparandoSiguienteMapa`): oro 100 y nivel 2, no 300.*
+*`la_cadena_onexit_victoria_reemplaza_el_tablero_con_veteranos_descansados`: victoria → ENTER → la cadena `OnExit(Victoria)` (limpiar → dibujar → oleada → desplegar → iniciativa, encadenada) spawnea la oleada escalada del nivel 2 (orco + trasgo + esqueleto), redepliega al héroe descansado (70 PV) en `(0,1)` y **consume la reserva** (invariante del plan 093); los fotogramas siguientes no re-evalúan las bajas de la limpieza como victoria (flag `PreparandoSiguienteMapa`): oro 100 y nivel 2, no 300.*
 
 ## Decisiones de andamiaje
 
@@ -170,9 +171,9 @@ Los tests montan un `App` aislado con `MinimalPlugins` (regla del repo: **nunca
 - **El reset del doc 028 se ejercita en `Update`, no en `OnExit`**: `limpiar_y_preparar_siguiente_mapa`
   no lee el estado (solo comandos, queries y recursos), así que `app_reset()` lo pone en `Update` y
   los cuatro tests del reset evitan la máquina de estados. La cadena completa sí necesita las
-  transiciones: `app_cadena()` hereda `app_battle_end()` y encadena los cuatro sistemas en
-  `OnExit(Victoria)` con `.chain()` (igual que `main.rs`: se tocan los recursos unos de otros y sin
-  orden explícito Bevy panificaría al inicializar el schedule).
+  transiciones: `app_cadena()` hereda `app_battle_end()` y encadena los cinco sistemas redeplegables
+  en `OnExit(Victoria)` con `.chain()` (igual que `main.rs`, que añade el cartel: se tocan los
+  recursos unos de otros y sin orden explícito Bevy panificaría al inicializar el schedule).
 - **La cadena de test no toca disco**: `app_cadena()` no registra `sistema_guardar_campana`, así que
   el `EventoGuardarCampana` de la victoria no escribe el `.ron`. La propiedad «la reserva en memoria
   manda sobre el disco» la fija la regresión

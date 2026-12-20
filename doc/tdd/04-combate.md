@@ -8,11 +8,11 @@ desde el plan 044 el clic sobre un enemigo hace que `sistema_movimiento_tactico`
 emita `EventoAtaque` — desde el 056 (doc 013) también a distancia 2+ mientras quepa
 en el **alcance efectivo** (de noche o con Niebla el arquero recorta a 1, doc 014
 §3) — y desde el 054 (doc 012) la víctima supervivente a distancia 1
-**contraataca**; desde el 046 la cadena completa ocurre en la app real — el
-enemigo de prueba del doc 010 (50 HP) muere en 3 golpes del héroe (21 de daño
+**contraataca**; desde el 046 la cadena completa ocurre en la app real — el orco
+de la oleada del doc 030 (85 HP, nivel 1) muere en 5 golpes del héroe (19 de daño
 por golpe sobre el mapa procedural del plan 078) y `gestionar_bajas` borra su
 ficha (verificado en ejecución y cubierto end-to-end por
-`el_enemigo_de_la_escena_muere_en_tres_golpes`, plan 047 readaptado en 078).
+`el_orco_de_la_oleada_muere_en_cinco_golpes`, plan 047 readaptado en 078 y 094).
 Desde el 067 la XP acumulada **sube niveles** en el mismo fotograma del golpe
 (`procesar_subida_nivel`, GDD 04) y desde el 068 los hitos de nivel **desbloquean
 rasgos** (doc 018). Las reglas canónicas viven en [GDD 03](../gdd/readme.md) y la

@@ -1,0 +1,29 @@
+<svg viewBox="0 0 700 486" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="700" height="486" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start">El orco de la oleada muere en cinco golpes</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" text-anchor="start">integracion end-to-end: cadena de Startup + cadena real de combate sobre el mapa procedural</text>
+<text x="16" y="70" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Startup: la reserva despliega heroe(0,1) y soldado(0,2); la oleada del 030 spawna orco(2,-3) y trasgo(1,-3)</text>
+<text x="16" y="86" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">orco: 85/85 PV · defensa 6 · [InfanteriaLigera] · Llanura — sin ventaja de rasgo (IL vs IL) ni de altura</text>
+<text x="16" y="102" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Update: gatillo → procesar_combate → limpiar_cola → gestionar_bajas  ·  daño = round(25) − 6 = 19</text>
+<rect x="16" y="118" width="668" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="136" font-size="10" fill="#38bdf8" font-weight="bold" text-anchor="start">Golpe 1</text>
+<text x="28" y="152" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">19 → orco 85 → 66 HP; heroe XP 0 → 10</text>
+<rect x="16" y="170" width="668" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="188" font-size="10" fill="#38bdf8" font-weight="bold" text-anchor="start">Golpe 2</text>
+<text x="28" y="204" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">19 → 66 → 47 HP; XP 10 → 20</text>
+<rect x="16" y="222" width="668" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="240" font-size="10" fill="#38bdf8" font-weight="bold" text-anchor="start">Golpe 3</text>
+<text x="28" y="256" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">19 → 47 → 28 HP; XP 20 → 30</text>
+<rect x="16" y="274" width="668" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="292" font-size="10" fill="#38bdf8" font-weight="bold" text-anchor="start">Golpe 4</text>
+<text x="28" y="308" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">19 → 28 → 9 HP; XP 30 → 40</text>
+<rect x="16" y="326" width="668" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="344" font-size="10" fill="#38bdf8" font-weight="bold" text-anchor="start">Golpe 5</text>
+<text x="28" y="360" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">19 → 9 → 0: murio → EventoUnidadEliminada → purga (doc 011) → despawn; XP → 90 (+50 last-hit)</text>
+<rect x="16" y="386" width="668" height="66" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28" y="404" font-size="10" fill="#f8fafc" font-weight="bold" text-anchor="start">aserciones</text>
+<text x="28" y="420" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">vida del orco: 66 → 47 → 28 → 9 → get::&lt;Estadisticas&gt;(orco).is_none()</text>
+<text x="28" y="434" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">xp_actual(heroe) == 90  (+10 × 4 golpes + 50 de last-hit)</text>
+<text x="28" y="448" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">cola: 3 unidades (orco purgado) · indice_actual == 0 (la victima iba detras de la activa) · cierres == 0</text>
+<text x="16" y="468" font-size="9" fill="#64748b" text-anchor="start">test: el_orco_de_la_oleada_muere_en_cinco_golpes · main.rs — doc 010 §4 + doc 011 sobre la oleada del 030</text>
+</svg>

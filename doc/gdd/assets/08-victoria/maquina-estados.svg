@@ -12,7 +12,8 @@
   <text x="14" y="52" fill="#f59e0b" font-size="7.5" font-weight="bold">ciclo ENTER · OnExit(Victoria).chain():</text>
   <text x="14" y="64" fill="#94a3b8" font-size="8">1 limpiar · 2 supervivientes a reserva</text>
   <text x="14" y="76" fill="#94a3b8" font-size="8">+30 PV · 3 semilla (nivel+1)×1042</text>
-  <text x="14" y="88" fill="#94a3b8" font-size="8">4 desplegar · 5 iniciativa</text>
+  <text x="14" y="88" fill="#94a3b8" font-size="8">4 oleada 030 · 5 desplegar reserva</text>
+  <text x="14" y="100" fill="#94a3b8" font-size="8">6 iniciativa (ColaIniciativa)</text>
 
   <!-- Victoria + tienda -->
   <rect x="190" y="40" width="180" height="84" rx="12" fill="#0f172a" stroke="#4ade80" stroke-width="3"/>

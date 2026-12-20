@@ -34,15 +34,16 @@ los comandos diferidos y la detección de cambios, en sus páginas hermanas de
 ### `dibujar_tablero_inicial` (`:76`, Startup)
 
 Pinta el suelo una sola vez: el **disco procedural de radio 4** — 61 casillas,
-biomas repartidos 19 llanura / 22 bosque / 14 montaña / 6 agua y **5 zonas de
-despliegue seguras** que nunca son Agua (`generar_mapa_procedural` con semilla
+biomas repartidos 21 llanura / 21 bosque / 13 montaña / 6 agua y **9 zonas de
+despliegue seguras del GDD 01** (5 aliadas + 4 enemigas, todas forzadas a
+Llanura, plan 094) que nunca son Agua (`generar_mapa_procedural` con semilla
 ligada al `nivel_mapa_actual`, planes 075/078) — con una malla
 `RegularPolygon` pointy-top **compartida** y materiales por bioma. Además
 **rellena `TableroTactico`** con el `TipoTerreno` de cada casilla — por eso el
 movimiento y el A* validan contra un mapa que ya nace poblado. Capa **Z = 0**.
 El rombo 3×3 de la fotografía anterior quedó reemplazado por el disco procedural.
 
-### `detectar_clic_tablero` (`:171`, Update)
+### `detectar_clic_tablero` (`:177`, Update)
 
 Tres salidas anticipadas (sin pulsación, sin ventana/cámara únicas, cursor
 fuera) y luego: `viewport_to_world_2d` pasa el clic de píxeles de ventana a
@@ -52,13 +53,13 @@ coordenadas de mundo, `desde_pixel` lo convierte en casilla y emite
 transformaciones (`.after(TransformSystems::Propagate)` en `PostUpdate`) — hoy no
 lo hace y es la parte viva de la deuda 2 del mapa.
 
-### `sincronizar_visuales_unidades` (`:137`, Update)
+### `sincronizar_visuales_unidades` (`:143`, Update)
 
 Reescribe el `Transform` **solo** de las entidades con
 `Changed<PosicionHex>` (filtro `With<Unidad>` + changed): si nadie movió una
 unidad, su ficha no se toca. Capa **Z = 10**, por delante del suelo.
 
-### `actualizar_indicadores_rango` (`:199`, Update)
+### `actualizar_indicadores_rango` (`:205`, Update)
 
 Borra los anillos viejos y redibuja en **dos bucles** sobre casillas existentes
 en el mapa de la unidad activa: anillo **cian** en cada vecino **vacío** (radio
@@ -75,7 +76,7 @@ trabajo si nada cambió (`q_cambios.is_empty() && !cola.is_changed() &&
 se haya movido. Las tres trazas de diagnóstico están a `trace` a propósito y
 **se emiten cada frame** cuando se activan.
 
-### `actualizar_previsualizacion_ruta` (`:318`, Update)
+### `actualizar_previsualizacion_ruta` (`:324`, Update)
 
 Rastrea el cursor **cada frame** (no solo al clic): pasa el píxel a casilla,
 escribe `HexagonHoverActual` y pinta la **previsualización de la ruta A*** bajo
@@ -83,14 +84,14 @@ el cursor (docs 020/021, plan 074): borra los `IndicadorRuta` viejos y traza la
 ruta de la unidad activa al hover con coste por terreno/clima/casillas ocupadas,
 en **verde** si los PA alcanzan y en **naranja** si no.
 
-### `agregar_barras_vida_unidades` (`:430`, Update)
+### `agregar_barras_vida_unidades` (`:436`, Update)
 
 Doc 026 §1 (plan 087): por cada `Added<Unidad>` engancha a su ficha **dos hijas**
 — un fondo oscuro y el relleno proporcional (`BarraVidaRelleno`) — con anchura
-`1.1·R`, alto 6 y el semáforo de `obtener_color_salud` (`:475`): verde >50 %,
+`1.1·R`, alto 6 y el semáforo de `obtener_color_salud` (`:481`): verde >50 %,
 amarillo 25–50 %, rojo <25 %.
 
-### `actualizar_barras_vida` (`:487`, Update)
+### `actualizar_barras_vida` (`:493`, Update)
 
 Doc 026 §2 (plan 088): al dispararse `Changed<Estadisticas>` reescala el relleno
 de derecha a izquierda según la vida actual/máxima y repinta el semáforo — el
@@ -100,7 +101,8 @@ daño y la curación se ven en el mismo fotograma.
 
 62 tests en [la batería de render](../tests/bateria-tests-render-system.md), en 7
 bloques: bloque 1 (nacimiento del mapa procedural y relleno lógico de las 61
-casillas, 6 — readaptados el 078 al contrato sin puente 3×3), bloque 2
+casillas, 6 — readaptados el 078 al contrato sin puente 3×3 y el 094 al reparto
+21/21/13/6 con las 9 zonas seguras del GDD 01), bloque 2
 (sincronización con filtros changed, 4), bloque 3 (picking headless sobre
 `EventoOrdenMovimiento` con espía, los 4 early-returns y espejo de `y`, 8),
 bloque 4 (anillos: limpieza, recorte por mapa, condiciones de salto y color por

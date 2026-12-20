@@ -231,30 +231,6 @@ pub fn sistema_cargar_campana(
     }
 }
 
-/// Sistema Startup/F9: carga la partida guardada (si existe) y despliega la reserva en el tablero
-pub fn desplegar_desde_reserva(
-    commands: Commands,
-    meshes: ResMut<Assets<Mesh>>,
-    materials: ResMut<Assets<ColorMaterial>>,
-    mut campana: ResMut<DatosCampana>,
-    mut tesoreria: ResMut<TesoreriaJugador>,
-    tablero: Res<TableroTactico>,
-) {
-    // 1. Leemos el archivo guardado en disco
-    if let Ok(contenido_texto) = fs::read_to_string(RUTA_GUARDADO) {
-        if let Ok(datos_leidos) = ron::from_str::<DatosCampana>(&contenido_texto) {
-            *campana = datos_leidos;
-            tesoreria.dinero = campana.oro_tesoreria;
-            tracing::info!(
-                "📂 Partida cargada para despliegue (Mapa {}).",
-                campana.nivel_mapa_actual
-            );
-        }
-    }
-
-    desplegar_reserva_en_tablero(commands, meshes, materials, campana, tesoreria, tablero);
-}
-
 /// Núcleo solo-memoria del despliegue (doc 028, plan 092): despiega la reserva en el tablero sin
 /// tocar disco. La cadena `OnExit(Victoria)` lo usa para que el snapshot `.ron` (escrito en el
 /// fotograma de la victoria, sin curación) no pise la reserva descansada que
@@ -328,7 +304,12 @@ pub fn desplegar_reserva_en_tablero(
     // guarda a los no desplegados, así un recluta desplegado no vuelve a la
     // reserva en la siguiente victoria por duplicado (tablero + reserva).
     let desplegados = zonas_despliegue.len().min(campana.reserva_veteranos.len());
-    for (indice, veterano) in campana.reserva_veteranos.iter().take(desplegados).enumerate() {
+    for (indice, veterano) in campana
+        .reserva_veteranos
+        .iter()
+        .take(desplegados)
+        .enumerate()
+    {
         let coord_despliegue = zonas_despliegue[indice];
 
         // Aplicamos regla de fatiga: si fatiga > 0, pierde 2 puntos de velocidad por cansancio
@@ -484,6 +465,7 @@ pub(crate) mod andamiaje_disco {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::game_systems::desplegar_desde_reserva;
     use crate::save_system::andamiaje_disco::disco_aislado;
     use bevy::MinimalPlugins;
     use bevy::state::app::StatesPlugin;
@@ -1071,9 +1053,7 @@ mod tests {
         let mut query = app
             .world_mut()
             .query_filtered::<&PosicionHex, With<Unidad>>();
-        query
-            .iter(app.world())
-            .any(|pos| pos.0 == coord)
+        query.iter(app.world()).any(|pos| pos.0 == coord)
     }
 
     /// Primera partida (no hay `.ron` en disco): el sistema crea la escuadra base
@@ -1104,19 +1084,34 @@ mod tests {
         );
 
         let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
-        assert_eq!(total, 2, "dos unidades desplegadas");
+        assert_eq!(
+            total, 4,
+            "la escuadra base más la oleada del doc 030 (orco y trasgo, nivel 1)"
+        );
 
         // Héroe en (0,1): velocidad 15, mantenimiento 0, colina.
         let heroe = entidad_unidad_en(&mut app, HexCoord::new(0, 1));
-        let stats_h = app.world().get::<Estadisticas>(heroe).expect("Estadisticas del héroe");
+        let stats_h = app
+            .world()
+            .get::<Estadisticas>(heroe)
+            .expect("Estadisticas del héroe");
         assert_eq!(stats_h.velocidad, 15, "el héroe actúa primero");
-        let econ_h = app.world().get::<EconomiaUnidad>(heroe).expect("EconomiaUnidad del héroe");
+        let econ_h = app
+            .world()
+            .get::<EconomiaUnidad>(heroe)
+            .expect("EconomiaUnidad del héroe");
         assert!(econ_h.es_heroe, "el héroe está exento de mantenimiento");
         assert_eq!(econ_h.costo_mantenimiento, 0);
-        let pa_h = app.world().get::<PuntosAccion>(heroe).expect("PuntosAccion del héroe");
+        let pa_h = app
+            .world()
+            .get::<PuntosAccion>(heroe)
+            .expect("PuntosAccion del héroe");
         assert_eq!(pa_h.actuales, 2);
         assert_eq!(pa_h.maximos, 2);
-        let elev_h = app.world().get::<Elevacion>(heroe).expect("Elevacion del héroe");
+        let elev_h = app
+            .world()
+            .get::<Elevacion>(heroe)
+            .expect("Elevacion del héroe");
         assert!(
             matches!(elev_h, Elevacion::Colina),
             "(0,1) es la colina del tablero: el héroe nace en alto"
@@ -1124,19 +1119,31 @@ mod tests {
 
         // Arquero en (0,2): velocidad 10, mantenimiento 10, llanura.
         let arquero = entidad_unidad_en(&mut app, HexCoord::new(0, 2));
-        let stats_a = app.world().get::<Estadisticas>(arquero).expect("Estadisticas del arquero");
+        let stats_a = app
+            .world()
+            .get::<Estadisticas>(arquero)
+            .expect("Estadisticas del arquero");
         assert_eq!(stats_a.velocidad, 10, "el arquero actúa segundo");
-        let econ_a = app.world().get::<EconomiaUnidad>(arquero).expect("EconomiaUnidad del arquero");
+        let econ_a = app
+            .world()
+            .get::<EconomiaUnidad>(arquero)
+            .expect("EconomiaUnidad del arquero");
         assert!(!econ_a.es_heroe);
         assert_eq!(econ_a.costo_mantenimiento, 10);
-        let elev_a = app.world().get::<Elevacion>(arquero).expect("Elevacion del arquero");
+        let elev_a = app
+            .world()
+            .get::<Elevacion>(arquero)
+            .expect("Elevacion del arquero");
         assert!(
             matches!(elev_a, Elevacion::Llanura),
             "(0,2) es llanura: el arquero nace en bajo"
         );
 
         // El Transform cae sobre el centro en píxel de la casilla, capa Z=10.
-        let t = app.world().get::<Transform>(heroe).expect("Transform del héroe");
+        let t = app
+            .world()
+            .get::<Transform>(heroe)
+            .expect("Transform del héroe");
         let esperado = HexCoord::new(0, 1).a_pixel(RADIO_HEXAGONO);
         assert!(
             (t.translation.x - esperado.x).abs() < 1e-3
@@ -1175,18 +1182,34 @@ mod tests {
             "la tesorería toma el oro del archivo"
         );
         let cargada = app.world().resource::<DatosCampana>();
-        assert_eq!(cargada.nivel_mapa_actual, 2, "el nivel de mapa viene del archivo");
+        assert_eq!(
+            cargada.nivel_mapa_actual, 2,
+            "el nivel de mapa viene del archivo"
+        );
         assert!(
             cargada.reserva_veteranos.is_empty(),
             "la reserva del archivo se consume al desplegar"
         );
 
-        // Tres unidades, una por zona de despliegue.
+        // Tres veteranos, uno por zona de despliegue, más la oleada del nivel 2
+        // del doc 030 (orco, trasgo y arquero esqueleto).
         let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
-        assert_eq!(total, 3, "los tres veteranos encuentran zona");
-        assert!(hay_unidad_en(&mut app, HexCoord::new(0, 1)), "zona centro ocupada");
-        assert!(hay_unidad_en(&mut app, HexCoord::new(0, 2)), "zona sur ocupada");
-        assert!(hay_unidad_en(&mut app, HexCoord::new(-1, 2)), "zona suroeste ocupada");
+        assert_eq!(
+            total, 6,
+            "los tres veteranos encuentran zona más la oleada del nivel 2"
+        );
+        assert!(
+            hay_unidad_en(&mut app, HexCoord::new(0, 1)),
+            "zona centro ocupada"
+        );
+        assert!(
+            hay_unidad_en(&mut app, HexCoord::new(0, 2)),
+            "zona sur ocupada"
+        );
+        assert!(
+            hay_unidad_en(&mut app, HexCoord::new(-1, 2)),
+            "zona suroeste ocupada"
+        );
     }
 
     /// Regla de fatiga del despliegue: un veterano con `fatiga > 0` pierde 2 de velocidad
@@ -1242,7 +1265,10 @@ mod tests {
         app.update();
 
         let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
-        assert_eq!(total, 5, "solo hay cinco zonas de despliegue");
+        assert_eq!(
+            total, 7,
+            "solo hay cinco zonas de despliegue, más la oleada del nivel 1 (orco y trasgo)"
+        );
         let reserva = &app.world().resource::<DatosCampana>().reserva_veteranos;
         assert_eq!(
             reserva.len(),
@@ -1253,8 +1279,9 @@ mod tests {
     }
 
     /// Un archivo corrupto en disco no rompe el arranque: el RON no parsea, la reserva en
-    /// memoria sigue vacía y el sistema cae en la escuadra base (dos unidades, oro 50)
-    /// sin panic — el mismo camino que la primera partida.
+    /// memoria sigue vacía y el sistema cae en la escuadra base (héroe + arquero, oro 50)
+    /// sin panic — el mismo camino que la primera partida. La oleada del doc 030
+    /// también spawnea (orco y trasgo en nivel 1), como en cualquier despliegue.
     #[test]
     fn archivo_corrupto_despliega_escuadra_base() {
         let _disco = disco_aislado();
@@ -1270,7 +1297,10 @@ mod tests {
             "con archivo corrupto se crea la escuadra base (oro 50)"
         );
         let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
-        assert_eq!(total, 2, "la escuadra base despliega héroe + arquero");
+        assert_eq!(
+            total, 4,
+            "la escuadra base (héroe + arquero) más la oleada del doc 030 (orco y trasgo)"
+        );
     }
 
     /// Regresión (doc 028, plan 092): `desplegar_reserva_en_tablero` es el núcleo
@@ -1286,8 +1316,9 @@ mod tests {
         let mut app = app_despliegue();
 
         // Reserva en memoria: el héroe descansado que preparó la cadena.
-        app.world_mut().resource_mut::<DatosCampana>().reserva_veteranos =
-            vec![veterano("Comandante (Héroe)", true, 15, 0)];
+        app.world_mut()
+            .resource_mut::<DatosCampana>()
+            .reserva_veteranos = vec![veterano("Comandante (Héroe)", true, 15, 0)];
         // `.ron` viejo de otra sesión: tres fantasmas con números distintos.
         let campana_vieja = DatosCampana {
             nivel_mapa_actual: 9,

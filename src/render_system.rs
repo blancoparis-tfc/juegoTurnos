@@ -81,12 +81,18 @@ pub fn dibujar_tablero_inicial(
     campana: Res<crate::save_system::DatosCampana>,
 ) {
     // Definimos las casillas donde aparecerán aliados y enemigos para que nunca sean Agua
+    // Las 9 coordenadas del GDD 01 (5 aliadas + 4 enemigas): las enemigas son las zonas de la
+    // oleada del doc 030 (plan 094), una por tropa de su tabla en GDD 05.
     let zonas_despliegue_seguras = vec![
         HexCoord::new(-2, 3), // Despliegue Aliado 1
         HexCoord::new(-1, 3), // Despliegue Aliado 2
         HexCoord::new(0, 3),  // Despliegue Aliado 3
-        HexCoord::new(2, -3), // Despliegue Enemigo 1
-        HexCoord::new(1, -3), // Despliegue Enemigo 2
+        HexCoord::new(-3, 3), // Despliegue Aliado 4
+        HexCoord::new(1, 2),  // Despliegue Aliado 5
+        HexCoord::new(2, -3), // Despliegue Enemigo 1 (orco)
+        HexCoord::new(1, -3), // Despliegue Enemigo 2 (trasgo)
+        HexCoord::new(3, -3), // Despliegue Enemigo 3 (esqueleto)
+        HexCoord::new(0, -2), // Despliegue Enemigo 4 (caudillo)
     ];
 
     // Usamos el nivel de mapa de la campaña como semilla (ej. Nivel 1 -> Semilla 1042)
@@ -680,8 +686,9 @@ mod tests {
     /// El 007: `dibujar_tablero_inicial` no solo pinta — rellena el mapa logico
     /// (`TableroTactico`), que es lo que valida `sistema_movimiento_tactico` al
     /// aceptar un destino. Desde el plan 078 ese mapa es el procedural de campaña
-    /// (semilla 1042 = nivel 1): 61 casillas repartidas 19 Llanura / 22 Bosque /
-    /// 14 Montaña / 6 Agua, con las 5 zonas seguras del despliegue en Llanura.
+    /// (semilla 1042 = nivel 1): 61 casillas repartidas 21 Llanura / 21 Bosque /
+    /// 13 Montaña / 6 Agua, con las 9 zonas seguras del GDD 01 (5 aliadas + 4
+    /// enemigas de la oleada del doc 030) en Llanura.
     #[test]
     fn dibujar_tablero_rellena_el_mapa_logico() {
         let app = tablero_listo();
@@ -703,15 +710,22 @@ mod tests {
         }
         assert_eq!(
             recuento,
-            [19, 22, 14, 6],
-            "reparto de biomas del mapa de campaña con las 5 zonas seguras del WIP"
+            [21, 21, 13, 6],
+            "reparto de biomas del mapa de campaña con las 9 zonas seguras del GDD 01"
         );
+        // Las 9 coordenadas del GDD 01: 5 aliadas y las 4 enemigas donde la
+        // oleada del doc 030 despliega a su tropa (orco, trasgo, esqueleto,
+        // caudillo — ver GDD 05).
         for zona in [
             HexCoord::new(-2, 3),
             HexCoord::new(-1, 3),
             HexCoord::new(0, 3),
+            HexCoord::new(-3, 3),
+            HexCoord::new(1, 2),
             HexCoord::new(2, -3),
             HexCoord::new(1, -3),
+            HexCoord::new(3, -3),
+            HexCoord::new(0, -2),
         ] {
             assert_eq!(
                 tablero.casillas.get(&zona),
@@ -2493,8 +2507,8 @@ mod tests {
     #[test]
     fn las_barras_comparten_una_sola_malla() {
         let mut app = app_barras();
-        let una = ficha_con_vida(&mut app, 10, 10);
-        let otra = ficha_con_vida(&mut app, 4, 10);
+        ficha_con_vida(&mut app, 10, 10);
+        ficha_con_vida(&mut app, 4, 10);
 
         app.update();
 

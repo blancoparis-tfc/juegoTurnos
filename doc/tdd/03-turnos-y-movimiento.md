@@ -117,8 +117,8 @@ fotograma la baja sale del tablero **y** de la cola.
 
 ## Verificación
 
-46 tests en [la batería de game-systems](../tests/bateria-tests-game-systems.md),
-repartidos en 10 bloques: línea de tiempo (bloque 1), las puertas del movimiento
+51 tests en [la batería de game-systems](../tests/bateria-tests-game-systems.md),
+repartidos en 11 bloques: línea de tiempo (bloque 1), las puertas del movimiento
 (destino fuera, sin posición, sin PA — bloque 2), el mensaje a través de los
 frames (bloque 3), economía (cobro, bancarrota, dos rondas en un frame, contrato
 negativo sin evento — bloque 4), avance de turno (bloque 5), ocupación del destino
@@ -127,6 +127,8 @@ bloque 6), purga de cola (los 3 casos del doc 011 + víctima ajena + cola vacía
 bloque 7), el **bloque 8 del alcance de ataque** del doc 013 (arquero dispara a
 distancia 2, no dispara fuera de rango y también a distancia 1), el **bloque 9 del
 alcance efectivo** del doc 014 (Noche/Niebla recortan al arquero a 1 casilla y la
-orden a distancia 2 se descarta, plan 061) y el **bloque 10 del movimiento A*** de
+orden a distancia 2 se descarta, plan 061), el **bloque 10 del movimiento A*** de
 un clic (doc 020, plan 073: coste por terreno y clima, salto al destino cuando hay
-PA, rechazo sin camino o sin PA suficiente).
+PA, rechazo sin camino o sin PA suficiente) y el **bloque 11 de la oleada enemiga
+escalada** (doc 030, plan 094: stats del GDD 05 por nivel, tope de 4 enemigos,
+componentes visuales y `generar_oleada_mapa_nuevo` como envoltorio `Startup`).

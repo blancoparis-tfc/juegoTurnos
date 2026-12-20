@@ -1,0 +1,33 @@
+<svg viewBox="0 0 460 372" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="372" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start">Nivel 1: la oleada base es orco + trasgo</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" text-anchor="start">generar_oleada_enemiga sin escalado: las dos tropas del GDD 05</text>
+<text x="16" y="56" font-size="10" fill="#94a3b8" text-anchor="start">en sus casillas del GDD 01</text>
+<polygon transform="translate(97.00,143.50)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<circle cx="97.00" cy="143.50" r="6" fill="#f87171"/>
+<polygon transform="translate(123.00,143.50)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<circle cx="123.00" cy="143.50" r="6" fill="#f87171"/>
+<text x="97.0" y="169.5" font-size="8" fill="#94a3b8" text-anchor="middle">(1,-3)</text>
+<text x="97.0" y="181.5" font-size="8" fill="#f87171" font-weight="bold" text-anchor="middle">trasgo</text>
+<text x="123.0" y="169.5" font-size="8" fill="#94a3b8" text-anchor="middle">(2,-3)</text>
+<text x="123.0" y="193.5" font-size="8" fill="#f87171" font-weight="bold" text-anchor="middle">orco</text>
+<text x="16" y="238" font-size="8" fill="#64748b" text-anchor="start">zona enemiga del GDD 01 · nacen en Llanura con Z=10</text>
+<rect x="210" y="60" width="234" height="167" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="222" y="80" font-size="9" fill="#f87171" text-anchor="start" font-family="ui-monospace, Consolas, monospace">orco (2,-3)</text>
+<text x="222" y="97" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">85/85 PV · velocidad 11</text>
+<text x="222" y="114" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">daño 18 · defensa 6 · rango 1</text>
+<text x="222" y="131" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">[InfanteriaLigera] · PA 2/2</text>
+<text x="222" y="148" font-size="9" fill="#f87171" text-anchor="start" font-family="ui-monospace, Consolas, monospace">trasgo (1,-3)</text>
+<text x="222" y="165" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">65/65 PV · velocidad 16</text>
+<text x="222" y="182" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">daño 16 · defensa 4 · rango 1</text>
+<text x="222" y="199" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">[InfanteriaLigera] · PA 2/2</text>
+<text x="222" y="216" font-size="9" fill="#94a3b8" text-anchor="start" font-family="ui-monospace, Consolas, monospace">ambos: XP 0/0 · bando enemigo</text>
+<rect x="16" y="244" width="428" height="96" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="22" y="256" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start">ASERCIONES</text>
+<text x="30" y="274" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">query::&lt;Unidad&gt; == 2  (la oleada base, ni una más)</text>
+<text x="30" y="290" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">orco: (85,85) · vel 11 · (18,6) · rango 1 · [IL]</text>
+<text x="30" y="306" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">trasgo: (65,65) · vel 16 · (16,4) · rango 1 · [IL]</text>
+<text x="30" y="322" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">PA 2/2 · XP (0,0) · Llanura · Transform Z=10</text>
+<text x="30" y="338" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">1 sola malla de círculo + 1 solo material rojo</text>
+<text x="16" y="360" font-size="9" fill="#64748b" text-anchor="start">test: la_oleada_de_nivel_uno_es_orco_y_trasgo · game_systems.rs — bloque 11</text>
+</svg>

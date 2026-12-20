@@ -26,8 +26,9 @@ pub struct CartelFinBatalla;
 /// Flag de ciclo de vida del tablero (doc 028, plan 092): la levanta
 /// `limpiar_y_preparar_siguiente_mapa` al despawnar el combate anterior y la consume
 /// `verificar_fin_batalla` en el fotograma siguiente para **no** re-evaluar las bajas de la
-/// limpieza como nueva victoria. Sin oleada enemiga (doc 030) el tablero resetado tiene 0
-/// enemigos y el Caso B se re-dispararía, granjeando oro y nivel de campaña sin combate.
+/// limpieza: el oro y el nivel de campaña solo se granjean combatiendo, no con el reset.
+/// Desde el plan 094 el tablero nuevo nace con la oleada del doc 030, pero la flag sigue
+/// consumiendo las bajas de la limpieza del tablero anterior.
 #[derive(Resource, Default)]
 pub struct PreparandoSiguienteMapa(pub bool);
 
@@ -53,8 +54,9 @@ pub fn verificar_fin_batalla(
 
     // Bajas de la limpieza del doc 028: la flag la levantó
     // `limpiar_y_preparar_siguiente_mapa` al despawnar el tablero anterior. Se consume aquí y
-    // la evaluación se salta: sin oleada enemiga (doc 030) el tablero nuevo tiene 0 enemigos y
-    // el Caso B re-dispararía la victoria (oro y nivel gratis sin combatir).
+    // la evaluación se salta: el oro y el nivel de campaña solo se granjean con combate real,
+    // no con el reset del tablero (desde el plan 094 el tablero nuevo nace además con la
+    // oleada del doc 030, pero las bajas de la limpieza no deben evaluarse de todos modos).
     if preparandose.0 {
         preparandose.0 = false;
         return;
@@ -284,7 +286,10 @@ pub fn limpiar_y_preparar_siguiente_mapa(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::game_systems::{EventoFinTurno, calcular_linea_de_tiempo, detectar_input_fin_turno};
+    use crate::game_systems::{
+        EventoFinTurno, PosicionHex, calcular_linea_de_tiempo, detectar_input_fin_turno,
+        generar_oleada_mapa_nuevo,
+    };
     use crate::hex_grid::{HexCoord, TipoTerreno};
     use crate::render_system::dibujar_tablero_inicial;
     use crate::save_system::{VeteranoGuardado, desplegar_reserva_en_tablero};
@@ -919,10 +924,10 @@ mod tests {
     }
 
     /// App de la cadena end-to-end del doc 028: `app_battle_end` + los recursos de
-    /// assets y tablero que consumen `dibujar_tablero_inicial` y
-    /// `desplegar_reserva_en_tablero`, y los cuatro sistemas que `main.rs` encadena
-    /// en `OnExit(Victoria)` (encadenados igual que allí). No registra
-    /// `sistema_guardar_campana`: el evento de guardado de la victoria no toca
+    /// assets y tablero que consumen `dibujar_tablero_inicial`, `generar_oleada_mapa_nuevo`
+    /// y `desplegar_reserva_en_tablero`, y los cinco sistemas de la cadena `OnExit(Victoria)`
+    /// de `main.rs` —falta `limpiar_cartel_resultado`, que cubren otros tests— (encadenados
+    /// igual que allí). No registra `sistema_guardar_campana`: el evento de guardado de la victoria no toca
     /// disco en este test (la prioridad memoria-vs-disco la fija la batería de save).
     fn app_cadena() -> App {
         let mut app = app_battle_end();
@@ -936,6 +941,7 @@ mod tests {
                 (
                     limpiar_y_preparar_siguiente_mapa,
                     dibujar_tablero_inicial,
+                    generar_oleada_mapa_nuevo,
                     desplegar_reserva_en_tablero,
                     calcular_linea_de_tiempo,
                 )
@@ -944,6 +950,10 @@ mod tests {
         app
     }
 
+    /// Cadena `OnExit(Victoria)` completa del plan 094: tras la victoria el tablero se
+    /// reemplaza (doc 028), el mapa nuevo nace con su oleada escalada (doc 030: aquí
+    /// nivel 2 → orco + trasgo + esqueleto) y el veterano descansado se redepliega.
+    /// Las bajas de la limpieza no re-disparan la evaluación (flag `PreparandoSiguienteMapa`).
     #[test]
     fn la_cadena_onexit_victoria_reemplaza_el_tablero_con_veteranos_descansados() {
         let mut app = app_cadena();
@@ -978,14 +988,46 @@ mod tests {
         assert_eq!(
             vivos(&mut app, true),
             1,
-            "el veterano descansado se redepliega (sin oleada enemiga: doc 030)"
+            "el veterano descansado se redepliega junto a la oleada del mapa nuevo"
         );
-        let stats = app
+        // La oleada del doc 030 (plan 094) nace con el mapa nuevo: la campaña
+        // avanzó a nivel 2, así que la oleada es orco + trasgo + esqueleto sobre
+        // sus coordenadas enemigas del GDD 01.
+        assert_eq!(
+            vivos(&mut app, false),
+            3,
+            "la oleada del nivel 2 spawnea orco, trasgo y esqueleto"
+        );
+        let coordenadas: Vec<HexCoord> = app
             .world_mut()
-            .query::<&Estadisticas>()
+            .query::<&PosicionHex>()
             .iter(app.world())
-            .next()
-            .expect("hay una unidad redeplegada");
+            .map(|pos| pos.0)
+            .collect();
+        for coord in [
+            HexCoord::new(2, -3), // orco
+            HexCoord::new(1, -3), // trasgo
+            HexCoord::new(3, -3), // esqueleto
+        ] {
+            assert!(
+                coordenadas.contains(&coord),
+                "la oleada despliega su tropa en {coord:?}"
+            );
+        }
+        // El veterano descansado se redepliega en la primera zona de despliegue
+        // (`(0,1)`); las tropas de la oleada están en sus coordenadas enemigas, así
+        // que el filtro por casilla aísla al héroe curado.
+        let heroe_replegado = app
+            .world_mut()
+            .query_filtered::<(Entity, &PosicionHex), With<Unidad>>()
+            .iter(app.world())
+            .find(|(_, pos)| pos.0 == HexCoord::new(0, 1))
+            .map(|(ent, _)| ent)
+            .expect("hay un veterano redeplegado en (0,1)");
+        let stats = app
+            .world()
+            .get::<Estadisticas>(heroe_replegado)
+            .expect("stats del veterano redeplegado");
         assert_eq!(
             stats.vida_actual, 70,
             "el héroe redeplegado entra curado (40 + 30, con tope)"
@@ -1000,8 +1042,8 @@ mod tests {
         );
 
         // La limpieza del doc 028 despawnea unidades: sus bajas NO deben
-        // re-evaluarse como nueva victoria (sin oleada enemiga, 0 enemigos
-        // reactivaría el Caso B y granjearía oro y nivel sin combate).
+        // re-evaluarse — la flag `PreparandoSiguienteMapa` las consume y el oro
+        // y el nivel solo se granjean con combate real, no con el reset.
         app.update();
         app.update();
         assert_eq!(oro(&app), 100, "la victoria se paga una sola vez");

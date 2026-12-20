@@ -85,5 +85,5 @@
 <text x="28.0" y="686.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">         + PerfilCombate + Elevacion + Experiencia  (los tres, de combat_system)</text>
 <text x="28.0" y="706.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">casilla = CasillaVisual + Mesh2d + MeshMaterial2d&lt;ColorMaterial&gt; + Transform</text>
 <text x="28.0" y="726.0" font-family="Consolas,monospace" font-size="12" fill="#94a3b8">un Bundle explicito llegara con el doc 021: hoy es una convencion entre spawns de test</text>
-<text x="20.0" y="754.0" font-size="12" fill="#94a3b8" text-anchor="start">la app real spawnea camara + enemigo (configurar_escena) y la escuadra de reserva (desplegar_desde_reserva, 066).</text>
+<text x="20.0" y="754.0" font-size="12" fill="#94a3b8" text-anchor="start">la app real spawnea camara (configurar_escena), la oleada enemiga (generar_oleada_enemiga, 030/094) y la escuadra de reserva (desplegar_desde_reserva, 066).</text>
 </svg>

@@ -1,0 +1,26 @@
+<svg viewBox="0 0 560 346" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="560" height="346" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start">El escenario Actual ya no spawnea enemigos por su cuenta</text>
+<text x="16" y="43" font-size="9" fill="#94a3b8" text-anchor="start">const ESCENARIO_INICIAL = Actual → el despachador deja el tablero limpio</text>
+<text x="16" y="56" font-size="9" fill="#94a3b8" text-anchor="start">la oleada la aporta desplegar_desde_reserva</text>
+<rect x="16" y="66" width="528" height="30" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="85" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">const ESCENARIO_INICIAL = Actual → spawn_unidades_del_escenario → Actual =&gt; {} (nada)</text>
+<polygon transform="translate(60.00,130.00)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(90.00,130.00)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(120.00,130.00)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(75.00,155.00)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(105.00,155.00)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+<polygon transform="translate(90.00,180.00)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+<text x="90" y="215" font-size="9" fill="#94a3b8" text-anchor="middle">tablero sin unidades</text>
+<rect x="230" y="112" width="314" height="112" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="240" y="132" font-size="9" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">quién spawnea qué desde el plan 094:</text>
+<text x="240" y="150" font-size="9" fill="#94a3b8" text-anchor="start" font-family="ui-monospace, Consolas, monospace">configurar_escena(Actual) → nada</text>
+<text x="240" y="166" font-size="9" fill="#4ade80" text-anchor="start" font-family="ui-monospace, Consolas, monospace">desplegar_desde_reserva → oleada + reserva</text>
+<text x="240" y="182" font-size="9" fill="#94a3b8" text-anchor="start" font-family="ui-monospace, Consolas, monospace">IaConVentaja → capitán propio (test dedicado)</text>
+<text x="240" y="198" font-size="9" fill="#94a3b8" text-anchor="start" font-family="ui-monospace, Consolas, monospace">el flag conserva su contrato: escena de campaña</text>
+<rect x="16" y="240" width="528" height="64" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="22" y="252" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start">ASERCIONES</text>
+<text x="30" y="270" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">ESCENARIO_INICIAL == Actual  (el defecto sigue siendo la escena de campaña)</text>
+<text x="30" y="286" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">con solo sistema_lanzar_escenario(Actual): query::&lt;Unidad&gt; == 0</text>
+<text x="16" y="326" font-size="9" fill="#64748b" text-anchor="start">test: el_escenario_actual_no_spawn_enemigos_por_su_cuenta · main.rs — plan 094</text>
+</svg>

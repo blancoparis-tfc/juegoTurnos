@@ -11,7 +11,7 @@
   <rect x="300" y="46" width="400" height="56" rx="8" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
   <text x="500" y="64" text-anchor="middle" font-size="13" font-weight="bold" fill="#60a5fa">main.rs — ensamblado del App</text>
   <text x="500" y="79" text-anchor="middle" font-size="9" fill="#94a3b8">8 recursos + init_state · 9 mensajes</text>
-  <text x="500" y="92" text-anchor="middle" font-size="9" fill="#94a3b8">36 sistemas: Startup ×5 · Update ×27 · OnEnter/Exit ×4</text>
+  <text x="500" y="92" text-anchor="middle" font-size="9" fill="#94a3b8">37 sistemas: Startup ×5 · Update ×27 · OnEnter/Exit ×5</text>
 
   <!-- cabeceras de columna -->
   <text x="130" y="132" text-anchor="middle" font-size="10.5" fill="#94a3b8">matemática y generación</text>
@@ -44,9 +44,9 @@
   <!-- columna central -->
   <rect x="390" y="148" width="220" height="64" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
   <text x="500" y="166" text-anchor="middle" font-size="11" font-weight="bold" fill="#4ade80">game_systems.rs</text>
-  <text x="500" y="181" text-anchor="middle" font-size="8.5" fill="#94a3b8">turnos · PA · economía · purga de cola</text>
+  <text x="500" y="181" text-anchor="middle" font-size="8.5" fill="#94a3b8">turnos · PA · economía · oleada · purga</text>
   <text x="500" y="193" text-anchor="middle" font-size="8.5" fill="#94a3b8">movimiento A* de un clic (CASO A/B/C)</text>
-  <text x="500" y="206" text-anchor="middle" font-size="9" fill="#e2e8f0">46 tests</text>
+  <text x="500" y="206" text-anchor="middle" font-size="9" fill="#e2e8f0">51 tests</text>
 
   <rect x="390" y="224" width="220" height="64" rx="8" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
   <text x="500" y="242" text-anchor="middle" font-size="11" font-weight="bold" fill="#f87171">combat_system.rs</text>
@@ -88,7 +88,7 @@
   <rect x="770" y="296" width="200" height="64" rx="8" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
   <text x="870" y="314" text-anchor="middle" font-size="11" font-weight="bold" fill="#60a5fa">save_system.rs</text>
   <text x="870" y="329" text-anchor="middle" font-size="8.5" fill="#94a3b8">RON F5/F9 (F9 cortado en Victoria)</text>
-  <text x="870" y="341" text-anchor="middle" font-size="8.5" fill="#94a3b8">reserva con reclutas · 5 zonas</text>
+  <text x="870" y="341" text-anchor="middle" font-size="8.5" fill="#94a3b8">reserva con reclutas · núcleo despliegue</text>
   <text x="870" y="354" text-anchor="middle" font-size="9" fill="#e2e8f0">17 tests</text>
 
   <rect x="770" y="370" width="200" height="64" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
@@ -122,6 +122,6 @@
   <line x1="766" y1="180" x2="614" y2="180" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
   <line x1="766" y1="316" x2="614" y2="268" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
 
-  <text x="500" y="600" text-anchor="middle" font-size="10" fill="#94a3b8">flecha = «depende de» · main.rs depende de los otros 14 y los registra todos · los 363 tests viven en 15 baterías (doc/tests/)</text>
+  <text x="500" y="600" text-anchor="middle" font-size="10" fill="#94a3b8">flecha = «depende de» · main.rs depende de los otros 14 y los registra todos · los 368 tests viven en 15 baterías (doc/tests/)</text>
   <text x="500" y="614" text-anchor="middle" font-size="10" fill="#94a3b8">inventario exacto archivo:línea, escritores/lectores y deudas: doc/arquitectura/readme.md</text>
 </svg>

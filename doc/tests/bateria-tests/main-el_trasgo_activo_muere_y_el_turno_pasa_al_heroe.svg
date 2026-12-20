@@ -1,0 +1,55 @@
+<svg viewBox="0 0 460 556" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="556" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start">El trasgo activo muere y el turno pasa al heroe</text>
+<text x="16" y="43" font-size="9" fill="#94a3b8" text-anchor="start">purga de cola (doc 011): la victima era la activa y NO la ultima</text>
+<rect x="30" y="56" width="400" height="30" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="230" y="75" font-size="9" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Startup: escena → tablero → reserva+oleada → linea de tiempo</text>
+<line x1="230" y1="86" x2="230" y2="96" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="230,100 226.5,92 233.5,92" fill="#4ade80"/>
+<rect x="30" y="102" width="400" height="30" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+<text x="230" y="121" font-size="9" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Update: gatillo → procesar_combate → limpiar_cola → bajas</text>
+<line x1="230" y1="132" x2="230" y2="142" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="230,146 226.5,138 233.5,138" fill="#4ade80"/>
+<rect x="20" y="146" width="420" height="58" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="30" y="162" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start">COLA ANTES · indice_actual = 0 · (* = activa)</text>
+<rect x="40" y="170" width="92" height="22" rx="11" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<text x="86" y="185" font-size="8.5" fill="#f87171" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">trasgo* vel 16</text>
+<rect x="140" y="170" width="92" height="22" rx="11" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="186" y="185" font-size="8.5" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">heroe vel 15</text>
+<rect x="240" y="170" width="92" height="22" rx="11" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<text x="286" y="185" font-size="8.5" fill="#f87171" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">orco vel 11</text>
+<rect x="340" y="170" width="92" height="22" rx="11" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="386" y="185" font-size="8.5" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">soldado vel 10</text>
+<line x1="230" y1="204" x2="230" y2="214" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="230,218 226.5,210 233.5,210" fill="#4ade80"/>
+<rect x="20" y="218" width="205" height="96" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="30" y="236" font-size="10" fill="#f59e0b" font-weight="bold" text-anchor="start">Herida + golpe del heroe</text>
+<text x="30" y="254" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">vida del trasgo puesta a 1</text>
+<text x="30" y="270" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">dano: round(25) − 4 = 21</text>
+<text x="30" y="286" font-size="9" fill="#94a3b8" text-anchor="start">rasgo: IL ✗ IL (sin ventaja)</text>
+<text x="30" y="302" font-size="9" fill="#94a3b8" text-anchor="start">terreno Llanura: +0 defensa</text>
+<rect x="235" y="218" width="205" height="96" rx="8" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<text x="245" y="236" font-size="10" fill="#f87171" font-weight="bold" text-anchor="start">Muerte de la activa</text>
+<text x="245" y="254" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">21 ≥ 1 → murio = true</text>
+<text x="245" y="270" font-size="9" fill="#94a3b8" text-anchor="start">EventoUnidadEliminada emitido</text>
+<text x="245" y="286" font-size="9" fill="#e2e8f0" text-anchor="start" font-family="ui-monospace, Consolas, monospace">limpiar_cola: sale de la cola</text>
+<text x="245" y="302" font-size="9" fill="#94a3b8" text-anchor="start">despawn · XP heroe: 0 → 50</text>
+<line x1="230" y1="314" x2="230" y2="324" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="230,328 226.5,320 233.5,320" fill="#4ade80"/>
+<rect x="20" y="328" width="420" height="58" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+<text x="30" y="344" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start">COLA DESPUES · indice_actual = 0 · el turno es del heroe</text>
+<rect x="105" y="352" width="92" height="22" rx="11" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="151" y="367" font-size="8.5" fill="#38bdf8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">heroe* vel 15</text>
+<rect x="245" y="352" width="92" height="22" rx="11" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<text x="291" y="367" font-size="8.5" fill="#f87171" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">orco vel 11</text>
+<rect x="345" y="352" width="92" height="22" rx="11" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+<text x="391" y="367" font-size="8.5" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">soldado vel 10</text>
+<rect x="20" y="398" width="420" height="96" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="410" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start">ASERCIONES</text>
+<text x="34" y="428" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">get::&lt;Estadisticas&gt;(trasgo).is_none() · ficha roja fuera</text>
+<text x="34" y="444" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">orden_unidades == [heroe, orco, soldado]</text>
+<text x="34" y="460" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">indice_actual == 0 · orden[indice] == heroe</text>
+<text x="34" y="476" font-size="9.5" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">cierres de ronda == 0 · XP del heroe == 50</text>
+<text x="16" y="516" font-size="9" fill="#94a3b8" text-anchor="start">test: el_trasgo_activo_muere_y_el_turno_pasa_al_heroe</text>
+<text x="16" y="530" font-size="9" fill="#64748b" text-anchor="start">main.rs · doc 011: ni la rama «delante» ni la de «fuera de rango» dispara</text>
+</svg>

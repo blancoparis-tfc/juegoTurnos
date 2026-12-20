@@ -4,7 +4,7 @@
 
 ## 💰 Economía durante la batalla (003) ✅
 
-Implementado y con tests en `src/game_systems.rs` (`sistema_economia_ronda`, `:284`), registrado en
+Implementado y con tests en `src/game_systems.rs` (`sistema_economia_ronda`, `:307`), registrado en
 `Update` de `main.rs` desde el plan 040: solo corre al recibir `EventoFinRondaGlobal`, y el reset de
 PA y el suelo de banquisa (dinero < 0 → 0) van en el mismo sistema.
 
@@ -59,15 +59,16 @@ vez de sobrescribirlos (§2.2: supervivientes delante, reclutas detrás) y
 **Desviaciones acotadas del doc 029** (plan 093):
 
 - §3 pedía dos coordenadas extra en `zonas_despliegue_seguras` de `dibujar_tablero_inicial`
-  (`(-3,3)`/`(1,2)`), pero esa lista del generador no es donde desplegan las tropas; el arreglo real
-  fue ampliar a **5** las zonas de despliegue de `desplegar_reserva_en_tablero` —`(0,1)`, `(0,2)`,
-  `(-1,2)`, `(1,1)`, `(-2,2)`— que es el tope real del escuadrón. La lista de zonas seguras del
-  generador se queda en 5 (alineación con las 9 coordenadas del GDD 01).
+  (`(-3,3)`/`(1,2)`), pero en el plan 093 esa lista del generador no era donde desplegan las tropas;
+  el arreglo real fue ampliar a **5** las zonas de despliegue de `desplegar_reserva_en_tablero`
+  —`(0,1)`, `(0,2)`, `(-1,2)`, `(1,1)`, `(-2,2)`— que es el tope real del escuadrón. **Cerrado en el
+  plan 094**: la lista del generador pasa a las **9 coordenadas del GDD 01** (5 aliadas + 4 enemigas,
+  incluidas las dos de §3), todas forzadas a Llanura (ver 01).
 - §1 contaba `aliados + reserva.len()`, pero con la semántica de fusión la reserva en `Victoria`
   contiene además el snapshot de supervivientes del guardado; el conteo del tope pasa a
   `aliados_actuales + reserva.filter(recluta).count()` para no contar doble.
 
-## 👹 Escalado de dificultad enemiga (030) 📝
+## 👹 Escalado de dificultad enemiga (030) ✅
 
 Los enemigos crecen en cantidad y calidad con `campana.nivel_mapa_actual`, para compensar que los veteranos del jugador ganan **+25 PV** y **+5 Daño** por nivel. Escalado: `escalado = nivel − 1` → **`+15 PV`**, **`+3 Daño`** y **`+1 Defensa`** por nivel sobre sus bases.
 
@@ -87,6 +88,19 @@ Progresión objetivo:
 | 3+ | + Caudillo Blindado (140 PV, 12 def a nivel 3) | +30 PV / +6 Daño | exige **Ataque Combinado** |
 
 Máximo **4 enemigos** por mapa; el escalado numérico crece sin tope. Todos los enemigos con **2 PA**. Las 9 coordenadas de despliegue seguras (5 aliadas + 4 enemigas) se fuerzan a Llanura en la generación del mapa (ver 01).
+
+**Implementación (plan 094)**: el helper `generar_oleada_enemiga` (`src/game_systems.rs:444`, toma
+`&mut Commands` —no es un sistema Bevy—) spawnea la oleada según `campana.nivel_mapa_actual` con las
+posiciones y bases de la tabla, escalado `nivel − 1` (+15 PV / +3 daño / +1 def), tope de 4 enemigos
+y todos con PA 2/2, `Experiencia::default()`, `Elevacion::Llanura`, `EconomiaUnidad` 0/no-héroe y la
+malla de círculo rojo **compartida** con material propio en `Transform` Z = 10. Dos entradas la
+activan: `desplegar_desde_reserva` (`:602`, cadena de `Startup` —mudado desde `save_system.rs`—),
+que spawnea la oleada **antes** de desplegar la reserva, y `generar_oleada_mapa_nuevo` (`:629`,
+4.º eslabón de la cadena `OnExit(Victoria)`), que spawnea la oleada del mapa nuevo para que la
+campaña no se estaque desde el mapa 2. Desviaciones acotadas: la velocidad del orco se fijó en **11**
+(la WIP tenía 9; el GDD manda) y las 9 zonas seguras del generador ya están alineadas (plan 094).
+Tests: [batería game-systems](../tests/bateria-tests-game-systems.md) (bloque 11, 5 tests) y el
+end-to-end de `main` (`el_orco_de_la_oleada_muere_en_cinco_golpes`).
 
 ![spawns enemigos por nivel y su escalado](assets/05-economia/oleadas-nivel.svg)
 

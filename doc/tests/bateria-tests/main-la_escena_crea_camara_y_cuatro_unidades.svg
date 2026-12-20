@@ -1,0 +1,24 @@
+<svg viewBox="0 0 460 336" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="460" height="336" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start">La escena nace con camara y cuatro unidades</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" text-anchor="start">cadena de Startup: Camera2d + escuadra de reserva + oleada del doc 030</text>
+<rect x="30" y="56" width="180" height="24" rx="12" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
+<text x="120" y="72" font-size="10" fill="#60a5fa" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Startup · update() x1</text>
+<line x1="120" y1="80" x2="120" y2="92" stroke="#4ade80" stroke-width="1.6"/>
+<polygon points="120,96 116.5,88 123.5,88" fill="#4ade80"/>
+<rect x="30" y="98" width="400" height="28" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+<text x="230" y="116" font-size="10" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">cadena Startup · commands.spawn</text>
+<rect x="30" y="140" width="194" height="70" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="40" y="160" font-size="10" fill="#38bdf8" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Camera2d  x1</text>
+<text x="40" y="178" font-size="9" fill="#94a3b8" text-anchor="start">la pedira el picking (deuda 4)</text>
+<rect x="236" y="140" width="194" height="70" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+<text x="246" y="158" font-size="10" fill="#4ade80" text-anchor="start" font-family="ui-monospace, Consolas, monospace">Unidad  x4</text>
+<text x="246" y="174" font-size="8" fill="#94a3b8" text-anchor="start">reserva: heroe (0,1) · soldado (0,2)</text>
+<text x="246" y="188" font-size="8" fill="#f87171" text-anchor="start">oleada 030: orco (2,-3) · trasgo (1,-3)</text>
+<rect x="20" y="224" width="420" height="66" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="236" font-size="8" fill="#64748b" font-weight="bold" text-anchor="start">ASERCIONES</text>
+<text x="34" y="254" font-size="10" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">query::&lt;Camera2d&gt; == 1</text>
+<text x="34" y="270" font-size="10" fill="#f8fafc" text-anchor="start" font-family="ui-monospace, Consolas, monospace">query::&lt;Unidad&gt; == 4  (reserva + oleada)</text>
+<text x="16" y="306" font-size="9" fill="#94a3b8" text-anchor="start">test: la_escena_crea_camara_y_cuatro_unidades</text>
+<text x="16" y="320" font-size="9" fill="#64748b" text-anchor="start">main.rs · arranque (Startup) — plan 094: la oleada sustituye al enemigo del 010</text>
+</svg>

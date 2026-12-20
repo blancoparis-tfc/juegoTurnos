@@ -1,9 +1,9 @@
 # Assets y handles: una malla, N colores
 
-> Concepto. Explica el patrón de dibujo del repo (`render_system.rs`, `configurar_escena` en
-> `main.rs` y `desplegar_desde_reserva` en `save_system.rs`): la geometría y el color **no son
-> componentes**, viven en los recursos `Assets<T>` y la entidad solo guarda un `Handle` — una
-> referencia barata de clonar. Comprobado contra la fuente de Bevy 0.20.1 (rustdoc de
+> Concepto. Explica el patrón de dibujo del repo (las 61 losetas en `render_system.rs`, la oleada y
+> el despliegue en `game_systems.rs` y el núcleo de reserva en `save_system.rs`): la geometría y el
+> color **no son componentes**, viven en los recursos `Assets<T>` y la entidad solo guarda un
+> `Handle` — una referencia barata de clonar. Comprobado contra la fuente de Bevy 0.20.1 (rustdoc de
 > `bevy_asset::Handle` y `bevy_render`), no contra recuerdos.
 
 ![una malla para 61 hexágonos](assets/assets-y-handles/una-malla-61-hexagonos.svg)
@@ -14,15 +14,15 @@
    `Mesh2d` que solo apunta al dato): el dato vive en un recurso-arena (`Assets<Mesh>`), y la
    entidad guarda un `Handle<Mesh>`, un identificador tipado.
 2. `Handle` se clona **sin duplicar el asset**: las 61 losetas del tablero comparten *una* malla de
-   hexágono y las 3 fichas usan círculos (dos instancias: una por sistema de spawn); clonar un
-   handle es copiar una referencia.
+   hexágono y las fichas usan círculos (dos instancias: una por sistema de spawn — la de la oleada y
+   la de la reserva—); clonar un handle es copiar una referencia.
 3. El contrato de la fuente (rustdoc de `Handle`): *modificar el asset lo cambia para **todos** los
    handles que lo referencian, y el asset vive mientras exista al menos un handle fuerte*. Hoy el
    repo no muta assets después del spawn, pero ese es el convenio que hace sharing gratis.
 
 ## Qué hace exactamente el código
 
-`dibujar_tablero_inicial` (resumen real de `src/render_system.rs:88-112`):
+`dibujar_tablero_inicial` (resumen real de `src/render_system.rs:103-127`):
 
 ```rust
 let hex_mesh = meshes.add(RegularPolygon::new(RADIO_HEXAGONO * 0.95, 6)); // 1 vez
@@ -48,11 +48,11 @@ Cuenta de la escena real (cadena de `Startup` completa):
 | Dato pesado | Instancias | Quién lo comparte |
 |---|---|---|
 | hexágono `RegularPolygon` | **1** | las 61 losetas (`Mesh2d` idéntico) |
-| círculo `Circle` | **2** | una por sistema de spawn: la del enemigo (`configurar_escena`) y la de la reserva (`desplegar_desde_reserva`, que héroe y arquero comparten) |
-| materiales de bioma (llanura, bosque, montaña, agua, casa) | 5 | una loseta por bioma según `TableroTactico` (19/22/14/6 + casa sin usar en semilla 1042) |
-| materiales de ficha (rojo enemigo, azul héroe, verde veterano) | 3 | 1 ficha cada uno |
+| círculo `Circle` | **2** | una por sistema de spawn: la de la oleada (`generar_oleada_enemiga`, que orco y trasgo comparten) y la de la reserva (`desplegar_reserva_en_tablero`, que héroe y arquero comparten) |
+| materiales de bioma (llanura, bosque, montaña, agua, casa) | 5 | una loseta por bioma según `TableroTactico` (21/21/13/6 + casa sin usar en semilla 1042) |
+| materiales de ficha (rojo de la oleada, azul héroe, verde veterano) | 3 | el rojo lo comparten las dos fichas enemigas; azul y verde, una cada uno |
 
-**64 entidades dibujadas (61 losetas + 3 fichas), 3 mallas y 8 materiales.** El contrato del
+**65 entidades dibujadas (61 losetas + 4 fichas), 3 mallas y 8 materiales.** El contrato del
 hexágono lo fija el test `las_sesenta_y_una_casillas_comparten_malla` (bloque 1 de la
 [batería de render](../../tests/bateria-tests-render-system.md)): las 61 losetas apuntan al mismo
 `Handle` de malla.
@@ -73,7 +73,7 @@ Nada del asset. `Handle<A>` es un enum (`Strong(Arc<StrongHandle>) | Uuid(..)`, 
 Consecuencias prácticas para este repo:
 
 - El `.clone()` dentro del bucle de spawn es gratis en memoria de juego; lo que cuesta es el
-  `commands.spawn` (64 entidades, no 64 geometrías).
+  `commands.spawn` (65 entidades, no 65 geometrías).
 - Si algún día se quiere *mutar* un material compartido (parpadeo de selección, terreno herido),
   tocará `materials.get_mut(&handle)` — y entonces hay que recordar la frase 3: **todas** las
   entidades con ese handle ven el cambio. Para «un solo hexágono distinto» o se crea un handle
