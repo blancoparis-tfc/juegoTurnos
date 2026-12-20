@@ -4,64 +4,47 @@ mod camera_system;
 mod combat_system;
 mod environment_system;
 mod game_systems;
-mod hex_grid;
+mod hex_grid; // el archivo hex_grid.rs existe, pero Rust no lo conoce si no lo declaras
 mod map_generator;
 mod pathfinding_system;
 mod render_system;
-mod save_system; // el archivo hex_grid.rs existe, pero Rust no lo conoce si no lo declaras
+mod save_system; // persistencia de campaña (F5/F9) y despliegue de la reserva (doc 015, planes 065/066)
 mod ui_system; // el HUD táctico del doc 019 (plan 069)
-mod vfx_system; // los números flotantes del doc 025 (todavía sin registrar en el App)
-use crate::ai_system::TemporizadorIA;
-use crate::ai_system::procesar_turno_ia;
-use crate::battle_end_system::EstadoPartida;
-use crate::battle_end_system::limpiar_cartel_resultado;
-use crate::battle_end_system::mostrar_cartel_resultado;
-use crate::battle_end_system::procesar_siguiente_batalla;
-use crate::battle_end_system::verificar_fin_batalla;
-use crate::camera_system::mover_camara_teclado;
-use crate::camera_system::zoom_camara_raton;
-use crate::combat_system::EventoAtaque;
-use crate::combat_system::EventoSubidaNivel;
-use crate::combat_system::EventoUnidadEliminada;
-use crate::combat_system::RasgoCombate;
-use crate::combat_system::gestionar_bajas;
-use crate::combat_system::procesar_combate;
-use crate::combat_system::procesar_subida_nivel;
-use crate::combat_system::{Elevacion, Experiencia, PerfilCombate};
-use crate::environment_system::EntornoBatalla;
-use crate::environment_system::actualizar_entorno_ronda;
-use crate::game_systems::ColaIniciativa;
-use crate::game_systems::EventoFinRondaGlobal;
-use crate::game_systems::EventoFinTurno;
-use crate::game_systems::EventoOrdenMovimiento;
-use crate::game_systems::PosicionHex;
-use crate::game_systems::TableroTactico;
-use crate::game_systems::TesoreriaJugador;
-use crate::game_systems::calcular_linea_de_tiempo;
-use crate::game_systems::detectar_input_fin_turno;
-use crate::game_systems::gestionar_avance_turno;
-use crate::game_systems::limpiar_cola_iniciativa;
-use crate::game_systems::sistema_economia_ronda;
-use crate::game_systems::sistema_movimiento_tactico;
-use crate::game_systems::{EconomiaUnidad, Estadisticas, PuntosAccion, Unidad};
-use crate::render_system::HexagonHoverActual;
-use crate::render_system::RADIO_HEXAGONO;
-use crate::render_system::actualizar_barras_vida;
-use crate::render_system::actualizar_indicadores_rango;
-use crate::render_system::actualizar_previsualizacion_ruta;
-use crate::render_system::agregar_barras_vida_unidades;
-use crate::render_system::detectar_clic_tablero;
-use crate::render_system::dibujar_tablero_inicial;
-use crate::render_system::sincronizar_visuales_unidades;
+mod vfx_system; // los números flotantes del doc 025 (planes 085/086, cableados en el App)
 use bevy::log::{Level, LogPlugin};
 use bevy::prelude::*;
-use save_system::*;
-use ui_system::*;
-use vfx_system::*;
+use crate::ai_system::{TemporizadorIA, procesar_turno_ia};
+use crate::battle_end_system::{
+    EstadoPartida, limpiar_cartel_resultado, mostrar_cartel_resultado,
+    procesar_siguiente_batalla, verificar_fin_batalla,
+};
+use crate::camera_system::{mover_camara_teclado, zoom_camara_raton};
+use crate::combat_system::{
+    Elevacion, EventoAtaque, EventoSubidaNivel, EventoUnidadEliminada, Experiencia, PerfilCombate,
+    RasgoCombate, gestionar_bajas, procesar_combate, procesar_subida_nivel,
+};
+use crate::environment_system::{EntornoBatalla, actualizar_entorno_ronda};
+use crate::game_systems::{
+    ColaIniciativa, EconomiaUnidad, Estadisticas, EventoFinRondaGlobal, EventoFinTurno,
+    EventoOrdenMovimiento, PosicionHex, PuntosAccion, TableroTactico, TesoreriaJugador, Unidad,
+    calcular_linea_de_tiempo, detectar_input_fin_turno, gestionar_avance_turno,
+    limpiar_cola_iniciativa, sistema_economia_ronda, sistema_movimiento_tactico,
+};
+use crate::render_system::{
+    HexagonHoverActual, RADIO_HEXAGONO, actualizar_barras_vida, actualizar_indicadores_rango,
+    actualizar_previsualizacion_ruta, agregar_barras_vida_unidades, detectar_clic_tablero,
+    dibujar_tablero_inicial, sincronizar_visuales_unidades,
+};
+use crate::save_system::{
+    DatosCampana, EventoCargarCampana, EventoGuardarCampana, desplegar_desde_reserva,
+    detectar_input_guardado, sistema_cargar_campana, sistema_guardar_campana,
+};
+use crate::ui_system::{actualizar_hud_tactico, configurar_hud_tactico};
+use crate::vfx_system::{EventoTextoFlotante, animar_textos_flotantes, generar_textos_flotantes};
 
 fn main() {
     App::new()
-        // Carga los plugins básicos (Ventana, renderizado,inputs) y fija el canal de trazas.
+        // Carga los plugins básicos (Ventana, renderizado, inputs) y fija el canal de trazas.
         // LogPlugin: nivel INFO y ruido de dependencias acotado; las trazas del crate
         // hex_tactics (⏭️ 👉 🔄 ⚔️ 💰…) se ven siempre. RUST_LOG anula esta config si se
         // define (p. ej. "hex_tactics=trace" para las trazas ⚔️/⛰️ de combat_system).
@@ -83,7 +66,7 @@ fn main() {
         )
         .init_resource::<TesoreriaJugador>()
         .init_resource::<ColaIniciativa>()
-        .init_resource::<TableroTactico>() // <-- Nuevo recurso del mapa
+        .init_resource::<TableroTactico>() // las casillas del mapa (`HashMap<HexCoord, TipoTerreno>`)
         .init_resource::<EntornoBatalla>() // <-- Estado ambiental que lee procesar_combate (lluvia/terreno)
         .init_resource::<DatosCampana>()
         .init_resource::<HexagonHoverActual>()
@@ -93,7 +76,7 @@ fn main() {
         .add_message::<EventoCargarCampana>()
         .add_message::<EventoAtaque>()
         .add_message::<EventoUnidadEliminada>()
-        .add_message::<EventoOrdenMovimiento>() // <-- Nuevo evento de movimiento
+        .add_message::<EventoOrdenMovimiento>() // la orden que escribe detectar_clic_tablero y consume sistema_movimiento_tactico
         .add_message::<EventoFinTurno>() // <-- Fin de la activación de una unidad (Espacio)
         .add_message::<EventoFinRondaGlobal>() // <-- Toda la cola ha actuado (la lee sistema_economia_ronda)
         .add_message::<EventoSubidaNivel>()
@@ -181,6 +164,11 @@ fn main() {
         .run();
 }
 
+//
+// Escenario inicial de prueba (plan 080): `ESCENARIO_INICIAL` se conmuta a mano en
+// código; `configurar_escena` (primero en la cadena de `Startup`) despacha al spawn
+// correspondiente.
+//
 /// Escenario inicial de la batalla (plan 080). Se conmuta a mano en código
 /// (no vive en el `.ron`): cada variante tiene su método de spawn y
 /// `configurar_escena` despacha según la constante `ESCENARIO_INICIAL`.
