@@ -1,7 +1,7 @@
 # Plan 092 - doc 028: compilar la WIP `limpiar_y_preparar_siguiente_mapa`, testearla y documentarla
 
-> Fecha: 2026-12-20 · Estado: **en curso** (código, tests y docs cerrados; push pendiente de
-> confirmación del humano) · Origen: petición del humano tras cerrar el plan 091
+> Fecha: 2026-12-20 · Estado: **cerrado** (push a `origin/main` hecho) · Origen: petición del
+> humano tras cerrar el plan 091
 > («puedes añadir los test nuevos de batte_end_system.rs y documentarlos») + WIP sin commitear en
 > `src/battle_end_system.rs` y `src/main.rs` (esqueleto del doc 028: reinicio de mapa y reserva de
 > veteranos descansados).
@@ -104,4 +104,4 @@
       `viewBox` + `medir-svg.py` de los 6 SVG nuevos (tras corregir desbordes); revisión **visual**
       en navegador (servidor 8767 matado al final). — 2026-12-20
 - [x] Commit corto en imperativo (código + tests + docs + plan en el mismo commit). — 2026-12-20
-- [ ] Push a `origin/main` (confirmar con el humano antes).
+- [x] Push a `origin/main` (confirmar con el humano antes). — 2026-12-20 (confirmado por el humano)
