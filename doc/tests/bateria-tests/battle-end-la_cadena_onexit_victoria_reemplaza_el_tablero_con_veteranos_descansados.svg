@@ -14,7 +14,7 @@
   <text x="190" y="74" font-size="8" fill="#64748b" font-weight="bold">OnExit(Victoria) — cadena estricta (.chain(), igual que main.rs)</text>
   <text x="190" y="92" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">1. limpiar_y_preparar_siguiente_mapa → reserva descansada + reset</text>
   <text x="190" y="108" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">2. dibujar_tablero_inicial            → mapa nuevo (semilla del nivel 2)</text>
-  <text x="190" y="124" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">3. desplegar_reserva_en_tablero       → héroe 70/100 PV redeplegado</text>
+  <text x="190" y="124" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">3. desplegar_reserva_en_tablero     → héroe 70/100 PV · reserva consumida</text>
   <text x="190" y="140" font-size="9" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">4. calcular_linea_de_tiempo           → iniciativa de los nuevos combatientes</text>
 
   <rect x="20" y="168" width="250" height="84" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
@@ -22,7 +22,8 @@
   <circle cx="46" cy="206" r="10" fill="#38bdf8"/>
   <text x="62" y="203" font-size="9" fill="#38bdf8">héroe redeplegado · 70/100 PV</text>
   <text x="62" y="214" font-size="8" fill="#94a3b8">40 + 30 curación · fatiga 0</text>
-  <text x="30" y="234" font-size="9" fill="#94a3b8">tablero nuevo sin oleada enemiga (doc 030)</text>
+  <text x="30" y="234" font-size="9" fill="#94a3b8">reserva_veteranos: vacía (consumida, plan 093)</text>
+  <text x="30" y="248" font-size="9" fill="#94a3b8">tablero nuevo sin oleada enemiga (doc 030)</text>
 
   <rect x="290" y="168" width="250" height="84" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
   <text x="300" y="184" font-size="8" fill="#64748b" font-weight="bold">DOS FOTOGRAFAS EXTRA — EL FIX DEL DOBLE PAGO</text>

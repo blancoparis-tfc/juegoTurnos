@@ -9,6 +9,7 @@ mod map_generator;
 mod pathfinding_system;
 mod render_system;
 mod save_system; // persistencia de campaña (F5/F9) y despliegue de la reserva (doc 015, planes 065/066)
+mod shop_system;
 mod ui_system; // el HUD táctico del doc 019 (plan 069)
 mod vfx_system; // los números flotantes del doc 025 (planes 085/086, cableados en el App)
 use crate::ai_system::{TemporizadorIA, procesar_turno_ia};
@@ -40,6 +41,7 @@ use crate::save_system::{
     desplegar_reserva_en_tablero, detectar_input_guardado, sistema_cargar_campana,
     sistema_guardar_campana,
 };
+use crate::shop_system::procesar_tienda_victoria;
 use crate::ui_system::{actualizar_hud_tactico, configurar_hud_tactico};
 use crate::vfx_system::{EventoTextoFlotante, animar_textos_flotantes, generar_textos_flotantes};
 use bevy::log::{Level, LogPlugin};
@@ -128,12 +130,14 @@ fn main() {
                 procesar_siguiente_batalla.run_if(in_state(EstadoPartida::Victoria)),
             ),
         )
-        // Persistencia, HUD, IA y cámara: sin dependencias entre ellos ni con el
-        // núcleo; se agrupan separados para no superar el límite de 20 de la tupla.
-        // `detectar_input_guardado` y `sistema_cargar_campana` siguen vivos fuera de
-        // `EnCombate` a propósito: el F5/F9 (y el F9 del cartel de derrota, doc 027)
-        // tienen que responder también en Victoria/Derrota. La IA, en cambio, se
-        // congela con el resto del tablero.
+        // Persistencia, HUD, IA, cámara y tienda: sin dependencias entre ellos ni
+        // con el núcleo; se agrupan separados para no superar el límite de 20 de
+        // la tupla. `detectar_input_guardado` y `sistema_cargar_campana` siguen
+        // vivos fuera de `EnCombate` a propósito: el F5/F9 (y el F9 del cartel de
+        // derrota, doc 027) tienen que responder también en Victoria/Derrota
+        // (el F9 se bloquea dentro de `detectar_input_guardado` en `Victoria`,
+        // doc 029, plan 093). La IA, en cambio, se congela con el resto del
+        // tablero; la tienda de campaña (doc 029) solo vive en `Victoria`.
         .add_systems(
             Update,
             (
@@ -144,6 +148,7 @@ fn main() {
                 procesar_turno_ia.run_if(in_state(EstadoPartida::EnCombate)),
                 mover_camara_teclado,
                 zoom_camara_raton,
+                procesar_tienda_victoria.run_if(in_state(EstadoPartida::Victoria)),
             ),
         )
         // Efectos visuales: el texto flotante se genera al leer mensajes y se anima
@@ -169,8 +174,8 @@ fn main() {
                 limpiar_cartel_resultado,
                 limpiar_y_preparar_siguiente_mapa, // Reserva descansada + limpieza del tablero (doc 028)
                 dibujar_tablero_inicial,           // Genera el nuevo mapa con semilla del Nivel + 1
-                desplegar_reserva_en_tablero,      // Veteranos descansados, solo memoria (oleada enemiga: doc 030)
-                calcular_linea_de_tiempo,          // Ordena la iniciativa de los nuevos combatientes
+                desplegar_reserva_en_tablero, // Veteranos descansados, solo memoria (oleada enemiga: doc 030)
+                calcular_linea_de_tiempo,     // Ordena la iniciativa de los nuevos combatientes
             )
                 // Cadena estricta: los cinco se tocan los recursos del uno al otro
                 // (`TableroTactico`, assets, `DatosCampana`…) y el orden es semántico

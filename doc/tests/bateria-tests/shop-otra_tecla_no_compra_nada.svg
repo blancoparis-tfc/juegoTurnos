@@ -1,0 +1,19 @@
+<svg viewBox="0 0 480 264" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="480" height="264" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Otra tecla: la tienda no escucha</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">solo [1], [2] y [3] compran; la A y el 4 no hacen nada</text>
+<rect x="40" y="70" width="80" height="54" rx="8" fill="#0f172a" stroke="#f87171" stroke-width="2"/>
+<text x="80" y="92" font-size="10" fill="#f87171" text-anchor="middle" font-weight="bold">Tecla</text>
+<text x="80" y="110" font-size="9" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">[A]</text>
+<rect x="150" y="70" width="80" height="54" rx="8" fill="#0f172a" stroke="#f87171" stroke-width="2"/>
+<text x="190" y="92" font-size="10" fill="#f87171" text-anchor="middle" font-weight="bold">Tecla</text>
+<text x="190" y="110" font-size="9" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">[4]</text>
+<text x="270" y="92" font-size="10" fill="#f87171">✗ ni reclutan ni curan</text>
+<text x="270" y="110" font-size="9" fill="#64748b">solo mira Digit1/2/3 con just_pressed</text>
+<rect x="40" y="140" width="400" height="34" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="240" y="161" font-size="10" fill="#f59e0b" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Tesorería intacta: 200 Oro</text>
+<rect x="20" y="192" width="440" height="36" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="204" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="220" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">reserva vacía · dinero == 200</text>
+<text x="16" y="248" font-size="9" fill="#94a3b8">test: otra_tecla_no_compra_nada</text>
+</svg>

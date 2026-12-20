@@ -5,13 +5,13 @@
     </marker>
   </defs>
   <rect x="0" y="0" width="1000" height="624" rx="12" fill="#0f172a"/>
-  <text x="500" y="28" text-anchor="middle" font-size="16" font-weight="bold" fill="#e2e8f0">Los 14 módulos del crate hex_tactics y sus dependencias</text>
+  <text x="500" y="28" text-anchor="middle" font-size="16" font-weight="bold" fill="#e2e8f0">Los 15 módulos del crate hex_tactics y sus dependencias</text>
 
   <!-- main.rs -->
   <rect x="300" y="46" width="400" height="56" rx="8" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
   <text x="500" y="64" text-anchor="middle" font-size="13" font-weight="bold" fill="#60a5fa">main.rs — ensamblado del App</text>
-  <text x="500" y="79" text-anchor="middle" font-size="9" fill="#94a3b8">7 recursos + init_state · 9 mensajes</text>
-  <text x="500" y="92" text-anchor="middle" font-size="9" fill="#94a3b8">33 sistemas: Startup ×5 · Update ×26 · OnEnter/Exit ×2</text>
+  <text x="500" y="79" text-anchor="middle" font-size="9" fill="#94a3b8">8 recursos + init_state · 9 mensajes</text>
+  <text x="500" y="92" text-anchor="middle" font-size="9" fill="#94a3b8">36 sistemas: Startup ×5 · Update ×27 · OnEnter/Exit ×4</text>
 
   <!-- cabeceras de columna -->
   <text x="130" y="132" text-anchor="middle" font-size="10.5" fill="#94a3b8">matemática y generación</text>
@@ -66,6 +66,12 @@
   <text x="500" y="421" text-anchor="middle" font-size="8.5" fill="#94a3b8">TemporizadorIA (reloj de reflexión)</text>
   <text x="500" y="434" text-anchor="middle" font-size="9" fill="#e2e8f0">23 tests</text>
 
+  <rect x="390" y="452" width="220" height="64" rx="8" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="500" y="470" text-anchor="middle" font-size="11" font-weight="bold" fill="#4ade80">shop_system.rs</text>
+  <text x="500" y="485" text-anchor="middle" font-size="8.5" fill="#94a3b8">tienda de campaña (doc 029, plan 093)</text>
+  <text x="500" y="497" text-anchor="middle" font-size="8.5" fill="#94a3b8">[1]/[2] reclutan · [3] cura · solo Victoria</text>
+  <text x="500" y="510" text-anchor="middle" font-size="9" fill="#e2e8f0">12 tests</text>
+
   <!-- columna derecha -->
   <rect x="770" y="148" width="200" height="64" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
   <text x="870" y="166" text-anchor="middle" font-size="11" font-weight="bold" fill="#38bdf8">render_system.rs</text>
@@ -81,9 +87,9 @@
 
   <rect x="770" y="296" width="200" height="64" rx="8" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
   <text x="870" y="314" text-anchor="middle" font-size="11" font-weight="bold" fill="#60a5fa">save_system.rs</text>
-  <text x="870" y="329" text-anchor="middle" font-size="8.5" fill="#94a3b8">RON F5/F9 · reserva de veteranos</text>
-  <text x="870" y="341" text-anchor="middle" font-size="8.5" fill="#94a3b8">despliegue y fatiga</text>
-  <text x="870" y="354" text-anchor="middle" font-size="9" fill="#e2e8f0">15 tests</text>
+  <text x="870" y="329" text-anchor="middle" font-size="8.5" fill="#94a3b8">RON F5/F9 (F9 cortado en Victoria)</text>
+  <text x="870" y="341" text-anchor="middle" font-size="8.5" fill="#94a3b8">reserva con reclutas · 5 zonas</text>
+  <text x="870" y="354" text-anchor="middle" font-size="9" fill="#e2e8f0">17 tests</text>
 
   <rect x="770" y="370" width="200" height="64" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
   <text x="870" y="388" text-anchor="middle" font-size="11" font-weight="bold" fill="#38bdf8">vfx_system.rs</text>
@@ -100,8 +106,8 @@
   <rect x="770" y="518" width="200" height="64" rx="8" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
   <text x="870" y="536" text-anchor="middle" font-size="11" font-weight="bold" fill="#60a5fa">battle_end_system.rs</text>
   <text x="870" y="551" text-anchor="middle" font-size="8.5" fill="#94a3b8">EstadoPartida · cartel de resultado</text>
-  <text x="870" y="563" text-anchor="middle" font-size="8.5" fill="#94a3b8">victoria / derrota · siguiente batalla</text>
-  <text x="870" y="576" text-anchor="middle" font-size="9" fill="#e2e8f0">14 tests</text>
+  <text x="870" y="563" text-anchor="middle" font-size="8.5" fill="#94a3b8">victoria/derrota · menú de tienda (029)</text>
+  <text x="870" y="576" text-anchor="middle" font-size="9" fill="#e2e8f0">19 tests</text>
 
   <!-- flechas: main -> las tres columnas -->
   <line x1="420" y1="102" x2="150" y2="144" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
@@ -116,6 +122,6 @@
   <line x1="766" y1="180" x2="614" y2="180" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
   <line x1="766" y1="316" x2="614" y2="268" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#flecha)"/>
 
-  <text x="500" y="600" text-anchor="middle" font-size="10" fill="#94a3b8">flecha = «depende de» · main.rs depende de los otros 13 y los registra todos · los 344 tests viven en 14 baterías (doc/tests/)</text>
+  <text x="500" y="600" text-anchor="middle" font-size="10" fill="#94a3b8">flecha = «depende de» · main.rs depende de los otros 14 y los registra todos · los 363 tests viven en 15 baterías (doc/tests/)</text>
   <text x="500" y="614" text-anchor="middle" font-size="10" fill="#94a3b8">inventario exacto archivo:línea, escritores/lectores y deudas: doc/arquitectura/readme.md</text>
 </svg>

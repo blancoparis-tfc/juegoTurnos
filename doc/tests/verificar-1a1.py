@@ -28,6 +28,7 @@ BATERIAS = {
     "doc/tests/bateria-tests-main.md": "main",
     "doc/tests/bateria-tests-environment-system.md": "environment_system",
     "doc/tests/bateria-tests-save-system.md": "save_system",
+    "doc/tests/bateria-tests-shop-system.md": "shop_system",
     "doc/tests/bateria-tests-ui-system.md": "ui_system",
     "doc/tests/bateria-tests-pathfinding-system.md": "pathfinding_system",
     "doc/tests/bateria-tests-map-generator.md": "map_generator",

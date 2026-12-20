@@ -6,7 +6,9 @@ use crate::environment_system::{ClimaActual, EntornoBatalla, MomentoDia};
 use crate::game_systems::{ColaIniciativa, Estadisticas, TableroTactico};
 use crate::game_systems::{EconomiaUnidad, TesoreriaJugador, Unidad};
 use crate::render_system::{CasillaVisual, IndicadorRango, IndicadorRuta};
-use crate::save_system::{DatosCampana, EventoGuardarCampana, reserva_de_supervivientes};
+use crate::save_system::{
+    DatosCampana, EventoGuardarCampana, VeteranoGuardado, reserva_de_supervivientes,
+};
 //
 // 1. Estados de la partida
 //
@@ -102,9 +104,15 @@ pub fn verificar_fin_batalla(
 /// resultado (título, recompensa y tecla de salida).
 pub fn mostrar_cartel_resultado(mut commands: Commands, estado: Res<State<EstadoPartida>>) {
     let (titulo, subtitulo, color_titulo, color_fondo) = match estado.get() {
+        // Doc 029 §2.1 (plan 093): el cartel de victoria es también el menú de la
+        // tienda de campaña — las teclas [1]/[2]/[3] se escuchan bajo
+        // `run_if(Victoria)` desde `shop_system::procesar_tienda_victoria`.
         EstadoPartida::Victoria => (
-            "¡VICTORIA EN BATALLA!",
-            "Recompensa: +100 Oro  |  Progreso guardado automáticamente\nPulsa [ENTER] para desplegar en el siguiente mapa",
+            "¡VICTORIA EN BATALLA! (+100 Oro)",
+            "TIENDA DE CAMPAÑA:\n\
+            [1] Reclutar Soldado (60 Oro)   |   [2] Reclutar Arquero (80 Oro)\n\
+            [3] Curar Ejército +40 PV (40 Oro)\n\n\
+            Pulsa [ENTER] para desplegar en el siguiente mapa",
             Color::srgb(1.0, 0.85, 0.25),
             Color::srgba(0.06, 0.16, 0.10, 0.92),
         ),
@@ -215,7 +223,17 @@ pub fn limpiar_y_preparar_siguiente_mapa(
     // Sin supervivientes la reserva no se pisa (la guarda del if evita borrar la de campaña).
     let nueva_reserva = reserva_de_supervivientes(q_supervivientes, 30, 0);
     if !nueva_reserva.is_empty() {
+        // Doc 029 §2.2 (plan 093): los reclutas comprados en la tienda de campaña
+        // **sobreviven** al reset — se colocan detrás de los supervivientes
+        // descansados en vez de que el snapshot del tablero los sobrescriba.
+        let reclutas: Vec<VeteranoGuardado> = campana
+            .reserva_veteranos
+            .iter()
+            .filter(|v| v.recluta)
+            .cloned()
+            .collect();
         campana.reserva_veteranos = nueva_reserva;
+        campana.reserva_veteranos.extend(reclutas);
     }
 
     // 2. Eliminamos todas las entidades visuales y lógicas del combate anterior
@@ -688,7 +706,12 @@ mod tests {
 
     /// Ficha completa de prueba: unidad con estadísticas, economía y experiencia
     /// (las que consume `limpiar_y_preparar_siguiente_mapa` al montar la reserva).
-    fn spawn_combatiente(app: &mut App, bando_jugador: bool, es_heroe: bool, vida_actual: i32) -> Entity {
+    fn spawn_combatiente(
+        app: &mut App,
+        bando_jugador: bool,
+        es_heroe: bool,
+        vida_actual: i32,
+    ) -> Entity {
         app.world_mut()
             .spawn((
                 Unidad,
@@ -752,6 +775,7 @@ mod tests {
             xp_actual: 0,
             nivel: 0,
             fatiga,
+            recluta: false,
         }
     }
 
@@ -810,10 +834,22 @@ mod tests {
 
         app.update();
 
-        assert_eq!(contar::<CasillaVisual>(&mut app), 0, "las casillas se limpian");
+        assert_eq!(
+            contar::<CasillaVisual>(&mut app),
+            0,
+            "las casillas se limpian"
+        );
         assert_eq!(contar::<Unidad>(&mut app), 0, "las unidades se limpian");
-        assert_eq!(contar::<IndicadorRango>(&mut app), 0, "los indicadores de rango se limpian");
-        assert_eq!(contar::<IndicadorRuta>(&mut app), 0, "los indicadores de ruta se limpian");
+        assert_eq!(
+            contar::<IndicadorRango>(&mut app),
+            0,
+            "los indicadores de rango se limpian"
+        );
+        assert_eq!(
+            contar::<IndicadorRuta>(&mut app),
+            0,
+            "los indicadores de ruta se limpian"
+        );
     }
 
     #[test]
@@ -821,8 +857,12 @@ mod tests {
         let mut app = app_reset();
         {
             let mut tablero = app.world_mut().resource_mut::<TableroTactico>();
-            tablero.casillas.insert(HexCoord::new(0, 0), TipoTerreno::Llanura);
-            tablero.casillas.insert(HexCoord::new(1, 0), TipoTerreno::Montana);
+            tablero
+                .casillas
+                .insert(HexCoord::new(0, 0), TipoTerreno::Llanura);
+            tablero
+                .casillas
+                .insert(HexCoord::new(1, 0), TipoTerreno::Montana);
         }
         let e1 = app.world_mut().spawn_empty().id();
         let e2 = app.world_mut().spawn_empty().id();
@@ -845,8 +885,14 @@ mod tests {
             "el tablero se vacía para el mapa nuevo"
         );
         let cola = app.world().resource::<ColaIniciativa>();
-        assert!(cola.orden_unidades.is_empty(), "la cola de iniciativa se vacía");
-        assert_eq!(cola.indice_actual, 0, "la iniciativa vuelve al primer puesto");
+        assert!(
+            cola.orden_unidades.is_empty(),
+            "la cola de iniciativa se vacía"
+        );
+        assert_eq!(
+            cola.indice_actual, 0,
+            "la iniciativa vuelve al primer puesto"
+        );
         let entorno = app.world().resource::<EntornoBatalla>();
         assert_eq!(entorno.ronda_actual, 1, "la ronda vuelve a 1");
         assert_eq!(entorno.momento, MomentoDia::Dia, "el entorno vuelve de día");
@@ -856,8 +902,9 @@ mod tests {
     #[test]
     fn el_reset_sin_supervivientes_no_pisa_la_reserva_de_campana() {
         let mut app = app_reset();
-        app.world_mut().resource_mut::<DatosCampana>().reserva_veteranos =
-            vec![veterano("Escuadra previa", 80, 1)];
+        app.world_mut()
+            .resource_mut::<DatosCampana>()
+            .reserva_veteranos = vec![veterano("Escuadra previa", 80, 1)];
         spawn_combatiente(&mut app, false, false, 100); // solo enemigo: cero supervivientes
 
         app.update();
@@ -902,12 +949,13 @@ mod tests {
         let mut app = app_cadena();
         // Campaña con un héroe herido en reserva (el snapshot del guardado lo
         // dejó así: sin curación y fatigado) y la misma ficha en el tablero.
-        app.world_mut().resource_mut::<DatosCampana>().reserva_veteranos =
-            vec![{
-                let mut v = veterano("Comandante (Héroe)", 40, 1);
-                v.es_heroe = true;
-                v
-            }];
+        app.world_mut()
+            .resource_mut::<DatosCampana>()
+            .reserva_veteranos = vec![{
+            let mut v = veterano("Comandante (Héroe)", 40, 1);
+            v.es_heroe = true;
+            v
+        }];
         spawn_combatiente(&mut app, true, true, 40);
         let enemigo = spawn_combatiente(&mut app, false, false, 100);
 
@@ -942,10 +990,14 @@ mod tests {
             stats.vida_actual, 70,
             "el héroe redeplegado entra curado (40 + 30, con tope)"
         );
+        // El despliegue consume la reserva (doc 029, plan 093): el descansado
+        // ya está en el tablero y la reserva queda vacía hasta la próxima
+        // victoria (cuando el guardado y el reset la vuelvan a llenar).
         let reserva = &app.world().resource::<DatosCampana>().reserva_veteranos;
-        assert_eq!(reserva.len(), 1);
-        assert_eq!(reserva[0].vida_actual, 70);
-        assert_eq!(reserva[0].fatiga, 0, "el descanso deja la fatiga a 0");
+        assert!(
+            reserva.is_empty(),
+            "la reserva descansada se consume al redeplegar"
+        );
 
         // La limpieza del doc 028 despawnea unidades: sus bajas NO deben
         // re-evaluarse como nueva victoria (sin oleada enemiga, 0 enemigos

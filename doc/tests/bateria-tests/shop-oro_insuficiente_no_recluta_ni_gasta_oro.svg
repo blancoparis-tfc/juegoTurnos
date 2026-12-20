@@ -1,0 +1,23 @@
+<svg viewBox="0 0 480 264" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="480" height="264" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Oro insuficiente: no se recluta a nadie</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">con 50 Oro no alcanza para 60 (soldado), 80 (arquero) ni 40 (raciones)</text>
+<rect x="24" y="62" width="110" height="50" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+<text x="79" y="82" font-size="10" fill="#f59e0b" text-anchor="middle" font-weight="bold">Tesorería</text>
+<text x="79" y="100" font-size="9" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">50 Oro</text>
+<rect x="158" y="62" width="94" height="50" rx="8" fill="#0f172a" stroke="#f87171" stroke-width="2"/>
+<text x="205" y="82" font-size="9" fill="#f87171" text-anchor="middle" font-weight="bold">[1] Soldado</text>
+<text x="205" y="100" font-size="8.5" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">60 ✗</text>
+<rect x="262" y="62" width="94" height="50" rx="8" fill="#0f172a" stroke="#f87171" stroke-width="2"/>
+<text x="309" y="82" font-size="9" fill="#f87171" text-anchor="middle" font-weight="bold">[2] Arquero</text>
+<text x="309" y="100" font-size="8.5" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">80 ✗</text>
+<rect x="366" y="62" width="90" height="50" rx="8" fill="#0f172a" stroke="#f87171" stroke-width="2"/>
+<text x="411" y="82" font-size="9" fill="#f87171" text-anchor="middle" font-weight="bold">[3] Raciones</text>
+<text x="411" y="100" font-size="8.5" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">40 ✗</text>
+<text x="24" y="142" font-size="10" fill="#f87171">cada opción comprueba dinero ≥ coste ANTES de gastar: nada pasa</text>
+<text x="24" y="162" font-size="9" fill="#64748b">la traza de bloqueo avisa del coste que falta; el espía de guardados cuenta 0</text>
+<rect x="20" y="192" width="440" height="36" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="204" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="220" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">reserva vacía · dinero == 50 · guardados == 0</text>
+<text x="16" y="248" font-size="9" fill="#94a3b8">test: oro_insuficiente_no_recluta_ni_gasta_oro</text>
+</svg>

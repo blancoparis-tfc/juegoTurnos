@@ -32,7 +32,7 @@ PA de todas las unidades → máximo
 
 ![ingresos y gastos de la campaña](assets/05-economia/flujo-oro.svg)
 
-## 🛒 Tienda de campaña (029) 📝
+## 🛒 Tienda de campaña (029) ✅
 
 Menú integrado en el banner de Victoria, teclas `1/2/3` mientras dura el estado. El escuadrón está topado a **5 unidades** (`aliados en tablero + reserva`); la curación no se bloquea. Lo comprado va a `ejercito_reserva` y se despliega al pulsar `ENTER` (los supervivientes del mapa se anteponen a los reclutas).
 
@@ -43,6 +43,29 @@ Menú integrado en el banner de Victoria, teclas `1/2/3` mientras dura el estado
 | `3` | **Raciones Médicas** | **40 Oro** | cura **+40 PV** a todos los supervivientes (tablero y reserva), tope vida máxima |
 
 Sinergia de diseño: reclutar `Distancia` habilita el **Ataque Combinado** (flanqueo con dos rasgos distintos, ver 03).
+
+**Implementación (plan 093)**: `procesar_tienda_victoria` (`src/shop_system.rs:37`) registrada en
+`Update` de `main.rs` con `run_if(in_state(Victoria))` —la octava puerta de estado—; el cartel de
+victoria muestra el menú (§2.1). Adaptación a la API viva del repo: `iniciativa` → `velocidad`,
+`Rasgo::Infanteria`/`Rasgo::Distancia` → `RasgoCombate::InfanteriaLigera`/`RasgoCombate::Distancia` y
+`ejercito_reserva` → `campana.reserva_veteranos` con el flag `#[serde(default)] recluta: bool` en
+`VeteranoGuardado` (los `.ron` viejos siguen cargando). Cada compra/curación emite un
+`EventoGuardarCampana`; el guardado automático y el reset **fusionan** supervivientes ++ reclutas en
+vez de sobrescribirlos (§2.2: supervivientes delante, reclutas detrás) y
+`desplegar_reserva_en_tablero` **consume** la reserva al desplegar. **F9 se bloquea en `Victoria`**
+(cargar a media tienda pisaría la reserva recién reforzada); F5 sigue vivo en todas partes. Tests:
+[batería shop-system](../tests/bateria-tests-shop-system.md) (12).
+
+**Desviaciones acotadas del doc 029** (plan 093):
+
+- §3 pedía dos coordenadas extra en `zonas_despliegue_seguras` de `dibujar_tablero_inicial`
+  (`(-3,3)`/`(1,2)`), pero esa lista del generador no es donde desplegan las tropas; el arreglo real
+  fue ampliar a **5** las zonas de despliegue de `desplegar_reserva_en_tablero` —`(0,1)`, `(0,2)`,
+  `(-1,2)`, `(1,1)`, `(-2,2)`— que es el tope real del escuadrón. La lista de zonas seguras del
+  generador se queda en 5 (alineación con las 9 coordenadas del GDD 01).
+- §1 contaba `aliados + reserva.len()`, pero con la semántica de fusión la reserva en `Victoria`
+  contiene además el snapshot de supervivientes del guardado; el conteo del tope pasa a
+  `aliados_actuales + reserva.filter(recluta).count()` para no contar doble.
 
 ## 👹 Escalado de dificultad enemiga (030) 📝
 

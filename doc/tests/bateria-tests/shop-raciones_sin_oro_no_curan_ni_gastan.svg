@@ -1,0 +1,20 @@
+<svg viewBox="0 0 480 264" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="480" height="264" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Raciones sin oro: nadie cura</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">20 Oro &lt; 40 de coste → la curación no compra, no cura y no gasta</text>
+<polygon transform="translate(70,100)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<circle cx="70" cy="100" r="6" fill="#f87171"/>
+<text x="70" y="130" font-size="10" fill="#f87171" text-anchor="middle">aliado a 10/100 PV</text>
+<text x="70" y="144" font-size="9" fill="#64748b" text-anchor="middle">sigue herido: nadie lo cura</text>
+<rect x="180" y="72" width="120" height="50" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+<text x="240" y="92" font-size="10" fill="#f59e0b" text-anchor="middle" font-weight="bold">Tesorería</text>
+<text x="240" y="110" font-size="9" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">20 Oro</text>
+<rect x="324" y="72" width="132" height="50" rx="8" fill="#0f172a" stroke="#f87171" stroke-width="2"/>
+<text x="390" y="92" font-size="10" fill="#f87171" text-anchor="middle" font-weight="bold">[3] Raciones</text>
+<text x="390" y="110" font-size="9" fill="#f8fafc" text-anchor="middle">✗ 40 Oro: no alcanza</text>
+<text x="24" y="166" font-size="9" fill="#64748b">la vida máxima no se toca: el aliado conserva sus 10 PV exactos</text>
+<rect x="20" y="192" width="440" height="36" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="204" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="220" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">vida del aliado == 10 · dinero == 20 · reserva vacía</text>
+<text x="16" y="248" font-size="9" fill="#94a3b8">test: raciones_sin_oro_no_curan_ni_gastan</text>
+</svg>

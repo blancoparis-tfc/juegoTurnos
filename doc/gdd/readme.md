@@ -102,7 +102,7 @@ Cada uno de los 48 pasos alimenta una o varias secciones del GDD (verificación 
 | 026 | Barras de vida | 03 | ✅ (`src/render_system.rs`: §1 nacimiento + §2 reactiva, planes 087/088) |
 | 027 | Victoria/derrota, +100 Oro | 08 · 05 | ✅ (`src/battle_end_system.rs`: estados `EstadoPartida`, resolución reactiva con +100 Oro y auto-guardado, cartel OnEnter/OnExit, ENTER/F9, plan 089) |
 | 028 | Reinicio de mapa, curación +30 | 08 | 🟡 (parcial: reset del tablero + reserva descansada + redepliegue en memoria —plan 092—; la oleada enemiga escalada es 030) |
-| 029 | Tienda de campaña (1/2/3) | 05 | 📝 |
+| 029 | Tienda de campaña (1/2/3) | 05 | ✅ (`src/shop_system.rs`: menú [1]/[2]/[3] bajo `run_if(Victoria)`, reclutas con flag `recluta` fusionados en guardado/reset y consumidos al desplegar, plan 093) |
 | 030 | Oleadas enemigas escaladas | 05 | 📝 |
 | 031 | Habilidades con H | 03 | 📝 |
 | 032 | HUD inferior dinámico | 09 | 📝 |
@@ -123,8 +123,8 @@ Cada uno de los 48 pasos alimenta una o varias secciones del GDD (verificación 
 | 047 | Rectángulo de encuadre | 01 | 📝 |
 | 048 | Terreno prehecho Kenney (CC0, losetas pointy-top) | 10 · 01 | 📝 |
 
-Resumen: **✅ 26 de 48 pasos completos** (la Parte 1 entera, 001–019, más 020/021/023–027 de la
-Parte 2; 350 tests en verde) — el proyecto avanza por la Parte 2 y el GDD documenta el diseño
+Resumen: **✅ 27 de 48 pasos completos** (la Parte 1 entera, 001–019, más 020/021/023–027 y 029 de la
+Parte 2; 363 tests en verde) — el proyecto avanza por la Parte 2 y el GDD documenta el diseño
 completo objetivo.
 
 ## 📜 Documento predecesor
@@ -145,10 +145,12 @@ Los documentos de paso citan literalmente «Sección 2/4/6 del GDD» — ese GDD
 4. Al final de cada sesión que toque diseño, actualizar la fecha de la línea siguiente.
 5. **Los diagramas del GDD viven solo en `doc/gdd/assets/<seccion>/`** y siguen la hoja de estilo de `doc/conceptos/hex_grid/` (ver «📐 Diagramas»); si un número de diseño cambia, actualizar también el SVG que lo muestra.
 
-Última revisión: 2026-12-20 (plan 092: el paso 028 —reinicio de mapa— pasa de 📝 a 🟡 parcial:
-reset del tablero, curación +30 con fatiga 0 y redepliegue solo en memoria; la oleada enemiga
-escalada sigue 📝 en 030; revisión anterior: plan 089, el paso 027 —victoria/derrota— pasa de 📝
-a ✅).
+Última revisión: 2026-12-20 (plan 093: el paso 029 —tienda de campaña— pasa de 📝 a ✅: menú bajo
+`Victoria`, flag `recluta`, fusiones en guardado/reset, consumo al desplegar y F9 bloqueado en
+`Victoria`, con dos desviaciones acotadas anotadas en 05; revisión anterior: plan 092, el paso 028
+—reinicio de mapa— pasa de 📝 a 🟡 parcial —reset del tablero, curación +30 con fatiga 0 y
+redepliegue solo en memoria—; la oleada enemiga escalada sigue 📝 en 030; revisión anterior aún:
+plan 089, el paso 027 —victoria/derrota— pasa de 📝 a ✅).
 Generación inicial: 2026-11-29 a partir de `doc/Parte1`–`Parte5`; ese mismo día se aplicaron
 los 5 huecos de la auditoría de `doc/informes/` según el plan 009, y se añadieron los 19
 diagramas SVG del plan 010.

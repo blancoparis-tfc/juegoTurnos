@@ -1,0 +1,26 @@
+<svg viewBox="0 0 480 264" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="480" height="264" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Ejército lleno: la curación NO se bloquea</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">GDD 05: las raciones [3] curan siempre; el tope de 5 solo frena reclutar</text>
+<polygon transform="translate(70,100)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(96,100)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(122,100)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(57,122.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<polygon transform="translate(83,122.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<circle cx="70" cy="100" r="6" fill="#f87171"/>
+<circle cx="96" cy="100" r="6" fill="#f87171"/>
+<circle cx="122" cy="100" r="6" fill="#f87171"/>
+<circle cx="57" cy="122.5" r="6" fill="#f87171"/>
+<circle cx="83" cy="122.5" r="6" fill="#f87171"/>
+<text x="70" y="160" font-size="10" fill="#f87171" text-anchor="middle">5 aliados a 10/100 PV</text>
+<text x="70" y="174" font-size="9" fill="#64748b" text-anchor="middle">heridos de la batalla ganada</text>
+<rect x="220" y="72" width="236" height="50" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+<text x="338" y="92" font-size="10" fill="#4ade80" text-anchor="middle" font-weight="bold">[3] Raciones (40 Oro)</text>
+<text x="338" y="110" font-size="9" fill="#f8fafc" text-anchor="middle">✓ curan aunque el ejército esté lleno</text>
+<text x="338" y="146" font-size="10" fill="#4ade80" text-anchor="middle">10 + 40 = 50 PV en los cinco</text>
+<text x="338" y="164" font-size="9" fill="#64748b" text-anchor="middle">opciones independientes (if / else-if)</text>
+<rect x="20" y="198" width="440" height="36" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="210" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="226" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">5 unidades a 50 PV · dinero 100→60 · guardados == 1</text>
+<text x="16" y="248" font-size="9" fill="#94a3b8">test: el_ejercito_lleno_no_bloquea_la_curacion</text>
+</svg>

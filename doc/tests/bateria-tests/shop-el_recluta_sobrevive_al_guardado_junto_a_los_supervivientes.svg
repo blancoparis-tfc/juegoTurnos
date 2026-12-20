@@ -1,0 +1,26 @@
+<svg viewBox="0 0 480 264" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="480" height="264" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">El guardado fusiona: el recluta no desaparece</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">sistema_guardar_campana: supervivientes ++ reclutas → snapshot y .ron</text>
+<rect x="24" y="62" width="130" height="50" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<text x="89" y="82" font-size="9" fill="#38bdf8" text-anchor="middle" font-weight="bold">Tablero</text>
+<text x="89" y="100" font-size="8.5" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">aliado 40/100</text>
+<rect x="174" y="62" width="130" height="50" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+<text x="239" y="82" font-size="9" fill="#f59e0b" text-anchor="middle" font-weight="bold">Reserva</text>
+<text x="239" y="100" font-size="8.5" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">Arquero Recluta</text>
+<line x1="158" y1="87" x2="166" y2="87" stroke="#4ade80" stroke-width="2"/>
+<polygon points="170,87 163,83.5 163,90.5" fill="#4ade80"/>
+<line x1="308" y1="87" x2="316" y2="87" stroke="#4ade80" stroke-width="2"/>
+<polygon points="320,87 313,83.5 313,90.5" fill="#4ade80"/>
+<rect x="324" y="62" width="132" height="50" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+<text x="390" y="82" font-size="8.5" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">sistema_guardar</text>
+<text x="390" y="100" font-size="8.5" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">_campana</text>
+<rect x="20" y="128" width="440" height="58" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="140" font-size="8" fill="#64748b" font-weight="bold">SNAPSHOT (reserva_veteranos tras guardar)</text>
+<text x="34" y="156" font-size="9" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">[0] superviviente · fatiga 1 · recluta: false</text>
+<text x="34" y="172" font-size="9" fill="#38bdf8" font-family="ui-monospace, Consolas, monospace">[1] Arquero Recluta · recluta: true (conservado)</text>
+<text x="24" y="204" font-size="9" fill="#64748b">el .ron también lo conserva: el contenido contiene «Arquero Recluta»</text>
+<rect x="20" y="212" width="440" height="28" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="34" y="230" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">reserva.len() == 2 · .ron contiene «Arquero Recluta»</text>
+<text x="16" y="256" font-size="9" fill="#94a3b8">test: el_recluta_sobrevive_al_guardado_junto_a_los_supervivientes</text>
+</svg>

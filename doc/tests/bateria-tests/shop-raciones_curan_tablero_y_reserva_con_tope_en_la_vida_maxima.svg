@@ -1,0 +1,27 @@
+<svg viewBox="0 0 480 264" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="480" height="264" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Raciones: curan tablero y reserva, con tope</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">[3] suma +40 PV (tope en vida máxima) a aliados y veteranos; al enemigo no le curan</text>
+<rect x="20" y="62" width="140" height="110" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="90" y="80" font-size="9" fill="#38bdf8" text-anchor="middle" font-weight="bold">Tablero (aliado)</text>
+<polygon transform="translate(90,108)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<circle cx="90" cy="108" r="6" fill="#4ade80"/>
+<text x="90" y="140" font-size="10" fill="#4ade80" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">20 → 60 PV</text>
+<text x="90" y="158" font-size="9" fill="#64748b" text-anchor="middle">+40 sin topes</text>
+<rect x="170" y="62" width="140" height="110" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="240" y="80" font-size="9" fill="#f59e0b" text-anchor="middle" font-weight="bold">Reserva (recluta)</text>
+<rect x="205" y="93" width="70" height="30" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+<text x="240" y="112" font-size="9" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">90/90 PV</text>
+<text x="240" y="140" font-size="10" fill="#f59e0b" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">80 → 90 PV</text>
+<text x="240" y="158" font-size="9" fill="#64748b" text-anchor="middle">+40 con tope (máx 90)</text>
+<rect x="320" y="62" width="140" height="110" rx="8" fill="#1e293b" stroke="#f87171" stroke-width="1.5"/>
+<text x="390" y="80" font-size="9" fill="#f87171" text-anchor="middle" font-weight="bold">Enemigo</text>
+<polygon transform="translate(390,108)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#0f172a" stroke="#f87171" stroke-width="1.5"/>
+<circle cx="390" cy="108" r="6" fill="#f87171"/>
+<text x="390" y="140" font-size="10" fill="#f87171" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">20 → 20 PV</text>
+<text x="390" y="158" font-size="9" fill="#64748b" text-anchor="middle">bando_jugador = false</text>
+<rect x="20" y="192" width="440" height="36" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="204" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="220" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">aliado 60 · reserva 90 (tope) · enemigo 20 · dinero 100→60</text>
+<text x="16" y="248" font-size="9" fill="#94a3b8">test: raciones_curan_tablero_y_reserva_con_tope_en_la_vida_maxima</text>
+</svg>

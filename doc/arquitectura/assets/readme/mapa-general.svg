@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1420" width="100%" role="img" aria-label="Mapa general de la arquitectura ECS">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1530" width="100%" role="img" aria-label="Mapa general de la arquitectura ECS">
 <style>text{font-family:system-ui,Segoe UI,Arial,sans-serif}</style>
-<rect x="0" y="0" width="1200" height="1420" rx="12" fill="#0f172a"/>
+<rect x="0" y="0" width="1200" height="1530" rx="12" fill="#0f172a"/>
 <rect x="16.0" y="21.0" width="16.0" height="16.0" rx="3" fill="#334155" stroke="#334155" stroke-width="1.0"/>
 <text x="38.0" y="34.0" font-size="12" fill="#e2e8f0" text-anchor="start">componente</text>
 <path d="M20,0 L66,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(124.0,16.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
@@ -111,7 +111,7 @@
 <text x="772.0" y="314.0" font-size="14" fill="#38bdf8" text-anchor="start">bevy 0.20.1 - lo prestado</text>
 <text x="784.0" y="342.0" font-size="12" fill="#94a3b8" text-anchor="start">Window + PrimaryWindow</text>
 <text x="784.0" y="360.0" font-size="12" fill="#94a3b8" text-anchor="start">ButtonInput&lt;MouseButton&gt;</text>
-<text x="784.0" y="378.0" font-size="12" fill="#94a3b8" text-anchor="start">ButtonInput&lt;KeyCode&gt;  (Espacio, F5, F9)</text>
+<text x="784.0" y="378.0" font-size="12" fill="#94a3b8" text-anchor="start">ButtonInput&lt;KeyCode&gt;  (Espacio, F5, F9, Enter, 1/2/3)</text>
 <text x="784.0" y="396.0" font-size="12" fill="#94a3b8" text-anchor="start">Camera / Camera2d / GlobalTransform</text>
 <text x="784.0" y="414.0" font-size="12" fill="#94a3b8" text-anchor="start">Transform  (la copia en pantalla)</text>
 <text x="784.0" y="432.0" font-size="12" fill="#94a3b8" text-anchor="start">Mesh2d / MeshMaterial2d&lt;ColorMaterial&gt;</text>
@@ -123,7 +123,7 @@
 <text x="784.0" y="540.0" font-size="12" fill="#94a3b8" text-anchor="start">States / NextState / in_state (la maquina del 027)</text>
 <text x="784.0" y="558.0" font-size="12" fill="#94a3b8" text-anchor="start">RemovedComponents (la puerta de bajas del 027)</text>
 <text x="784.0" y="576.0" font-size="12" fill="#94a3b8" text-anchor="start">OnEnter / OnExit (el cartel y el reset, 027/028)</text>
-<text x="784.0" y="608" font-size="12" fill="#94a3b8" text-anchor="start">main.rs registra 35 sistemas, 8 recursos, 9 mensajes y el estado:</text>
+<text x="784.0" y="608" font-size="12" fill="#94a3b8" text-anchor="start">main.rs registra 36 sistemas, 8 recursos, 9 mensajes y el estado:</text>
 <text x="784.0" y="628" font-size="12" fill="#4ade80" text-anchor="start">Startup encadenado: escena → tablero → reserva → tiempo → HUD</text>
 <text x="784.0" y="648" font-size="12" fill="#f87171" text-anchor="start">deuda: CasillaBajoCursor ya no lo usa nadie</text>
 <text x="784.0" y="666" font-size="12" fill="#4ade80" text-anchor="start">fin de ronda: FinRondaGlobal → economia (040) y entorno (062)</text>
@@ -145,7 +145,7 @@
 <text x="170.0" y="889" font-size="12" fill="#38bdf8" text-anchor="middle">ClimaActual</text>
 <text x="24.0" y="918" font-size="12" fill="#60a5fa" text-anchor="start">actualizar_entorno_ronda (Update, plan 062)</text>
 <rect x="432.0" y="780" width="320.0" height="160.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
-<text x="432.0" y="804" font-size="14" fill="#38bdf8" text-anchor="start">save_system - persistencia (015/066/092)</text>
+<text x="432.0" y="804" font-size="14" fill="#38bdf8" text-anchor="start">save_system - persistencia (015/092/093)</text>
 <path d="M20,0 L114,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(445,822)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="515.0" y="839" font-size="13" fill="#f59e0b" text-anchor="middle">DatosCampana</text>
 <text x="585.0" y="839" font-size="11" fill="#94a3b8" text-anchor="start">oro + reserva de veteranos</text>
@@ -153,8 +153,8 @@
 <text x="502.0" y="879" font-size="12" fill="#38bdf8" text-anchor="middle">VeteranoGuardado</text>
 <path d="M20,0 L124,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(570,862)" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
 <text x="645.0" y="879" font-size="11" fill="#60a5fa" text-anchor="middle">Eventos guardar/cargar</text>
-<text x="440.0" y="904" font-size="12" fill="#60a5fa" text-anchor="start">detectar_input_guardado (F5/F9)</text>
-<text x="440.0" y="920" font-size="12" fill="#60a5fa" text-anchor="start">sistema_guardar / sistema_cargar_campana</text>
+<text x="440.0" y="904" font-size="12" fill="#60a5fa" text-anchor="start">detectar_input_guardado (F5/F9; gate 093)</text>
+<text x="440.0" y="920" font-size="12" fill="#60a5fa" text-anchor="start">sistema_guardar/cargar_campana (fusiona, 093)</text>
 <text x="440.0" y="936" font-size="12" fill="#60a5fa" text-anchor="start">desplegar_desde_reserva (Startup, 066)</text>
 <rect x="772.0" y="780" width="416.0" height="160.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
 <text x="772.0" y="804" font-size="14" fill="#38bdf8" text-anchor="start">deudas vivas del mapa</text>
@@ -175,7 +175,7 @@
 <text x="480.0" y="1033" font-size="12" fill="#60a5fa" text-anchor="start">actualizar_hud_tactico (Update): lee Tesoreria + Entorno + Cola y la ficha activa</text>
 <text x="30.0" y="1056" font-size="11" fill="#94a3b8" text-anchor="start">la barra solo se refresca con tesoreria.is_changed() o entorno.is_changed(); en Bevy 0.20 Text exige Node y Node exige BackgroundColor</text>
 <rect x="16.0" y="1084" width="1172.0" height="110.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
-<text x="16.0" y="1108.0" font-size="14" fill="#38bdf8" text-anchor="start">battle_end_system - victoria/derrota (027/028, planes 089/092)</text>
+<text x="16.0" y="1108.0" font-size="14" fill="#38bdf8" text-anchor="start">battle_end_system - victoria/derrota (027/028/029, planes 089/092/093)</text>
 <rect x="30.0" y="1120" width="16.0" height="16.0" rx="3" fill="#334155" stroke="#334155" stroke-width="1.0"/>
 <text x="52.0" y="1133" font-size="12" fill="#e2e8f0" text-anchor="start">CartelFinBatalla</text>
 <text x="185.0" y="1133" font-size="11" fill="#94a3b8" text-anchor="start">marcador del cartel de resultado</text>
@@ -183,16 +183,20 @@
 <text x="70.0" y="1179" font-size="11" fill="#38bdf8" text-anchor="middle">EstadoPartida</text>
 <text x="132.0" y="1179" font-size="11" fill="#94a3b8" text-anchor="start">States de Bevy: EnCombate / Victoria / Derrota</text>
 <text x="480.0" y="1133" font-size="12" fill="#60a5fa" text-anchor="start">verificar_fin_batalla (Update): bajas → Victoria (+100 oro, auto-guardado) o Derrota</text>
-<text x="480.0" y="1157" font-size="12" fill="#60a5fa" text-anchor="start">mostrar_cartel_resultado (OnEnter) · limpiar_cartel_resultado (OnExit)</text>
-<text x="480.0" y="1181" font-size="12" fill="#60a5fa" text-anchor="start">procesar_siguiente_batalla (ENTER → EnCombate); OnExit(Victoria): reset + mapa nuevo redeplegado (028/092)</text>
-<rect x="16.0" y="1208" width="1172.0" height="178.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-<text x="28.0" y="1234" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">orden que importa: calcular_linea_de_tiempo ANTES que sistema_movimiento_tactico; el picking, tras TransformSystems::Propagate</text>
-<text x="28.0" y="1254" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">cadena de turnos: Espacio → detectar_input_fin_turno → EventoFinTurno → gestionar_avance_turno → fin de cola → sistema_economia_ronda y actualizar_entorno_ronda</text>
-<text x="28.0" y="1274" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">persistencia (015/065/066): F5/F9 → detectar_input_guardado → EventoGuardar/CargarCampana → sistema_guardar/cargar_campana ↔ campana_guardad.ron</text>
-<text x="28.0" y="1294" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">fin de batalla (027/028): baja → verificar_fin_batalla → Victoria (+100 oro, auto-guardado) o Derrota; ENTER → cadena de reset de 5 con reserva descansada y mapa nuevo</text>
-<text x="28.0" y="1314" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">main.rs init_resource 8 recursos + init_state, add_message los 9 mensajes y registra 35 sistemas (5 Startup + 26 Update + 8 OnEnter/OnExit; siete puertas run_if)</text>
-<text x="28.0" y="1334" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">subida de nivel (067): procesar_combate → procesar_subida_nivel (.after, mismo frame) → EventoSubidaNivel (sin lector, deuda 15)</text>
-<text x="28.0" y="1354" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">camara + enemigo los spawna configurar_escena; la reserva nace en desplegar_desde_reserva (066) y el núcleo solo-memoria la redepliega (092); CasillaBajoCursor fuera</text>
-<text x="28.0" y="1374" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">desbloqueo de rasgos (018, plan 068): hito 2 segunda especializacion, hito 4 maestro de heroe; arista AC-Cab en el triangulo (GDD 03)</text>
-<text x="16.0" y="1406" font-size="12" fill="#94a3b8" text-anchor="start">categorias por forma: rectangulo componente, pilula recurso, ovalo mensaje, rombo tipo puro. El detalle esta en las otras cuatro figuras.</text>
+<text x="480.0" y="1157" font-size="12" fill="#60a5fa" text-anchor="start">mostrar_cartel_resultado (OnEnter: menú de tienda, 029) · limpiar_cartel_resultado (OnExit)</text>
+<text x="480.0" y="1181" font-size="12" fill="#60a5fa" text-anchor="start">procesar_siguiente_batalla (ENTER → EnCombate) + procesar_tienda_victoria (run_if Victoria, 029)</text>
+<rect x="16.0" y="1208" width="1172.0" height="90" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+<text x="16.0" y="1232" font-size="14" fill="#38bdf8" text-anchor="start">shop_system - la tienda de campaña del 029 (plan 093)</text>
+<text x="28.0" y="1256" font-size="12" fill="#60a5fa" text-anchor="start">procesar_tienda_victoria (Update, run_if in_state(Victoria)): [1] Soldado de Línea 60 Oro · [2] Arquero Explorador 80 Oro · [3] Raciones Médicas +40 PV por 40 Oro</text>
+<text x="28.0" y="1276" font-size="11" fill="#94a3b8" text-anchor="start">los reclutas entran en reserva con recluta: true; el guardado los fusiona detrás de los supervivientes y el despliegue los consume (5 zonas, tope MAX_UNIDADES_EJERCITO)</text>
+<rect x="16.0" y="1312" width="1172.0" height="178.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28.0" y="1338" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">orden que importa: calcular_linea_de_tiempo ANTES que sistema_movimiento_tactico; el picking, tras TransformSystems::Propagate</text>
+<text x="28.0" y="1358" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">cadena de turnos: Espacio → detectar_input_fin_turno → EventoFinTurno → gestionar_avance_turno → fin de cola → sistema_economia_ronda y actualizar_entorno_ronda</text>
+<text x="28.0" y="1378" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">persistencia (015/065/066/093): F5/F9 — F9 cortado en Victoria — → detectar_input_guardado → sistema_guardar/cargar ↔ campana_guardad.ron</text>
+<text x="28.0" y="1398" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">fin de batalla (027/028/029): baja → verificar_fin_batalla → Victoria (+100 oro, auto-guardado, menú tienda) o Derrota; ENTER → reset de 5 con reclutas fundidos y mapa nuevo</text>
+<text x="28.0" y="1418" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">main.rs init_resource 8 recursos + init_state, add_message los 9 mensajes y registra 36 sistemas (5 Startup + 27 Update + 8 OnEnter/OnExit; ocho puertas run_if)</text>
+<text x="28.0" y="1438" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">subida de nivel (067): procesar_combate → procesar_subida_nivel (.after, mismo frame) → EventoSubidaNivel (sin lector, deuda 15)</text>
+<text x="28.0" y="1458" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">camara + enemigo los spawna configurar_escena; la reserva nace en desplegar_desde_reserva (066) y el núcleo solo-memoria la redepliega y consume (093)</text>
+<text x="28.0" y="1478" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">desbloqueo de rasgos (018, plan 068): hito 2 segunda especializacion, hito 4 maestro de heroe; arista AC-Cab en el triangulo (GDD 03)</text>
+<text x="16.0" y="1510" font-size="12" fill="#94a3b8" text-anchor="start">categorias por forma: rectangulo componente, pilula recurso, ovalo mensaje, rombo tipo puro. El detalle esta en las otras cuatro figuras.</text>
 </svg>

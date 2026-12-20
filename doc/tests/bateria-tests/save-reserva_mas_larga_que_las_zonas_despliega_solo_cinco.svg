@@ -1,0 +1,31 @@
+<svg viewBox="0 0 480 264" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="480" height="264" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">Reserva más larga que las zonas: solo cinco</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">desplegar_reserva_en_tablero: 6 veteranos → 5 desplegados; el sexto espera</text>
+<polygon transform="translate(90,85)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(116,85)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(142,85)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(77,107.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<polygon transform="translate(103,107.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#4a3524" stroke="#f59e0b" stroke-width="1.5"/>
+<polygon transform="translate(129,107.5)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+<polygon transform="translate(64,130)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+<polygon transform="translate(90,130)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+<polygon transform="translate(116,130)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+<circle cx="103" cy="107.5" r="6" fill="#4ade80"/>
+<circle cx="129" cy="107.5" r="6" fill="#4ade80"/>
+<circle cx="64" cy="130" r="6" fill="#4ade80"/>
+<circle cx="90" cy="130" r="6" fill="#4ade80"/>
+<circle cx="116" cy="130" r="6" fill="#4ade80"/>
+<text x="103" y="165" font-size="9" fill="#f59e0b" text-anchor="middle">5 zonas de despliegue</text>
+<text x="103" y="178" font-size="8" fill="#64748b" text-anchor="middle">(0,1) (1,1) (-2,2) (-1,2) (0,2)</text>
+<rect x="250" y="70" width="206" height="100" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="256" y="82" font-size="8" fill="#64748b" font-weight="bold">RESERVA TRAS DESPLEGAR</text>
+<text x="264" y="100" font-size="9" fill="#f87171" font-family="ui-monospace, Consolas, monospace">[0] Seis · espera (drain solo</text>
+<text x="264" y="112" font-size="9" fill="#f87171" font-family="ui-monospace, Consolas, monospace">    consume los 5 desplegados)</text>
+<text x="264" y="132" font-size="9" fill="#4ade80" font-family="ui-monospace, Consolas, monospace">Uno…Cinco: en el tablero</text>
+<text x="264" y="150" font-size="8" fill="#64748b">la traza de aviso nombra al que espera</text>
+<rect x="20" y="192" width="440" height="36" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="204" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="220" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">unidades == 5 · reserva.len() == 1 · reserva[0] == «Seis»</text>
+<text x="16" y="248" font-size="9" fill="#94a3b8">test: reserva_mas_larga_que_las_zonas_despliega_solo_cinco</text>
+</svg>

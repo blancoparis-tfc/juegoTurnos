@@ -7,9 +7,10 @@
 <text x="155.0" y="104.0" font-size="13" fill="#f59e0b" text-anchor="middle">TesoreriaJugador</text>
 <text x="36.0" y="135.0" font-size="11" fill="#94a3b8" text-anchor="start">game_systems.rs:50</text>
 <text x="36.0" y="165.0" font-size="12" fill="#94a3b8" text-anchor="start">escribe:</text>
-<text x="36.0" y="185.0" font-size="12" fill="#4ade80" text-anchor="start">economia, cargar, desplegar y victoria</text>
-<text x="36.0" y="212.0" font-size="12" fill="#94a3b8" text-anchor="start">lee:</text>
-<text x="36.0" y="232.0" font-size="12" fill="#4ade80" text-anchor="start">economia_ronda, guardar y HUD (069)</text>
+<text x="36.0" y="183.0" font-size="11" fill="#4ade80" text-anchor="start">economia, carga, despliegue,</text>
+<text x="36.0" y="199.0" font-size="11" fill="#4ade80" text-anchor="start">victoria y tienda (093)</text>
+<text x="36.0" y="216.0" font-size="12" fill="#94a3b8" text-anchor="start">lee:</text>
+<text x="36.0" y="234.0" font-size="11" fill="#4ade80" text-anchor="start">economia_ronda, guardar, HUD y tienda</text>
 <rect x="310.0" y="60.0" width="270.0" height="200.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <path d="M20,0 L194,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(335.0,87.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="445.0" y="104.0" font-size="13" fill="#f59e0b" text-anchor="middle">ColaIniciativa</text>
@@ -48,11 +49,11 @@
 <rect x="310.0" y="280.0" width="270.0" height="200.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <path d="M20,0 L194,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(335.0,307.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="445.0" y="324.0" font-size="13" fill="#f59e0b" text-anchor="middle">DatosCampana</text>
-<text x="326.0" y="355.0" font-size="11" fill="#94a3b8" text-anchor="start">save_system.rs:37</text>
+<text x="326.0" y="355.0" font-size="11" fill="#94a3b8" text-anchor="start">save_system.rs:45</text>
 <text x="326.0" y="385.0" font-size="12" fill="#94a3b8" text-anchor="start">escribe:</text>
-<text x="326.0" y="405.0" font-size="12" fill="#4ade80" text-anchor="start">guardar, cargar, desplegar y reset</text>
+<text x="326.0" y="405.0" font-size="12" fill="#4ade80" text-anchor="start">guardar, carga, despliegue, reset, tienda</text>
 <text x="326.0" y="432.0" font-size="12" fill="#94a3b8" text-anchor="start">lee:</text>
-<text x="326.0" y="452.0" font-size="12" fill="#4ade80" text-anchor="start">guardar, desplegar y fin de batalla</text>
+<text x="326.0" y="452.0" font-size="12" fill="#4ade80" text-anchor="start">guardar, despliegue, fin batalla, tienda</text>
 <rect x="600.0" y="280.0" width="270.0" height="200.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <path d="M20,0 L194,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(625.0,307.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="735.0" y="324.0" font-size="13" fill="#f59e0b" text-anchor="middle">HexagonHoverActual</text>
@@ -67,14 +68,14 @@
 <text x="1025.0" y="324.0" font-size="13" fill="#f59e0b" text-anchor="middle">TemporizadorIA</text>
 <text x="906.0" y="355.0" font-size="11" fill="#94a3b8" text-anchor="start">ai_system.rs:20</text>
 <text x="906.0" y="385.0" font-size="12" fill="#94a3b8" text-anchor="start">escribe:</text>
-<text x="906.0" y="405.0" font-size="12" fill="#4ade80" text-anchor="start">main.rs:76 (0.6 s) y tick de la IA (079)</text>
+<text x="906.0" y="405.0" font-size="12" fill="#4ade80" text-anchor="start">main.rs:78 (0.6 s) y tick de la IA (079)</text>
 <text x="906.0" y="432.0" font-size="12" fill="#94a3b8" text-anchor="start">lee:</text>
 <text x="906.0" y="452.0" font-size="12" fill="#4ade80" text-anchor="start">procesar_turno_ia (just_finished())</text>
 <text x="906.0" y="470.0" font-size="12" fill="#4ade80" text-anchor="start">un pulso de 0.6 s entre acciones (079)</text>
 <rect x="20.0" y="500.0" width="270.0" height="200.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <path d="M20,0 L194,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(45.0,527.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="155.0" y="544.0" font-size="13" fill="#f59e0b" text-anchor="middle">PreparandoSiguienteMapa</text>
-<text x="36.0" y="575.0" font-size="11" fill="#94a3b8" text-anchor="start">battle_end_system.rs:29</text>
+<text x="36.0" y="575.0" font-size="11" fill="#94a3b8" text-anchor="start">battle_end_system.rs:32</text>
 <text x="36.0" y="605.0" font-size="12" fill="#94a3b8" text-anchor="start">escribe:</text>
 <text x="36.0" y="625.0" font-size="12" fill="#4ade80" text-anchor="start">limpiar_y_preparar_siguiente_mapa</text>
 <text x="36.0" y="652.0" font-size="12" fill="#94a3b8" text-anchor="start">lee:</text>
@@ -116,9 +117,9 @@
 <text x="426.0" y="952.0" font-size="12" fill="#4ade80" text-anchor="start">lector: gestionar_bajas y limpiar_cola (049)</text>
 <path d="M20,0 L274,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(830.0,870.0)" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
 <text x="980.0" y="887.0" font-size="13" fill="#60a5fa" text-anchor="middle">EventoGuardar/CargarCampana</text>
-<text x="806.0" y="912.0" font-size="11" fill="#94a3b8" text-anchor="start">save_system.rs:48 y :51</text>
-<text x="806.0" y="932.0" font-size="12" fill="#94a3b8" text-anchor="start">emisor: detectar_input_guardado (F5/F9) y</text>
-<text x="806.0" y="948.0" font-size="12" fill="#94a3b8" text-anchor="start">verificar_fin_batalla (auto-guardado victoria, 089)</text>
+<text x="806.0" y="912.0" font-size="11" fill="#94a3b8" text-anchor="start">save_system.rs:56 y :59</text>
+<text x="806.0" y="932.0" font-size="12" fill="#94a3b8" text-anchor="start">emisor: detectar_input_guardado (F5/F9, el F9</text>
+<text x="806.0" y="948.0" font-size="12" fill="#94a3b8" text-anchor="start">cortado en Victoria 093), victoria (089) y tienda (093)</text>
 <text x="806.0" y="968.0" font-size="12" fill="#4ade80" text-anchor="start">lector: sistema_guardar/cargar_campana</text>
 <path d="M20,0 L274,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(70.0,976.0)" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
 <text x="220.0" y="993.0" font-size="13" fill="#60a5fa" text-anchor="middle">EventoSubidaNivel</text>
@@ -136,8 +137,8 @@
 <text x="346.0" y="1074.0" font-size="12" fill="#4ade80" text-anchor="start">cableado del doc 025: add_message + generar/animar_textos_flotantes en el Update de main.rs;</text>
 <text x="346.0" y="1094.0" font-size="12" fill="#94a3b8" text-anchor="start">11 tests propios (plan 085); emisor real en procesar_combate y procesar_subida_nivel</text>
 <rect x="20.0" y="1150.0" width="1140.0" height="110.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
-<text x="36.0" y="1174.0" font-size="13" fill="#94a3b8" text-anchor="start">registro en la app real: main.rs inserta 8 recursos + init_state, 9 mensajes y los 35 sistemas (5 Startup + 26 Update + 8 en OnEnter/OnExit); CasillaBajoCursor fuera</text>
+<text x="36.0" y="1174.0" font-size="13" fill="#94a3b8" text-anchor="start">registro en la app real: main.rs inserta 8 recursos + init_state, 9 mensajes y los 36 sistemas (5 Startup + 27 Update + 8 en OnEnter/OnExit); CasillaBajoCursor fuera</text>
 <text x="36.0" y="1198.0" font-size="13" fill="#4ade80" text-anchor="start">EventoFinRondaGlobal lo leen economia_ronda (040) y actualizar_entorno_ronda (062): la ronda y el dia/noche avanzan en la partida real</text>
-<text x="36.0" y="1222.0" font-size="13" fill="#4ade80" text-anchor="start">cadena de persistencia (015/065/066/092): F5/F9 ↔ disco; el F9 de la derrota devuelve a EnCombate (089); el OnExit(Victoria) redepliega el mapa nuevo solo en memoria</text>
+<text x="36.0" y="1222.0" font-size="13" fill="#4ade80" text-anchor="start">cadena de persistencia (092/093): F5/F9 ↔ disco; F9 de la derrota → EnCombate (089); F9 de Victoria cortado (093); OnExit(Victoria) redepliega solo en memoria</text>
 <text x="36.0" y="1246.0" font-size="13" fill="#94a3b8" text-anchor="start">un mensaje sin emisor ni lector es codigo muerto que no falla al compilar: por eso el mapa lo marca como deuda</text>
 </svg>

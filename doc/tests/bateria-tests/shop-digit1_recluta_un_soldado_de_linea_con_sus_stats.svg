@@ -1,0 +1,26 @@
+<svg viewBox="0 0 480 264" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="480" height="264" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold">[1] Recluta el Soldado de Línea (60 Oro)</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8">procesar_tienda_victoria: 60 Oro → VeteranoGuardado con recluta: true en reserva</text>
+<rect x="24" y="62" width="70" height="50" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+<text x="59" y="82" font-size="10" fill="#38bdf8" text-anchor="middle" font-weight="bold">Tecla</text>
+<text x="59" y="100" font-size="9" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">[1]</text>
+<line x1="98" y1="87" x2="122" y2="87" stroke="#4ade80" stroke-width="2"/>
+<polygon points="126,87 119,83.5 119,90.5" fill="#4ade80"/>
+<rect x="130" y="62" width="150" height="50" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="2"/>
+<text x="205" y="82" font-size="8.5" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">procesar_tienda_victoria</text>
+<text x="205" y="100" font-size="8" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">60 ≤ dinero · no lleno</text>
+<line x1="284" y1="87" x2="308" y2="87" stroke="#f59e0b" stroke-width="2"/>
+<polygon points="312,87 305,83.5 305,90.5" fill="#f59e0b"/>
+<rect x="316" y="62" width="140" height="50" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+<text x="386" y="82" font-size="8.5" fill="#f59e0b" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">reserva_veteranos</text>
+<text x="386" y="100" font-size="8" fill="#f8fafc" text-anchor="middle" font-family="ui-monospace, Consolas, monospace">push(recluta: true)</text>
+<rect x="20" y="128" width="440" height="58" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="140" font-size="8" fill="#64748b" font-weight="bold">CATÁLOGO DOC 029 · SOLDADO DE LÍNEA</text>
+<text x="34" y="156" font-size="9.5" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">90/90 PV · 22 daño / 8 defensa · rango 1 · velocidad 12</text>
+<text x="34" y="172" font-size="9.5" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">[InfanteriaLigera] · xp 0 · nivel 0 · fatiga 0 · es_heroe: false</text>
+<rect x="20" y="198" width="440" height="36" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="26" y="210" font-size="8" fill="#64748b" font-weight="bold">ASERCIONES</text>
+<text x="34" y="226" font-size="10" fill="#f8fafc" font-family="ui-monospace, Consolas, monospace">dinero 150→90 · reserva.len() == 1 · guardados == 1</text>
+<text x="16" y="248" font-size="9" fill="#94a3b8">test: digit1_recluta_un_soldado_de_linea_con_sus_stats</text>
+</svg>

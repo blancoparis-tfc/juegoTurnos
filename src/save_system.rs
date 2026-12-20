@@ -32,6 +32,13 @@ pub struct VeteranoGuardado {
     pub xp_actual: u32,
     pub nivel: u32,
     pub fatiga: u32, // 0 = Fresco , >0 = Penalización si despliega sin descansar
+    /// Marcador de la tienda de campaña (doc 029, plan 093): `true` solo en los
+    /// reclutas comprados con oro entre batallas. El guardado automático y el
+    /// reset de la campaña **conservan** a los reclutas (fusionan supervivientes
+    /// ++ reclutas) en vez de sobrescribirlos con el snapshot del tablero; los
+    /// `.ron` anteriores a este plan los leen como `false` (`#[serde(default)]`).
+    #[serde(default)]
+    pub recluta: bool,
 }
 
 #[derive(Resource, Serialize, Deserialize, Debug, Clone, Default)]
@@ -56,16 +63,21 @@ pub struct EventoCargarCampana;
 //
 
 /// Detecta teclas rapidas F5 (Guardar) y F9 (Cargar)
-
+///
+/// El F9 está **bloqueado en `Victoria`** (doc 029, plan 093): cargar a media
+/// tienda de campaña pisaría la reserva y el oro recién reforzados con las
+/// compras y sacaría el estado sin la cadena `OnExit(Victoria)` (el tablero no
+/// se redeplegaría). El F5 sigue vivo en todos los estados.
 pub fn detectar_input_guardado(
     teclado: Res<ButtonInput<KeyCode>>,
+    estado: Res<State<EstadoPartida>>,
     mut ev_guardar: MessageWriter<EventoGuardarCampana>,
     mut ev_cargar: MessageWriter<EventoCargarCampana>,
 ) {
     if teclado.just_pressed(KeyCode::F5) {
         ev_guardar.write(EventoGuardarCampana);
     }
-    if teclado.just_pressed(KeyCode::F9) {
+    if teclado.just_pressed(KeyCode::F9) && estado.get() != &EstadoPartida::Victoria {
         ev_cargar.write(EventoCargarCampana);
     }
 }
@@ -112,6 +124,10 @@ pub fn reserva_de_supervivientes(
             xp_actual: xp.xp_actual,
             nivel: xp.nivel,
             fatiga,
+            // Los supervivientes del tablero nunca son reclutas de tienda: el
+            // discriminador `recluta` (doc 029, plan 093) solo lo levanta el
+            // shop_system al comprar.
+            recluta: false,
         });
     }
     reserva
@@ -134,8 +150,20 @@ pub fn sistema_guardar_campana(
 ) {
     for _ in eventos.read() {
         campana.oro_tesoreria = tesoreria.dinero;
-        // Snapshot del final de batalla: sin curación y con 1 punto de fatiga por veterano
-        campana.reserva_veteranos = reserva_de_supervivientes(query_unidades, 0, 1);
+        // Snapshot del final de batalla: sin curación y con 1 punto de fatiga por veterano.
+        // Doc 029 (plan 093): se **fusiona** en vez de sobrescribir — los reclutas
+        // comprados en la tienda de campaña siguen en reserva (si no, el
+        // `EventoGuardarCampana` que emite el propio shop al comprar los borraría
+        // de memoria y del `.ron` en el mismo fotograma).
+        let mut reserva = reserva_de_supervivientes(query_unidades, 0, 1);
+        reserva.extend(
+            campana
+                .reserva_veteranos
+                .iter()
+                .filter(|v| v.recluta)
+                .cloned(),
+        );
+        campana.reserva_veteranos = reserva;
 
         // Convertimos la estructura a texto formato RON con identación legible
         let config_ron = ron::ser::PrettyConfig::default();
@@ -258,6 +286,7 @@ pub fn desplegar_reserva_en_tablero(
                 xp_actual: 0,
                 nivel: 0,
                 fatiga: 0,
+                recluta: false,
             },
             VeteranoGuardado {
                 nombre: "Arquero Recluta".to_string(),
@@ -272,30 +301,35 @@ pub fn desplegar_reserva_en_tablero(
                 xp_actual: 0,
                 nivel: 0,
                 fatiga: 0,
+                recluta: false,
             },
         ]
     }
 
-    // 3. Definimos las casillas de despliegue disponibles en el tablero 3x3
+    // 3. Casillas de despliegue disponibles: **cinco** zonas para cubrir el
+    // ejército completo que permite la tienda de campaña
+    // (`MAX_UNIDADES_EJERCITO = 5`, doc 029, plan 093). Las tres primeras son
+    // las históricas del doc 015; las dos del segundo anillo dan sitio al
+    // 4.º/5.º veterano que engorde la escuadra entre batallas.
     let zonas_despliegue = vec![
         HexCoord::new(0, 1),  // Centro
         HexCoord::new(0, 2),  // Sur
         HexCoord::new(-1, 2), // Suroeste
+        HexCoord::new(1, 1),  // Este (2.º anillo)
+        HexCoord::new(-2, 2), // Suroeste (2.º anillo)
     ];
 
     let ficha_unidad = meshes.add(Circle::new(RADIO_HEXAGONO * 0.45));
     let color_heroe = materials.add(Color::srgb(0.2, 0.6, 0.9)); // Azul brillante
     let color_veterano = materials.add(Color::srgb(0.2, 0.85, 0.4)); // Verde
 
-    // 4. Instanciamos cada veternao de la reserva en su casilla asignada.
-    for (indice, veterano) in campana.reserva_veteranos.iter().enumerate() {
-        let Some(&coord_despliegue) = zonas_despliegue.get(indice) else {
-            tracing::info!(
-                "⚠️ No hay más espacio de despliegue para {}",
-                veterano.nombre
-            );
-            break;
-        };
+    // 4. Instanciamos cada veterano de la reserva en su casilla asignada y lo
+    // **consumimos** de ella (doc 029, plan 093): en batalla la reserva solo
+    // guarda a los no desplegados, así un recluta desplegado no vuelve a la
+    // reserva en la siguiente victoria por duplicado (tablero + reserva).
+    let desplegados = zonas_despliegue.len().min(campana.reserva_veteranos.len());
+    for (indice, veterano) in campana.reserva_veteranos.iter().take(desplegados).enumerate() {
+        let coord_despliegue = zonas_despliegue[indice];
 
         // Aplicamos regla de fatiga: si fatiga > 0, pierde 2 puntos de velocidad por cansancio
         let velocidad_efectiva = if veterano.fatiga > 0 {
@@ -361,6 +395,23 @@ pub fn desplegar_reserva_en_tablero(
             veterano.vida_actual,
             veterano.vida_maxima,
             veterano.xp_actual
+        );
+    }
+
+    // Consumimos de la reserva solo los desplegados; el sobrante (si la reserva
+    // venía más larga que las zonas —un `.ron` a mano, por ejemplo—) espera
+    // para la próxima batalla sin perderse.
+    campana.reserva_veteranos.drain(..desplegados);
+    if !campana.reserva_veteranos.is_empty() {
+        tracing::info!(
+            "⚠️ {} veteranos esperan en reserva sin zona de despliegue: {}",
+            campana.reserva_veteranos.len(),
+            campana
+                .reserva_veteranos
+                .iter()
+                .map(|v| v.nombre.as_str())
+                .collect::<Vec<_>>()
+                .join(", ")
         );
     }
 }
@@ -637,6 +688,55 @@ mod tests {
             app.world().resource::<CargasDetectadas>().cantidad,
             0,
             "la A no carga la campaña"
+        );
+    }
+
+    /// F9 está **bloqueado en `Victoria`** (doc 029, plan 093): cargar a media
+    /// tienda de campaña pisaría la reserva y el oro recién reforzados con las
+    /// compras. Fuera de `Victoria` el F9 carga con normalidad y el F5 sigue
+    /// guardando en todos los estados.
+    #[test]
+    fn f9_en_victoria_esta_deshabilitado() {
+        let mut app = app_persistencia();
+        app.init_resource::<GuardadosDetectados>()
+            .init_resource::<CargasDetectadas>()
+            .add_systems(
+                Update,
+                (detectar_input_guardado, contador_guardados, contador_cargas).chain(),
+            );
+
+        // Fuera de Victoria (EnCombate): el F9 carga con normalidad.
+        pulsar(&mut app, KeyCode::F9);
+        app.update();
+        assert_eq!(
+            app.world().resource::<CargasDetectadas>().cantidad,
+            1,
+            "fuera de Victoria el F9 carga"
+        );
+
+        // Transición a Victoria con teclado limpio (sin pulsación fantasma).
+        app.world_mut()
+            .insert_resource(ButtonInput::<KeyCode>::default());
+        app.world_mut()
+            .resource_mut::<NextState<EstadoPartida>>()
+            .set(EstadoPartida::Victoria);
+        app.update(); // la transición se aplica
+
+        // En Victoria: el F9 NO carga…
+        pulsar(&mut app, KeyCode::F9);
+        app.update();
+        assert_eq!(
+            app.world().resource::<CargasDetectadas>().cantidad,
+            1,
+            "en Victoria el F9 está bloqueado (no carga)"
+        );
+        // …pero el F5 sigue guardando.
+        pulsar(&mut app, KeyCode::F5);
+        app.update();
+        assert_eq!(
+            app.world().resource::<GuardadosDetectados>().cantidad,
+            1,
+            "el F5 sigue guardando en Victoria"
         );
     }
 
@@ -939,6 +1039,7 @@ mod tests {
             xp_actual: 10,
             nivel: 1,
             fatiga,
+            recluta: false,
         }
     }
 
@@ -988,7 +1089,8 @@ mod tests {
 
         app.update();
 
-        // Escuadra base: oro y tesorería a 50, dos veteranos en la reserva.
+        // Escuadra base: oro y tesorería a 50. La reserva se **consume** al
+        // desplegar (doc 029, plan 093): en batalla solo guarda no desplegados.
         assert_eq!(
             app.world().resource::<TesoreriaJugador>().dinero,
             50,
@@ -996,7 +1098,10 @@ mod tests {
         );
         let campana = app.world().resource::<DatosCampana>();
         assert_eq!(campana.oro_tesoreria, 50);
-        assert_eq!(campana.reserva_veteranos.len(), 2, "héroe + arquero");
+        assert!(
+            campana.reserva_veteranos.is_empty(),
+            "la escuadra base se consume al desplegar (reserva vacía en batalla)"
+        );
 
         let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
         assert_eq!(total, 2, "dos unidades desplegadas");
@@ -1042,8 +1147,9 @@ mod tests {
     }
 
     /// Si existe un `.ron` con reserva no vacía, el sistema sobrescribe `DatosCampana`
-    /// y la tesorería con el contenido del archivo y despliega a los veteranos guardados
-    /// en las tres zonas de despliegue, en orden.
+    /// y la tesorería con el contenido del archivo, despliega a los veteranos guardados
+    /// en las zonas de despliegue (en orden) y **consume** la reserva (doc 029,
+    /// plan 093): en batalla la reserva solo guarda a los no desplegados.
     #[test]
     fn con_archivo_carga_y_despliega_la_reserva() {
         let _disco = disco_aislado();
@@ -1070,7 +1176,10 @@ mod tests {
         );
         let cargada = app.world().resource::<DatosCampana>();
         assert_eq!(cargada.nivel_mapa_actual, 2, "el nivel de mapa viene del archivo");
-        assert_eq!(cargada.reserva_veteranos.len(), 3);
+        assert!(
+            cargada.reserva_veteranos.is_empty(),
+            "la reserva del archivo se consume al desplegar"
+        );
 
         // Tres unidades, una por zona de despliegue.
         let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
@@ -1107,11 +1216,12 @@ mod tests {
         );
     }
 
-    /// La reserva puede ser más larga que las zonas de despliegue: con cuatro veteranos
-    /// solo se despliegan los tres que tienen casilla; el cuarto se queda en la reserva
-    /// (el bucle hace `break` al agotarse las zonas).
+    /// La reserva puede ser más larga que las zonas de despliegue: con seis
+    /// veteranos solo se despliegan los **cinco** que tienen casilla (el tope
+    /// `MAX_UNIDADES_EJERCITO` del doc 029, plan 093); el sexto se queda en la
+    /// reserva para la próxima batalla — el `drain` solo consume los desplegados.
     #[test]
-    fn reserva_mas_larga_que_las_zonas_despliega_solo_tres() {
+    fn reserva_mas_larga_que_las_zonas_despliega_solo_cinco() {
         let _disco = disco_aislado();
         let mut app = app_despliegue();
         let campana = DatosCampana {
@@ -1121,7 +1231,9 @@ mod tests {
                 veterano("Uno", true, 15, 0),
                 veterano("Dos", false, 12, 0),
                 veterano("Tres", false, 10, 0),
-                veterano("Cuatro", false, 8, 0),
+                veterano("Cuatro", false, 9, 0),
+                veterano("Cinco", false, 8, 0),
+                veterano("Seis", false, 7, 0),
             ],
         };
         escribir_ron_despliegue(&campana);
@@ -1130,11 +1242,14 @@ mod tests {
         app.update();
 
         let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
-        assert_eq!(total, 3, "solo hay tres zonas de despliegue");
-        assert!(
-            app.world().resource::<DatosCampana>().reserva_veteranos.len() == 4,
-            "la reserva conserva a los cuatro (el cuarto no se pierde)"
+        assert_eq!(total, 5, "solo hay cinco zonas de despliegue");
+        let reserva = &app.world().resource::<DatosCampana>().reserva_veteranos;
+        assert_eq!(
+            reserva.len(),
+            1,
+            "el sexto veterano espera en reserva (no se pierde)"
         );
+        assert_eq!(reserva[0].nombre, "Seis");
     }
 
     /// Un archivo corrupto en disco no rompe el arranque: el RON no parsea, la reserva en
@@ -1163,7 +1278,8 @@ mod tests {
     /// `sistema_guardar_campana` escribe en el fotograma de la victoria (sin curación,
     /// fatiga 1) no debe pisar la reserva descansada que
     /// `limpiar_y_preparar_siguiente_mapa` construyó en memoria. Aquí hay un `.ron`
-    /// viejo con otros veteranos: lo que se despliega es la reserva en memoria.
+    /// viejo con otros veteranos: lo que se despliega es la reserva en memoria (y se
+    /// consume, doc 029 plan 093 — el archivo no la recarga).
     #[test]
     fn desplegar_reserva_en_tablero_prioriza_la_memoria_sobre_el_disco() {
         let _disco = disco_aislado();
@@ -1188,15 +1304,9 @@ mod tests {
         app.update();
 
         let campana = app.world().resource::<DatosCampana>();
-        assert_eq!(
-            campana.reserva_veteranos.len(),
-            1,
-            "la reserva en memoria no la pisa el archivo"
-        );
-        assert_eq!(
-            campana.reserva_veteranos[0].nombre,
-            "Comandante (Héroe)",
-            "el veterano desplegado es el de la memoria"
+        assert!(
+            campana.reserva_veteranos.is_empty(),
+            "la reserva en memoria se consume al desplegar (el archivo ni la pisa ni la recarga)"
         );
         assert_eq!(
             campana.nivel_mapa_actual, 0,
@@ -1209,9 +1319,14 @@ mod tests {
         );
         let total = app.world_mut().query::<&Unidad>().iter(app.world()).count();
         assert_eq!(total, 1, "solo se despliega el héroe de la memoria");
-        assert!(
-            hay_unidad_en(&mut app, HexCoord::new(0, 1)),
-            "el héroe cae en la zona centro"
+        let heroe = entidad_unidad_en(&mut app, HexCoord::new(0, 1));
+        let stats = app
+            .world()
+            .get::<Estadisticas>(heroe)
+            .expect("Estadisticas del desplegado");
+        assert_eq!(
+            stats.velocidad, 15,
+            "el desplegado es el héroe de la memoria (velocidad 15), no un fantasma del .ron (velocidad 5 fatigado: desplegaría a 3)"
         );
     }
 }
