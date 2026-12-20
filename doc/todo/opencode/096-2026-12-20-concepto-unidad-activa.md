@@ -1,6 +1,6 @@
 # Plan 096 - concepto `unidad-activa`: el rol que señala la cola, con ejemplo y SVGs
 
-> Fecha: 2026-12-20 · Estado: **en curso** · Origen: petición del humano («puedes crear el concepto
+> Fecha: 2026-12-20 · Estado: **completo** (push `afbb05e..04fb835` hecho y firmado) · Origen: petición del humano («puedes crear el concepto
 > de unidad activa, con ejemplos y diagrama svg explicativos»).
 
 ## Contexto verificado (2026-12-20, sobre HEAD `afbb05e`)
@@ -56,4 +56,5 @@
       tras poner `font-size` explícito en cada `<text>` — el medidor no hereda el del grupo;
       16 rutas/enlaces del md resueltos; captura visual sin recortes ni tofu).
 - [ ] Commit corto en imperativo (docs + plan en el mismo commit); push solo con confirmación.
-- [ ] Firmar este plan (`— 2026-12-20`).
+- [x] Firmar este plan (`— 2026-12-20`).
+      - 2026-12-20 (push `afbb05e..04fb835` confirmado por el humano)
