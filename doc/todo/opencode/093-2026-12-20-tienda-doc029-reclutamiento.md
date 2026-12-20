@@ -1,7 +1,6 @@
 # Plan 093 - doc 029: tienda de campaña (`shop_system.rs`), integrarla con la campaña, testearla y documentarla
 
-> Fecha: 2026-12-20 · Estado: **código, tests y docs completos; queda el push** (confirmar con el
-> humano) · Origen: petición del humano («puedes crear los test
+> Fecha: 2026-12-20 · Estado: **completo** (push `09ea63d..e81e82a` hecho y firmado) · Origen: petición del humano («puedes crear los test
 > y documentarlos para el fichero shop_system.rs») sobre la WIP sin commitear en
 > `src/shop_system.rs` + `src/main.rs` + `src/battle_end_system.rs`.
 
@@ -130,4 +129,5 @@
       en navegador de los SVG nuevos y de las figuras de arquitectura tocadas.
 - [x] Commit corto en imperativo (código + tests + docs + plan en el mismo commit).
       — 2026-12-20
-- [ ] Push a `origin/main` (confirmar con el humano antes) + commit `docs: firmo el push`.
+- [x] Push a `origin/main` (confirmar con el humano antes) + commit `docs: firmo el push`.
+      — 2026-12-20 (push `09ea63d..e81e82a` confirmado por el humano)
