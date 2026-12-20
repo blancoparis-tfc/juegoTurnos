@@ -1,0 +1,30 @@
+<svg viewBox="0 0 560 240" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="560" height="240" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Vendaje: cura a sí misma y a adyacentes, con tope</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">+25 PV a distancia ≤ 1; el tope es la vida máxima de cada unidad</text>
+<circle cx="165" cy="118" r="62" fill="none" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="165" y="196" font-size="8" fill="#4ade80" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">anillo de curación (d ≤ 1)</text>
+<rect x="95.205" y="52" width="49.59" height="16" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+<text x="120" y="63.5" font-size="9" fill="#4ade80" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">+25 PV</text>
+<polygon points="117,68 123,68 120,73" fill="#4ade80"/>
+<polygon transform="translate(120,118)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="120" cy="118" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<text x="120" y="121.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">J</text>
+<text x="120" y="146" font-size="8" fill="#38bdf8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Héroe</text>
+<text x="120" y="158" font-size="8" fill="#4ade80" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">55 → 80 PV</text>
+<text x="120" y="170" font-size="8" fill="#f59e0b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">PA 2 → 0</text>
+<rect x="190.20499999999998" y="52" width="49.59" height="16" rx="8" fill="#0f172a" stroke="#4ade80" stroke-width="1.5"/>
+<text x="215" y="63.5" font-size="9" fill="#4ade80" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">+20 PV</text>
+<polygon points="212,68 218,68 215,73" fill="#4ade80"/>
+<polygon transform="translate(215,118)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="215" cy="118" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<text x="215" y="121.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">J</text>
+<text x="215" y="146" font-size="8" fill="#38bdf8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Soldado</text>
+<text x="215" y="158" font-size="8" fill="#4ade80" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">40 → 60 PV</text>
+<text x="340" y="88" font-size="8.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">tope = vida_maxima:</text>
+<text x="340" y="104" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Héroe 55+25 = 80 (sin tope)</text>
+<text x="340" y="120" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Soldado 40+25 = 65 → 60 (topado)</text>
+<rect x="186.235" y="204" width="187.52999999999997" height="16" rx="8" fill="#4ade80"/>
+<text x="280" y="216" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">+25 y +20 (topado) · 2 VFX verdes ✓</text>
+<text x="16" y="232" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">skill_system.rs · figura de la batería doc/tests/bateria-tests-skill-system.md</text>
+</svg>

@@ -1,0 +1,47 @@
+<svg viewBox="0 0 640 300" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="640" height="300" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Andamiaje de la batería skill_system</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">MinimalPlugins + StatesPlugin: las cuatro puertas de la H y las dos ramas del rasgo</text>
+<rect x="30" y="66" width="168" height="26" rx="6" fill="none" stroke="#334155" stroke-width="1.5"/>
+<text x="40" y="82" font-size="8.5" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">1 · just_pressed(H)</text>
+<text x="210" y="82" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">solo el frame de la pulsación</text>
+<line x1="114" y1="92" x2="114.0" y2="97.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="114,104 110.0,96.0 118.0,96.0" fill="#64748b"/>
+<rect x="30" y="104" width="168" height="26" rx="6" fill="none" stroke="#334155" stroke-width="1.5"/>
+<text x="40" y="120" font-size="8.5" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">2 · cola no vacía</text>
+<text x="210" y="120" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">sin activa no hay turno</text>
+<line x1="114" y1="130" x2="114.0" y2="135.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="114,142 110.0,134.0 118.0,134.0" fill="#64748b"/>
+<rect x="30" y="142" width="168" height="26" rx="6" fill="none" stroke="#334155" stroke-width="1.5"/>
+<text x="40" y="158" font-size="8.5" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">3 · activa existe y es humana</text>
+<text x="210" y="158" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">get() seguro + bando_jugador</text>
+<line x1="114" y1="168" x2="114.0" y2="173.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="114,180 110.0,172.0 118.0,172.0" fill="#64748b"/>
+<rect x="30" y="180" width="168" height="26" rx="6" fill="none" stroke="#334155" stroke-width="1.5"/>
+<text x="40" y="196" font-size="8.5" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">4 · PA ≥ 2</text>
+<text x="210" y="196" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">la única que avisa (VFX)</text>
+<line x1="114" y1="206" x2="114.0" y2="211.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="114,218 110.0,210.0 118.0,210.0" fill="#64748b"/>
+<rect x="30" y="220" width="108" height="30" rx="6" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="84" y="233" font-size="8.5" fill="#38bdf8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Distancia</text>
+<text x="84" y="244" font-size="7.5" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Flecha Perforante</text>
+<rect x="146" y="220" width="108" height="30" rx="6" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+<text x="200" y="233" font-size="8.5" fill="#4ade80" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Infantería</text>
+<text x="200" y="244" font-size="7.5" fill="#94a3b8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Vendaje de Campo</text>
+<text x="360" y="72" font-size="9" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">piezas del andamiaje</text>
+<rect x="360" y="96" width="8" height="8" rx="2" fill="#60a5fa"/>
+<text x="374" y="104" font-size="8.5" fill="#60a5fa" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">app_skill()</text>
+<text x="374" y="116" font-size="7.5" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">habilidad + 2 espías, espejo del main.rs</text>
+<rect x="360" y="130" width="8" height="8" rx="2" fill="#60a5fa"/>
+<text x="374" y="138" font-size="8.5" fill="#60a5fa" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">spawn_ficha()</text>
+<text x="374" y="150" font-size="7.5" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Unidad+PosicionHex+Estadisticas+PA+Perfil+XP</text>
+<rect x="360" y="164" width="8" height="8" rx="2" fill="#60a5fa"/>
+<text x="374" y="172" font-size="8.5" fill="#60a5fa" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">pulsar_h()</text>
+<text x="374" y="184" font-size="7.5" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ButtonInput::press(KeyH) sin ventana</text>
+<rect x="360" y="198" width="8" height="8" rx="2" fill="#60a5fa"/>
+<text x="374" y="206" font-size="8.5" fill="#60a5fa" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">clear_just_pressed</text>
+<text x="374" y="218" font-size="7.5" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">simula la limpieza del motor entre frames</text>
+<rect x="198.37" y="258" width="223.26" height="16" rx="8" fill="#4ade80"/>
+<text x="310" y="270" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">14 tests: 6 puertas · 5 Flecha · 3 Vendaje ✓</text>
+<text x="16" y="292" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">skill_system.rs · figura de la batería doc/tests/bateria-tests-skill-system.md</text>
+</svg>

@@ -21,11 +21,11 @@ consecuencia de que sea una **posición**: la activa puede ser una entidad muert
 de la página de la cola) sin que nadie se dé cuenta hasta que intenta actuar, y cambiar de activa
 es un `indice_actual += 1`, no un spawn ni un despawn.
 
-![la cola señala al rol y los cuatro consumidores que preguntan por él](assets/unidad-activa/el-rol-lo-lee-quien.svg)
+![la cola señala al rol y los cinco consumidores que preguntan por él](assets/unidad-activa/el-rol-lo-lee-quien.svg)
 
 ## 2. Quién lee el rol (y qué desbloquea)
 
-Cuatro consumidores leen `orden_unidades[indice_actual]` en el código commiteado:
+Cinco consumidores leen `orden_unidades[indice_actual]` en el código commiteado:
 
 | Consumidor | Lectura | Qué desbloquea para la activa |
 |---|---|---|
@@ -33,6 +33,7 @@ Cuatro consumidores leen `orden_unidades[indice_actual]` en el código commitead
 | `ai_system` (`ai_system.rs:73`) | `.get(indice_actual)` — fantasma-seguro | los enemigos mueven **sólo cuando su rol cae sobre ellos**; emiten su fin de turno al agotar opciones/PA (`:104/125/164/221`) |
 | `actualizar_indicadores_rango` (`render_system.rs:205`, lectura `:252`) | indexado directo | los anillos cian de movimiento se pintan alrededor de **la activa** y en cero con 0 PA (GDD 09) |
 | panel de ficha (`ui_system.rs:111-112`) | `.get()` + `if let Ok` | la ficha de abajo-izquierda muestra estadísticas y PA **de la activa**; una activa inválida no rompe el panel (test `:362`) |
+| `procesar_habilidad_especial` (`skill_system.rs:34`) | indexado directo `:64` + `get()` fantasma-seguro de la query `:69` | `H` (≥2 PA) desbloquea el poder del rasgo de la activa: Flecha Perforante o Vendaje de Campo ([habilidades-especiales.md](../sistema_combate/habilidades-especiales.md), plan 098) |
 
 Tres patrones de lectura conviven a propósito: `.get()` y `if let Ok` (IA y UI, toleran el
 fantasma), y barrio + `else { continue }` (movimiento, tolera el fantasma saltando el turno). El
@@ -78,11 +79,11 @@ Mientras el rol señala a una unidad, tiene **2 PA** (GDD 02; lo fija el test
 Con 0 PA la activa sigue teniendo el rol pero el juego ya no la deja hacer nada — y los anillos
 cian se apagan (GDD 09). El rol sólo cambia cuando algo emite el fin de turno.
 
-**Pendiente de diseño**: la habilidad especial con `H` (doc 031) está especificada para leer este
-rol con un coste de ≥2 PA ([GDD 03:85](../../gdd/03-combate.md)) pero **no está cableada** en el
-código commiteado; su teoría —las cuatro puertas, las dos ramas por rasgo y el estado de la WIP—
-está en [habilidades-especiales.md](../sistema_combate/habilidades-especiales.md). Cuando entre,
-será un quinto consumidor de la tabla de §2.
+**Ya cableada (plan 098)**: la habilidad especial con `H` (doc 031) lee este rol con un coste de
+≥2 PA ([GDD 03:85](../../gdd/03-combate.md)) y es el **quinto consumidor** de la tabla de §2 — el
+único uso que consume el presupuesto entero (2 PA), así que una unidad recién movida (≤1 PA) no
+puede usarla. Sus cuatro puertas, sus dos ramas por rasgo y el estado de la WIP corregida están en
+[habilidades-especiales.md](../sistema_combate/habilidades-especiales.md).
 
 ## 5. Ejemplo trabajado: el nivel 1, turno a turno
 

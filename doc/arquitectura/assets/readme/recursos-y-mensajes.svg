@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 1290" width="100%" role="img" aria-label="Recursos globales y mensajes">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 1300" width="100%" role="img" aria-label="Recursos globales y mensajes">
 <style>text{font-family:system-ui,Segoe UI,Arial,sans-serif}</style>
-<rect x="0" y="0" width="1180" height="1290" rx="12" fill="#0f172a"/>
+<rect x="0" y="0" width="1180" height="1300" rx="12" fill="#0f172a"/>
 <text x="30.0" y="40.0" font-size="16" fill="#e2e8f0" text-anchor="start">recursos y mensajes: el estado compartido y el correo entre sistemas</text>
 <rect x="20.0" y="60.0" width="270.0" height="200.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <path d="M20,0 L194,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(45.0,87.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
@@ -19,7 +19,7 @@
 <text x="326.0" y="185.0" font-size="12" fill="#4ade80" text-anchor="start">calcular, avance, purga y reset (092)</text>
 <text x="326.0" y="212.0" font-size="12" fill="#94a3b8" text-anchor="start">lee:</text>
 <text x="326.0" y="232.0" font-size="12" fill="#4ade80" text-anchor="start">movimiento, avance, purga, indicadores</text>
-<text x="326.0" y="250.0" font-size="12" fill="#4ade80" text-anchor="start">y previsualización (074) e IA (079)</text>
+<text x="326.0" y="250.0" font-size="12" fill="#4ade80" text-anchor="start">y previsualización (074), IA (079) y H</text>
 <rect x="600.0" y="60.0" width="270.0" height="200.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <path d="M20,0 L194,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(625.0,87.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="735.0" y="104.0" font-size="13" fill="#f59e0b" text-anchor="middle">TableroTactico</text>
@@ -44,8 +44,8 @@
 <text x="36.0" y="385.0" font-size="12" fill="#94a3b8" text-anchor="start">escribe:</text>
 <text x="36.0" y="405.0" font-size="12" fill="#4ade80" text-anchor="start">entorno_ronda (062) y reset (092)</text>
 <text x="36.0" y="432.0" font-size="12" fill="#94a3b8" text-anchor="start">lee:</text>
-<text x="36.0" y="452.0" font-size="12" fill="#4ade80" text-anchor="start">combate, movimiento, indicadores</text>
-<text x="36.0" y="470.0" font-size="12" fill="#4ade80" text-anchor="start">y previsualización (074) e IA (079)</text>
+<text x="36.0" y="452.0" font-size="12" fill="#4ade80" text-anchor="start">combate, movimiento, indicadores y</text>
+<text x="36.0" y="470.0" font-size="12" fill="#4ade80" text-anchor="start">previsualización (074), IA (079) y H</text>
 <rect x="310.0" y="280.0" width="270.0" height="200.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <path d="M20,0 L194,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(335.0,307.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
 <text x="445.0" y="324.0" font-size="13" fill="#f59e0b" text-anchor="middle">DatosCampana</text>
@@ -89,7 +89,7 @@
 <text x="326.0" y="624.0" font-size="12" fill="#94a3b8" text-anchor="start">(nivel_mapa_actual x3). El nivel de campana no se toca aqui: lo avanza verificar_fin_batalla</text>
 <text x="326.0" y="648.0" font-size="12" fill="#94a3b8" text-anchor="start">(+100 de oro y nivel_mapa_actual += 1) junto al unico EventoGuardarCampana de la victoria.</text>
 <rect x="20.0" y="720.0" width="1140.0" height="420.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-<text x="20.0" y="744.0" font-size="14" fill="#60a5fa" text-anchor="start">mensajes (Message): 9 en total; EventoTextoFlotante cableado con emisor en combate y subida (doc 025); EventoSubidaNivel sigue sin lector — deuda 15</text>
+<text x="20.0" y="744.0" font-size="14" fill="#60a5fa" text-anchor="start">mensajes (Message): 9 en total; EventoTextoFlotante cableado con emisor en combate, subida y habilidad (025/098); EventoSubidaNivel sin lector — deuda 15</text>
 <path d="M20,0 L274,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(70.0,760.0)" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
 <text x="220.0" y="777.0" font-size="13" fill="#60a5fa" text-anchor="middle">EventoOrdenMovimiento</text>
 <text x="46.0" y="802.0" font-size="11" fill="#94a3b8" text-anchor="start">game_systems.rs:69</text>
@@ -113,7 +113,7 @@
 <path d="M20,0 L274,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(450.0,870.0)" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
 <text x="600.0" y="887.0" font-size="13" fill="#60a5fa" text-anchor="middle">EventoUnidadEliminada</text>
 <text x="426.0" y="912.0" font-size="11" fill="#94a3b8" text-anchor="start">combat_system.rs:89</text>
-<text x="426.0" y="932.0" font-size="12" fill="#94a3b8" text-anchor="start">emisor: procesar_combate (MessageWriter)</text>
+<text x="426.0" y="932.0" font-size="12" fill="#94a3b8" text-anchor="start">emisor: procesar_combate y la habilidad (098)</text>
 <text x="426.0" y="952.0" font-size="12" fill="#4ade80" text-anchor="start">lector: gestionar_bajas y limpiar_cola (049)</text>
 <path d="M20,0 L274,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(830.0,870.0)" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
 <text x="980.0" y="887.0" font-size="13" fill="#60a5fa" text-anchor="middle">EventoGuardar/CargarCampana</text>
@@ -131,14 +131,15 @@
 <path d="M20,0 L274,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(70.0,1050.0)" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/>
 <text x="220.0" y="1067.0" font-size="13" fill="#60a5fa" text-anchor="middle">EventoTextoFlotante</text>
 <text x="46.0" y="1092.0" font-size="11" fill="#94a3b8" text-anchor="start">vfx_system.rs:10</text>
-<text x="46.0" y="1112.0" font-size="12" fill="#4ade80" text-anchor="start">emisor: procesar_combate (−X) y subida (025)</text>
+<text x="46.0" y="1112.0" font-size="12" fill="#4ade80" text-anchor="start">emisor: combate, subida y habilidad (025/098)</text>
 <text x="46.0" y="1132.0" font-size="12" fill="#94a3b8" text-anchor="start">lector: generar_textos_flotantes</text>
 <rect x="330.0" y="1050.0" width="810.0" height="60.0" rx="8" fill="#0b1120" stroke="#4ade80" stroke-width="1.5"/>
 <text x="346.0" y="1074.0" font-size="12" fill="#4ade80" text-anchor="start">cableado del doc 025: add_message + generar/animar_textos_flotantes en el Update de main.rs;</text>
-<text x="346.0" y="1094.0" font-size="12" fill="#94a3b8" text-anchor="start">11 tests propios (plan 085); emisor real en procesar_combate y procesar_subida_nivel</text>
-<rect x="20.0" y="1150.0" width="1140.0" height="110.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
-<text x="36.0" y="1174.0" font-size="13" fill="#94a3b8" text-anchor="start">registro en la app real: main.rs inserta 8 recursos + init_state, 9 mensajes y los 37 sistemas (5 Startup + 27 Update + 5 en OnEnter/OnExit); CasillaBajoCursor fuera</text>
+<text x="346.0" y="1094.0" font-size="12" fill="#94a3b8" text-anchor="start">11 tests propios (plan 085); emisor real en combate, subida y la habilidad (098)</text>
+<rect x="20.0" y="1150.0" width="1140.0" height="130.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+<text x="36.0" y="1174.0" font-size="13" fill="#94a3b8" text-anchor="start">registro en la app real: main.rs inserta 8 recursos + init_state, 9 mensajes y los 38 sistemas (5 Startup + 28 Update + 5 en OnEnter/OnExit); CasillaBajoCursor fuera</text>
 <text x="36.0" y="1198.0" font-size="13" fill="#4ade80" text-anchor="start">EventoFinRondaGlobal lo leen economia_ronda (040) y actualizar_entorno_ronda (062): la ronda y el dia/noche avanzan en la partida real</text>
 <text x="36.0" y="1222.0" font-size="13" fill="#4ade80" text-anchor="start">cadena de persistencia (092/093/094): F5/F9 ↔ disco; F9 de derrota → EnCombate (089); F9 Victoria cortado (093); OnExit(Victoria) redepliega en memoria + oleada 030</text>
 <text x="36.0" y="1246.0" font-size="13" fill="#94a3b8" text-anchor="start">un mensaje sin emisor ni lector es codigo muerto que no falla al compilar: por eso el mapa lo marca como deuda</text>
+<text x="36.0" y="1270.0" font-size="13" fill="#4ade80" text-anchor="start">cadena de la habilidad (031, plan 098): H → procesar_habilidad_especial (tras combate, antes del pipeline de muerte) → Flecha (muerte + 50 XP) o Vendaje (+25 topado)</text>
 </svg>

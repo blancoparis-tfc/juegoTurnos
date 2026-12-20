@@ -1,0 +1,22 @@
+<svg viewBox="0 0 480 210" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="480" height="210" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Cola vacía: la H no ejecuta nada</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">puerta 2: sin unidad activa no hay turno que servir</text>
+<rect x="48" y="92" width="22" height="16" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="59" y="103.5" font-size="9" fill="#38bdf8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">H</text>
+<line x1="80" y1="100" x2="121.0" y2="100.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="128,100 120.0,104.0 120.0,96.0" fill="#64748b"/>
+<rect x="130" y="84" width="150" height="32" rx="6" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="205" y="103" font-size="8.5" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">orden_unidades = []</text>
+<text x="205" y="132" font-size="8" fill="#f59e0b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">✗ puerta 2: nadie tiene el turno</text>
+<line x1="292" y1="100" x2="323.0" y2="100.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="330,100 322.0,104.0 322.0,96.0" fill="#64748b"/>
+<polygon transform="translate(370,100)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="370" cy="100" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<text x="370" y="103.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">J</text>
+<text x="370" y="128" font-size="8" fill="#38bdf8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">PA 2/2</text>
+<text x="370" y="140" font-size="8" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">sin VFX</text>
+<rect x="178.005" y="165" width="123.99" height="16" rx="8" fill="#4ade80"/>
+<text x="240" y="177" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">0 VFX · PA intactos ✓</text>
+<text x="16" y="202" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">skill_system.rs · figura de la batería doc/tests/bateria-tests-skill-system.md</text>
+</svg>

@@ -36,6 +36,7 @@ BATERIAS = {
     "doc/tests/bateria-tests-camera-system.md": "camera_system",
     "doc/tests/bateria-tests-vfx-system.md": "vfx_system",
     "doc/tests/bateria-tests-battle-end-system.md": "battle_end_system",
+    "doc/tests/bateria-tests-skill-system.md": "skill_system",
 }
 CARPETA_FIGURAS = "doc/tests/bateria-tests"
 
@@ -48,6 +49,7 @@ EXENTAS = {
     "distancia-por-maximo.svg",     # ilustración genérica del max(dq,dr,ds)
     "pixel-proyeccion-origen-vecinos.svg",  # círculo √3·R de los 6 vecinos proyectados
     "pathfinding-leyenda-terrenos.svg",     # terrenos, costes y marcadores de la batería
+    "skill-andamiaje.svg",                 # puertas + ramas + piezas del andamiaje (plan 098)
 }
 
 FILA_TEST = re.compile(r"^\|\s*`(\w+)`\s*\|(.*)$", re.M)

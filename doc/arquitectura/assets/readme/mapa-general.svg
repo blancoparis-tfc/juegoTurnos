@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1530" width="100%" role="img" aria-label="Mapa general de la arquitectura ECS">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1634" width="100%" role="img" aria-label="Mapa general de la arquitectura ECS">
 <style>text{font-family:system-ui,Segoe UI,Arial,sans-serif}</style>
-<rect x="0" y="0" width="1200" height="1530" rx="12" fill="#0f172a"/>
+<rect x="0" y="0" width="1200" height="1634" rx="12" fill="#0f172a"/>
 <rect x="16.0" y="21.0" width="16.0" height="16.0" rx="3" fill="#334155" stroke="#334155" stroke-width="1.0"/>
 <text x="38.0" y="34.0" font-size="12" fill="#e2e8f0" text-anchor="start">componente</text>
 <path d="M20,0 L66,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(124.0,16.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
@@ -28,7 +28,7 @@
 <polygon points="590.0,117.0 650.0,130.0 590.0,143.0 530.0,130.0" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
 <text x="590.0" y="134.0" font-size="12" fill="#38bdf8" text-anchor="middle">TipoTerreno</text>
 <text x="16.0" y="172.0" font-size="12" fill="#94a3b8" text-anchor="start">HexCoord es clave de TableroTactico y viajero en PosicionHex; desde_pixel alimenta el picking</text>
-<text x="16.0" y="200.0" font-size="12" fill="#94a3b8" text-anchor="start">lo importan los seis modulos de sistemas: game_systems, combat_system, render_system, environment_system, save_system y ai_system</text>
+<text x="16.0" y="200.0" font-size="12" fill="#94a3b8" text-anchor="start">lo importan los siete modulos de sistemas: game_systems, combat_system, render_system, environment_system, save_system, ai_system y skill_system</text>
 <rect x="16.0" y="290.0" width="400.0" height="300.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
 <text x="16.0" y="314.0" font-size="14" fill="#38bdf8" text-anchor="start">game_systems - reglas y fichas</text>
 <path d="M20,0 L124,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(30.0,332.0)" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
@@ -111,7 +111,7 @@
 <text x="772.0" y="314.0" font-size="14" fill="#38bdf8" text-anchor="start">bevy 0.20.1 - lo prestado</text>
 <text x="784.0" y="342.0" font-size="12" fill="#94a3b8" text-anchor="start">Window + PrimaryWindow</text>
 <text x="784.0" y="360.0" font-size="12" fill="#94a3b8" text-anchor="start">ButtonInput&lt;MouseButton&gt;</text>
-<text x="784.0" y="378.0" font-size="12" fill="#94a3b8" text-anchor="start">ButtonInput&lt;KeyCode&gt;  (Espacio, F5, F9, Enter, 1/2/3)</text>
+<text x="784.0" y="378.0" font-size="12" fill="#94a3b8" text-anchor="start">ButtonInput&lt;KeyCode&gt;  (Espacio, F5, F9, Enter, 1/2/3, H)</text>
 <text x="784.0" y="396.0" font-size="12" fill="#94a3b8" text-anchor="start">Camera / Camera2d / GlobalTransform</text>
 <text x="784.0" y="414.0" font-size="12" fill="#94a3b8" text-anchor="start">Transform  (la copia en pantalla)</text>
 <text x="784.0" y="432.0" font-size="12" fill="#94a3b8" text-anchor="start">Mesh2d / MeshMaterial2d&lt;ColorMaterial&gt;</text>
@@ -123,7 +123,7 @@
 <text x="784.0" y="540.0" font-size="12" fill="#94a3b8" text-anchor="start">States / NextState / in_state (la maquina del 027)</text>
 <text x="784.0" y="558.0" font-size="12" fill="#94a3b8" text-anchor="start">RemovedComponents (la puerta de bajas del 027)</text>
 <text x="784.0" y="576.0" font-size="12" fill="#94a3b8" text-anchor="start">OnEnter / OnExit (el cartel y el reset, 027/028/030)</text>
-<text x="784.0" y="608" font-size="12" fill="#94a3b8" text-anchor="start">main.rs registra 37 sistemas, 8 recursos, 9 mensajes y el estado:</text>
+<text x="784.0" y="608" font-size="12" fill="#94a3b8" text-anchor="start">main.rs registra 38 sistemas, 8 recursos, 9 mensajes y el estado:</text>
 <text x="784.0" y="628" font-size="12" fill="#4ade80" text-anchor="start">Startup encadenado: escena → tablero → reserva → tiempo → HUD</text>
 <text x="784.0" y="648" font-size="12" fill="#f87171" text-anchor="start">deuda: CasillaBajoCursor ya no lo usa nadie</text>
 <text x="784.0" y="666" font-size="12" fill="#4ade80" text-anchor="start">fin de ronda: FinRondaGlobal → economia (040) y entorno (062)</text>
@@ -189,14 +189,19 @@
 <text x="16.0" y="1232" font-size="14" fill="#38bdf8" text-anchor="start">shop_system - la tienda de campaña del 029 (plan 093)</text>
 <text x="28.0" y="1256" font-size="12" fill="#60a5fa" text-anchor="start">procesar_tienda_victoria (Update, run_if in_state(Victoria)): [1] Soldado de Línea 60 Oro · [2] Arquero Explorador 80 Oro · [3] Raciones Médicas +40 PV por 40 Oro</text>
 <text x="28.0" y="1276" font-size="11" fill="#94a3b8" text-anchor="start">los reclutas entran en reserva con recluta: true; el guardado los fusiona detrás de los supervivientes y el despliegue los consume (5 zonas, tope MAX_UNIDADES_EJERCITO)</text>
-<rect x="16.0" y="1312" width="1172.0" height="178.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-<text x="28.0" y="1338" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">orden que importa: calcular_linea_de_tiempo ANTES que sistema_movimiento_tactico; el picking, tras TransformSystems::Propagate</text>
-<text x="28.0" y="1358" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">cadena de turnos: Espacio → detectar_input_fin_turno → EventoFinTurno → gestionar_avance_turno → fin de cola → sistema_economia_ronda y actualizar_entorno_ronda</text>
-<text x="28.0" y="1378" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">persistencia (015/065/066/093): F5/F9 — F9 cortado en Victoria — → detectar_input_guardado → sistema_guardar/cargar ↔ campana_guardad.ron</text>
-<text x="28.0" y="1398" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">fin de batalla (027/028/029/030): baja → verificar_fin_batalla → Victoria (+100 oro, auto-guardado) o Derrota; ENTER → reset de 6 con oleada 030 y reclutas fundidos</text>
-<text x="28.0" y="1418" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">main.rs init_resource 8 recursos + init_state, add_message los 9 mensajes y registra 37 sistemas (5 Startup + 27 Update + 5 OnEnter/OnExit; ocho puertas run_if)</text>
-<text x="28.0" y="1438" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">subida de nivel (067): procesar_combate → procesar_subida_nivel (.after, mismo frame) → EventoSubidaNivel (sin lector, deuda 15)</text>
-<text x="28.0" y="1458" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">camara los spawna configurar_escena; oleada 030 + reserva nacen en desplegar_desde_reserva (066→094) y el núcleo solo-memoria la redepliega y consume (093)</text>
-<text x="28.0" y="1478" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">desbloqueo de rasgos (018, plan 068): hito 2 segunda especializacion, hito 4 maestro de heroe; arista AC-Cab en el triangulo (GDD 03)</text>
-<text x="16.0" y="1510" font-size="12" fill="#94a3b8" text-anchor="start">categorias por forma: rectangulo componente, pilula recurso, ovalo mensaje, rombo tipo puro. El detalle esta en las otras cuatro figuras.</text>
+<rect x="16.0" y="1312" width="1172.0" height="70" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+<text x="16.0" y="1336" font-size="14" fill="#38bdf8" text-anchor="start">skill_system - la habilidad especial del 031 (plan 098)</text>
+<text x="28.0" y="1358" font-size="12" fill="#60a5fa" text-anchor="start">procesar_habilidad_especial (Update, run_if EnCombate, tras procesar_combate y antes del pipeline de muerte): H gasta 2 PA — Flecha Perforante (Distancia) o Vendaje de Campo (Infanteria)</text>
+<text x="28.0" y="1376" font-size="11" fill="#94a3b8" text-anchor="start">la Flecha emite EventoUnidadEliminada + 50 XP de golpe de gracia; el Vendaje cura +25 con tope; los avisos van por EventoTextoFlotante</text>
+<rect x="16.0" y="1396" width="1172.0" height="198.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+<text x="28.0" y="1422" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">orden que importa: calcular_linea_de_tiempo ANTES que sistema_movimiento_tactico; el picking, tras TransformSystems::Propagate</text>
+<text x="28.0" y="1442" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">cadena de turnos: Espacio → detectar_input_fin_turno → EventoFinTurno → gestionar_avance_turno → fin de cola → sistema_economia_ronda y actualizar_entorno_ronda</text>
+<text x="28.0" y="1462" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">persistencia (015/065/066/093): F5/F9 — F9 cortado en Victoria — → detectar_input_guardado → sistema_guardar/cargar ↔ campana_guardad.ron</text>
+<text x="28.0" y="1482" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">fin de batalla (027/028/029/030): baja → verificar_fin_batalla → Victoria (+100 oro, auto-guardado) o Derrota; ENTER → reset de 6 con oleada 030 y reclutas fundidos</text>
+<text x="28.0" y="1502" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">main.rs init_resource 8 recursos + init_state, add_message los 9 mensajes y registra 38 sistemas (5 Startup + 28 Update + 5 OnEnter/OnExit; nueve puertas run_if)</text>
+<text x="28.0" y="1522" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">subida de nivel (067): procesar_combate → procesar_subida_nivel (.after, mismo frame) → EventoSubidaNivel (sin lector, deuda 15)</text>
+<text x="28.0" y="1542" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">camara los spawna configurar_escena; oleada 030 + reserva nacen en desplegar_desde_reserva (066→094) y el núcleo solo-memoria la redepliega y consume (093)</text>
+<text x="28.0" y="1562" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">desbloqueo de rasgos (018, plan 068): hito 2 segunda especializacion, hito 4 maestro de heroe; arista AC-Cab en el triangulo (GDD 03)</text>
+<text x="28.0" y="1582" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">habilidad especial (031, plan 098): H → procesar_habilidad_especial (.after(procesar_combate), .before del pipeline de muerte) → Flecha o Vendaje</text>
+<text x="16.0" y="1614" font-size="12" fill="#94a3b8" text-anchor="start">categorias por forma: rectangulo componente, pilula recurso, ovalo mensaje, rombo tipo puro. El detalle esta en las otras cuatro figuras.</text>
 </svg>

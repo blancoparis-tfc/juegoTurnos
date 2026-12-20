@@ -6,7 +6,8 @@ Los pasos 004–014 están implementados: `procesar_combate` / `gestionar_bajas`
 55 tests en la batería de combate), clic contextual (`src/game_systems.rs`), anillos (`src/render_system.rs`)
 y modificadores de entorno (`src/environment_system.rs`). Los números flotantes del feedback visual
 (025) ya están (`src/vfx_system.rs`); las barras de vida (026) también
-(`src/render_system.rs`, §1 nacimiento + §2 reactiva); quedan 📝 las habilidades (031).
+(`src/render_system.rs`, §1 nacimiento + §2 reactiva); las habilidades (031) también
+(`src/skill_system.rs`, plan 098).
 
 ## 🖱️ El clic decide (010, 013) ✅
 
@@ -80,7 +81,7 @@ Si el defensor **sobrevive**, el golpe fue **cuerpo a cuerpo (distancia 1)** y *
 - Coste del disparo: 1 PA. Alcance real limitado por el entorno (Noche/Niebla → 1, ver 06): la puerta CASO A de `sistema_movimiento_tactico` usa `calcular_rango_efectivo` (`src/game_systems.rs:218`).
 - Geometría de radio hexagonal exacta: `obtener_casillas_en_rango(N)` (`src/hex_grid.rs:185`) con bucle cúbico (`dr ∈ [max(−N, −dq−N), min(N, −dq+N)]`), sin raíces; el disco rojo lo pinta `actualizar_indicadores_rango` (`src/render_system.rs:294`).
 
-## 🌟 Habilidades especiales (031) 📝
+## 🌟 Habilidades especiales (031) ✅
 
 Tecla **`H`**, solo humano, exige **≥2 PA** (se anula si la unidad ya se movió). Dependiendo del rasgo de la unidad activa:
 
@@ -89,10 +90,12 @@ Tecla **`H`**, solo humano, exige **≥2 PA** (se anula si la unidad ya se movi�
 | Infantería | **Vendaje de Campo** | **+25 PV** a sí misma y aliados adyacentes (distancia ≤1), tope vida máxima |
 | Distancia | **Flecha Perforante** | enemigo vivo más cercano dentro del rango efectivo (empate: menos vida): **`dano_base + 12` puro** — ignora defensa, terreno y armadura |
 
+> ✅ Implementadas (plan 098): `procesar_habilidad_especial` (`src/skill_system.rs:34`) en el Update núcleo con `.after(procesar_combate)` y `.before` del pipeline de muerte (`gestionar_bajas`, `limpiar_cola_iniciativa`, `procesar_subida_nivel`) bajo `run_if(EnCombate)`. Cuatro puertas, la única con aviso la de PA: H en el fotograma exacto, cola no vacía, activa existente y del jugador, ≥2 PA — con todas las unidades a 2 PA máximos, mover deja ≤1 PA y la habilidad se anula como manda esta sección. La Flecha elige al enemigo vivo por tupla `(distancia, vida)` (cercanía primero, empate menos vida) y, si muere, emite `EventoUnidadEliminada` a mano —la habilidad escribe la vida en directo, fuera de `EventoAtaque`— y suma **+50 XP** de golpe de gracia a la activa; el Vendaje cura a la activa y a los aliados a ≤1 con tope en vida máxima. 14 tests en [la batería de `skill_system`](../tests/bateria-tests-skill-system.md).
+
 ## 📈 Experiencia de combate
 
-- XP: **+50** por golpe de gracia, **+10** por impacto sin muerte ✅ (en `procesar_combate`; ver 04 para niveles, también ✅).
-- **Números flotantes** (025) ✅: cada golpe muestra `−X` rojo subiendo a 45 px/s durante **1.1 s** en Z=20; «¡FLANQUEO!» añadido al mensaje; nivel up en dorado. Canal desacoplado `EventoTextoFlotante` (`src/vfx_system.rs`, cableado en `main.rs` y con emisor en `procesar_combate`/`procesar_subida_nivel`).
+- XP: **+50** por golpe de gracia, **+10** por impacto sin muerte ✅ (en `procesar_combate`; el golpe de gracia de la Flecha Perforante suma **+50** directo a la activa, plan 098; ver 04 para niveles, también ✅).
+- **Números flotantes** (025) ✅: cada golpe muestra `−X` rojo subiendo a 45 px/s durante **1.1 s** en Z=20; «¡FLANQUEO!» añadido al mensaje; nivel up en dorado. Canal desacoplado `EventoTextoFlotante` (`src/vfx_system.rs`, cableado en `main.rs` y con emisor en `procesar_combate`/`procesar_subida_nivel`/`procesar_habilidad_especial`).
 - **Barras de vida** (026) ✅: hijas de cada ficha (anchura `1.1·R`, alto 6, Y `−0.58·R`), vaciado de derecha a izquierda, semáforo: verde >50 %, amarillo 25–50 %, rojo <25 %. Reactivas a `Changed<Estadisticas>`. Implementadas en `src/render_system.rs` (planes 087/088: `agregar_barras_vida_unidades` + `actualizar_barras_vida`).
 
 ## Roster de ejemplo del esqueleto (001/009/010/013) ✅

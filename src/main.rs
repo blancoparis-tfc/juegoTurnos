@@ -10,6 +10,7 @@ mod pathfinding_system;
 mod render_system;
 mod save_system; // persistencia de campaña (F5/F9) y despliegue de la reserva (doc 015, planes 065/066)
 mod shop_system;
+mod skill_system;
 mod ui_system; // el HUD táctico del doc 019 (plan 069)
 mod vfx_system; // los números flotantes del doc 025 (planes 085/086, cableados en el App)
 use crate::ai_system::{TemporizadorIA, procesar_turno_ia};
@@ -42,6 +43,7 @@ use crate::save_system::{
     detectar_input_guardado, sistema_cargar_campana, sistema_guardar_campana,
 };
 use crate::shop_system::procesar_tienda_victoria;
+use crate::skill_system::procesar_habilidad_especial;
 use crate::ui_system::{actualizar_hud_tactico, configurar_hud_tactico};
 use crate::vfx_system::{EventoTextoFlotante, animar_textos_flotantes, generar_textos_flotantes};
 use bevy::log::{Level, LogPlugin};
@@ -115,6 +117,19 @@ fn main() {
                 sistema_movimiento_tactico.run_if(in_state(EstadoPartida::EnCombate)),
                 sistema_economia_ronda,
                 procesar_combate.run_if(in_state(EstadoPartida::EnCombate)),
+                // Habilidad especial (doc 031, plan 098): la tecla H gasta 2 PA y ejecuta
+                // Flecha Perforante o Vendaje de Campo. Como puede producir muertes (+50 XP
+                // de golpe de gracia), va DESPUÉS del combate (que resuelve los ataques
+                // encolados antes y marca sus propias bajas) y ANTES del pipeline de muerte:
+                // `gestionar_bajas` y `limpiar_cola_iniciativa` ven sus mensajes en el mismo
+                // fotograma (sin zombis de 0 PV que bloqueen la victoria) y la subida de
+                // nivel por XP se resuelve también en el mismo fotograma.
+                procesar_habilidad_especial
+                    .run_if(in_state(EstadoPartida::EnCombate))
+                    .after(procesar_combate)
+                    .before(gestionar_bajas)
+                    .before(limpiar_cola_iniciativa)
+                    .before(procesar_subida_nivel),
                 limpiar_cola_iniciativa.after(procesar_combate),
                 gestionar_bajas.after(procesar_combate),
                 sincronizar_visuales_unidades.after(gestionar_bajas),
@@ -176,7 +191,7 @@ fn main() {
                 dibujar_tablero_inicial,           // Genera el nuevo mapa con semilla del Nivel + 1
                 generar_oleada_mapa_nuevo, // Oleada escalada del mapa nuevo (doc 030, plan 094)
                 desplegar_reserva_en_tablero, // Veteranos descansados, solo memoria
-                calcular_linea_de_tiempo,     // Ordena la iniciativa de los nuevos combatientes
+                calcular_linea_de_tiempo,  // Ordena la iniciativa de los nuevos combatientes
             )
                 // Cadena estricta: los seis se tocan los recursos del uno al otro
                 // (`TableroTactico`, assets, `DatosCampana`…) y el orden es semántico
@@ -1085,10 +1100,7 @@ mod tests {
             "sin cierre de ronda: quedan unidades vivas detrás de la víctima"
         );
 
-        let xp = app
-            .world()
-            .get::<Experiencia>(heroe)
-            .expect("XP del héroe");
+        let xp = app.world().get::<Experiencia>(heroe).expect("XP del héroe");
         assert_eq!(xp.xp_actual, 50, "+50 XP del last-hit al abatidor");
     }
 
@@ -1118,7 +1130,10 @@ mod tests {
         assert_eq!(stats.velocidad, 11, "el orco actúa tras el héroe (15)");
         let pa = app.world().get::<PuntosAccion>(orco).expect("PuntosAccion");
         assert_eq!((pa.actuales, pa.maximos), (2, 2), "PA completos al nacer");
-        let perfil = app.world().get::<PerfilCombate>(orco).expect("PerfilCombate");
+        let perfil = app
+            .world()
+            .get::<PerfilCombate>(orco)
+            .expect("PerfilCombate");
         assert_eq!((perfil.dano_base, perfil.defensa_base), (18, 6));
         assert_eq!(perfil.rango_ataque, 1);
         assert_eq!(perfil.rasgos, vec![RasgoCombate::InfanteriaLigera]);
@@ -1141,10 +1156,15 @@ mod tests {
             .expect("Estadisticas del trasgo");
         assert_eq!((stats.vida_actual, stats.vida_maxima), (65, 65));
         assert_eq!(stats.velocidad, 16, "el trasgo abre la batalla");
-        let pa = app.world().get::<PuntosAccion>(trasgo).expect("PuntosAccion");
+        let pa = app
+            .world()
+            .get::<PuntosAccion>(trasgo)
+            .expect("PuntosAccion");
         assert_eq!((pa.actuales, pa.maximos), (2, 2));
-        let perfil =
-            app.world().get::<PerfilCombate>(trasgo).expect("PerfilCombate");
+        let perfil = app
+            .world()
+            .get::<PerfilCombate>(trasgo)
+            .expect("PerfilCombate");
         assert_eq!((perfil.dano_base, perfil.defensa_base), (16, 4));
         assert_eq!(perfil.rango_ataque, 1);
         assert_eq!(perfil.rasgos, vec![RasgoCombate::InfanteriaLigera]);

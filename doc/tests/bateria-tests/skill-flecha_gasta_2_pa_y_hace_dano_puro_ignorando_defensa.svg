@@ -1,0 +1,27 @@
+<svg viewBox="0 0 560 240" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="560" height="240" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Flecha: 2 PA y daño puro que ignora la defensa</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">dano_base + 12 = 27 puros: la defensa 5 del orco no cuenta</text>
+<polygon transform="translate(100,118)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="100" cy="118" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<text x="100" y="121.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">J</text>
+<text x="100" y="146" font-size="8" fill="#38bdf8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Arquero</text>
+<text x="100" y="158" font-size="7.5" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">dmg 15 · rng 2</text>
+<text x="100" y="170" font-size="8" fill="#f59e0b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">PA 2 → 0</text>
+<line x1="116" y1="111" x2="199.0" y2="111.0" stroke="#38bdf8" stroke-width="2.5"/>
+<polygon points="206,111 198.0,115.0 198.0,107.0" fill="#38bdf8"/>
+<rect x="187.125" y="66" width="105.75" height="16" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="240" y="77.5" font-size="9" fill="#38bdf8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">-27 ¡PERFORANTE!</text>
+<polygon points="237,82 243,82 240,87" fill="#38bdf8"/>
+<polygon transform="translate(240,118)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="240" cy="118" r="9" fill="#f87171" stroke="#0f172a" stroke-width="1.5"/>
+<text x="240" y="121.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">A</text>
+<text x="240" y="146" font-size="8" fill="#f87171" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Orco</text>
+<text x="240" y="158" font-size="8" fill="#f87171" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">50 → 23 PV</text>
+<text x="340" y="90" font-size="8.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">daño puro = 15 + 12 = 27</text>
+<text x="340" y="106" font-size="8.5" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">defensa 5 · ignorada ✗</text>
+<text x="340" y="122" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ignora terreno y armadura</text>
+<rect x="207.385" y="196" width="145.23000000000002" height="16" rx="8" fill="#4ade80"/>
+<text x="280" y="208" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">50 − 27 = 23 · PA 2 → 0 ✓</text>
+<text x="16" y="232" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">skill_system.rs · figura de la batería doc/tests/bateria-tests-skill-system.md</text>
+</svg>

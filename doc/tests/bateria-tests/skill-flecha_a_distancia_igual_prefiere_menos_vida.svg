@@ -1,0 +1,32 @@
+<svg viewBox="0 0 580 240" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="580" height="240" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">Flecha: a distancia igual, el de menos vida</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">desempate por rematar: golpea 30 PV, no 40 PV</text>
+<polygon transform="translate(80,120)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="80" cy="120" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>
+<text x="80" y="123.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">J</text>
+<text x="80" y="148" font-size="8" fill="#38bdf8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Arquero</text>
+<polygon transform="translate(190,85)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="190" cy="85" r="9" fill="#f87171" stroke="#0f172a" stroke-width="1.5"/>
+<text x="190" y="88.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">A</text>
+<text x="262" y="88" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">40 PV · intacto</text>
+<line x1="96" y1="128" x2="161.7390096630006" y2="95.1304951684997" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3"/>
+<polygon points="168,92 162.6,99.2 159.1,92.0" fill="#64748b"/>
+<text x="120" y="96" font-size="7.5" fill="#64748b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">d = 1</text>
+<polygon transform="translate(190,155)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="190" cy="155" r="9" fill="#f87171" stroke="#0f172a" stroke-width="1.5"/>
+<text x="190" y="158.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">A</text>
+<text x="262" y="158" font-size="8" fill="#f87171" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">30 → 3 PV</text>
+<line x1="96" y1="126" x2="161.3592169136464" y2="147.78640563788213" stroke="#38bdf8" stroke-width="2.5"/>
+<polygon points="168,150 159.1,151.3 161.7,143.7" fill="#38bdf8"/>
+<text x="120" y="152" font-size="7.5" fill="#38bdf8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">d = 1</text>
+<rect x="173.44" y="112" width="33.120000000000005" height="16" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="190" y="123.5" font-size="9" fill="#38bdf8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">-27</text>
+<polygon points="187,128 193,128 190,133" fill="#38bdf8"/>
+<text x="350" y="90" font-size="8.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">empate de cercanía (d = 1):</text>
+<text x="350" y="106" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">gana el de menos vida (30)</text>
+<text x="350" y="122" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">rematar antes que abrir hueco</text>
+<rect x="203.12" y="196" width="173.76" height="16" rx="8" fill="#4ade80"/>
+<text x="290" y="208" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">30 − 27 = 3 · el sanote intacto ✓</text>
+<text x="16" y="232" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">skill_system.rs · figura de la batería doc/tests/bateria-tests-skill-system.md</text>
+</svg>

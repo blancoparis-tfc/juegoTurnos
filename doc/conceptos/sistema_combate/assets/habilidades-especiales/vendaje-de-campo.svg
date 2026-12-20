@@ -25,5 +25,5 @@
 
   <text x="14" y="146" fill="#64748b" font-size="7.5">La curación escribe Estadisticas en directo (no hay mensaje): las barras de vida (026) la ven por</text>
   <text x="14" y="160" fill="#64748b" font-size="7.5">Changed&lt;Estadisticas&gt;. Quien ya está al tope no recupera nada y no dispara VFX.</text>
-  <text x="14" y="184" fill="#f59e0b" font-size="7.5">El 031 pide registrar el sistema en Update con run_if(EnCombate); la WIP aún no lo hace (§5).</text>
+  <text x="14" y="184" fill="#f59e0b" font-size="7.5">Implementado y cableado en el Update núcleo con run_if(EnCombate) (plan 098, §5).</text>
 </svg>

@@ -1,0 +1,23 @@
+<svg viewBox="0 0 500 220" width="100%" font-family="system-ui, -apple-system, sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="500" height="220" rx="12" fill="#0f172a"/>
+<text x="16" y="26" font-size="13" fill="#f8fafc" font-weight="bold" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">La unidad enemiga activa no ejecuta la H</text>
+<text x="16" y="43" font-size="10" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">puerta 3: la tecla H pertenece al jugador humano</text>
+<rect x="48" y="92" width="22" height="16" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="59" y="103.5" font-size="9" fill="#38bdf8" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">H</text>
+<line x1="80" y1="100" x2="111.0" y2="100.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="118,100 110.0,104.0 110.0,96.0" fill="#64748b"/>
+<polygon transform="translate(150,100)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#59b859" stroke="#475569" stroke-width="1.5"/>
+<circle cx="150" cy="100" r="9" fill="#f87171" stroke="#0f172a" stroke-width="1.5"/>
+<text x="150" y="103.5" font-size="10" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">A</text>
+<text x="150" y="128" font-size="8" fill="#f87171" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">Orco activo</text>
+<text x="150" y="140" font-size="8" fill="#38bdf8" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">PA 2/2</text>
+<text x="150" y="158" font-size="8" fill="#f59e0b" font-weight="normal" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">✗ bando_jugador = false</text>
+<line x1="196" y1="100" x2="233.0" y2="100.0" stroke="#64748b" stroke-width="1.5"/>
+<polygon points="240,100 232.0,104.0 232.0,96.0" fill="#64748b"/>
+<text x="300" y="92" font-size="8.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">ningún efecto</text>
+<text x="300" y="108" font-size="8.5" fill="#94a3b8" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">PA del orco: 2/2</text>
+<text x="300" y="124" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">la H se ignora</text>
+<rect x="188.005" y="172" width="123.99" height="16" rx="8" fill="#4ade80"/>
+<text x="250" y="184" font-size="9" fill="#0b1220" font-weight="bold" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif">0 VFX · PA intactos ✓</text>
+<text x="16" y="212" font-size="8" fill="#64748b" font-weight="normal" text-anchor="start" font-family="system-ui, -apple-system, sans-serif">skill_system.rs · figura de la batería doc/tests/bateria-tests-skill-system.md</text>
+</svg>

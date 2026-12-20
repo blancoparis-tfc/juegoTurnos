@@ -104,7 +104,7 @@ Cada uno de los 48 pasos alimenta una o varias secciones del GDD (verificación 
 | 028 | Reinicio de mapa, curación +30 | 08 | ✅ (reset + reserva descansada + redepliegue en memoria, plan 092; la oleada escalada en el reset vía `generar_oleada_mapa_nuevo`, plan 094) |
 | 029 | Tienda de campaña (1/2/3) | 05 | ✅ (`src/shop_system.rs`: menú [1]/[2]/[3] bajo `run_if(Victoria)`, reclutas con flag `recluta` fusionados en guardado/reset y consumidos al desplegar, plan 093) |
 | 030 | Oleadas enemigas escaladas | 05 | ✅ (`game_systems.rs`: `generar_oleada_enemiga` + `generar_oleada_mapa_nuevo`, números del GDD 05 y oleada también en `OnExit(Victoria)`, plan 094) |
-| 031 | Habilidades con H | 03 | 📝 |
+| 031 | Habilidades con H | 03 | ✅ (`src/skill_system.rs`: Flecha Perforante y Vendaje de Campo con tecla H, plan 098; 14 tests en [`bateria-tests-skill-system.md`](../tests/bateria-tests-skill-system.md)) |
 | 032 | HUD inferior dinámico | 09 | 📝 |
 | 033 | Efectos de sonido por evento | 10 | 📝 |
 | 034 | Música en bucle + mute M | 10 | 📝 |

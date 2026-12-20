@@ -2,8 +2,8 @@
 
 > Concepto. Explica qué es la habilidad especial del doc 031 —tecla **`H`**, solo humano, **≥2 PA**—
 > sus dos ramas por rasgo (Vendaje de Campo y Flecha Perforante), por qué escribe el mundo en
-> directo en vez de ordenar un ataque, y cuál es el estado honesto de la implementación (GDD 📝,
-> WIP sin commitear con sus desviaciones). Las cifras canónicas viven en el
+> directo en vez de ordenar un ataque, y cuál es el estado honesto de la implementación (GDD ✅ desde
+> el plan 098, con las desviaciones del 031 corregidas). Las cifras canónicas viven en el
 > [GDD 03](../../gdd/03-combate.md) (§Habilidades especiales) y el procedimiento en el
 > [paso 031](../../Parte2-motor-ia/031-HABILIDADES-ESPECIALES-ACTIVAS-EN.md).
 
@@ -26,7 +26,8 @@ La diferencia de arquitectura con un golpe normal es deliberada: el ratón y la 
 con `EventoAtaque` y `procesar_combate` los resuelve (ver [cadena-de-mensajes.md](cadena-de-mensajes.md));
 la habilidad **no** es una orden sino una activación: escribe PA y vida en directo y notifica con
 `EventoTextoFlotante` (el canal de los números flotantes, 025). Consecuencia: sin fórmula de daño,
-sin multiplicadores apilables, sin contraataque — y también sin el pipeline de muerte (ver §5).
+sin multiplicadores apilables, sin contraataque — y también sin el pipeline de muerte automático:
+la habilidad lo dispara a mano con `EventoUnidadEliminada` (ver §5).
 
 ## 2. Las cuatro puertas
 
@@ -80,32 +81,32 @@ Ejemplo: Héroe a `55/100` y Soldado adyacente a `40/60` → tras `H`: `80/100` 
 textos verdes a la vez y las dos barras volviendo a verde (las barras son reactivas a
 `Changed<Estadisticas>`, 026).
 
-## 5. Estado honesto (2026-12-21)
+## 5. Estado honesto (2026-12-21, plan 098)
 
-- **Diseño**: GDD 03 la marca 📝; el paso 031 trae la especificación completa (código de referencia,
-  registro en `Update` con `run_if(in_state(EnCombate))` y ejemplos); [TODO.md](../../../TODO.md) la
-  tiene como prioridad alta (docs 031/032 sin tocar).
-- **WIP sin commitear** (`src/skill_system.rs`, del humano): transcripción parcial de 031 con
-  cuatro desviaciones verificadas, que este plan documenta sin tocar:
-  1. **bug de PA en la rama A**: resta sobre la copia local (`pa_actuales -= …`) en vez de
-     `pa.actuales -=` → el coste **nunca se cobra**;
-  2. **rama B vacía**: el `else {}` no implementa el Vendaje de Campo;
-  3. **sistema no registrado**: `main.rs` solo añade `mod skill_system;`; el 031 pide
-     `procesar_habilidad_especial` en `Update` con `run_if(EnCombate)`;
-  4. **muerte saltada**: el daño escribe `vida_actual` en directo y no pasa por
-     `procesar_combate`, el único emisor de `EventoUnidadEliminada`
-     ([combat_system.rs:229-241](../../../src/combat_system.rs)); con la escritura directa un
-     enemigo a 0 PV **no muere** —sin XP, sin purga de cola, sin fin de batalla—. Ojo: la nota del
-     propio 031 («`gestionar_bajas` revisa en cada fotograma si alguna unidad tiene vida ≤ 0») está
-     **desfasada** respecto al código actual: la muerte es por mensaje desde `procesar_combate` y
-     `gestionar_bajas` la consume (`main.rs:120`).
-- **Lo que la WIP sí mejora**: usa `tracing::info!` en vez de los `println!` del 031, que es la
-  convención del repo.
-- **Checklist para cerrarla** (plan propio cuando el humano lo pida): cobrar `pa.actuales`;
-  implementar la rama B; registrar en `Update` con `run_if(EnCombate)`; enrutar el daño por el
-  pipeline de muerte (o emitir `EventoUnidadEliminada` a mano); tests + batería de
-  [skill_system](../../tests/) y fila en el [mapa de arquitectura](../../arquitectura/readme.md) en
-  el mismo commit.
+- **Implementado y cableado**: `procesar_habilidad_especial` (`src/skill_system.rs:34`) vive en el
+  Update núcleo con `.after(procesar_combate)` y `.before` del pipeline de muerte
+  (`gestionar_bajas`, `limpiar_cola_iniciativa`, `procesar_subida_nivel`) bajo
+  `run_if(EnCombate)`; GDD 03 en ✅, fila en el [mapa de arquitectura](../../arquitectura/readme.md)
+  y 14 tests en la [batería de `skill_system`](../../tests/bateria-tests-skill-system.md).
+- **Agendado a propósito**: `.after(procesar_combate)` evita el doble golpe (un enemigo ya muerto
+  por un golpe normal no vuelve a recibir flecha — la búsqueda solo mira `vida_actual > 0`); los
+  tres `.before` del pipeline de muerte hacen que la muerte que la Flecha provoque se resuelva en el
+  **mismo fotograma** (despawn, purga de cola y fin de batalla), sin doble despawn.
+- **Las cuatro desviaciones de la WIP, corregidas** (ver §5 anterior en el historial de git):
+  1. **bug de PA en la rama A**: el coste se cobra ahora con `pa.actuales -= COSTE_PA_HABILIDAD`
+     sobre la copia mutuable de la query (`q_unidades.get_mut`), en ambas ramas;
+  2. **rama B vacía**: el Vendaje de Campo está implementado (+25 con tope a la activa y a los
+     aliados a ≤1, VFX verde solo por quien recupera);
+  3. **sistema no registrado**: `main.rs` lo añade al Update núcleo con `run_if(EnCombate)`;
+  4. **muerte saltada**: la Flecha emite `EventoUnidadEliminada` a mano cuando el objetivo cae a
+     0 PV — la escritura directa no pasa por `procesar_combate`, el único emisor normal — y suma
+     **+50 XP** de golpe de gracia a la activa.
+- **Desviación consciente respecto al 031**: la nota del propio 031 («`gestionar_bajas` revisa en
+  cada fotograma si alguna unidad tiene vida ≤ 0») está desfasada respecto al código — la muerte es
+  por mensaje desde `procesar_combate` y `gestionar_bajas` la consume; por eso la Flecha emite el
+  mensaje a mano en vez de esperar un barrido que no existe.
+- **Lo que la WIP aportó y se quedó**: `tracing::info!` en vez de los `println!` del 031 (la
+  convención del repo) y el módulo `skill_system` (sin la `s` de `skills_system` del 031).
 
 ## Relacionado
 

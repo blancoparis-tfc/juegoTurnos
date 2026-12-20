@@ -70,10 +70,10 @@
 <text x="30.0" y="560.0" font-size="11" fill="#94a3b8" text-anchor="start">la purga de cola ya existe (011, plan 049); el mantenimiento de la ficha baja queda pendiente (015)</text>
 <rect x="620.0" y="540.0" width="540.0" height="80.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
 <text x="620.0" y="564.0" font-size="14" fill="#38bdf8" text-anchor="start">orden de sistemas que importa</text>
-<text x="628.0" y="588.0" font-size="12" fill="#60a5fa" text-anchor="start">procesar_combate → limpiar_cola_iniciativa → gestionar_bajas</text>
-<text x="628.0" y="608.0" font-size="12" fill="#94a3b8" text-anchor="start">(mismo frame; la subida va .after(procesar_combate), plan 067)</text>
+<text x="628.0" y="588.0" font-size="12" fill="#60a5fa" text-anchor="start">procesar_combate → habilidad_especial (098) → limpiar_cola → gestionar_bajas</text>
+<text x="628.0" y="608.0" font-size="12" fill="#94a3b8" text-anchor="start">(mismo frame; subida .after(combate) 067 y habilidad .before del pipeline 098)</text>
 <rect x="20.0" y="640.0" width="1140.0" height="70.0" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-<text x="28.0" y="666.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">mensajes con MessageReader/MessageWriter: EventoAtaque lo emite movimiento_tactico (044); EventoSubidaNivel lo emite procesar_subida_nivel (067); tests con gatillos</text>
+<text x="28.0" y="666.0" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">mensajes: EventoAtaque lo emite movimiento (044); EventoUnidadEliminada, combate y habilidad (098); EventoSubidaNivel, subida (067); tests con gatillos</text>
 <text x="28.0" y="688.0" font-family="Consolas,monospace" font-size="12" fill="#94a3b8">la formula (base 1.25 ventaja de rasgo 1.5 flanqueo) es del combat_system actual, no del GDD: divergencia anotada en su bateria</text>
-<text x="16.0" y="730.0" font-size="12" fill="#94a3b8" text-anchor="start">figura derivada de src/combat_system.rs:110 y :323 (procesar_combate y procesar_subida_nivel, planes 067/068) y src/game_systems.rs:354, verificada con grep el 2026-12-12.</text>
+<text x="16.0" y="730.0" font-size="12" fill="#94a3b8" text-anchor="start">figura derivada de src/combat_system.rs:111 y :324, src/game_systems.rs:358 y src/skill_system.rs:34 (planes 067/068/098); verificada con grep el 2026-12-21.</text>
 </svg>
