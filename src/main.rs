@@ -42,6 +42,7 @@ use crate::render_system::HexagonHoverActual;
 use crate::render_system::RADIO_HEXAGONO;
 use crate::render_system::actualizar_indicadores_rango;
 use crate::render_system::actualizar_previsualizacion_ruta;
+use crate::render_system::agregar_barras_vida_unidades;
 use crate::render_system::detectar_clic_tablero;
 use crate::render_system::dibujar_tablero_inicial;
 use crate::render_system::sincronizar_visuales_unidades;
@@ -119,6 +120,9 @@ fn main() {
                 actualizar_indicadores_rango,
                 actualizar_previsualizacion_ruta,
                 actualizar_entorno_ronda,
+                // Barras de vida (doc 026 §1): las engancha a las fichas recién spawnadas.
+                // Falta su hermano `actualizar_barras_vida` (§2, Changed<Estadisticas>).
+                agregar_barras_vida_unidades,
             ),
         )
         // Persistencia, HUD, IA y cámara: sin dependencias entre ellos ni con el

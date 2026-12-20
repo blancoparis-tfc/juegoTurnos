@@ -71,20 +71,23 @@
 <path d="M20,0 L104,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(445.0,330.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
 <text x="510.0" y="347.0" font-size="13" fill="#38bdf8" text-anchor="middle">CasillaVisual</text>
 <text x="585.0" y="347.0" font-size="11" fill="#94a3b8" text-anchor="start">marcador de casilla</text>
-<path d="M20,0 L104,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(445.0,372.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-<text x="510.0" y="389.0" font-size="13" fill="#38bdf8" text-anchor="middle">IndicadorRango</text>
-<text x="585.0" y="389.0" font-size="11" fill="#94a3b8" text-anchor="start">mover: cian, atacar: rojo</text>
-<path d="M20,0 L104,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(445.0,414.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-<text x="510.0" y="431.0" font-size="13" fill="#38bdf8" text-anchor="middle">IndicadorRuta</text>
-<text x="585.0" y="431.0" font-size="11" fill="#94a3b8" text-anchor="start">puntos de ruta A*</text>
-<path d="M20,0 L124,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(445.0,456.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-<text x="520.0" y="473.0" font-size="13" fill="#38bdf8" text-anchor="middle">CasillaBajoCursor</text>
-<text x="445.0" y="494.0" font-size="11" fill="#f87171" text-anchor="start">muerto: nadie lo escribe (deuda 8)</text>
-<text x="440.0" y="510.0" font-size="12" fill="#60a5fa" text-anchor="start">dibujar_tablero_inicial (Startup)</text>
-<text x="440.0" y="528.0" font-size="12" fill="#60a5fa" text-anchor="start">sincronizar_visuales_unidades (Update)</text>
-<text x="440.0" y="546.0" font-size="12" fill="#60a5fa" text-anchor="start">detectar_clic_tablero (Update)</text>
-<text x="440.0" y="564.0" font-size="12" fill="#60a5fa" text-anchor="start">actualizar_indicadores_rango (Update)</text>
-<text x="440.0" y="582.0" font-size="12" fill="#60a5fa" text-anchor="start">actualizar_previsualizacion_ruta (Update)</text>
+<path d="M20,0 L104,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(445.0,368.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="510.0" y="385.0" font-size="13" fill="#38bdf8" text-anchor="middle">IndicadorRango</text>
+<text x="585.0" y="385.0" font-size="11" fill="#94a3b8" text-anchor="start">mover: cian, atacar: rojo</text>
+<path d="M20,0 L104,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(445.0,406.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="510.0" y="423.0" font-size="13" fill="#38bdf8" text-anchor="middle">IndicadorRuta</text>
+<text x="585.0" y="423.0" font-size="11" fill="#94a3b8" text-anchor="start">puntos de ruta A*</text>
+<path d="M20,0 L124,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(445.0,444.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="520.0" y="461.0" font-size="13" fill="#38bdf8" text-anchor="middle">CasillaBajoCursor</text>
+<path d="M20,0 L130,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(585.0,444.0)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="650.0" y="461.0" font-size="13" fill="#38bdf8" text-anchor="middle">BarraVidaRelleno</text>
+<text x="445.0" y="480.0" font-size="11" fill="#f87171" text-anchor="start">muerto: nadie lo escribe (deuda 8)</text>
+<text x="440.0" y="496.0" font-size="12" fill="#60a5fa" text-anchor="start">dibujar_tablero_inicial (Startup)</text>
+<text x="440.0" y="512.0" font-size="12" fill="#60a5fa" text-anchor="start">sincronizar_visuales_unidades (Update)</text>
+<text x="440.0" y="528.0" font-size="12" fill="#60a5fa" text-anchor="start">detectar_clic_tablero (Update)</text>
+<text x="440.0" y="544.0" font-size="12" fill="#60a5fa" text-anchor="start">actualizar_indicadores_rango (Update)</text>
+<text x="440.0" y="560.0" font-size="12" fill="#60a5fa" text-anchor="start">actualizar_previsualizacion_ruta (Update)</text>
+<text x="440.0" y="576.0" font-size="12" fill="#60a5fa" text-anchor="start">agregar_barras_vida_unidades (Update, 087)</text>
 <rect x="432.0" y="600" width="320.0" height="160.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
 <text x="432.0" y="624" font-size="14" fill="#38bdf8" text-anchor="start">combat_system - el combate</text>
 <path d="M20,0 L104,0 a13,13 0 0 1 0,26 L20,26 a13,13 0 0 1 0,-26 Z" transform="translate(445,642)" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
@@ -115,7 +118,7 @@
 <text x="784.0" y="486.0" font-size="12" fill="#94a3b8" text-anchor="start">Message / MessageReader / MessageWriter</text>
 <text x="784.0" y="504.0" font-size="12" fill="#94a3b8" text-anchor="start">Vec2 (coordenadas de pantalla)</text>
 <text x="784.0" y="522.0" font-size="12" fill="#94a3b8" text-anchor="start">Node / Text / BackgroundColor (el HUD del 069)</text>
-<text x="784.0" y="608" font-size="12" fill="#94a3b8" text-anchor="start">main.rs registra los 23 sistemas, 7 recursos y 8 mensajes:</text>
+<text x="784.0" y="608" font-size="12" fill="#94a3b8" text-anchor="start">main.rs registra los 28 sistemas, 7 recursos y 9 mensajes:</text>
 <text x="784.0" y="628" font-size="12" fill="#4ade80" text-anchor="start">Startup encadenado: escena → tablero → reserva → tiempo → HUD</text>
 <text x="784.0" y="648" font-size="12" fill="#f87171" text-anchor="start">deuda: CasillaBajoCursor ya no lo usa nadie</text>
 <text x="784.0" y="666" font-size="12" fill="#4ade80" text-anchor="start">fin de ronda: FinRondaGlobal → economia (040) y entorno (062)</text>
@@ -154,7 +157,8 @@
 <text x="784.0" y="850" font-size="12" fill="#f87171" text-anchor="start">14: sin auto-guardado de victoria ni F9 de derrota (GDD 08)</text>
 <text x="784.0" y="870" font-size="12" fill="#f87171" text-anchor="start">15: EventoSubidaNivel sin lector - el dorado ya va por vfx</text>
 <text x="784.0" y="890" font-size="12" fill="#f87171" text-anchor="start">2: la mayoria de los sistemas de Update van sin orden fijado</text>
-<text x="784.0" y="918" font-size="11" fill="#94a3b8" text-anchor="start">el clima de EntornoBatalla tampoco lo activa nadie aun (GDD 06)</text>
+<text x="784.0" y="908" font-size="12" fill="#f87171" text-anchor="start">17: la barra de vida no se encoge con el dano (026 seccion 2)</text>
+<text x="784.0" y="930" font-size="11" fill="#94a3b8" text-anchor="start">el clima de EntornoBatalla tampoco lo activa nadie aun (GDD 06)</text>
 <rect x="16.0" y="960" width="1172.0" height="110.0" rx="10" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
 <text x="16.0" y="984" font-size="14" fill="#38bdf8" text-anchor="start">ui_system - el HUD tactico del 019 (plan 069)</text>
 <rect x="30.0" y="996" width="16.0" height="16.0" rx="3" fill="#334155" stroke="#334155" stroke-width="1.0"/>
@@ -170,7 +174,7 @@
 <text x="28.0" y="1110" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">orden que importa: calcular_linea_de_tiempo ANTES que sistema_movimiento_tactico; el picking, tras TransformSystems::Propagate</text>
 <text x="28.0" y="1130" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">cadena de turnos: Espacio → detectar_input_fin_turno → EventoFinTurno → gestionar_avance_turno → fin de cola → sistema_economia_ronda y actualizar_entorno_ronda</text>
 <text x="28.0" y="1150" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">persistencia (015/065/066): F5/F9 → detectar_input_guardado → EventoGuardar/CargarCampana → sistema_guardar/cargar_campana ↔ campana_guardad.ron</text>
-<text x="28.0" y="1170" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">main.rs ya init_resource 7 recursos, add_message los 8 mensajes y los 23 sistemas (5 en Startup encadenado + 18 en Update, uno con .after)</text>
+<text x="28.0" y="1170" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">main.rs ya init_resource 7 recursos, add_message los 9 mensajes y los 28 sistemas (5 en Startup encadenado + 23 en Update, cinco con .after)</text>
 <text x="28.0" y="1190" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">subida de nivel (067): procesar_combate → procesar_subida_nivel (.after, mismo frame) → EventoSubidaNivel (sin lector, deuda 15)</text>
 <text x="28.0" y="1210" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">camara + enemigo los spawna configurar_escena; la escuadra de reserva nace en desplegar_desde_reserva (066); CasillaBajoCursor fuera (deuda 8)</text>
 <text x="28.0" y="1230" font-family="Consolas,monospace" font-size="13" fill="#e2e8f0">desbloqueo de rasgos (018, plan 068): hito 2 segunda especializacion, hito 4 maestro de heroe; arista AC-Cab en el triangulo (GDD 03)</text>

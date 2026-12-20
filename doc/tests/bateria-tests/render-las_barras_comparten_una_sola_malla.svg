@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="320" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Una malla Rectangle para todas las barras</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">el Handle&lt;Mesh&gt; y el material del fondo se registran una vez por pasada, no por barra</text>
+
+  <rect x="20" y="64" width="260" height="150" fill="#1e293b" stroke="#334155"/>
+  <text x="32" y="80" fill="#94a3b8" font-size="9">dos unidades spawnadas en el mismo fotograma</text>
+  <polygon transform="translate(80,110)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#60a5fa" stroke="#bfdbfe" stroke-width="1.2"/>
+  <polygon transform="translate(210,110)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#60a5fa" stroke="#bfdbfe" stroke-width="1.2"/>
+  <rect x="25" y="140" width="110" height="10" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="25" y="140" width="110" height="10" fill="#33e64d"/>
+  <rect x="155" y="140" width="110" height="10" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="155" y="140" width="44" height="10" fill="#f2cc26"/>
+  <text x="80" y="164" text-anchor="middle" fill="#94a3b8" font-size="8">10/10 verde</text>
+  <text x="210" y="164" text-anchor="middle" fill="#94a3b8" font-size="8">4/10 amarillo</text>
+  <g font-family="ui-monospace, monospace" font-size="8" fill="#f8fafc">
+    <text x="32" y="186">4 Mesh2d → 1 Handle&lt;Mesh&gt;        ok</text>
+    <text x="32" y="202">2 fondos → 1 Handle de material  ok</text>
+  </g>
+
+  <line x1="245" y1="135" x2="330" y2="105" stroke="#475569" stroke-width="1.1"/>
+  <line x1="245" y1="145" x2="330" y2="185" stroke="#475569" stroke-width="1.1"/>
+  <line x1="205" y1="150" x2="330" y2="250" stroke="#475569" stroke-width="1.1"/>
+
+  <rect x="330" y="80" width="176" height="60" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/>
+  <text x="418" y="100" text-anchor="middle" fill="#38bdf8" font-size="9.5" font-weight="bold">1 × Handle&lt;Mesh&gt;</text>
+  <text x="418" y="114" text-anchor="middle" fill="#94a3b8" font-size="8.5">Rectangle(55, 6)</text>
+  <text x="418" y="130" text-anchor="middle" fill="#64748b" font-size="8">creado una vez por pasada</text>
+
+  <rect x="330" y="156" width="176" height="50" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="418" y="176" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="bold">1 × Handle de fondo</text>
+  <text x="418" y="192" text-anchor="middle" fill="#64748b" font-size="8">srgba(0.1, 0.1, 0.1, 0.85)</text>
+
+  <rect x="330" y="222" width="176" height="50" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="418" y="242" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="bold">2 materiales de relleno</text>
+  <text x="418" y="258" text-anchor="middle" fill="#64748b" font-size="8">uno por color (verde / amarillo)</text>
+
+  <text x="14" y="296" fill="#64748b" font-size="8">test: las_barras_comparten_una_sola_malla · bloque 6 (doc 026 §1, plan 087)</text>
+  <text x="14" y="308" fill="#64748b" font-size="8">una malla por barra multiplicaria la subida a GPU; el mismo contrato que las 61 casillas del bloque 1</text>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 360" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="360" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Semafaro de salud: rojo hasta un cuarto</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">p ≤ 0.25 es srgb(0.95, 0.2, 0.2); los negativos (antes del clamp) tambien caen aqui</text>
+
+  <text x="95" y="90" text-anchor="middle" fill="#f87171" font-size="9" font-weight="bold">rojo</text>
+  <text x="205" y="90" text-anchor="middle" fill="#f59e0b" font-size="9">amarillo</text>
+  <text x="370" y="90" text-anchor="middle" fill="#4ade80" font-size="9">verde</text>
+  <rect x="40" y="96" width="110" height="16" fill="#f87171" fill-opacity="0.55"/>
+  <rect x="150" y="96" width="110" height="16" fill="#f2cc26" fill-opacity="0.25"/>
+  <rect x="260" y="96" width="220" height="16" fill="#33e64d" fill-opacity="0.25"/>
+  <line x1="40" y1="112" x2="480" y2="112" stroke="#475569" stroke-width="1"/>
+  <line x1="150" y1="88" x2="150" y2="118" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="260" y1="88" x2="260" y2="118" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="40" y="128" text-anchor="middle" fill="#94a3b8" font-size="9">0</text>
+  <text x="150" y="128" text-anchor="middle" fill="#94a3b8" font-size="9">0.25</text>
+  <text x="260" y="128" text-anchor="middle" fill="#94a3b8" font-size="9">0.5</text>
+  <text x="480" y="128" text-anchor="middle" fill="#94a3b8" font-size="9">1</text>
+
+  <text x="40" y="160" fill="#f8fafc" font-size="10">p = 0.25</text>
+  <rect x="120" y="150" width="220" height="12" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="120" y="150" width="55" height="12" fill="#f23333"/>
+  <text x="356" y="160" fill="#f87171" font-size="9">= srgb(0.95, 0.2, 0.2)</text>
+
+  <text x="40" y="186" fill="#f8fafc" font-size="10">p = 0.10</text>
+  <rect x="120" y="176" width="220" height="12" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="120" y="176" width="22" height="12" fill="#f23333"/>
+  <text x="356" y="186" fill="#f87171" font-size="9">= srgb(0.95, 0.2, 0.2)</text>
+
+  <text x="40" y="212" fill="#f8fafc" font-size="10">p = 0.00</text>
+  <rect x="120" y="202" width="220" height="12" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <text x="356" y="212" fill="#f87171" font-size="9">= srgb(0.95, 0.2, 0.2)</text>
+
+  <text x="40" y="238" fill="#f8fafc" font-size="10">p = -0.5</text>
+  <rect x="120" y="228" width="220" height="12" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <text x="356" y="238" fill="#f87171" font-size="9">= srgb(0.95, 0.2, 0.2)</text>
+
+  <rect x="20" y="256" width="486" height="64" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="274">obtener_color_salud(0.25) == srgb(0.95, 0.2, 0.2)    ok</text>
+    <text x="32" y="288">obtener_color_salud(0.10) == srgb(0.95, 0.2, 0.2)    ok</text>
+    <text x="32" y="302">obtener_color_salud(0.00) == srgb(0.95, 0.2, 0.2)    ok</text>
+    <text x="32" y="316">obtener_color_salud(-0.5) == srgb(0.95, 0.2, 0.2)    ok</text>
+  </g>
+
+  <text x="14" y="338" fill="#64748b" font-size="8">test: el_color_de_salud_rojo_hasta_un_cuarto · bloque 6 (doc 026 §1, plan 087)</text>
+  <text x="14" y="350" fill="#64748b" font-size="8">el 0.25 exacto ya es rojo (la condicion del amarillo es &gt; 0.25); el -0.5 sale del clamp del sistema</text>
+</svg>

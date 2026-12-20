@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 360" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="360" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Una ficha 10/10 nace con su barra: fondo + relleno</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">agregar_barras_vida_unidades engancha 2 hijas a cada Added&lt;Unidad&gt; (doc 026 §1)</text>
+
+  <rect x="20" y="64" width="230" height="170" fill="#1e293b" stroke="#334155"/>
+  <text x="32" y="80" fill="#94a3b8" font-size="9">la ficha y sus dos hijas</text>
+  <polygon transform="translate(135,130)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#60a5fa" stroke="#bfdbfe" stroke-width="1.2"/>
+  <text x="135" y="134" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="bold">10/10</text>
+  <rect x="80" y="170" width="110" height="10" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="80" y="170" width="110" height="10" fill="#33e64d"/>
+  <text x="196" y="178" fill="#94a3b8" font-size="8">fondo Z=1</text>
+  <rect x="80" y="198" width="14" height="8" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <text x="100" y="205" fill="#94a3b8" font-size="8">fondo oscuro</text>
+  <rect x="80" y="212" width="14" height="8" fill="#33e64d"/>
+  <text x="100" y="219" fill="#94a3b8" font-size="8">relleno verde</text>
+
+  <rect x="270" y="64" width="236" height="170" fill="#1e293b" stroke="#334155"/>
+  <text x="282" y="80" fill="#94a3b8" font-size="9">lo que leen los tests (por ChildOf)</text>
+  <g font-family="ui-monospace, monospace" font-size="8.5" fill="#f8fafc">
+    <text x="282" y="100">hija 1: fondo (Mesh2d + material)</text>
+    <text x="282" y="116">   Transform (0, -29, 1)</text>
+    <text x="282" y="132">hija 2: relleno + BarraVidaRelleno</text>
+    <text x="282" y="148">   Transform (0, -29, 2)</text>
+    <text x="282" y="164">   scale.x = 1.0 (vida llena)</text>
+    <text x="282" y="180">   verde srgb(0.2, 0.9, 0.3)</text>
+  </g>
+  <text x="282" y="204" fill="#64748b" font-size="8">y = -29 = -0.58 · RADIO bajo el centro</text>
+  <text x="282" y="218" fill="#64748b" font-size="8">malla Rectangle(55, 6), 55 = 1.1 · RADIO</text>
+
+  <rect x="20" y="252" width="486" height="72" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="272">hijas_de(unidad) == 2                                  ok</text>
+    <text x="32" y="288">fondo: (0, -29, 1) + srgba(0.1, 0.1, 0.1, 0.85)      ok</text>
+    <text x="32" y="304">relleno: (0, -29, 2), scale.x = 1.0, verde           ok</text>
+    <text x="32" y="320">las dos hijas son Mesh2d bajo la ficha (Z 1 y 2)     ok</text>
+  </g>
+
+  <text x="14" y="342" fill="#64748b" font-size="8">test: unidad_nueva_recibe_fondo_y_relleno · bloque 6 (doc 026 §1, plan 087)</text>
+  <text x="14" y="354" fill="#64748b" font-size="8">sin las dos hijas no hay barra; con una sola, media barra — el conteo exacto lo fija el test</text>
+</svg>

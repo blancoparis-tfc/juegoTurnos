@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="400" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Las guardas del porcentaje: ni 0/0 ni fuera de rango rompen</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">.max(1) en vida_maxima y clamp(0.0, 1.0) en el porcentaje (doc 026 §1)</text>
+
+  <text x="30" y="82" fill="#f8fafc" font-size="10">(0, 0)</text>
+  <rect x="100" y="70" width="220" height="14" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <text x="336" y="82" fill="#f87171" font-size="9">rojo · scale.x = 0</text>
+  <text x="100" y="102" fill="#94a3b8" font-size="8">0/0 → la .max(1) lo convierte en 0/1 (sin division por cero)</text>
+
+  <text x="30" y="138" fill="#f8fafc" font-size="10">(-5, 10)</text>
+  <rect x="100" y="126" width="220" height="14" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <text x="336" y="138" fill="#f87171" font-size="9">rojo · scale.x = 0</text>
+  <text x="100" y="158" fill="#94a3b8" font-size="8">clamp inferior: -5 → 0 % → offset -27.50 (barra vacia anclada a la izquierda)</text>
+
+  <text x="30" y="194" fill="#f8fafc" font-size="10">(15, 10)</text>
+  <rect x="100" y="182" width="220" height="14" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="100" y="182" width="220" height="14" fill="#33e64d"/>
+  <text x="336" y="194" fill="#4ade80" font-size="9">verde · scale.x = 1.0</text>
+  <text x="100" y="214" fill="#94a3b8" font-size="8">clamp superior: 15/10 → 100 % → offset 0 (la curación salvadora llena la barra)</text>
+
+  <rect x="20" y="230" width="486" height="56" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="250">porcentaje = (vida_actual / vida_maxima.max(1)).clamp(0.0, 1.0)</text>
+    <text x="32" y="266">(0,0) → 0.0        (-5,10) → 0.0        (15,10) → 1.0</text>
+  </g>
+
+  <rect x="20" y="300" width="486" height="64" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="320">0/0: rojo, sin panico por division por cero     ok</text>
+    <text x="32" y="336">-5/10: rojo, scale.x = 0, offset -27.50        ok</text>
+    <text x="32" y="352">15/10: verde, scale.x = 1.0, offset 0          ok</text>
+  </g>
+
+  <text x="14" y="382" fill="#64748b" font-size="8">test: los_extremos_de_vida_se_recortan_sin_romper · bloque 6 (doc 026 §1, plan 087)</text>
+  <text x="14" y="394" fill="#64748b" font-size="8">las tres fichas sobreviven al mismo update(): las guardas se prueban juntas, sin panic</text>
+</svg>

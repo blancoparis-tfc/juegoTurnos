@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" width="100%" font-family="system-ui, sans-serif">
+  <rect x="0" y="0" width="520" height="330" rx="12" fill="#0f172a"/>
+  <text x="14" y="24" fill="#f8fafc" font-size="12" font-weight="bold">Added&lt;Unidad&gt;: la barra nace una vez, no por frame</text>
+  <text x="14" y="42" fill="#94a3b8" font-size="10">el segundo update() con la ficha establecida no engancha barras repetidas</text>
+
+  <rect x="20" y="64" width="230" height="150" fill="#1e293b" stroke="#334155"/>
+  <text x="32" y="80" fill="#4ade80" font-size="9" font-weight="bold">fotograma 1</text>
+  <polygon transform="translate(90,120)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#60a5fa" stroke="#bfdbfe" stroke-width="1.2"/>
+  <text x="90" y="124" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="bold">8/10</text>
+  <rect x="35" y="150" width="110" height="10" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="35" y="150" width="88" height="10" fill="#33e64d"/>
+  <text x="160" y="110" fill="#4ade80" font-size="9">Added&lt;Unidad&gt;</text>
+  <text x="160" y="126" fill="#94a3b8" font-size="8.5">la query casa:</text>
+  <text x="160" y="140" fill="#94a3b8" font-size="8.5">nacen 2 hijas</text>
+
+  <rect x="270" y="64" width="230" height="150" fill="#1e293b" stroke="#334155"/>
+  <text x="282" y="80" fill="#94a3b8" font-size="9" font-weight="bold">fotograma 2</text>
+  <polygon transform="translate(340,120)" points="0,-15 13,-7.5 13,7.5 0,15 -13,7.5 -13,-7.5" fill="#60a5fa" stroke="#bfdbfe" stroke-width="1.2"/>
+  <text x="340" y="124" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="bold">8/10</text>
+  <rect x="285" y="150" width="110" height="10" fill="#1a1a1a" fill-opacity="0.85" stroke="#334155" stroke-width="0.8"/>
+  <rect x="285" y="150" width="88" height="10" fill="#33e64d"/>
+  <text x="410" y="110" fill="#94a3b8" font-size="8.5">query vacia:</text>
+  <text x="410" y="124" fill="#94a3b8" font-size="8.5">la ficha ya no es</text>
+  <text x="410" y="138" fill="#94a3b8" font-size="8.5">Added nueva</text>
+  <text x="410" y="156" fill="#4ade80" font-size="8.5" font-weight="bold">siguen 2 hijas</text>
+
+  <rect x="20" y="236" width="486" height="56" rx="10" fill="#1e293b" stroke="#334155"/>
+  <g font-family="ui-monospace, monospace" font-size="9.5" fill="#f8fafc">
+    <text x="32" y="256">update() n1 → hijas == 2                    ok</text>
+    <text x="32" y="272">update() n2 → hijas == 2 (no 4)             ok</text>
+    <text x="32" y="288">query: (Entity, &amp;Estadisticas), Added&lt;Unidad&gt;</text>
+  </g>
+
+  <text x="14" y="312" fill="#64748b" font-size="8">test: el_segundo_frame_no_duplica_las_barras · bloque 6 (doc 026 §1, plan 087)</text>
+  <text x="14" y="324" fill="#64748b" font-size="8">sin el filtro Added, cada fotograma colgara dos rectangulos mas por unidad (60 spawns por segundo)</text>
+</svg>

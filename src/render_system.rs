@@ -6,7 +6,8 @@
 use crate::combat_system::PerfilCombate;
 use crate::environment_system::EntornoBatalla;
 use crate::game_systems::{
-    ColaIniciativa, EventoOrdenMovimiento, PosicionHex, PuntosAccion, TableroTactico, Unidad,
+    ColaIniciativa, EventoOrdenMovimiento, Estadisticas, PosicionHex, PuntosAccion, TableroTactico,
+    Unidad,
 }; // la posición real vive ahí, no en este archivo
 use crate::hex_grid::{HexCoord, TipoTerreno}; // coordenadas cúbicas (q, r, s) y su conversión a píxel
 use crate::map_generator::generar_mapa_procedural;
@@ -34,6 +35,14 @@ pub struct IndicadorRango;
 // Componente marcador para los puntos visuales que dibujan la ruta A*
 #[derive(Component)]
 pub struct IndicadorRuta;
+
+/// Dimensiones de la barra de vida bajo cada ficha (doc 026): ancho 1.1·RADIO y alto 6 px.
+const ANCHO_BARRA_VIDA: f32 = RADIO_HEXAGONO * 1.1;
+const ALTO_BARRA_VIDA: f32 = 6.0;
+
+/// Componente marcado para la parte coloreada que se encoge al recibir daño
+#[derive(Component)]
+pub struct BarraVidaRelleno;
 
 /// Recurso con la casilla que el ratón tiene **debajo en el último clic**.
 /// Lo escribe `detectar_clic_tablero` y lo leerán los sistemas que ejecutan
@@ -413,6 +422,65 @@ pub fn actualizar_previsualizacion_ruta(
         }
     }
 }
+
+/// Sistema Update (doc 026 §1): detecta unidades recién creadas (`Added<Unidad>`) y les
+/// engancha su barra de vida — fondo oscuro fijo y relleno proporcional a `vida_actual /
+/// vida_maxima` — como **hijas** de la ficha, así viajan pegadas cuando la mueve
+/// `sincronizar_visuales_unidades`.
+pub fn agregar_barras_vida_unidades(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materiales: ResMut<Assets<ColorMaterial>>,
+    q_nuevas_unidades: Query<(Entity, &Estadisticas), Added<Unidad>>,
+) {
+    if q_nuevas_unidades.is_empty() {
+        return;
+    }
+
+    let malla_barra = meshes.add(Rectangle::new(ANCHO_BARRA_VIDA, ALTO_BARRA_VIDA));
+    let mat_fondo = materiales.add(Color::srgba(0.1, 0.1, 0.1, 0.85));
+
+    for (entidad_unidad, stats) in q_nuevas_unidades.iter() {
+        // `.max(1)` evita dividir por cero y el `clamp` recorta porcentajes fuera de [0, 1]
+        let porcentaje = (stats.vida_actual as f32 / stats.vida_maxima.max(1) as f32).clamp(0.0, 1.0);
+        let mat_inicial = materiales.add(obtener_color_salud(porcentaje));
+        // Vaciado de derecha a izquierda: el relleno se escala en X y se desplaza la mitad
+        // del hueco restante para que quede anclado a la izquierda (doc 026 §1).
+        let offset_x = -(ANCHO_BARRA_VIDA * (1.0 - porcentaje)) * 0.5;
+
+        // Acoplamos el fondo y el relleno como hijos de la ficha de la unidad
+        commands.entity(entidad_unidad).with_children(|parent| {
+            // 1. Fondo oscuro de la barra (debajo de la ficha)
+            parent.spawn((
+                Mesh2d(malla_barra.clone()),
+                MeshMaterial2d(mat_fondo.clone()),
+                Transform::from_xyz(0.0, -RADIO_HEXAGONO * 0.58, 1.0),
+            ));
+
+            // 2. Barra de relleno frontal proporcional a la vida actual
+            parent.spawn((
+                BarraVidaRelleno,
+                Mesh2d(malla_barra.clone()),
+                MeshMaterial2d(mat_inicial),
+                Transform::from_xyz(offset_x, -RADIO_HEXAGONO * 0.58, 2.0)
+                    .with_scale(Vec3::new(porcentaje, 1.0, 1.0)),
+            ));
+        });
+    }
+}
+
+/// Función auxiliar que devuelve Verde, Amarillo o Rojo según el porcentaje de salud
+/// (semáforo del doc 026: verde > 50 %, amarillo 25–50 %, rojo < 25 %).
+fn obtener_color_salud(porcentaje: f32) -> Color {
+    if porcentaje > 0.5 {
+        Color::srgb(0.2, 0.9, 0.3) // Verde saludable
+    } else if porcentaje > 0.25 {
+        Color::srgb(0.95, 0.8, 0.15) // Amarillo advertencia
+    } else {
+        Color::srgb(0.95, 0.2, 0.2) // Rojo crítico
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -535,10 +603,8 @@ mod tests {
         let tablero = app.world().resource::<TableroTactico>();
         let mut n = 0;
         for (_, material, t) in query.iter(app.world()) {
-            let coord = HexCoord::desde_pixel(
-                Vec2::new(t.translation.x, t.translation.y),
-                RADIO_HEXAGONO,
-            );
+            let coord =
+                HexCoord::desde_pixel(Vec2::new(t.translation.x, t.translation.y), RADIO_HEXAGONO);
             let terreno = tablero.casillas.get(&coord).unwrap_or_else(|| {
                 panic!(
                     "la loseta ({}, {}) no tiene casilla logica debajo",
@@ -2114,5 +2180,360 @@ mod tests {
                 "la ruta se pinta con {clima:?}"
             );
         }
+    }
+
+    // ---- Bloque 6: barras de vida de las unidades (doc 026 §1) -----------------
+    //
+    // `agregar_barras_vida_unidades` engancha a cada unidad recién spawnada
+    // (`Added<Unidad>`) dos **hijas**: el fondo oscuro fijo y el relleno
+    // proporcional a `vida_actual / vida_maxima` con el semáforo del doc 026
+    // (verde > 50 %, amarillo 25–50 %, rojo < 25 %). Al ser hijas de la ficha
+    // viajan pegadas cuando la mueve `sincronizar_visuales_unidades` (no hay
+    // sistema propio para eso).
+    //
+    // La mitad §2 del doc 026 (`actualizar_barras_vida`, reactiva a
+    // `Changed<Estadisticas>`) **todavía no existe**: la barra nace con el
+    // porcentaje correcto pero no se encoge al recibir daño. Estos tests fijan
+    // la mitad del nacimiento; la deuda vive en el mapa de arquitectura (17).
+
+    /// Geometría de una barra leída del `World`: su `Transform` y el color del
+    /// `ColorMaterial` registrado (comparación exacta, el mismo patrón que los
+    /// anillos y los puntos de ruta).
+    struct BarraLeida {
+        transform: Transform,
+        color: Color,
+    }
+
+    /// App con las barras montadas: el andamiaje común `app_render()` + el sistema
+    /// en `Update`. El sistema solo lee `Estadisticas`, así que no hace falta el
+    /// tablero procedural, pero se hereda igual (es barato y mantiene el patrón).
+    fn app_barras() -> App {
+        let mut app = app_render();
+        app.add_systems(Update, agregar_barras_vida_unidades);
+        app
+    }
+
+    /// Spawnea una ficha con `Unidad + Estadisticas` (los tres campos: la barra solo
+    /// lee los dos de vida) y devuelve su entidad.
+    fn ficha_con_vida(app: &mut App, vida_actual: i32, vida_maxima: i32) -> Entity {
+        app.world_mut()
+            .spawn((
+                Unidad,
+                Estadisticas {
+                    vida_actual,
+                    vida_maxima,
+                    velocidad: 5,
+                },
+                Transform::default(),
+            ))
+            .id()
+    }
+
+    /// Las dos hijas de la barra de `unidad`, como `(fondo, relleno)`. El relleno se
+    /// reconoce por su marcador `BarraVidaRelleno` y el fondo por ser el otro hijo
+    /// con `ChildOf` apuntando a la ficha. Peta si el sistema no enganchó exactamente
+    /// una de cada (el contrato del doc 026 §1 son dos rectángulos).
+    fn barras_de(app: &mut App, unidad: Entity) -> (BarraLeida, BarraLeida) {
+        let mut query = app.world_mut().query::<(
+            &ChildOf,
+            Option<&BarraVidaRelleno>,
+            &Transform,
+            &MeshMaterial2d<ColorMaterial>,
+        )>();
+        let materiales = app.world().resource::<Assets<ColorMaterial>>();
+        let mut fondo = None;
+        let mut relleno = None;
+        for (padre, marcador, transform, material) in query.iter(app.world()) {
+            if padre.0 != unidad {
+                continue;
+            }
+            let leida = BarraLeida {
+                transform: *transform,
+                color: materiales
+                    .get(material.0.id())
+                    .expect("material registrado")
+                    .color,
+            };
+            if marcador.is_some() {
+                relleno = Some(leida);
+            } else {
+                fondo = Some(leida);
+            }
+        }
+        (
+            fondo.expect("la barra tiene su hijo de fondo"),
+            relleno.expect("la barra tiene su hijo de relleno"),
+        )
+    }
+
+    /// Cuántas hijas tiene `unidad` (cuenta por `ChildOf`, sin depender del tipo
+    /// interno del componente `Children`).
+    fn hijas_de(app: &mut App, unidad: Entity) -> usize {
+        let mut query = app.world_mut().query::<&ChildOf>();
+        query
+            .iter(app.world())
+            .filter(|padre| padre.0 == unidad)
+            .count()
+    }
+
+    /// El semáforo del doc 026, mitad sana: cualquier porcentaje **estrictamente
+    /// mayor que 0.5** es verde `srgb(0.2, 0.9, 0.3)` — vida llena o curación que
+    /// recupe la barra.
+    #[test]
+    fn el_color_de_salud_verde_arriba_de_mitad() {
+        for porcentaje in [1.0, 0.75, 0.51] {
+            assert_eq!(
+                obtener_color_salud(porcentaje),
+                Color::srgb(0.2, 0.9, 0.3),
+                "{porcentaje} de vida debe ser verde"
+            );
+        }
+    }
+
+    /// Franja media: porcentaje en `(0.25, 0.5]` es amarillo — **el 0.5 exacto cae
+    /// aquí**, porque la condición del verde es `> 0.5` y no `>=`.
+    #[test]
+    fn el_color_de_salud_amarillo_entre_cuarto_y_mitad() {
+        for porcentaje in [0.5, 0.4, 0.26] {
+            assert_eq!(
+                obtener_color_salud(porcentaje),
+                Color::srgb(0.95, 0.8, 0.15),
+                "{porcentaje} de vida debe ser amarillo"
+            );
+        }
+    }
+
+    /// Franja crítica: porcentaje **menor o igual que 0.25** es rojo — el 0.25
+    /// exacto ya cae aquí (la condición del amarillo es `> 0.25`). Los negativos
+    /// (vida por debajo de cero, antes del `clamp` del sistema) también.
+    #[test]
+    fn el_color_de_salud_rojo_hasta_un_cuarto() {
+        for porcentaje in [0.25, 0.1, 0.0, -0.5] {
+            assert_eq!(
+                obtener_color_salud(porcentaje),
+                Color::srgb(0.95, 0.2, 0.2),
+                "{porcentaje} de vida debe ser rojo"
+            );
+        }
+    }
+
+    /// El camino feliz del doc 026 §1: una ficha recién spawnada con la vida llena
+    /// (10/10) nace con **exactamente dos hijas** — el fondo oscuro en
+    /// `(0, −29, 1)` (`−0.58·RADIO` bajo el centro de la ficha) y el relleno en
+    /// `(0, −29, 2)` con `scale.x = 1.0` — y los colores exactos del contrato: gris
+    /// oscuro translúcido `srgba(0.1, 0.1, 0.1, 0.85)` y verde del semáforo.
+    #[test]
+    fn unidad_nueva_recibe_fondo_y_relleno() {
+        let mut app = app_barras();
+        let unidad = ficha_con_vida(&mut app, 10, 10);
+
+        app.update();
+
+        assert_eq!(
+            hijas_de(&mut app, unidad),
+            2,
+            "la barra son dos rectángulos: fondo + relleno"
+        );
+        let (fondo, relleno) = barras_de(&mut app, unidad);
+        assert!(
+            casi_iguales(fondo.transform.translation.x, 0.0)
+                && casi_iguales(fondo.transform.translation.y, -RADIO_HEXAGONO * 0.58)
+                && casi_iguales(fondo.transform.translation.z, 1.0),
+            "el fondo se centra bajo la ficha en la capa Z=1"
+        );
+        assert_eq!(
+            fondo.color,
+            Color::srgba(0.1, 0.1, 0.1, 0.85),
+            "el fondo es el gris oscuro translúcido del contrato"
+        );
+        assert!(
+            casi_iguales(relleno.transform.translation.y, -RADIO_HEXAGONO * 0.58)
+                && casi_iguales(relleno.transform.translation.z, 2.0),
+            "el relleno va pegado al fondo, en la capa Z=2"
+        );
+        assert!(
+            casi_iguales(relleno.transform.scale.x, 1.0),
+            "con la vida llena el relleno ocupa todo el ancho"
+        );
+        assert_eq!(
+            relleno.color,
+            Color::srgb(0.2, 0.9, 0.3),
+            "10/10 de vida es verde"
+        );
+    }
+
+    /// La proporcionalidad del relleno (doc 026 §1): 5/10 → amarillo con
+    /// `scale.x = 0.5` y desplazado `−13.75` px; 2/10 → rojo con `scale.x = 0.2` y
+    /// `−22.0` px. La fórmula `−(ANCHO·(1−p))·0.5` ancla el vaciado a la izquierda:
+    /// la barra se vacía de derecha a izquierda, no hacia el centro.
+    #[test]
+    fn el_relleno_se_encoge_proporcional_a_la_vida() {
+        let mut app = app_barras();
+        let herida = ficha_con_vida(&mut app, 5, 10);
+        let critica = ficha_con_vida(&mut app, 2, 10);
+
+        app.update();
+
+        let (_, relleno_herida) = barras_de(&mut app, herida);
+        assert!(
+            casi_iguales(relleno_herida.transform.scale.x, 0.5),
+            "50 % de vida ocupa la mitad del ancho"
+        );
+        assert!(
+            casi_iguales(relleno_herida.transform.translation.x, -13.75),
+            "el relleno al 50 % se desplaza −(55·0.5)·0.5 = −13.75 px"
+        );
+        assert_eq!(
+            relleno_herida.color,
+            Color::srgb(0.95, 0.8, 0.15),
+            "50 % es amarillo (la frontera cae en el amarillo)"
+        );
+
+        let (_, relleno_critica) = barras_de(&mut app, critica);
+        assert!(
+            casi_iguales(relleno_critica.transform.scale.x, 0.2),
+            "20 % de vida ocupa la quinta parte del ancho"
+        );
+        assert!(
+            casi_iguales(relleno_critica.transform.translation.x, -22.0),
+            "el relleno al 20 % se desplaza −(55·0.8)·0.5 = −22.0 px"
+        );
+        assert_eq!(
+            relleno_critica.color,
+            Color::srgb(0.95, 0.2, 0.2),
+            "20 % es rojo"
+        );
+    }
+
+    /// El filtro `Added<Unidad>` es el contrato de no duplicar: la barra nace en el
+    /// fotograma del spawn y un segundo `update()` — con la ficha ya establecida —
+    /// no engancha barras repetidas (siguen siendo dos hijas).
+    #[test]
+    fn el_segundo_frame_no_duplica_las_barras() {
+        let mut app = app_barras();
+        let unidad = ficha_con_vida(&mut app, 8, 10);
+
+        app.update(); // fotograma 1: Added<Unidad> dispara, nacen las dos barras
+        app.update(); // fotograma 2: la ficha ya no es «recién añadida»
+
+        assert_eq!(
+            hijas_de(&mut app, unidad),
+            2,
+            "el segundo frame no duplica la barra"
+        );
+    }
+
+    /// La query del sistema exige `&Estadisticas` (lee la vida para el porcentaje):
+    /// una entidad con `Unidad` pero sin estadísticas no engancha barra alguna —
+    /// mejor sin barra que panic leyendo una vida inexistente.
+    #[test]
+    fn unidad_sin_estadisticas_se_ignora() {
+        let mut app = app_barras();
+        let ficha_incompleta = app
+            .world_mut()
+            .spawn((Unidad, Transform::default()))
+            .id();
+
+        app.update();
+
+        assert_eq!(
+            hijas_de(&mut app, ficha_incompleta),
+            0,
+            "sin Estadisticas no hay porcentaje que dibujar"
+        );
+    }
+
+    /// Contrato de recursos (el mismo de `las_sesenta_y_una_casillas_comparten_malla`):
+    /// dos unidades spawnadas en el mismo fotograma comparten **un único**
+    /// `Handle<Mesh>` — el `Rectangle(55, 6)` se registra una sola vez por pasada
+    /// del sistema, no una por barra — y el fondo de ambas es el mismo material
+    /// oscuro. Los materiales del relleno, en cambio, se registran uno por unidad
+    /// (cada porcentaje puede tener su color).
+    #[test]
+    fn las_barras_comparten_una_sola_malla() {
+        let mut app = app_barras();
+        let una = ficha_con_vida(&mut app, 10, 10);
+        let otra = ficha_con_vida(&mut app, 4, 10);
+
+        app.update();
+
+        let mut query = app.world_mut().query::<(
+            Entity,
+            &ChildOf,
+            &Mesh2d,
+            &MeshMaterial2d<ColorMaterial>,
+        )>();
+        let materiales = app.world().resource::<Assets<ColorMaterial>>();
+        let mut mallas = vec![];
+        let mut fondos = vec![];
+        for (_, _, malla, material) in query.iter(app.world()) {
+            mallas.push(malla.0.id());
+            let color = materiales
+                .get(material.0.id())
+                .expect("material registrado")
+                .color;
+            if color == Color::srgba(0.1, 0.1, 0.1, 0.85) {
+                fondos.push(material.0.id());
+            }
+        }
+        assert_eq!(mallas.len(), 4, "dos unidades × dos rectángulos cada una");
+        mallas.sort();
+        mallas.dedup();
+        assert_eq!(
+            mallas.len(),
+            1,
+            "una única malla Rectangle para las cuatro barras"
+        );
+        fondos.sort();
+        fondos.dedup();
+        assert_eq!(
+            fondos.len(),
+            1,
+            "un único material oscuro compartido por los dos fondos"
+        );
+    }
+
+    /// Las dos guardas del porcentaje del doc 026: el `.max(1)` de `vida_maxima`
+    /// evita la división por cero (`0/0` se convierte en `0/1` → rojo, sin pánico)
+    /// y el `clamp(0.0, 1.0)` recorta los extremos — la vida negativa se muestra
+    /// como barra vacía roja y la vida por encima del máximo (curación salvadora)
+    /// como barra llena verde.
+    #[test]
+    fn los_extremos_de_vida_se_recortan_sin_romper() {
+        let mut app = app_barras();
+        let cero = ficha_con_vida(&mut app, 0, 0); // división por cero guardada
+        let negativa = ficha_con_vida(&mut app, -5, 10); // clamp inferior
+        let rebosada = ficha_con_vida(&mut app, 15, 10); // clamp superior
+
+        app.update(); // sin pánico: las tres fichas sobreviven al fotograma
+
+        let (_, relleno_cero) = barras_de(&mut app, cero);
+        assert_eq!(
+            relleno_cero.color,
+            Color::srgb(0.95, 0.2, 0.2),
+            "0/0 se guarda como 0/1 → rojo"
+        );
+        assert!(casi_iguales(relleno_cero.transform.scale.x, 0.0));
+
+        let (_, relleno_negativa) = barras_de(&mut app, negativa);
+        assert_eq!(
+            relleno_negativa.color,
+            Color::srgb(0.95, 0.2, 0.2),
+            "la vida negativa se recorta a 0 → rojo"
+        );
+        assert!(casi_iguales(relleno_negativa.transform.scale.x, 0.0));
+        assert!(
+            casi_iguales(relleno_negativa.transform.translation.x, -27.5),
+            "la barra vacía se desplaza −(55·1)·0.5 = −27.5 px"
+        );
+
+        let (_, relleno_rebosada) = barras_de(&mut app, rebosada);
+        assert_eq!(
+            relleno_rebosada.color,
+            Color::srgb(0.2, 0.9, 0.3),
+            "15/10 se recorta a 1 → verde"
+        );
+        assert!(casi_iguales(relleno_rebosada.transform.scale.x, 1.0));
+        assert!(casi_iguales(relleno_rebosada.transform.translation.x, 0.0));
     }
 }
