@@ -1,6 +1,6 @@
 # Plan 094 - doc 030: oleada enemiga escalada — tests de los métodos nuevos, fixes de la WIP y sync de docs
 
-> Fecha: 2026-12-20 · Estado: **en curso** · Origen: petición del humano («puedes crear los test
+> Fecha: 2026-12-20 · Estado: **completo** (push `67ad306..5a1602a` hecho y firmado) · Origen: petición del humano («puedes crear los test
 > de los metodos nuevos de render_system.rs y game_system.rs y generar documentacion y crea los
 > svg») sobre la WIP sin commitear en `src/game_systems.rs` + `src/render_system.rs` +
 > `src/main.rs` + `src/save_system.rs`.
@@ -126,4 +126,5 @@
       - 2026-12-20
 - [x] Commit corto en imperativo (código + tests + docs + plan en el mismo commit).
       - 2026-12-20
-- [ ] Push a `origin/main` (confirmar con el humano antes).
+- [x] Push a `origin/main` (confirmar con el humano antes) + commit `docs: firmo el push`.
+      - 2026-12-20 (push `67ad306..5a1602a` confirmado por el humano)
