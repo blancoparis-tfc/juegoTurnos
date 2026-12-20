@@ -1,6 +1,6 @@
 # Plan 090 - Limpieza interna de `src/main.rs` (imports, comentarios y secciones)
 
-> Fecha: 2026-12-20 · Estado: **en curso** · Origen: petición del humano tras cerrar el plan 089
+> Fecha: 2026-12-20 · Estado: **cerrado y pusheado** · Origen: petición del humano tras cerrar el plan 089
 > («reorganizar el main.rs»). Alcance decidido en modo plan (2026-12-20): **solo limpieza
 > interna** — sin ficheros nuevos, sin mover tests, `main()` sigue fluido; el sync de las citas
 > vivas de docs va en el mismo commit.
@@ -57,6 +57,6 @@
 
 ## Fase 4 — Cierre
 
-- [ ] Commit corto en imperativo (código + docs + plan en el mismo commit, regla de AGENTS.md).
-- [ ] Push a `origin/main` (confirmar con el humano antes).
-- [ ] Firmar este plan con fecha al cerrar la sesión (`— 2026-12-20`).
+- [x] Commit corto en imperativo (código + docs + plan en el mismo commit, regla de AGENTS.md). — 2026-12-20 (commit `41cd398`)
+- [x] Push a `origin/main` (confirmado por el humano el 2026-12-20). — 2026-12-20
+- [x] Firmar este plan con fecha al cerrar la sesión (`— 2026-12-20`). — 2026-12-20
